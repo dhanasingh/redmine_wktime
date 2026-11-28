@@ -999,3 +999,5 @@ resources :wkdevices, only: [:index, :update, :destroy] do
     post :check
   end
 end
+
+post 'wkcrm/bulk_email', to: 'wkcrm#bulk_email'

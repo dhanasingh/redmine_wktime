@@ -250,3 +250,91 @@
     content.insertBefore(vcfBtn, content.firstChild);
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcrm') === -1 && path.indexOf('/wkopportunity') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    // Saved Query Presets (localStorage)
+    var saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'erpmine-toolbar-btn';
+    saveBtn.textContent = 'Save Filter Preset';
+    saveBtn.addEventListener('click', function() {
+      var name = window.prompt('Preset name:');
+      if (!name) return;
+      var qInput = content.querySelector('.erpmine-quick-search');
+      var presets = JSON.parse(window.localStorage.getItem('erpmine_crm_presets') || '{}');
+      presets[name] = qInput ? qInput.value : '';
+      window.localStorage.setItem('erpmine_crm_presets', JSON.stringify(presets));
+      window.alert('Saved preset: ' + name);
+    });
+
+    var loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'erpmine-toolbar-btn';
+    loadBtn.textContent = 'Load Preset';
+    loadBtn.addEventListener('click', function() {
+      var presets = JSON.parse(window.localStorage.getItem('erpmine_crm_presets') || '{}');
+      var keys = Object.keys(presets);
+      if (!keys.length) { window.alert('No saved presets yet.'); return; }
+      var choice = window.prompt('Available presets: ' + keys.join(', ') + '\nEnter preset name:');
+      if (choice && presets[choice] !== undefined) {
+        var qInput = content.querySelector('.erpmine-quick-search');
+        if (qInput) {
+          qInput.value = presets[choice];
+          qInput.dispatchEvent(new Event('input'));
+        }
+      }
+    });
+
+    content.insertBefore(loadBtn, content.firstChild);
+    content.insertBefore(saveBtn, content.firstChild);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcrm') === -1) return;
+    var content = document.getElementById('content');
+    var tbl = content && content.querySelector('table.list');
+    if (!tbl) return;
+
+    var emailBtn = document.createElement('button');
+    emailBtn.type = 'button';
+    emailBtn.className = 'erpmine-toolbar-btn';
+    emailBtn.textContent = 'Bulk Email';
+    emailBtn.addEventListener('click', function() {
+      var emails = [];
+      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+        if (tr.style.display === 'none') return;
+        tr.querySelectorAll('td').forEach(function(td) {
+          var t = (td.textContent || '').trim();
+          if (t.indexOf('@') !== -1 && t.indexOf(' ') === -1) emails.push(t);
+        });
+      });
+      if (!emails.length) { window.alert('No email addresses found in visible rows.'); return; }
+      var subj = window.prompt('Email Subject:');
+      if (!subj) return;
+      var body = window.prompt('Email Body:');
+      if (!body) return;
+      var token = document.querySelector('meta[name="csrf-token"]');
+      fetch('/wkcrm/bulk_email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': token ? token.getAttribute('content') : ''
+        },
+        body: JSON.stringify({ emails: emails, subject: subj, body: body })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { window.alert('Sent to ' + (d.sent || 0) + ' contact(s).'); })
+      .catch(function() { window.alert('Failed to send bulk email.'); });
+    });
+    content.insertBefore(emailBtn, content.firstChild);
+  });
+</script>

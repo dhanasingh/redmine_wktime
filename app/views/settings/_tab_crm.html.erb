@@ -66,3 +66,8 @@
 			</tr>
 		</table>
 	</div>
+
+<p>
+  <label for="settings_wktime_crm_webhook_url">CRM Webhook URL</label>
+  <%= text_field_tag 'settings[wktime_crm_webhook_url]', @settings['wktime_crm_webhook_url'], style: 'width: 60%;', placeholder: 'https://example.com/webhook' %>
+</p>
