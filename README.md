@@ -189,3 +189,29 @@ Please provide your rating at [https://www.redmine.org/plugins/wk-time](https://
 **For more**:
 
 - [http://erpmine.org/projects/erpmine/wiki/Resources](http://erpmine.org/projects/erpmine/wiki/Resources)
+
+---
+
+## Added Enterprise Enhancements
+
+- **Users → General Details Fieldset:** Displays `Join date`, `Termination date`, `Birth date`, `Billing rate`, `Billing currency`, `Gender`, `Location`, and `Department` directly on Redmine's **Users → General** form (`view_users_form`).
+- **Configurable Currencies Tab:** Dedicated **Currencies** tab in plugin settings (`wktime_custom_currencies`) with automatic deduplication.
+- **CRM & Deals:**
+  - `Toggle Kanban View` (pipeline & cards) on `/wkopportunity` and `/wkcrm`
+  - `Export CSV` and `Export vCard` buttons
+  - Live `Quick filter...` + `Save Filter Preset` / `Load Preset`
+  - **CRM Contact** & **CRM Company** fields on Redmine issues (`wk_issues.contact_id`, `account_id`)
+  - `Bulk Email` UI (`POST /wkcrm/bulk_email`, `WkCrmMailer`) & `WkWebhook` (`CRM Webhook URL` in CRM settings)
+  - `WkCrmContactCustomField` & `WkOpportunityCustomField`
+- **Invoices, Expenses & Project Billing:**
+  - Payment status badges (`Paid`, `Overdue`, `Draft`), `Print / Save PDF`, and `Invoice Calendar` view
+  - Recurring invoices (`is_recurring`, `recurrence_interval`), `WkInvoiceMailer`, and secure public view (`GET /wkinvoice/public/:token`)
+  - Liquid invoice template setting (`wktime_invoice_template`), `WkInvoiceCustomField`, and `WkExpenseCustomField`
+  - Recurring monthly budget & alert threshold (`wk_projects.recurring_budget`, `budget_alert_percent`)
+- **Resource & Planning:**
+  - **My Resource Bookings (ERPmine)** widget for **My Page**
+  - Interactive **Resource Planner** on `/wktime` & `/wkuser` with drag, resize, split bookings, ghost bookings, versions milestone lane, and Start/Due date pickers
+- **Sample Data Rake Task:**
+  ```bash
+  bundle exec rake redmine:wktime:sample_data RAILS_ENV=production
+  ```
