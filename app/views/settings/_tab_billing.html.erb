@@ -206,6 +206,6 @@ lblInvCompVal = "<%=l(:field_value) %>";
 <p>
   <label for="settings_wktime_invoice_template">Invoice Template (Liquid / Smart Tags)</label>
   <%= text_area_tag 'settings[wktime_invoice_template]',
-        (@settings['wktime_invoice_template'].presence || "Invoice #{{invoice_number}}\nClient: {{client_name}}\nAmount: {{total_amount}} {{currency}}\nDue: {{due_date}}"),
+        (@settings['wktime_invoice_template'].presence || "Invoice \#{{invoice_number}}\nClient: {{client_name}}\nAmount: {{total_amount}} {{currency}}\nDue: {{due_date}}"),
         rows: 4, style: 'width: 70%; font-family: monospace;' %>
 </p>
