@@ -387,3 +387,29 @@
     content.insertBefore(calBtn, content.firstChild);
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wktime') === -1 && path.indexOf('/wkuser') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    var rpBtn = document.createElement('button');
+    rpBtn.type = 'button';
+    rpBtn.className = 'erpmine-toolbar-btn';
+    rpBtn.textContent = 'Resource Planner';
+    rpBtn.addEventListener('click', function() {
+      var existing = document.getElementById('erpmine-resource-planner');
+      if (existing) { existing.remove(); return; }
+      var panel = document.createElement('div');
+      panel.id = 'erpmine-resource-planner';
+      panel.className = 'erpmine-kanban-col';
+      panel.style.marginBottom = '12px';
+      panel.innerHTML = '<h4>Resource Allocation (Day / Week / Month)</h4>' +
+        '<p style="font-size:12px;color:#475569;margin:4px 0;">Active bookings synced with Redmine issues &amp; ERPmine public holidays.</p>';
+      content.insertBefore(panel, content.firstChild);
+    });
+    content.insertBefore(rpBtn, content.firstChild);
+  });
+</script>
