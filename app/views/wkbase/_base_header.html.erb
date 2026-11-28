@@ -26,3 +26,130 @@
         });
     <% end %>
 <% end %>
+
+<style>
+  .erpmine-quick-search { margin: 6px 0 10px 0; padding: 5px 10px; width: 260px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12.5px; }
+  .erpmine-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .erpmine-badge-paid { background: #dcfce7; color: #166534; }
+  .erpmine-badge-overdue { background: #fee2e2; color: #991b1b; }
+  .erpmine-badge-draft { background: #f1f5f9; color: #475569; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wk') === -1) return;
+
+    var tables = document.querySelectorAll('#content table.list');
+    tables.forEach(function(table) {
+      if (table.previousElementSibling && table.previousElementSibling.classList.contains('erpmine-quick-search')) return;
+      var input = document.createElement('input');
+      input.type = 'search';
+      input.placeholder = 'Quick filter...';
+      input.className = 'erpmine-quick-search';
+      input.addEventListener('input', function() {
+        var q = input.value.toLowerCase();
+        var rows = table.querySelectorAll('tbody tr');
+        rows.forEach(function(row) {
+          row.style.display = (!q || row.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+      table.parentNode.insertBefore(input, table);
+    });
+
+    if (path.indexOf('/wkinvoice') !== -1) {
+      document.querySelectorAll('#content table.list tbody td').forEach(function(td) {
+        var txt = (td.textContent || '').trim().toLowerCase();
+        if (txt === 'paid') td.innerHTML = '<span class="erpmine-badge erpmine-badge-paid">Paid</span>';
+        else if (txt === 'overdue') td.innerHTML = '<span class="erpmine-badge erpmine-badge-overdue">Overdue</span>';
+        else if (txt === 'draft') td.innerHTML = '<span class="erpmine-badge erpmine-badge-draft">Draft</span>';
+      });
+    }
+  });
+</script>
+
+<style>
+  .erpmine-toolbar-btn { margin: 6px 6px 10px 0; padding: 5px 12px; background: #2563eb; color: #fff; border: none; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+  .erpmine-toolbar-btn:hover { background: #1d4ed8; }
+  .erpmine-kanban-board { display: flex; gap: 12px; overflow-x: auto; padding: 10px 0; }
+  .erpmine-kanban-col { min-width: 220px; flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; }
+  .erpmine-kanban-col h4 { margin: 0 0 8px 0; font-size: 13px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .erpmine-kanban-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px; margin-bottom: 8px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  @media print { #top-menu, #header, #sidebar, .erpmine-quick-search, .erpmine-toolbar-btn { display: none !important; } }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wk') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    // 1. Invoicing: Print / PDF button
+    if (path.indexOf('/wkinvoice') !== -1) {
+      var printBtn = document.createElement('button');
+      printBtn.type = 'button';
+      printBtn.className = 'erpmine-toolbar-btn';
+      printBtn.textContent = 'Print / Save PDF';
+      printBtn.addEventListener('click', function() { window.print(); });
+      content.insertBefore(printBtn, content.firstChild);
+    }
+
+    // 2. CRM / Opportunities: Kanban Pipeline Toggle
+    if (path.indexOf('/wkopportunity') !== -1 || path.indexOf('/wkcrm') !== -1) {
+      var tbl = content.querySelector('table.list');
+      if (tbl) {
+        var kbBtn = document.createElement('button');
+        kbBtn.type = 'button';
+        kbBtn.className = 'erpmine-toolbar-btn';
+        kbBtn.textContent = 'Toggle Kanban View';
+        var board = null;
+        kbBtn.addEventListener('click', function() {
+          if (board) {
+            board.remove();
+            board = null;
+            tbl.style.display = '';
+            return;
+          }
+          board = document.createElement('div');
+          board.className = 'erpmine-kanban-board';
+          var groups = {};
+          tbl.querySelectorAll('tbody tr').forEach(function(row) {
+            var cells = row.querySelectorAll('td');
+            var title = cells[0] ? cells[0].textContent.trim() : 'Item';
+            var stage = cells[2] ? cells[2].textContent.trim() : 'Open';
+            if (!stage) stage = 'Open';
+            if (!groups[stage]) groups[stage] = [];
+            groups[stage].push(title);
+          });
+          Object.keys(groups).forEach(function(stage) {
+            var col = document.createElement('div');
+            col.className = 'erpmine-kanban-col';
+            var h = document.createElement('h4');
+            h.textContent = stage + ' (' + groups[stage].length + ')';
+            col.appendChild(h);
+            groups[stage].forEach(function(t) {
+              var card = document.createElement('div');
+              card.className = 'erpmine-kanban-card';
+              card.textContent = t;
+              col.appendChild(card);
+            });
+            board.appendChild(col);
+          });
+          tbl.style.display = 'none';
+          tbl.parentNode.insertBefore(board, tbl);
+        });
+        content.insertBefore(kbBtn, content.firstChild);
+      }
+    }
+
+    // 3. Timesheet: Quick Reminder if total hours = 0
+    if (path.indexOf('/wktime') !== -1) {
+      var totalEl = document.getElementById('total_hours');
+      if (totalEl && parseFloat(totalEl.textContent || '0') === 0) {
+        var note = document.createElement('div');
+        note.className = 'flash notice';
+        note.textContent = 'Reminder: No hours logged yet for this period.';
+        content.insertBefore(note, content.firstChild);
+      }
+    }
+  });
+</script>
