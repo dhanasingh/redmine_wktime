@@ -1,0 +1,13 @@
+<fieldset class="box tabular">
+  <legend>Currencies</legend>
+  <p>
+    <label for="settings_wktime_custom_currencies">Supported Currencies (comma-separated)</label>
+    <%
+      default_currencies = '$, €, £, ₹, ¥, 円, ₩, CHF, DKK, Ft, Rp, kr, R$, руб., Kč, kn, zł, RM, ฿, A$, C$, AED, SGD'
+    %>
+    <%= text_area_tag 'settings[wktime_custom_currencies]',
+          (@settings['wktime_custom_currencies'].presence || default_currencies),
+          rows: 3, style: 'width: 80%;' %>
+    <em class="info">Default: <%= default_currencies %></em>
+  </p>
+</fieldset>

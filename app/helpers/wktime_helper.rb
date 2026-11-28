@@ -807,8 +807,9 @@ end
 				{:name => 'payroll_settings', :partial => 'settings/tab_payroll', :label => :label_payroll},
 				{ :name => 'crm', :partial => 'settings/tab_crm', :label => :label_crm },
 				{:name => 'billing', :partial => 'settings/tab_billing', :label => :label_wk_billing},
-				{:name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing},
-				{:name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory}
+				{ :name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing },
+				{ :name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory },
+				{ :name => 'currencies', :partial => 'settings/tab_currencies', :label => :label_currencies }
 			   ]
 	end
 
