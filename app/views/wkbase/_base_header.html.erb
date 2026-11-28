@@ -185,3 +185,37 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   }
 </style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcrm') === -1 && path.indexOf('/wkopportunity') === -1) return;
+    var content = document.getElementById('content');
+    var tbl = content && content.querySelector('table.list');
+    if (!tbl) return;
+
+    // CSV Export button
+    var csvBtn = document.createElement('button');
+    csvBtn.type = 'button';
+    csvBtn.className = 'erpmine-toolbar-btn';
+    csvBtn.textContent = 'Export CSV';
+    csvBtn.addEventListener('click', function() {
+      var rows = [];
+      tbl.querySelectorAll('tr').forEach(function(tr) {
+        if (tr.style.display === 'none') return;
+        var cols = [];
+        tr.querySelectorAll('th, td').forEach(function(cell) {
+          var txt = (cell.textContent || '').trim().split('\n').join(' ').split('"').join('""');
+          cols.push('"' + txt + '"');
+        });
+        if (cols.length) rows.push(cols.join(','));
+      });
+      var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'erpmine_crm_export.csv';
+      a.click();
+    });
+    content.insertBefore(csvBtn, content.firstChild);
+  });
+</script>
