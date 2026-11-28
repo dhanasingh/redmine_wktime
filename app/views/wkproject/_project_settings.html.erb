@@ -8,3 +8,12 @@
     <p><%= project_fields.text_field :profit_overhead_percentage %><b>%</b></p>
     <p><%= project_fields.check_box :allow_consumed_items, :no_label => true  %><label><%= l(:label_consumed_item_for_issue) %></label></p>
 <% end %>
+
+<p>
+  <label for="wk_project_recurring_budget">Recurring Monthly Budget</label>
+  <%= text_field_tag 'wk_project[recurring_budget]', project_fields.object&.recurring_budget, size: 10 %>
+</p>
+<p>
+  <label for="wk_project_budget_alert_percent">Budget Alert Threshold (%)</label>
+  <%= number_field_tag 'wk_project[budget_alert_percent]', (project_fields.object&.budget_alert_percent || 80), min: 1, max: 100, style: 'width: 70px;' %>
+</p>

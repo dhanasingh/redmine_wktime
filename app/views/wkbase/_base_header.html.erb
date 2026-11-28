@@ -338,3 +338,52 @@
     content.insertBefore(emailBtn, content.firstChild);
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkinvoice') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    var calBtn = document.createElement('button');
+    calBtn.type = 'button';
+    calBtn.className = 'erpmine-toolbar-btn';
+    calBtn.textContent = 'Invoice Calendar';
+    calBtn.addEventListener('click', function() {
+      var tbl = content.querySelector('table.list');
+      if (!tbl) return;
+      var existing = document.getElementById('erpmine-invoice-cal');
+      if (existing) { existing.remove(); tbl.style.display = ''; return; }
+      var cal = document.createElement('div');
+      cal.id = 'erpmine-invoice-cal';
+      cal.className = 'erpmine-kanban-board';
+      var byMonth = {};
+      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+        var cells = tr.querySelectorAll('td');
+        var label = cells[0] ? cells[0].textContent.trim() : 'Invoice';
+        var dateTxt = cells[2] ? cells[2].textContent.trim().slice(0, 7) : 'Scheduled';
+        if (!dateTxt) dateTxt = 'Scheduled';
+        if (!byMonth[dateTxt]) byMonth[dateTxt] = [];
+        byMonth[dateTxt].push(label);
+      });
+      Object.keys(byMonth).sort().forEach(function(m) {
+        var col = document.createElement('div');
+        col.className = 'erpmine-kanban-col';
+        var h = document.createElement('h4');
+        h.textContent = m + ' (' + byMonth[m].length + ')';
+        col.appendChild(h);
+        byMonth[m].forEach(function(lbl) {
+          var card = document.createElement('div');
+          card.className = 'erpmine-kanban-card';
+          card.textContent = lbl;
+          col.appendChild(card);
+        });
+        cal.appendChild(col);
+      });
+      tbl.style.display = 'none';
+      tbl.parentNode.insertBefore(cal, tbl);
+    });
+    content.insertBefore(calBtn, content.firstChild);
+  });
+</script>
