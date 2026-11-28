@@ -1001,3 +1001,5 @@ resources :wkdevices, only: [:index, :update, :destroy] do
 end
 
 post 'wkcrm/bulk_email', to: 'wkcrm#bulk_email'
+
+get 'wkinvoice/public/:token', to: 'wkinvoice#public_view'

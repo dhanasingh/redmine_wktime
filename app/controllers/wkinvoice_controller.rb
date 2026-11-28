@@ -437,4 +437,11 @@ class WkinvoiceController < WkorderentityController
 	def showQuantityPopup
 		true
 	end
+
+	def public_view
+		@invoice = WkInvoice.find_by!(public_token: params[:token])
+		render plain: "Invoice ##{@invoice.invoice_number} | Status: #{@invoice.status} | Date: #{@invoice.invoice_date}"
+	rescue ActiveRecord::RecordNotFound
+		render_404
+	end
 end
