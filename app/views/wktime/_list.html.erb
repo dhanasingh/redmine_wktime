@@ -2,7 +2,8 @@
 <%= form_tag({}) do -%>
 	<%= hidden_field_tag "back_url", url_for(:controller => params[:controller], :action => params[:action]) %>
 	<div class="autoscroll">
-		<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+		<table class="wk-list-table">
 			<thead>
 				<tr>
 					<th><%= l(:label_week) %></th>
