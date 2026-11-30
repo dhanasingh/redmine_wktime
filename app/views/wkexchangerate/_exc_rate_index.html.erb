@@ -1,6 +1,8 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :get, :id => 'query_form') do %>
 <% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
-<table class="list" id="commit-keywords">
+<div class="autoscroll">
+<table class="wk-list-table" id="commit-keywords">
   <thead>
     <tr>
 	<th></th>
@@ -69,6 +71,7 @@
     </tr>
   </tbody>
 </table>
+</div>
 <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <p><%= submit_tag l(:button_save) %></p>
 <% end %>

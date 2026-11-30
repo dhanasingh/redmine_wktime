@@ -1,0 +1,201 @@
+/* =============================================================
+   wk-modern.css  –  Modern card/grid styling for redmine_wktime
+   Scoped to wk* controller pages and the plugin settings tabs.
+   ============================================================= */
+
+/* ── Shared card wrapper ──────────────────────────────────── */
+.wk-modern fieldset,
+.wk-settings-card {
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 0 0 16px 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.wk-modern legend,
+.wk-settings-card > legend {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #3c6ea6;
+  padding: 0 4px;
+  border: none;
+}
+
+/* ── <p> rows inside settings fieldsets ───────────────────── */
+.wk-modern p,
+.wk-modern fieldset > p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px 0;
+  padding: 0;
+}
+
+.wk-modern p label,
+.wk-modern fieldset > p label {
+  font-size: 13px;
+  color: #333;
+  font-weight: normal;
+  width: auto !important;
+  float: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wk-modern p input[type=checkbox],
+.wk-modern p input[type=radio] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.wk-modern p select,
+.wk-modern p input[type=text],
+.wk-modern p input[type=date],
+.wk-modern p textarea {
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+
+/* ── Nested fieldsets (CRM > Sales Quote, etc.) ───────────── */
+.wk-modern fieldset fieldset {
+  margin: 10px 0 0 0;
+  box-shadow: none;
+  border-color: #e8edf3;
+}
+
+/* ── splitcontent grid → flexbox ─────────────────────────── */
+.wk-modern .splitcontent {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.wk-modern .splitcontentleft,
+.wk-modern .splitcontentright {
+  flex: 1 1 320px;
+  min-width: 260px;
+}
+
+/* ── filter bars (Enumeration / Tax / Location index pages) ── */
+.wk-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.wk-filter-bar label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  white-space: nowrap;
+}
+.wk-filter-bar input[type=text],
+.wk-filter-bar select {
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 3px 8px;
+  height: 28px;
+}
+.wk-filter-bar .wk-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ── new-entry link (top-right of filter bar) ─────────────── */
+.wk-filter-bar .wk-new-link {
+  margin-left: 8px;
+}
+
+/* ── list tables ──────────────────────────────────────────── */
+.wk-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.wk-list-table thead tr {
+  background: #f4f7fb;
+}
+.wk-list-table thead th {
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #555;
+  border-bottom: 1px solid #dde3ea;
+}
+.wk-list-table tbody tr {
+  border-bottom: 1px solid #eef1f5;
+  transition: background 0.1s;
+}
+.wk-list-table tbody tr:last-child { border-bottom: none; }
+.wk-list-table tbody tr:hover { background: #f7faff; }
+.wk-list-table tbody td {
+  padding: 8px 12px;
+  color: #333;
+  vertical-align: middle;
+}
+.wk-list-table .actions { white-space: nowrap; text-align: right; }
+
+/* ── edit form cards (Enumeration / Tax edit pages) ──────── */
+.wk-edit-card {
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 6px;
+  padding: 20px 24px;
+  max-width: 480px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.wk-edit-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #3c6ea6;
+  margin: 0 0 14px 0;
+}
+.wk-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.wk-edit-row label {
+  min-width: 110px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  white-space: nowrap;
+}
+.wk-edit-row input[type=text],
+.wk-edit-row select,
+.wk-edit-row textarea {
+  flex: 1;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.wk-edit-row input[type=checkbox] { margin: 0; }

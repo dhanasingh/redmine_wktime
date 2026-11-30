@@ -1,24 +1,24 @@
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <div class="autoscroll">
-<table class="list time-entries">
-  <thead>
-         <tr>
-			<%= sort_header_tag('name', :caption => l(:label_taxname), class: "lbl-txt-align") %>
-			<%= sort_header_tag('rate', :caption => l(:label_rate), class: "lbl-txt-align") %>
-			<th></th>
-         </tr>
-  </thead>
-  <tbody>
-     <% @tax_entries.each do |entry| %>
-          <tr>
-		      <td class="lbl-txt-align"><%= link_to entry.name, {:controller => controller.controller_name, :action => 'edit', :tax_id => entry.id, id: entry.id}, :title => l(:button_edit) %></td>
-			  <td class="lbl-txt-align"><%=h entry.rate_pct  %><%=h "%" %></td>
-			  <td align="center">
-                 <%= link_to sprite_icon('edit'), {:controller => controller.controller_name, :action => 'edit', :tax_id => entry.id, id: entry.id}, :title => l(:button_edit) %> <%= link_to sprite_icon('del'), {:controller => controller.controller_name, :action => 'destroy', :tax_id => entry.id, id: entry.id, :tab => controller.controller_name},  :data => {:confirm => l(:text_are_you_sure)}, :method => :delete, :title => l(:button_delete) %>
-			  </td>
-		 </tr>
-   	<% end %>
-  </tbody>
-</table>
+  <table class="wk-list-table">
+    <thead>
+      <tr>
+        <%= sort_header_tag('name', :caption => l(:label_taxname)) %>
+        <%= sort_header_tag('rate', :caption => l(:label_rate)) %>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @tax_entries.each do |entry| %>
+        <tr>
+          <td><%= link_to entry.name, {:controller => controller.controller_name, :action => 'edit', :tax_id => entry.id, id: entry.id}, :title => l(:button_edit) %></td>
+          <td><%= h entry.rate_pct %> %</td>
+          <td class="actions">
+            <%= link_to sprite_icon('edit'), {:controller => controller.controller_name, :action => 'edit', :tax_id => entry.id, id: entry.id}, :title => l(:button_edit) %>
+            <%= link_to sprite_icon('del'),  {:controller => controller.controller_name, :action => 'destroy', :tax_id => entry.id, id: entry.id, :tab => controller.controller_name}, :data => {:confirm => l(:text_are_you_sure)}, :method => :delete, :title => l(:button_delete) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </div>
-
