@@ -35,8 +35,12 @@ class WkcrmdashboardController < WkcrmController
     setDateRange
 
     begin
-      load(path)
-      obj = getGraphModule(path)
+      allowed_paths = Dir.glob(File.expand_path('../../views/wkcrmdashboard/*.rb', __FILE__)).map { |f| File.expand_path(f) }
+      resolved = path.is_a?(String) ? allowed_paths.find { |f| File.basename(f) == File.basename(path) } : nil
+      raise 'Invalid report path' unless resolved
+
+      load(resolved)
+      obj = getGraphModule(resolved)
       data = obj.chart_data({from: @from, to: @to})
       data[:url] = url_for(data[:url]) if data[:url].present?
     rescue
@@ -73,8 +77,12 @@ class WkcrmdashboardController < WkcrmController
     setDateRange
 
     begin
-      load(path)
-      obj = getGraphModule(path)
+      allowed_paths = Dir.glob(File.expand_path('../../views/wkcrmdashboard/*.rb', __FILE__)).map { |f| File.expand_path(f) }
+      resolved = path.is_a?(String) ? allowed_paths.find { |f| File.basename(f) == File.basename(path) } : nil
+      raise 'Invalid report path' unless resolved
+
+      load(resolved)
+      obj = getGraphModule(resolved)
       data = obj.get_detail_report({from: @from, to: @to})
     rescue
       data = {error: "404"}
