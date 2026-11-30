@@ -453,3 +453,95 @@
     content.insertBefore(rpBtn, content.firstChild);
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var topMenu = document.querySelector('#top-menu ul');
+    if (!topMenu) return;
+
+    var timerLi = document.createElement('li');
+    timerLi.id = 'erpmine-live-timer-nav';
+    timerLi.style.marginLeft = '10px';
+    topMenu.appendChild(timerLi);
+
+    function formatElapsed(sec) {
+      var h = Math.floor(sec / 3600);
+      var m = Math.floor((sec % 3600) / 60);
+      var s = sec % 60;
+      return [h, m, s].map(function(v) { return v < 10 ? '0' + v : '' + v; }).join(':');
+    }
+
+    function getState() {
+      try { return JSON.parse(window.localStorage.getItem('erpmine_issue_timer') || 'null'); }
+      catch (e) { return null; }
+    }
+
+    function setState(st) {
+      if (st) window.localStorage.setItem('erpmine_issue_timer', JSON.stringify(st));
+      else window.localStorage.removeItem('erpmine_issue_timer');
+    }
+
+    function renderTimer() {
+      var st = getState();
+      if (!st) {
+        timerLi.innerHTML = '';
+        return;
+      }
+      var elapsed = st.elapsed + (st.running ? Math.floor((Date.now() - st.startedAt) / 1000) : 0);
+      timerLi.innerHTML = '<a href="/issues/' + st.issueId + '" style="color:#fde047;font-weight:600;">⏱ #' +
+        st.issueId + ' ' + formatElapsed(elapsed) + '</a> ' +
+        '<a href="#" id="erpmine-timer-toggle" style="color:#fff;">[' + (st.running ? 'Pause' : 'Resume') + ']</a> ' +
+        '<a href="#" id="erpmine-timer-stop" style="color:#fca5a5;">[Stop]</a>';
+
+      var tog = document.getElementById('erpmine-timer-toggle');
+      if (tog) tog.addEventListener('click', function(e) {
+        e.preventDefault();
+        var cur = getState();
+        if (!cur) return;
+        if (cur.running) {
+          cur.elapsed += Math.floor((Date.now() - cur.startedAt) / 1000);
+          cur.running = false;
+        } else {
+          cur.startedAt = Date.now();
+          cur.running = true;
+        }
+        setState(cur);
+        renderTimer();
+      });
+
+      var stp = document.getElementById('erpmine-timer-stop');
+      if (stp) stp.addEventListener('click', function(e) {
+        e.preventDefault();
+        var cur = getState();
+        if (!cur) return;
+        var totalSec = cur.elapsed + (cur.running ? Math.floor((Date.now() - cur.startedAt) / 1000) : 0);
+        var hours = Math.max(0.01, Math.round((totalSec / 3600) * 100) / 100);
+        setState(null);
+        renderTimer();
+        window.location.href = '/issues/' + cur.issueId + '/time_entries/new?time_entry[hours]=' + hours;
+      });
+    }
+
+    renderTimer();
+    window.setInterval(renderTimer, 1000);
+
+    var match = (window.location.pathname || '').split('/issues/');
+    if (match.length === 2 && parseInt(match[1], 10) > 0) {
+      var issueId = parseInt(match[1], 10);
+      var contextual = document.querySelector('#content .contextual');
+      if (contextual && !document.getElementById('erpmine-start-timer-btn')) {
+        var btn = document.createElement('a');
+        btn.id = 'erpmine-start-timer-btn';
+        btn.href = '#';
+        btn.className = 'icon icon-time';
+        btn.textContent = 'Start Timer';
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          setState({ issueId: issueId, elapsed: 0, running: true, startedAt: Date.now() });
+          renderTimer();
+        });
+        contextual.appendChild(btn);
+      }
+    }
+  });
+</script>
