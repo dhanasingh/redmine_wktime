@@ -1755,8 +1755,8 @@ private
 								teEntry = nil
 								teEntry = getTEEntry(id)
 								setSpentForID(entry, spentForIds, k)
-								entry.permit!
-								teEntry.attributes = entry
+								permitted_entry = entry.permit(:project_id, :issue_id, :activity_id, :hours, :comments, :spent_on, custom_field_values: {}, spent_for_attributes: [:id, :spent_for_type, :spent_for_id, :spent_on_time, :start_on, :end_on, :clock_in, :clock_out, :s_longitude, :s_latitude, :e_longitude, :e_latitude])
+								teEntry.attributes = permitted_entry
 								# since project_id and user_id is protected
 								teEntry.project_id = entry['project_id']
 								teEntry.issue_id = nil if entry['issue_id'].blank?

@@ -27,13 +27,7 @@
     <% end %>
 <% end %>
 
-<style>
-  .erpmine-quick-search { margin: 6px 0 10px 0; padding: 5px 10px; width: 260px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12.5px; }
-  .erpmine-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-  .erpmine-badge-paid { background: #dcfce7; color: #166534; }
-  .erpmine-badge-overdue { background: #fee2e2; color: #991b1b; }
-  .erpmine-badge-draft { background: #f1f5f9; color: #475569; }
-</style>
+<%= stylesheet_link_tag 'wk-modern', :plugin => 'redmine_wktime' %>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     var path = window.location.pathname || '';
@@ -67,15 +61,7 @@
   });
 </script>
 
-<style>
-  .erpmine-toolbar-btn { margin: 6px 6px 10px 0; padding: 5px 12px; background: #2563eb; color: #fff; border: none; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
-  .erpmine-toolbar-btn:hover { background: #1d4ed8; }
-  .erpmine-kanban-board { display: flex; gap: 12px; overflow-x: auto; padding: 10px 0; }
-  .erpmine-kanban-col { min-width: 220px; flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; }
-  .erpmine-kanban-col h4 { margin: 0 0 8px 0; font-size: 13px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
-  .erpmine-kanban-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px; margin-bottom: 8px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-  @media print { #top-menu, #header, #sidebar, .erpmine-quick-search, .erpmine-toolbar-btn { display: none !important; } }
-</style>
+
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     var path = window.location.pathname || '';
@@ -154,37 +140,7 @@
   });
 </script>
 
-<style>
-  /* Modern ERPmine UI polish */
-  body[class*="controller-wk"] #content table.list {
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  }
-  body[class*="controller-wk"] #content table.list thead th {
-    background: #f8fafc;
-    color: #1e293b;
-    font-weight: 600;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 9px 10px;
-  }
-  body[class*="controller-wk"] #content table.list tbody tr:hover {
-    background: #f1f5f9;
-  }
-  body[class*="controller-wk"] #content table.list tbody td {
-    padding: 8px 10px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  body[class*="controller-wk"] #content fieldset.box {
-    border-radius: 8px;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-  }
-</style>
+
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
