@@ -2,7 +2,8 @@
 <% show_on_map = session[controller_name].try(:[], :show_on_map) %>
 <div class="autoscroll">
 	<% unless params[:show_calendar].present? %>
-		<table class="list time-entries" style="<%= "width:37%; float:left;" if show_on_map %>">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+		<table class="wk-list-table" style="<%= "width:37%; float:left;" if show_on_map %>">
 			<thead>
 				<% if action_name == "index" %>
 					<tr>

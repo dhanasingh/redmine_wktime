@@ -2,7 +2,8 @@
 <% opportunityHelper = Object.new.extend(WkopportunityHelper) %>
 <%  salestagehash = opportunityHelper.getSaleStageHash %>
 <div class="autoscroll">
-<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<table class="wk-list-table">
   <thead>
       <% if action_name == 'index' %>
          <tr>
