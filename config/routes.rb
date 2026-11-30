@@ -891,6 +891,7 @@ delete 'wktax/:id', :to => 'wktax#destroy'
 get 'wkexchangerate', :to => 'wkexchangerate#index'
 
 get 'wkexchangerate/update', :to => 'wkexchangerate#update'
+post 'wkexchangerate/sync_rates', :to => 'wkexchangerate#sync_rates'
 
 # For Settings Permission
 

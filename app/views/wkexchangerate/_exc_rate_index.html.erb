@@ -1,4 +1,10 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<div class="wk-filter-bar" style="justify-content:space-between;">
+  <span><strong>Provider:</strong> <%= Setting.plugin_redmine_wktime['wktime_fx_provider'].presence || 'frankfurter' %></span>
+  <%= form_tag({:controller => 'wkexchangerate', :action => 'sync_rates', :tab => 'wkexchangerate'}, :method => :post, :style => 'margin:0;') do %>
+    <%= submit_tag 'Sync Rates Now', class: 'small' %>
+  <% end %>
+</div>
 <%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :get, :id => 'query_form') do %>
 <% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
 <div class="autoscroll">
@@ -9,12 +15,13 @@
       <th><%= l(:label_from_currency) %></th>
       <th><%= l(:label_to_currency) %></th>
       <th><%= l(:label_exchange_rate) %></th>
+      <th>Mode (Manual Override)</th>
       <th class="buttons"></th>
     </tr>
   </thead>
   <tbody>
 	<% unless @curentry.blank? %>
-		<% @curentry.each do |entry| %>
+		<% @curentry.each_with_index do |entry, idx| %>
 			<tr class="commit-keywords">
 				<td>
 					<%= hidden_field_tag "exrate_id[]",  entry.id  %>
@@ -27,6 +34,13 @@
 			  </td>
 			   <td>
 				<%= text_field_tag("rate[]", entry.ex_rate, :id => nil, :style => "width:200px;", :required => true) %>
+			  </td>
+			  <td>
+				<% is_man = entry.respond_to?(:is_manual) && entry.is_manual %>
+				<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+				  <%= check_box_tag "is_manual[#{idx}]", '1', is_man, onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+				  <span><%= is_man ? 'Manual' : 'Auto' %></span>
+				</label>
 			  </td>
 
 			  <td class="buttons">
@@ -51,6 +65,12 @@
 			<%= text_field_tag("rate[]",
 							   '', :id => nil, :size => 30, :required => true) %>
 		  </td>
+		  <td>
+			<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+			  <%= check_box_tag "is_manual[0]", '1', false, onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+			  <span>Auto</span>
+			</label>
+		  </td>
 		<td class="buttons">
 				<%= link_to(sprite_icon('del', l(:button_delete)), '#',
 							:class => 'delete-commit-keywords icon-only icon-del',
@@ -61,6 +81,7 @@
     <tr>
       <td></td>
 	  <td></td>
+      <td></td>
       <td></td>
       <td></td>
       <td class="buttons">

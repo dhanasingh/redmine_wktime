@@ -26,33 +26,6 @@
 }
 
 /* ── <p> rows inside settings fieldsets ───────────────────── */
-.wk-modern p,
-.wk-modern fieldset > p {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 8px 0;
-  padding: 0;
-}
-
-.wk-modern p label,
-.wk-modern fieldset > p label {
-  font-size: 13px;
-  color: #333;
-  font-weight: normal;
-  width: auto !important;
-  float: none !important;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.wk-modern p input[type=checkbox],
-.wk-modern p input[type=radio] {
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.wk-modern p select,
 .wk-modern p input[type=text],
 .wk-modern p input[type=date],
 .wk-modern p textarea {
@@ -189,11 +162,13 @@
   margin-bottom: 10px;
 }
 .wk-edit-row label {
-  min-width: 110px;
+  min-width: 130px;
   font-size: 13px;
   font-weight: 600;
   color: #444;
   white-space: nowrap;
+  margin-left: 0 !important;
+  float: none !important;
 }
 .wk-edit-row input[type=text],
 .wk-edit-row select,

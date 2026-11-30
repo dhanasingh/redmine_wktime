@@ -1,13 +1,136 @@
-<fieldset class="box tabular">
-  <legend>Currencies</legend>
+<%
+  default_currencies = '$, €, £, ₹, ¥, 円, ₩, CHF, DKK, Ft, Rp, kr, R$, руб., Kč, kn, zł, RM, ฿, A$, C$, AED, SGD'
+  builtin_providers = [
+    ['Frankfurter (Free, No Key)', 'frankfurter'],
+    ['fawazahmed0 Currency API (Free, 200+ Currencies, No Key)', 'fawazahmed0'],
+    ['ExchangeRate-API Open (Free, No Key)', 'er_api_open'],
+    ['ExchangeRate-API Free/Paid (API Key Required)', 'er_api_key'],
+    ['XE Currency Data (API Key Required)', 'xe']
+  ]
+  custom_providers_json = @settings['wktime_fx_custom_providers'].presence || '[]'
+  custom_providers = (JSON.parse(custom_providers_json) rescue [])
+  custom_options = custom_providers.map { |p| ["#{p['name']} (Custom)", "custom:#{p['name']}"] }
+  providers = builtin_providers + custom_options
+  selected_provider = @settings['wktime_fx_provider'].presence || 'frankfurter'
+%>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_currencies, default: 'Currencies') %></legend>
   <p>
     <label for="settings_wktime_custom_currencies">Supported Currencies (comma-separated)</label>
-    <%
-      default_currencies = '$, €, £, ₹, ¥, 円, ₩, CHF, DKK, Ft, Rp, kr, R$, руб., Kč, kn, zł, RM, ฿, A$, C$, AED, SGD'
-    %>
     <%= text_area_tag 'settings[wktime_custom_currencies]',
           (@settings['wktime_custom_currencies'].presence || default_currencies),
-          rows: 3, style: 'width: 80%;' %>
+          rows: 3, style: 'width: 75%;' %>
+  </p>
+  <p style="padding-left: 0;">
     <em class="info">Default: <%= default_currencies %></em>
   </p>
 </fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend>Exchange Rate Auto-Sync &amp; Provider</legend>
+  <p>
+    <label for="settings_wktime_fx_provider">Rate Provider</label>
+    <%= select_tag 'settings[wktime_fx_provider]',
+          options_for_select(providers, selected_provider),
+          id: 'settings_wktime_fx_provider',
+          onchange: 'toggleFxApiKeyField()' %>
+    <button type="button" class="small" onclick="openCustomProviderModal()" style="margin-left:6px;">+ Add Provider</button>
+    <%= hidden_field_tag 'settings[wktime_fx_custom_providers]', custom_providers_json, id: 'settings_wktime_fx_custom_providers' %>
+  </p>
+  <p id="wk_fx_api_key_row" style="<%= %w[er_api_key xe].include?(selected_provider) ? '' : 'display:none;' %>">
+    <label for="settings_wktime_fx_api_key">Provider API Key</label>
+    <%= text_field_tag 'settings[wktime_fx_api_key]',
+          @settings['wktime_fx_api_key'],
+          id: 'settings_wktime_fx_api_key',
+          size: 45,
+          placeholder: 'Enter API Key for selected provider' %>
+  </p>
+  <p>
+    <label for="settings_wktime_fx_auto_sync">Enable Daily Auto-Sync</label>
+    <%= check_box_tag 'settings[wktime_fx_auto_sync]', '1',
+          @settings['wktime_fx_auto_sync'].to_i == 1,
+          id: 'settings_wktime_fx_auto_sync' %>
+  </p>
+</fieldset>
+
+<style>
+  #wk-fx-provider-modal .wk-fx-form-grid {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    gap: 12px 16px;
+    align-items: center;
+  }
+  #wk-fx-provider-modal .wk-fx-form-grid label {
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    width: auto !important;
+    text-align: left !important;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+  }
+  #wk-fx-provider-modal .wk-fx-form-grid input[type="text"] {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+</style>
+
+<div id="wk-fx-provider-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9999; align-items:center; justify-content:center;">
+  <div class="wk-edit-card" style="width:560px; max-width:92vw; margin:0;">
+    <h3>Add Custom Exchange Rate Provider</h3>
+    <div class="wk-fx-form-grid">
+      <label for="fx_cp_name">Provider Name</label>
+      <input type="text" id="fx_cp_name" placeholder="e.g. OpenExchangeRates">
+      <label for="fx_cp_url">API Endpoint URL</label>
+      <input type="text" id="fx_cp_url" placeholder="https://api.example.com/latest/{base}?key={key}">
+      <label for="fx_cp_key">API Key (optional)</label>
+      <input type="text" id="fx_cp_key" placeholder="Leave blank if not required">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <button type="button" class="small" onclick="closeCustomProviderModal()">Cancel</button>
+      <button type="button" class="small" onclick="saveCustomProvider()">Add Provider</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleFxApiKeyField() {
+    var val = document.getElementById('settings_wktime_fx_provider').value;
+    var row = document.getElementById('wk_fx_api_key_row');
+    row.style.display = (val === 'er_api_key' || val === 'xe' || val.indexOf('custom:') === 0) ? 'flex' : 'none';
+  }
+  function openCustomProviderModal() {
+    document.getElementById('wk-fx-provider-modal').style.display = 'flex';
+  }
+  function closeCustomProviderModal() {
+    document.getElementById('wk-fx-provider-modal').style.display = 'none';
+  }
+  function saveCustomProvider() {
+    var name = document.getElementById('fx_cp_name').value.trim();
+    var url  = document.getElementById('fx_cp_url').value.trim();
+    var key  = document.getElementById('fx_cp_key').value.trim();
+    if (!name || !url) { alert('Provider Name and API Endpoint URL are required.'); return; }
+
+    var hidden = document.getElementById('settings_wktime_fx_custom_providers');
+    var list = [];
+    try { list = JSON.parse(hidden.value || '[]'); } catch(e) { list = []; }
+    list.push({ name: name, url: url, key: key });
+    hidden.value = JSON.stringify(list);
+
+    var sel = document.getElementById('settings_wktime_fx_provider');
+    var opt = document.createElement('option');
+    opt.value = 'custom:' + name;
+    opt.text  = name + ' (Custom)';
+    opt.selected = true;
+    sel.appendChild(opt);
+    if (key) { document.getElementById('settings_wktime_fx_api_key').value = key; }
+    toggleFxApiKeyField();
+    closeCustomProviderModal();
+  }
+</script>
