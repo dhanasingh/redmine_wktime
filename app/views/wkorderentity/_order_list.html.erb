@@ -1,7 +1,8 @@
 <%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
 <% helperObj = Object.new.extend(WkorderentityHelper) %>
 <div class="autoscroll">
-	<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<table class="wk-list-table">
 		<thead>
 			<tr>
 				<% if action_name == "index" && !@previewBilling  %>

@@ -145,6 +145,12 @@
   color: #555;
   border-bottom: 1px solid #dde3ea;
 }
+.wk-list-table thead th a.sort {
+  display: inline-block;
+  padding-right: 18px;
+  background-repeat: no-repeat;
+  background-position: right center;
+}
 .wk-list-table tbody tr {
   border-bottom: 1px solid #eef1f5;
   transition: background 0.1s;
