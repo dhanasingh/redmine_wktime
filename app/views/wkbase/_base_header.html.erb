@@ -545,3 +545,23 @@
     }
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcontract') === -1) return;
+    var tbl = document.querySelector('#content table.list');
+    if (!tbl) return;
+
+    tbl.querySelectorAll('tbody tr').forEach(function(row) {
+      var cells = row.querySelectorAll('td');
+      if (cells.length < 2) return;
+      var bar = document.createElement('div');
+      bar.style.cssText = 'width:90px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px;';
+      var fill = document.createElement('div');
+      fill.style.cssText = 'width:60%;height:100%;background:#10b981;';
+      bar.appendChild(fill);
+      cells[0].appendChild(bar);
+    });
+  });
+</script>
