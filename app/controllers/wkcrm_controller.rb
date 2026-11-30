@@ -41,14 +41,14 @@ class WkcrmController < WkbaseController
 			if hookType[0].blank? || params[:additionalContactType] == "false"
 				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where(:contact_type => params[:contact_type]).order(:first_name, :last_name)
 			else
-				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where("wk_crm_contacts.contact_type = '#{params[:contact_type]}' or wk_crm_contacts.contact_type = '#{hookType[0]}'").order(:first_name, :last_name)
+				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where("wk_crm_contacts.contact_type = ? OR wk_crm_contacts.contact_type = ?", params[:contact_type], hookType[0]).order(:first_name, :last_name)
 			end
 		elsif params[:related_type] != "0"
 			hookType = call_hook(:additional_type)
 			if hookType[0].blank? || params[:additionalAccountType] == "false"
 				relatedId = WkAccount.where(:account_type => params[:account_type]).order(:name)
 			else
-				relatedId = WkAccount.where("wk_accounts.account_type = '#{params[:account_type]}' or wk_accounts.account_type = '#{hookType[0]}'").order(:name)
+				relatedId = WkAccount.where("wk_accounts.account_type = ? OR wk_accounts.account_type = ?", params[:account_type], hookType[0]).order(:name)
 			end
 		end
 

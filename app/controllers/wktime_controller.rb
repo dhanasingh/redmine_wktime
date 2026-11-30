@@ -1281,7 +1281,7 @@ include ActionView::Helpers::TagHelper
 
 	def findAttnEntries
 		dateStr = getConvertDateStr('start_time')
-		WkAttendance.where(" user_id = '#{params[:user_id]}' and #{dateStr} between '#{@startday}'  and '#{@startday + 6}' ").order("start_time")
+		WkAttendance.where("user_id = ? AND #{dateStr} BETWEEN ? AND ?", params[:user_id].to_i, @startday, @startday + 6).order("start_time")
 	end
 
 	def getTotalBreakTime
