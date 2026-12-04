@@ -11,6 +11,7 @@
 </div>
 
 <% stages = @kanban_stages.present? ? @kanban_stages.to_a : [] %>
+<% unassigned = @kanban_groups[0] || @kanban_groups['0'] || [] %>
 <% if stages.any? %>
   <div class="erpmine-kanban-board">
     <% stages.each do |stage_key, stage_label| %>
@@ -27,6 +28,21 @@
             </div>
             <div style="font-size:11px; color:#94a3b8;">
               <%= opp.assigned_user&.name(:firstname_lastname) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <% if unassigned.any? %>
+      <div class="erpmine-kanban-col">
+        <h4><%= l(:label_no_sales_stage, default: 'No Sales Stage') %> (<%= unassigned.size %>)</h4>
+        <% unassigned.each do |opp| %>
+          <div class="erpmine-kanban-card">
+            <div style="font-weight:600;">
+              <%= link_to opp.name, { controller: 'wkopportunity', action: 'edit', opp_id: opp.id } %>
+            </div>
+            <div style="font-size:11px; color:#64748b;">
+              <%= opp.currency %> <%= number_with_precision(opp.amount, precision: 2) %>
             </div>
           </div>
         <% end %>
