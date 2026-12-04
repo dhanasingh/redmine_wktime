@@ -4,8 +4,8 @@
 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
   <h2 style="margin:0;">Organization Chart</h2>
   <div style="display:flex; gap:8px;">
-    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'directory' }, class: 'button' %>
-    <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'button' %>
+    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'index', tab: 'wkuser', view: 'cards' }, class: 'erpmine-toolbar-btn' %>
+    <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'erpmine-toolbar-btn' %>
   </div>
 </div>
 

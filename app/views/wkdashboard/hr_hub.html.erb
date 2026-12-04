@@ -12,18 +12,21 @@
 
 <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
   <h2 style="margin:0;">HR &amp; Role Dashboards</h2>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <% if @is_hr_admin %>
-      <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'directory' }, class: 'button' %>
-      <%= link_to 'Org Chart', { controller: 'wkuser', action: 'org_chart' }, class: 'button' %>
-      <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'button' %>
-      <%= link_to 'Training', { controller: 'wktraining', action: 'index' }, class: 'button' %>
-      <%= link_to 'Onboarding', { controller: 'wkonboarding', action: 'index' }, class: 'button' %>
-    <% end %>
-    <%= link_to 'Leave Requests', { controller: 'wkleaverequest', action: 'index' }, class: 'button' %>
-    <%= link_to 'Recruitment / Referrals', { controller: 'wkreferrals', action: 'index' }, class: 'button' %>
-    <%= link_to 'Back to Admin Dashboards', { controller: 'wkdashboard', action: 'index' }, class: 'button' %>
+  <div>
+    <%= link_to 'Admin Dashboards', { controller: 'wkdashboard', action: 'index' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none; background:#64748b;' %>
   </div>
+</div>
+
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+  <% if @is_hr_admin %>
+    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'index', tab: 'wkuser', view: 'cards' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+    <%= link_to 'Org Chart', { controller: 'wkuser', action: 'org_chart' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+    <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+    <%= link_to 'Training', { controller: 'wktraining', action: 'index' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+    <%= link_to 'Onboarding', { controller: 'wkonboarding', action: 'index' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+  <% end %>
+  <%= link_to 'Leave Requests', { controller: 'wkleaverequest', action: 'index' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
+  <%= link_to 'Recruitment / Referrals', { controller: 'wkreferrals', action: 'index' }, class: 'erpmine-toolbar-btn', style: 'text-decoration:none;' %>
 </div>
 
 <div class="tabs">

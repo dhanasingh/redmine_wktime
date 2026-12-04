@@ -189,7 +189,8 @@
 .erpmine-badge-overdue { background: #fee2e2; color: #991b1b; }
 .erpmine-badge-draft { background: #f1f5f9; color: #475569; }
 
-.erpmine-toolbar-btn { margin: 6px 6px 10px 0; padding: 5px 12px; background: #2563eb; color: #fff; border: none; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+.erpmine-toolbar-btn { margin: 6px 6px 10px 0; padding: 5px 12px; background: #2563eb; color: #fff !important; border: none; border-radius: 5px; font-size: 12.5px; cursor: pointer; display: inline-block; }
+a.erpmine-toolbar-btn, a.erpmine-toolbar-btn:visited { color: #fff !important; text-decoration: none; }
 .erpmine-toolbar-btn:hover { background: #1d4ed8; }
 .erpmine-kanban-board { display: flex; gap: 12px; overflow-x: auto; padding: 10px 0; }
 .erpmine-kanban-col { min-width: 220px; flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; }
@@ -224,4 +225,11 @@ body[class*="controller-wk"] #content fieldset.box {
   border: 1px solid #e2e8f0;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* ── Compact Table Density ────────────────────────────────── */
+body.wk-compact .wk-list-table thead th,
+body.wk-compact .wk-list-table tbody td {
+  padding: 4px 8px;
+  font-size: 12.5px;
 }

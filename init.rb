@@ -268,7 +268,11 @@ Redmine::Plugin.register :redmine_wktime do
   })
 
 	menu :top_menu, :wkdashboard, { :controller => 'wkdashboard', :action => 'index' }, :caption => :label_erpmine,
-	 :if => Proc.new { Object.new.extend(WktimeHelper).checkViewPermission && ActiveModel::Type::Boolean.new.cast(Object.new.extend(WktimeHelper).show_plugin_name) }
+	 :if => Proc.new { ((Setting.plugin_redmine_wktime || {})['wktime_menu_location'] || 'top') == 'top' && Object.new.extend(WktimeHelper).checkViewPermission && ActiveModel::Type::Boolean.new.cast(Object.new.extend(WktimeHelper).show_plugin_name) }
+
+	menu :admin_menu, :wkdashboard_admin, { :controller => 'wkdashboard', :action => 'index' }, :caption => :label_erpmine,
+	 :if => Proc.new { (Setting.plugin_redmine_wktime || {})['wktime_menu_location'] == 'admin' && Object.new.extend(WktimeHelper).checkViewPermission && ActiveModel::Type::Boolean.new.cast(Object.new.extend(WktimeHelper).show_plugin_name) },
+	 :html => {:class => 'icon icon-package'}
 
   	project_module :time_tracking do
 		permission :approve_time_entries,  {:wktime => [:update]}, :require => :member

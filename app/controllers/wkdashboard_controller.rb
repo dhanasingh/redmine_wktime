@@ -25,6 +25,9 @@ class WkdashboardController < WkbaseController
 	include WkpayrollHelper
 
 	def index
+		if (Setting.plugin_redmine_wktime || {})['wktime_default_dashboard'] == 'hr_hub' && params[:force_admin] != '1'
+			return redirect_to action: 'hr_hub'
+		end
 		if showDashboard && hasSettingPerm
 			set_filter_session
 			setMembers

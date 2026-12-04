@@ -809,7 +809,8 @@ end
 				{:name => 'billing', :partial => 'settings/tab_billing', :label => :label_wk_billing},
 				{ :name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing },
 				{ :name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory },
-				{ :name => 'currencies', :partial => 'settings/tab_currencies', :label => :label_currencies }
+				{ :name => 'currencies', :partial => 'settings/tab_currencies', :label => :label_currencies },
+				{ :name => 'ui_preferences', :partial => 'settings/tab_ui_preferences', :label => :label_ui_preferences }
 			   ]
 	end
 
