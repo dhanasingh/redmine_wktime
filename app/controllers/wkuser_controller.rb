@@ -216,7 +216,7 @@ class WkuserController < WkbaseController
   end
 
   def org_chart
-    @users = User.active.includes(:erpmineuser).order(:firstname, :lastname).to_a
+    @users = User.active.includes(:wk_user).order(:firstname, :lastname).to_a
     @by_manager = @users.group_by { |u| u.parent_id }
   end
 

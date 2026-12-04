@@ -24,7 +24,7 @@
         </div>
         <div style="font-size:12px; color:#64748b;"><%= u.mail %></div>
         <div style="font-size:12px; color:#475569;">
-          <%= u.erpmineuser&.role&.name.presence || 'Employee' %>
+          <%= u.wk_user&.role&.name.presence || 'Employee' %>
         </div>
       </div>
     <% end %>

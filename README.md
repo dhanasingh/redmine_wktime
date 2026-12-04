@@ -262,3 +262,9 @@ Please provide your rating at [https://www.redmine.org/plugins/wk-time](https://
   ```bash
   bundle exec rake redmine:wktime:sample_data RAILS_ENV=production
   ```
+  Idempotent — safe to re-run. Seeds demo data so the HR pages are not empty:
+  HR user details (join/birth date, billing rate, currency, gender, employee id),
+  Departments (`DP`), Positions (`PS`), Job Grades (`JG`), Cost Centers (`CC`) with
+  employee assignment, 4 training courses (2 mandatory) with assignments, and an
+  onboarding checklist per employee (taken from `wktime_onboarding_template` when set).
+  It aborts with a clear message if the plugin migrations have not been run.
