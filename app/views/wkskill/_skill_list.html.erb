@@ -1,5 +1,6 @@
 <% isProjSkill = params[:project_id].present? %>
-<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<table class="wk-list-table">
 	<thead>
 		<tr>
 			<%= sort_header_tag('user_name', :caption => l(:field_user), class: "lbl-txt-align") if !isProjSkill %>

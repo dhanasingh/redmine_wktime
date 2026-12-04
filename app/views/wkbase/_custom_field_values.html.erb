@@ -1,0 +1,11 @@
+<% cf_object = local_assigns[:object] %>
+<% cf_prefix = local_assigns[:prefix] %>
+<% cf_values = cf_object.present? ? cf_object.custom_field_values : [] %>
+<% if cf_values.present? %>
+  <fieldset class="box tabular">
+    <legend><%= l(:label_custom_field_plural) %></legend>
+    <% cf_values.each do |custom_value| %>
+      <p><%= custom_field_tag_with_label cf_prefix, custom_value %></p>
+    <% end %>
+  </fieldset>
+<% end %>

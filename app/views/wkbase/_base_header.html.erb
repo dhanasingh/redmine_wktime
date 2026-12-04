@@ -26,3 +26,334 @@
         });
     <% end %>
 <% end %>
+
+<%= stylesheet_link_tag 'wk-modern', :plugin => 'redmine_wktime' %>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wk') === -1) return;
+
+    var tables = document.querySelectorAll('#content table.list');
+    tables.forEach(function(table) {
+      if (table.previousElementSibling && table.previousElementSibling.classList.contains('erpmine-quick-search')) return;
+      var input = document.createElement('input');
+      input.type = 'search';
+      input.placeholder = 'Quick filter...';
+      input.className = 'erpmine-quick-search';
+      input.addEventListener('input', function() {
+        var q = input.value.toLowerCase();
+        var rows = table.querySelectorAll('tbody tr');
+        rows.forEach(function(row) {
+          row.style.display = (!q || row.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+      table.parentNode.insertBefore(input, table);
+    });
+
+    if (path.indexOf('/wkinvoice') !== -1) {
+      document.querySelectorAll('#content table.list tbody td').forEach(function(td) {
+        var txt = (td.textContent || '').trim().toLowerCase();
+        if (txt === 'paid') td.innerHTML = '<span class="erpmine-badge erpmine-badge-paid">Paid</span>';
+        else if (txt === 'overdue') td.innerHTML = '<span class="erpmine-badge erpmine-badge-overdue">Overdue</span>';
+        else if (txt === 'draft') td.innerHTML = '<span class="erpmine-badge erpmine-badge-draft">Draft</span>';
+      });
+    }
+  });
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wk') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    // 1. Invoicing: Print / PDF button
+    if (path.indexOf('/wkinvoice') !== -1) {
+      var printBtn = document.createElement('button');
+      printBtn.type = 'button';
+      printBtn.className = 'erpmine-toolbar-btn';
+      printBtn.textContent = 'Print / Save PDF';
+      printBtn.addEventListener('click', function() { window.print(); });
+      content.insertBefore(printBtn, content.firstChild);
+    }
+
+    // 2. Timesheet: Quick Reminder if total hours = 0
+    if (path.indexOf('/wktime') !== -1) {
+      var totalEl = document.getElementById('total_hours');
+      if (totalEl && parseFloat(totalEl.textContent || '0') === 0) {
+        var note = document.createElement('div');
+        note.className = 'flash notice';
+        note.textContent = 'Reminder: No hours logged yet for this period.';
+        content.insertBefore(note, content.firstChild);
+      }
+    }
+  });
+</script>
+
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcrm') === -1 && path.indexOf('/wkopportunity') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    // Saved Query Presets (localStorage)
+    var saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'erpmine-toolbar-btn';
+    saveBtn.textContent = 'Save Filter Preset';
+    saveBtn.addEventListener('click', function() {
+      var name = window.prompt('Preset name:');
+      if (!name) return;
+      var qInput = content.querySelector('.erpmine-quick-search');
+      var presets = JSON.parse(window.localStorage.getItem('erpmine_crm_presets') || '{}');
+      presets[name] = qInput ? qInput.value : '';
+      window.localStorage.setItem('erpmine_crm_presets', JSON.stringify(presets));
+      window.alert('Saved preset: ' + name);
+    });
+
+    var loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'erpmine-toolbar-btn';
+    loadBtn.textContent = 'Load Preset';
+    loadBtn.addEventListener('click', function() {
+      var presets = JSON.parse(window.localStorage.getItem('erpmine_crm_presets') || '{}');
+      var keys = Object.keys(presets);
+      if (!keys.length) { window.alert('No saved presets yet.'); return; }
+      var choice = window.prompt('Available presets: ' + keys.join(', ') + '\nEnter preset name:');
+      if (choice && presets[choice] !== undefined) {
+        var qInput = content.querySelector('.erpmine-quick-search');
+        if (qInput) {
+          qInput.value = presets[choice];
+          qInput.dispatchEvent(new Event('input'));
+        }
+      }
+    });
+
+    content.insertBefore(loadBtn, content.firstChild);
+    content.insertBefore(saveBtn, content.firstChild);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcrm') === -1) return;
+    var content = document.getElementById('content');
+    var tbl = content && content.querySelector('table.list');
+    if (!tbl) return;
+
+    var emailBtn = document.createElement('button');
+    emailBtn.type = 'button';
+    emailBtn.className = 'erpmine-toolbar-btn';
+    emailBtn.textContent = 'Bulk Email';
+    emailBtn.addEventListener('click', function() {
+      var emails = [];
+      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+        if (tr.style.display === 'none') return;
+        tr.querySelectorAll('td').forEach(function(td) {
+          var t = (td.textContent || '').trim();
+          if (t.indexOf('@') !== -1 && t.indexOf(' ') === -1) emails.push(t);
+        });
+      });
+      if (!emails.length) { window.alert('No email addresses found in visible rows.'); return; }
+      var subj = window.prompt('Email Subject:');
+      if (!subj) return;
+      var body = window.prompt('Email Body:');
+      if (!body) return;
+      var token = document.querySelector('meta[name="csrf-token"]');
+      fetch('/wkcrm/bulk_email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': token ? token.getAttribute('content') : ''
+        },
+        body: JSON.stringify({ emails: emails, subject: subj, body: body })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { window.alert('Sent to ' + (d.sent || 0) + ' contact(s).'); })
+      .catch(function() { window.alert('Failed to send bulk email.'); });
+    });
+    content.insertBefore(emailBtn, content.firstChild);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkinvoice') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    var calBtn = document.createElement('button');
+    calBtn.type = 'button';
+    calBtn.className = 'erpmine-toolbar-btn';
+    calBtn.textContent = 'Invoice Calendar';
+    calBtn.addEventListener('click', function() {
+      var tbl = content.querySelector('table.list');
+      if (!tbl) return;
+      var existing = document.getElementById('erpmine-invoice-cal');
+      if (existing) { existing.remove(); tbl.style.display = ''; return; }
+      var cal = document.createElement('div');
+      cal.id = 'erpmine-invoice-cal';
+      cal.className = 'erpmine-kanban-board';
+      var byMonth = {};
+      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+        var cells = tr.querySelectorAll('td');
+        var label = cells[0] ? cells[0].textContent.trim() : 'Invoice';
+        var dateTxt = cells[2] ? cells[2].textContent.trim().slice(0, 7) : 'Scheduled';
+        if (!dateTxt) dateTxt = 'Scheduled';
+        if (!byMonth[dateTxt]) byMonth[dateTxt] = [];
+        byMonth[dateTxt].push(label);
+      });
+      Object.keys(byMonth).sort().forEach(function(m) {
+        var col = document.createElement('div');
+        col.className = 'erpmine-kanban-col';
+        var h = document.createElement('h4');
+        h.textContent = m + ' (' + byMonth[m].length + ')';
+        col.appendChild(h);
+        byMonth[m].forEach(function(lbl) {
+          var card = document.createElement('div');
+          card.className = 'erpmine-kanban-card';
+          card.textContent = lbl;
+          col.appendChild(card);
+        });
+        cal.appendChild(col);
+      });
+      tbl.style.display = 'none';
+      tbl.parentNode.insertBefore(cal, tbl);
+    });
+    content.insertBefore(calBtn, content.firstChild);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wktime') === -1 && path.indexOf('/wkuser') === -1) return;
+    var content = document.getElementById('content');
+    if (!content) return;
+
+    var rpBtn = document.createElement('a');
+    rpBtn.className = 'erpmine-toolbar-btn';
+    rpBtn.textContent = 'Resource Planner';
+    rpBtn.href = '/wktime/planner';
+    content.insertBefore(rpBtn, content.firstChild);
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var topMenu = document.querySelector('#top-menu ul');
+    if (!topMenu) return;
+
+    var timerLi = document.createElement('li');
+    timerLi.id = 'erpmine-live-timer-nav';
+    timerLi.style.marginLeft = '10px';
+    topMenu.appendChild(timerLi);
+
+    function formatElapsed(sec) {
+      var h = Math.floor(sec / 3600);
+      var m = Math.floor((sec % 3600) / 60);
+      var s = sec % 60;
+      return [h, m, s].map(function(v) { return v < 10 ? '0' + v : '' + v; }).join(':');
+    }
+
+    function getState() {
+      try { return JSON.parse(window.localStorage.getItem('erpmine_issue_timer') || 'null'); }
+      catch (e) { return null; }
+    }
+
+    function setState(st) {
+      if (st) window.localStorage.setItem('erpmine_issue_timer', JSON.stringify(st));
+      else window.localStorage.removeItem('erpmine_issue_timer');
+    }
+
+    function renderTimer() {
+      var st = getState();
+      if (!st) {
+        timerLi.innerHTML = '';
+        return;
+      }
+      var elapsed = st.elapsed + (st.running ? Math.floor((Date.now() - st.startedAt) / 1000) : 0);
+      timerLi.innerHTML = '<a href="/issues/' + st.issueId + '" style="color:#fde047;font-weight:600;">⏱ #' +
+        st.issueId + ' ' + formatElapsed(elapsed) + '</a> ' +
+        '<a href="#" id="erpmine-timer-toggle" style="color:#fff;">[' + (st.running ? 'Pause' : 'Resume') + ']</a> ' +
+        '<a href="#" id="erpmine-timer-stop" style="color:#fca5a5;">[Stop]</a>';
+
+      var tog = document.getElementById('erpmine-timer-toggle');
+      if (tog) tog.addEventListener('click', function(e) {
+        e.preventDefault();
+        var cur = getState();
+        if (!cur) return;
+        if (cur.running) {
+          cur.elapsed += Math.floor((Date.now() - cur.startedAt) / 1000);
+          cur.running = false;
+        } else {
+          cur.startedAt = Date.now();
+          cur.running = true;
+        }
+        setState(cur);
+        renderTimer();
+      });
+
+      var stp = document.getElementById('erpmine-timer-stop');
+      if (stp) stp.addEventListener('click', function(e) {
+        e.preventDefault();
+        var cur = getState();
+        if (!cur) return;
+        var totalSec = cur.elapsed + (cur.running ? Math.floor((Date.now() - cur.startedAt) / 1000) : 0);
+        var hours = Math.max(0.01, Math.round((totalSec / 3600) * 100) / 100);
+        setState(null);
+        renderTimer();
+        window.location.href = '/issues/' + cur.issueId + '/time_entries/new?time_entry[hours]=' + hours;
+      });
+    }
+
+    renderTimer();
+    window.setInterval(renderTimer, 1000);
+
+    var match = (window.location.pathname || '').split('/issues/');
+    if (match.length === 2 && parseInt(match[1], 10) > 0) {
+      var issueId = parseInt(match[1], 10);
+      var contextual = document.querySelector('#content .contextual');
+      if (contextual && !document.getElementById('erpmine-start-timer-btn')) {
+        var btn = document.createElement('a');
+        btn.id = 'erpmine-start-timer-btn';
+        btn.href = '#';
+        btn.className = 'icon icon-time';
+        btn.textContent = 'Start Timer';
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          setState({ issueId: issueId, elapsed: 0, running: true, startedAt: Date.now() });
+          renderTimer();
+        });
+        contextual.appendChild(btn);
+      }
+    }
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var path = window.location.pathname || '';
+    if (path.indexOf('/wkcontract') === -1) return;
+    var tbl = document.querySelector('#content table.list');
+    if (!tbl) return;
+
+    tbl.querySelectorAll('tbody tr').forEach(function(row) {
+      var cells = row.querySelectorAll('td');
+      if (cells.length < 2) return;
+      var bar = document.createElement('div');
+      bar.style.cssText = 'width:90px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px;';
+      var fill = document.createElement('div');
+      fill.style.cssText = 'width:60%;height:100%;background:#10b981;';
+      bar.appendChild(fill);
+      cells[0].appendChild(bar);
+    });
+  });
+</script>

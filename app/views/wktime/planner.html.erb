@@ -1,0 +1,73 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => 'redmine_wktime' %>
+<% prev_month = @planner_start << 1 %>
+<% next_month = @planner_start >> 1 %>
+<% total_days = (@planner_end - @planner_start + 1).to_i %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">Resource Planner</h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to '&laquo;'.html_safe, { controller: 'wktime', action: 'planner', month: prev_month.month, year: prev_month.year }, class: 'button' %>
+    <span style="font-weight:700; padding:6px 8px;"><%= @planner_start.strftime('%B %Y') %></span>
+    <%= link_to '&raquo;'.html_safe, { controller: 'wktime', action: 'planner', month: next_month.month, year: next_month.year }, class: 'button' %>
+    <%= link_to l(:label_wktime, default: 'Time & Expense'), { controller: 'wktime', action: 'index' }, class: 'button' %>
+  </div>
+</div>
+
+<% if @planner_issues.any? %>
+  <div class="autoscroll">
+    <table class="wk-list-table">
+      <thead>
+        <tr>
+          <th style="min-width:220px;"><%= l(:field_subject) %></th>
+          <th><%= l(:label_project) %></th>
+          <th style="width:150px;"><%= l(:label_start_date) %></th>
+          <th style="width:150px;"><%= l(:label_due_date) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @planner_issues.each do |issue| %>
+          <tr data-issue-id="<%= issue.id %>">
+            <td><%= link_to issue.subject, issue_path(issue) %></td>
+            <td><%= h(issue.project&.name) %></td>
+            <td>
+              <%= date_field_tag "plan_start_#{issue.id}", issue.start_date, :id => "plan_start_#{issue.id}", :class => 'planner-date', :data => { :issue_id => issue.id, :field => 'start_date' } %>
+            </td>
+            <td>
+              <%= date_field_tag "plan_due_#{issue.id}", issue.due_date, :id => "plan_due_#{issue.id}", :class => 'planner-date', :data => { :issue_id => issue.id, :field => 'due_date' } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var url = '<%= url_for(controller: 'wktime', action: 'update_planner_booking') %>';
+    var token = document.querySelector('meta[name="csrf-token"]');
+    document.querySelectorAll('input.planner-date').forEach(function(input) {
+      input.addEventListener('change', function() {
+        var issueId = input.getAttribute('data-issue-id');
+        var startInput = document.getElementById('plan_start_' + issueId);
+        var dueInput = document.getElementById('plan_due_' + issueId);
+        var body = new URLSearchParams();
+        body.append('issue_id', issueId);
+        if (startInput && startInput.value) body.append('start_date', startInput.value);
+        if (dueInput && dueInput.value) body.append('due_date', dueInput.value);
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-Token': token ? token.getAttribute('content') : ''
+          },
+          body: body.toString()
+        }).then(function(resp) { return resp.json(); }).then(function(data) {
+          if (data.status !== 'ok') { alert(data.message || 'Update failed'); }
+        }).catch(function() { alert('Update failed'); });
+      });
+    });
+  });
+</script>

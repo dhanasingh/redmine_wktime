@@ -1,0 +1,158 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">Training &amp; Certifications</h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to 'HR Dashboards', { controller: 'wkdashboard', action: 'hr_hub' }, class: 'button' %>
+  </div>
+</div>
+
+<%
+  t_tabs = [['my', 'My Training'], ['catalog', 'Course Catalogue']]
+  t_tabs += [['team', 'Team Training'], ['admin', 'Mandatory Training']] if @is_hr_admin
+%>
+<div class="tabs">
+  <ul>
+    <% t_tabs.each do |k, lbl| %>
+      <li><%= link_to lbl, { controller: 'wktraining', action: 'index', t_tab: k }, class: (@training_tab == k ? 'selected' : '') %></li>
+    <% end %>
+  </ul>
+</div>
+
+<% status_badge = { 'assigned' => '#2563eb', 'in_progress' => '#d97706', 'completed' => '#16a34a', 'expired' => '#dc2626' } %>
+
+<div class="wk-settings-card">
+  <% if @training_tab == 'my' %>
+    <h3 style="margin-top:0;">My Training</h3>
+    <% if @my_assignments.any? %>
+      <table class="wk-list-table">
+        <thead>
+          <tr><th>Course</th><th style="width:110px;">Status</th><th style="width:110px;">Due</th><th style="width:110px;">Completed</th><th style="width:110px;">Expiry</th><th style="width:180px;">Update</th></tr>
+        </thead>
+        <tbody>
+          <% @my_assignments.each do |a| %>
+            <tr>
+              <td><%= a.training&.name %> <% if a.training&.is_mandatory %><span style="color:#dc2626;font-size:11px;">(mandatory)</span><% end %></td>
+              <td><span style="color:<%= status_badge[a.status] %>;font-weight:600;"><%= a.status %></span><% if a.overdue? %> <span style="color:#dc2626;font-size:11px;">overdue</span><% end %></td>
+              <td><%= a.due_date %></td>
+              <td><%= a.completed_on %></td>
+              <td><%= a.expiry_date %></td>
+              <td>
+                <%= form_tag({ controller: 'wktraining', action: 'update_assignment' }, method: :post) do %>
+                  <%= hidden_field_tag 'assignment_id', a.id %>
+                  <%= hidden_field_tag 't_tab', 'my' %>
+                  <%= select_tag 'assignment_status', options_for_select(WkTrainingAssignment::STATUSES, a.status), style: 'width:110px;' %>
+                  <%= submit_tag l(:button_save), class: 'small' %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata">No training assigned to you yet.</p>
+    <% end %>
+
+  <% elsif @training_tab == 'catalog' %>
+    <h3 style="margin-top:0;">Course Catalogue</h3>
+    <% if @courses.any? %>
+      <table class="wk-list-table">
+        <thead><tr><th>Course</th><th>Category</th><th style="width:110px;">Duration (h)</th><th style="width:100px;">Mandatory</th></tr></thead>
+        <tbody>
+          <% @courses.each do |c| %>
+            <tr>
+              <td><%= c.name %><div style="font-size:11px;color:#64748b;"><%= c.description %></div></td>
+              <td><%= c.category %></td>
+              <td><%= c.duration_hours %></td>
+              <td><%= c.is_mandatory ? 'Yes' : 'No' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+  <% elsif @training_tab == 'team' %>
+    <h3 style="margin-top:0;">Team Training (<%= @team_assignments.size %>)</h3>
+    <% if @team_assignments.any? %>
+      <table class="wk-list-table">
+        <thead><tr><th>Employee</th><th>Course</th><th style="width:110px;">Status</th><th style="width:110px;">Due</th><th style="width:110px;">Completed</th></tr></thead>
+        <tbody>
+          <% @team_assignments.each do |a| %>
+            <tr>
+              <td><%= a.user&.name %></td>
+              <td><%= a.training&.name %></td>
+              <td><span style="color:<%= status_badge[a.status] %>;font-weight:600;"><%= a.status %></span></td>
+              <td><%= a.due_date %></td>
+              <td><%= a.completed_on %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata">No direct reports with training assigned.</p>
+    <% end %>
+
+  <% elsif @training_tab == 'admin' %>
+    <h3 style="margin-top:0;">Manage Courses</h3>
+    <% if @all_courses.any? %>
+      <table class="wk-list-table">
+        <thead>
+          <tr><th>Course</th><th style="width:90px;">Mandatory</th><th style="width:90px;">Active</th><th style="width:110px;">Assigned</th><th style="width:110px;">Completed</th><th style="width:150px;">Actions</th></tr>
+        </thead>
+        <tbody>
+          <% @all_courses.each do |c| %>
+            <tr>
+              <td><%= text_field_tag 'course_name', c.name, size: 24, form: "course_form_#{c.id}", required: true %></td>
+              <td><%= hidden_field_tag 'course_mandatory', '0', form: "course_form_#{c.id}" %><%= check_box_tag 'course_mandatory', '1', c.is_mandatory, form: "course_form_#{c.id}" %></td>
+              <td><%= hidden_field_tag 'course_active', '0', form: "course_form_#{c.id}" %><%= check_box_tag 'course_active', '1', c.active, form: "course_form_#{c.id}" %></td>
+              <td><%= @assigned_by_course[c.id].to_i %></td>
+              <td><%= @completion_by_course[c.id].to_i %></td>
+              <td>
+                <%= submit_tag l(:button_save), class: 'small', form: "course_form_#{c.id}" %>
+                <%= link_to l(:button_delete), { controller: 'wktraining', action: 'destroy_course', id: c.id },
+                      method: :delete, class: 'icon icon-del', data: { confirm: l(:text_are_you_sure) } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% @all_courses.each do |c| %>
+        <%= form_tag({ controller: 'wktraining', action: 'save_course' }, method: :post, id: "course_form_#{c.id}", style: 'display:none;') do %>
+          <%= hidden_field_tag 'training_id', c.id %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+    <fieldset class="box tabular" style="margin-top:14px;">
+      <legend><%= l(:label_new_item, 'Course') %></legend>
+      <%= form_tag({ controller: 'wktraining', action: 'save_course' }, method: :post) do %>
+        <p><label for="new_course_name"><%= l(:field_name) %></label><%= text_field_tag 'course_name', '', size: 40, id: 'new_course_name', required: true %></p>
+        <p><label for="new_course_category">Category</label><%= text_field_tag 'course_category', '', size: 30, id: 'new_course_category' %></p>
+        <p><label for="new_course_duration">Duration (hours)</label><%= number_field_tag 'course_duration', '', min: 0, step: '0.5', id: 'new_course_duration', style: 'width:90px;' %></p>
+        <p><label for="new_course_description">Description</label><%= text_area_tag 'course_description', '', rows: 2, cols: 50, id: 'new_course_description' %></p>
+        <p><label for="new_course_mandatory">Mandatory</label><%= hidden_field_tag 'course_mandatory', '0' %><%= check_box_tag 'course_mandatory', '1', false, id: 'new_course_mandatory' %></p>
+        <p><label for="new_course_active"><%= l(:field_active) %></label><%= hidden_field_tag 'course_active', '0' %><%= check_box_tag 'course_active', '1', true, id: 'new_course_active' %></p>
+        <p><%= submit_tag l(:button_add), class: 'small' %></p>
+      <% end %>
+    </fieldset>
+
+    <fieldset class="box tabular" style="margin-top:14px;">
+      <legend>Assign a Course</legend>
+      <% if @all_courses.any? && @all_users.any? %>
+        <%= form_tag({ controller: 'wktraining', action: 'assign' }, method: :post) do %>
+          <p><label for="assign_training_id">Course</label><%= select_tag 'training_id', options_from_collection_for_select(@all_courses, :id, :name), id: 'assign_training_id', required: true %></p>
+          <p><label for="assign_user_ids">Employees</label><%= select_tag 'user_ids', options_from_collection_for_select(@all_users, :id, :name), id: 'assign_user_ids', multiple: true, size: 6 %></p>
+          <p><label for="assign_due_date">Due date</label><%= date_field_tag 'due_date', nil, id: 'assign_due_date' %></p>
+          <p><%= submit_tag 'Assign', class: 'small' %></p>
+        <% end %>
+      <% else %>
+        <p class="nodata">Create a course and ensure employees exist before assigning.</p>
+      <% end %>
+    </fieldset>
+  <% end %>
+</div>

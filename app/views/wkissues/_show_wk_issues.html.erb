@@ -54,6 +54,16 @@
 					<% end %>
 				</td>
 			</tr>
+		<% if @issue.erpmineissues.respond_to?(:crm_contact) && (@issue.erpmineissues.crm_contact.present? || @issue.erpmineissues.crm_account.present?) %>
+			<tr>
+				<th align="left"><%= l(:label_contact) %></th>
+				<td style="padding-left:40px;"><%= @issue.erpmineissues.crm_contact&.name %></td>
+			</tr>
+			<tr>
+				<th align="left"><%= l(:label_accounts) %></th>
+				<td style="padding-left:40px;"><%= @issue.erpmineissues.crm_account&.name %></td>
+			</tr>
+		<% end %>
 		<%= call_hook(:view_wkissue_show_bottom, issue: @issue) %>
 	</table>
 	</fieldset>

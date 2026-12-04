@@ -1,4 +1,6 @@
-<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<div class="autoscroll">
+<table class="wk-list-table">
 	<thead>
 		<tr>
 			<%= sort_header_tag('user_name', :caption => l(:field_user), class: "lbl-txt-align") %>
@@ -20,11 +22,12 @@
 				<td class="lbl-txt-align"><%= entry.endDate %></td>
 				<td class="lbl-txt-align"><%= (entry.created_at)&.to_date %></td>
 				<td class="lbl-txt-align colorcode-bg-setup col-status-<%= entry.try(:status) %>"><%= status %></td>
-				<td align="center">
+				<td class="actions">
 					<%= link_to sprite_icon('edit'), {:controller => controller_name, :action => 'edit', :id => entry.id,
 						:tab => controller_name}, :title => l(:button_edit) %>
-				</td></td>
+				</td>
 			</tr>
 		<% end %>
 	</tbody>
 </table>
+</div>

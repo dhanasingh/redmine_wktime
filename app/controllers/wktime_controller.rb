@@ -25,9 +25,9 @@ require 'json'
 before_action :require_login
 before_action :check_perm_and_redirect, :only => [:edit, :update, :destroy] # user without edit permission can't destroy
 before_action :check_editperm_redirect, :only => [:destroy]
-before_action :check_view_redirect, :only => [:index]
+before_action :check_view_redirect, :only => [:index, :planner, :update_planner_booking]
 before_action :check_log_time_redirect, :only => [:new]
-before_action :check_module_permission, :only => [:index]
+before_action :check_module_permission, :only => [:index, :planner, :update_planner_booking]
 
 accept_api_auth :index, :edit, :update, :destroy, :delete_entries, :get_projects, :getissues, :getactivities, :get_api_users, :getclients, :get_issue_loggers, :getcustomfieldoptions
 
@@ -35,6 +35,33 @@ helper :custom_fields
 helper :queries
 include QueriesHelper
 include ActionView::Helpers::TagHelper
+
+	def planner
+		@planner_month = params[:month].to_i > 0 ? params[:month].to_i : Date.current.month
+		@planner_year  = params[:year].to_i > 0 ? params[:year].to_i : Date.current.year
+		@planner_start = Date.civil(@planner_year, @planner_month, 1)
+		@planner_end   = (@planner_start >> 1) - 1
+		scope = Issue.visible(User.current).where(:assigned_to_id => User.current.id)
+		scope = scope.where("start_date <= ? AND (due_date >= ? OR due_date IS NULL)", @planner_end, @planner_start)
+		@planner_issues = scope.order(:start_date).to_a
+	end
+
+	def update_planner_booking
+		issue = Issue.find_by(:id => params[:issue_id])
+		unless issue && issue.visible?(User.current) && issue.editable?(User.current)
+			render :json => { :status => 'error', :message => l(:notice_not_authorized) }, :status => :forbidden
+			return
+		end
+		issue.start_date = params[:start_date].to_date if params[:start_date].present?
+		issue.due_date = params[:due_date].to_date if params[:due_date].present?
+		if issue.save
+			render :json => { :status => 'ok', :start_date => issue.start_date, :due_date => issue.due_date }
+		else
+			render :json => { :status => 'error', :message => issue.errors.full_messages.join(', ') }, :status => :unprocessable_entity
+		end
+	rescue ArgumentError => e
+		render :json => { :status => 'error', :message => e.message }, :status => :unprocessable_entity
+	end
 
 	def index
 		sort_init  [["start_date", "desc"], ["user_name", "asc"]]
@@ -1281,7 +1308,7 @@ include ActionView::Helpers::TagHelper
 
 	def findAttnEntries
 		dateStr = getConvertDateStr('start_time')
-		WkAttendance.where(" user_id = '#{params[:user_id]}' and #{dateStr} between '#{@startday}'  and '#{@startday + 6}' ").order("start_time")
+		WkAttendance.where("user_id = ? AND #{dateStr} BETWEEN ? AND ?", params[:user_id].to_i, @startday, @startday + 6).order("start_time")
 	end
 
 	def getTotalBreakTime
@@ -1755,8 +1782,8 @@ private
 								teEntry = nil
 								teEntry = getTEEntry(id)
 								setSpentForID(entry, spentForIds, k)
-								entry.permit!
-								teEntry.attributes = entry
+								permitted_entry = entry.permit(:project_id, :issue_id, :activity_id, :hours, :comments, :spent_on, custom_field_values: {}, spent_for_attributes: [:id, :spent_for_type, :spent_for_id, :spent_on_time, :start_on, :end_on, :clock_in, :clock_out, :s_longitude, :s_latitude, :e_longitude, :e_latitude])
+								teEntry.attributes = permitted_entry
 								# since project_id and user_id is protected
 								teEntry.project_id = entry['project_id']
 								teEntry.issue_id = nil if entry['issue_id'].blank?

@@ -21,7 +21,7 @@
   <%= hidden_field_tag 'period_type', default_period_type, id: 'period_type' %>
 
   <div class="div-left">
-    <label><strong><%= l(:label_date_range) %></strong></label>
+    <% unless local_assigns[:hide_label] %><label><strong><%= l(:label_date_range) %></strong></label><% end %>
     <%= select_tag 'period',
       options_for_period_select(period),
       onchange: 'handlePeriodChange(this.value, this.form)',

@@ -1,52 +1,64 @@
 <%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
-<%#= title l(:label_group) + " " +  l(:label_permissions) %>
-<%  lastmName = ""
-	firstApperence = 0
-	count = 1
-	moduleHash = getPermissionModules()
-	permissionArr = Array.new
-	permissionArr = @groupPermission.pluck(:permission_id) unless @groupPermission.blank?
-
+<%
+  lastmName = ""
+  firstApperence = 0
+  count = 1
+  moduleHash = getPermissionModules()
+  permissionArr = Array.new
+  permissionArr = @groupPermission.pluck(:permission_id) unless @groupPermission.blank?
 %>
 <style>
-label{
-width: auto !important;}
+  .wk-perm-wrap { padding: 16px 0; }
+  .wk-perm-group-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .wk-perm-group-row label { font-weight: 600; font-size: 13px; color: #444; white-space: nowrap; }
+  .wk-perm-group-row select { min-width: 220px; height: 30px; border: 1px solid #ccc; border-radius: 4px; padding: 0 8px; font-size: 13px; }
+  .wk-perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .wk-perm-card { background: #fff; border: 1px solid #dde3ea; border-radius: 6px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .wk-perm-card legend { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #3c6ea6; padding: 0; margin-bottom: 10px; border: none; display: block; }
+  .wk-perm-card p { margin: 0 0 6px 0; }
+  .wk-perm-card label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #333; font-weight: normal; width: auto !important; float: none !important; cursor: pointer; }
+  .wk-perm-card input[type=checkbox] { margin: 0; flex-shrink: 0; }
+  .wk-perm-save { margin-top: 4px; }
 </style>
-<%= form_tag({:controller => controller_name, :action => 'index', :tab => "wkgrouppermission"}, :method => :get, :id => 'filter_query_form') do %>
-<%=h hidden_field_tag('tab', "wkgrouppermission") %>
-<fieldset class="box tabular">
-	<table>
-		<th><%=l(:label_group) %></th>
-		<td><%= select_tag 'group_id', content_tag('option') + options_from_collection_for_select(@groups, :id, :name, params[:group_id].to_i), :onchange => "this.form.submit(); return false;"  %></td>
 
-	</table>
-</fieldset>
-<% end %>
-<%= form_tag({:controller => controller_name, :action => 'update'}, :method => :post, :id => 'query_form') do %>
-<%=h hidden_field_tag("group_id", @groupPermission.blank? ? params[:group_id].to_i : @groupPermission[0].group_id) %>
+<div class="wk-perm-wrap">
+  <%= form_tag({:controller => controller_name, :action => 'index', :tab => "wkgrouppermission"}, :method => :get, :id => 'filter_query_form') do %>
+    <%= h hidden_field_tag('tab', "wkgrouppermission") %>
+    <div class="wk-perm-group-row">
+      <label><%= l(:label_group) %></label>
+      <%= select_tag 'group_id',
+            content_tag('option') + options_from_collection_for_select(@groups, :id, :name, params[:group_id].to_i),
+            :onchange => "this.form.submit(); return false;" %>
+    </div>
+  <% end %>
 
-<% @permission.group_by(&:plugin).each do |plugin, permissions| %>
-<fieldset class="box tabular">
-	
-	<% permissions.group_by(&:modules).each do |m_name, m_perms| %>
-		<div class="icon-gravatar">
-		 <fieldset>
-		 <legend><%= moduleHash[m_name || ""] %></legend>
-			<% m_perms.each do |mn| %>
-				<% isPermission = permissionArr.include? mn.id %>
-				<p><label style="text-align: left; float:left;">
-							<%= check_box_tag "is_permission#{count}", 1, isPermission     -%>
-							<%= l(("#{mn.name}"), :prefix => "erpmine_module_") %></label>
-						</p>
-						<%=h hidden_field_tag("permission_id#{count}", mn.id) %>
-						<%=h hidden_field_tag("count", count) %>
-				<% count += 1 %>
-			<% end %>
-		 </fieldset>
-		</div>
-	<% end %>
-</fieldset>
-<% end %>
+  <%= form_tag({:controller => controller_name, :action => 'update'}, :method => :post, :id => 'query_form') do %>
+    <%= h hidden_field_tag("group_id", @groupPermission.blank? ? params[:group_id].to_i : @groupPermission[0].group_id) %>
 
- <%= submit_tag l(:button_save), :class => "small", :name => nil %>
-<% end %>
+    <% @permission.group_by(&:plugin).each do |plugin, permissions| %>
+      <div class="wk-perm-grid">
+        <% permissions.group_by(&:modules).each do |m_name, m_perms| %>
+          <div class="wk-perm-card">
+            <legend><%= moduleHash[m_name || ""] %></legend>
+            <% m_perms.each do |mn| %>
+              <% isPermission = permissionArr.include? mn.id %>
+              <p>
+                <label>
+                  <%= check_box_tag "is_permission#{count}", 1, isPermission %>
+                  <%= l(("#{mn.name}"), :prefix => "erpmine_module_") %>
+                </label>
+              </p>
+              <%= h hidden_field_tag("permission_id#{count}", mn.id) %>
+              <%= h hidden_field_tag("count", count) %>
+              <% count += 1 %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="wk-perm-save">
+      <%= submit_tag l(:button_save), :class => "small", :name => nil %>
+    </div>
+  <% end %>
+</div>

@@ -42,8 +42,12 @@ class WkdashboardController < WkbaseController
 		setDateRange
 
 		begin
-			load(path)
-			obj = getGraphModule(path)
+			allowed_paths = Dir.glob(File.expand_path('../../views/wkdashboard/*.rb', __FILE__)).map { |f| File.expand_path(f) }
+			resolved = path.is_a?(String) ? allowed_paths.find { |f| File.basename(f) == File.basename(path) } : nil
+			raise 'Invalid report path' unless resolved
+
+			load(resolved)
+			obj = getGraphModule(resolved)
 			data = obj.chart_data({from: @from, to: @to, group_id: group_id, project_id: project_id})
 			data[:url] = url_for(data[:url]) if data[:url].present?
 		rescue
@@ -67,8 +71,12 @@ class WkdashboardController < WkbaseController
 			setDateRange
 
 			begin
-				load(path)
-				obj = getGraphModule(path)
+				allowed_paths = Dir.glob(File.expand_path('../../views/wkdashboard/*.rb', __FILE__)).map { |f| File.expand_path(f) }
+				resolved = path.is_a?(String) ? allowed_paths.find { |f| File.basename(f) == File.basename(path) } : nil
+				raise 'Invalid report path' unless resolved
+
+				load(resolved)
+				obj = getGraphModule(resolved)
 				data = obj.get_detail_report({from: @from, to: @to, group_id: group_id, project_id: project_id})
 			rescue
 				data = {error: "404"}
@@ -150,6 +158,18 @@ class WkdashboardController < WkbaseController
 		setMembers
 		retrieve_date_range
 		@empDash = getEmpDashboard
+	end
+
+	def hr_hub
+		@tab = params[:hub_tab].presence || 'employee'
+		@user = User.current
+		@is_hr_admin = validateERPPermission('A_EMP')
+		@active_users_count   = @is_hr_admin ? User.active.count : nil
+		@projects_count       = @is_hr_admin ? Project.active.count : nil
+		@pending_leaves_count = @is_hr_admin ? WkLeaveReq.where(status: 'N').count : nil
+		@my_leaves_count      = WkLeaveReq.where(user_id: @user.id).count
+		@team_users           = User.active.where(parent_id: @user.id).limit(20).to_a
+		@recent_invoices      = (showBilling && validateERPPermission('M_BILL')) ? WkInvoice.order(id: :desc).limit(5).to_a : []
 	end
 
 	def get_inv_payment_balance

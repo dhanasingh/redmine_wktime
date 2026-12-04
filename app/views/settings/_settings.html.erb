@@ -1,7 +1,10 @@
 <%= javascript_include_tag 'settings', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'payrollsettings', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <script type="text/javascript"> 
 	invalidDate = "<%=l('activerecord.errors.messages.not_a_date') %>";
 </script>
 <% wktime_helper = Object.new.extend(WktimeHelper) %>
+<div class="wk-modern">
 <%= render_tabs wktime_helper.settings_tabs %>
+</div>

@@ -1,0 +1,36 @@
+<h3>My Resource Bookings (ERPmine)</h3>
+<%
+  issues = Issue.open.where(assigned_to_id: User.current.id).order(:due_date).limit(10)
+  holidays = Setting.plugin_redmine_wktime['wktime_public_holiday'] rescue []
+%>
+<% if issues.any? %>
+  <table class="list issues">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Project</th>
+        <th>Subject</th>
+        <th>Due Date</th>
+        <th>Est. Hours</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% issues.each do |issue| %>
+        <tr>
+          <td><%= link_to issue.id, issue_path(issue) %></td>
+          <td><%= h(issue.project.name) %></td>
+          <td><%= link_to h(issue.subject), issue_path(issue) %></td>
+          <td><%= format_date(issue.due_date) if issue.due_date %></td>
+          <td><%= issue.estimated_hours || '-' %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+<% if holidays.present? %>
+  <p style="font-size: 12px; color: #64748b; margin-top: 6px;">
+    <strong>Public Holidays Configured:</strong> <%= Array(holidays).size %>
+  </p>
+<% end %>

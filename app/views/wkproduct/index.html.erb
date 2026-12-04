@@ -7,7 +7,8 @@
 		categoryId =session[controller_name].try(:[], :category_id)
 		name =session[controller_name].try(:[], :name)
 	%>
-	<fieldset>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<div class="wk-filter-bar" style="display:block;">
 		<div style="float:right">
 			<%= link_to sprite_icon('add', l(:label_new_product)), url_for(:controller => controller_name, :action => 'edit'), :class => 'icon icon-add' %>&nbsp;
 			<%= render :partial => 'sidebar' %>
@@ -23,7 +24,7 @@
 				<td><%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %></td>
 			</tr>
 		</table>
-	</fieldset>
+	</div>
 <% end %>
 
 <% if @productEntries.present? %>

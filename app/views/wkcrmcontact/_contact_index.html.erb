@@ -12,7 +12,8 @@
 	<%	conName = session[controller_name].try(:[], :contactname) %>
 	<%	accId = session[controller_name].try(:[], :account_id) %>
 	<%	locId = session[controller_name].try(:[], :location_id) %>
-	<fieldset>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<div class="wk-filter-bar" style="display:block;">
 		<div style="float:right">
 			<%= link_to sprite_icon('add', controller.lblNewContact), url_for(:controller => controller_name, :action => 'edit'), :class => 'icon icon-add' %>
 		</div>
@@ -31,7 +32,7 @@
 				</td>
 			</tr>
 		</table>
-	</fieldset>
+	</div>
 	<div style="clear: both;"></div>
 <% end %>
 
@@ -41,6 +42,7 @@
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>
+	<%= link_to 'vCard', { controller: controller_name, action: 'vcard' }, class: 'icon icon-vcard', title: l(:label_export_vcard, default: 'Export vCard') %>
 <% else %>
 	<p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>

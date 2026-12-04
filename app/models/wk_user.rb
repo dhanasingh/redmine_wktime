@@ -24,7 +24,8 @@ class WkUser < ApplicationRecord
   'bank_code', 'loan_acc_number', 'tax_id', 'ss_id', 'custom_number1', 'custom_number2','custom_date1', 'custom_date2', 'is_schedulable',
   'billing_rate', 'billing_currency', 'location_id', 'perm_location', 'department_id', 'address_id', 'shift_id', 'created_by_user_id', 'updated_by_user_id',
   'source_id', 'source_type', 'retirement_account', 'marital_id', 'state_insurance','employee_id', 'emerg_type_id',
-  'emergency_contact', 'dept_section_id', 'notes', 'auto_approve_device', 'allow_multi_device'
+  'emergency_contact', 'dept_section_id', 'notes', 'auto_approve_device', 'allow_multi_device',
+  'position_id', 'job_grade_id', 'cost_center_id'
 
   belongs_to :user
   belongs_to :role
@@ -37,6 +38,11 @@ class WkUser < ApplicationRecord
   belongs_to :emerg_type, :class_name => 'WkCrmEnumeration'
   belongs_to :dept_section, :class_name => 'WkCrmEnumeration'
   belongs_to :marital, :class_name => 'WkCrmEnumeration'
+  belongs_to :position, :class_name => 'WkCrmEnumeration', :foreign_key => 'position_id', :optional => true
+  belongs_to :job_grade, :class_name => 'WkCrmEnumeration', :foreign_key => 'job_grade_id', :optional => true
+  belongs_to :cost_center, :class_name => 'WkCrmEnumeration', :foreign_key => 'cost_center_id', :optional => true
+  has_many :training_assignments, :class_name => 'WkTrainingAssignment', :foreign_key => 'user_id', :dependent => :destroy
+  has_many :onboarding_tasks, :class_name => 'WkOnboardingTask', :foreign_key => 'user_id', :dependent => :destroy
   before_save :encrypt_user_credentials
 
   # User ids whose employee work location (WkUser.location_id) is within the current

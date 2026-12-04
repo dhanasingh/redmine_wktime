@@ -34,6 +34,9 @@ include WktimeHelper
 			'EC' => l(:label_emerg_contact_type),
 			'MS' => l(:label_marital_status),
 			'DS' => l(:label_dept_section),
+			'PS' => l(:label_position),
+			'JG' => l(:label_job_grade),
+			'CC' => l(:label_cost_center),
 		}
 		enumhash = call_hook :external_enum_type
 		unless enumhash.blank?

@@ -1,0 +1,54 @@
+<%= title l(:label_opportunity_plural) %>
+<%= render partial: "wkcrm/render_crm_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => 'redmine_wktime' %>
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:10px 0;">
+  <h2 style="margin:0;"><%= l(:label_opportunity_plural) %> — Kanban</h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to l(:button_list_view, default: 'List View'), { controller: 'wkopportunity', action: 'index', view: nil }, class: 'button' %>
+    <%= link_to l(:label_new_item, l(:label_opportunity)), { controller: 'wkopportunity', action: 'edit' }, class: 'icon icon-add' %>
+  </div>
+</div>
+
+<% stages = @kanban_stages.present? ? @kanban_stages.to_a : [] %>
+<% unassigned = @kanban_groups[0] || @kanban_groups['0'] || [] %>
+<% if stages.any? %>
+  <div class="erpmine-kanban-board">
+    <% stages.each do |stage_key, stage_label| %>
+      <% bucket = @kanban_groups[stage_key.to_s] || @kanban_groups[stage_key] || [] %>
+      <div class="erpmine-kanban-col">
+        <h4><%= stage_label %> (<%= bucket.size %>)</h4>
+        <% bucket.each do |opp| %>
+          <div class="erpmine-kanban-card">
+            <div style="font-weight:600;">
+              <%= link_to opp.name, { controller: 'wkopportunity', action: 'edit', opp_id: opp.id } %>
+            </div>
+            <div style="font-size:11px; color:#64748b;">
+              <%= opp.currency %> <%= number_with_precision(opp.amount, precision: 2) %>
+            </div>
+            <div style="font-size:11px; color:#94a3b8;">
+              <%= opp.assigned_user&.name(:firstname_lastname) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <% if unassigned.any? %>
+      <div class="erpmine-kanban-col">
+        <h4><%= l(:label_no_sales_stage, default: 'No Sales Stage') %> (<%= unassigned.size %>)</h4>
+        <% unassigned.each do |opp| %>
+          <div class="erpmine-kanban-card">
+            <div style="font-weight:600;">
+              <%= link_to opp.name, { controller: 'wkopportunity', action: 'edit', opp_id: opp.id } %>
+            </div>
+            <div style="font-size:11px; color:#64748b;">
+              <%= opp.currency %> <%= number_with_precision(opp.amount, precision: 2) %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

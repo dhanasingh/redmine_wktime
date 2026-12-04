@@ -22,7 +22,8 @@
 				brandSql = 'id in (select brand_id from wk_brand_products where product_id = ' + productId.to_s + get_comp_cond('wk_brand_products') + ')'
 			end
 		%>
-		<fieldset>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+		<div class="wk-filter-bar" style="display:block;">
 			<div style="float:right">
 				<% if controller.getItemType == "I" %>
 					<%= link_to sprite_icon('add', l(:label_assemble_item)), url_for(controller: controller_name, action: 'assemble_item', isAssemble: true), class: 'icon icon-add' %>
@@ -79,7 +80,7 @@
 					</label>
 				<% end %>
 			</div>
-		</fieldset>
+		</div>
 		<br>
 	<% end %>
 

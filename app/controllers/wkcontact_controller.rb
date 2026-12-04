@@ -98,6 +98,33 @@ class WkcontactController < WkcrmController
 		end
 	end
 
+	def vcard
+		contacts = WkCrmContact.where(:contact_type => getContactType).includes(:address, :account).order(:last_name, :first_name)
+		cards = []
+		contacts.each do |contact|
+			cards << 'BEGIN:VCARD'
+			cards << 'VERSION:3.0'
+			cards << "FN:#{vcard_escape(contact.name)}"
+			cards << "N:#{vcard_escape(contact.last_name)};#{vcard_escape(contact.first_name)};;;"
+			cards << "ORG:#{vcard_escape(contact.account&.name)}" if contact.account&.name.present?
+			cards << "TITLE:#{vcard_escape(contact.title)}" if contact.title.present?
+			cards << "EMAIL;TYPE=WORK:#{vcard_escape(contact.address&.email)}" if contact.address&.email.present?
+			cards << "TEL;TYPE=WORK:#{vcard_escape(contact.address&.work_phone)}" if contact.address&.work_phone.present?
+			cards << "TEL;TYPE=CELL:#{vcard_escape(contact.address&.mobile)}" if contact.address&.mobile.present?
+			cards << 'END:VCARD'
+		end
+		send_data(cards.join("\r\n"), :type => 'text/vcard; charset=utf-8', :filename => 'contacts.vcf')
+	end
+
+	def vcard_escape(value)
+		text = value.to_s.dup
+		text = text.gsub('\\', '\\\\')
+		text = text.gsub("\r", ' ').gsub("\n", ' ')
+		text = text.gsub(';', '\;').gsub(',', '\,').gsub(':', '\:')
+		text
+	end
+	private :vcard_escape
+
 	def edit
 		@conEditEntry = nil
 		unless params[:contact_id].blank?

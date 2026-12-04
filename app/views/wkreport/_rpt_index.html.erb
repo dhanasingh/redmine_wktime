@@ -49,16 +49,19 @@
 	<% else %>
 		<%=h filterhook %>
 	<% end %>
+	<tr>
 	<th align="left"><label><%= l(:label_project) %></label></th>
-	<td style="padding-left:20px;"><%=h select_tag('project_id', options_for_select(projArr, :selected => projectId.nil? ? projArr : projectId)) %></td>
-	</table>
-	<%= render :partial => 'wktime/date_range' %>
-	<div id="location_filter_row" style="margin-top:5px;">
+	<td style="padding-left:20px;"><%= h select_tag('project_id', options_for_select(projArr, :selected => projectId.nil? ? projArr : projectId)) %></td>
+	</tr>
+	<tr>
+	<th align="left"><label><%= l(:label_date_range) %></label></th>
+	<td style="padding-left:20px;" colspan="3"><%= render :partial => 'wktime/date_range', locals: { hide_label: true } %></td>
+	</tr>
 	<%= render partial: "wklocation/multi_lvl_loc_dropdown",
-		locals: { layout: "horizontal", field_name: "location_id",
+		locals: { layout: "vertical", field_name: "location_id",
 			selected_value: session[controller_name].try(:[], :location_id), form_id: "query_form",
 			include_blank: false } %>
-	</div>
+	</table>
 
 	<%= call_hook(:report_additional_filters, report_type: rpttype, controller_name: controller_name) %>
 

@@ -1,5 +1,6 @@
 # English strings go here for Rails i18n
 en:
+  label_currencies: Currencies
   label_wktime: Time
   label_wk_restr_max_hour: Enforce Max hour per day
   label_wk_max_hour_day: Max hour per day
@@ -1458,3 +1459,26 @@ en:
   label_date_from: "From"
   label_date_to: "To"
   field_spent_type: "Spent Type"
+  label_recurring_invoice: "Recurring Invoice"
+  label_recurrence_interval: "Recurrence Interval"
+  label_recurrence_weekly: "Weekly"
+  label_recurrence_monthly: "Monthly"
+  label_recurrence_quarterly: "Quarterly"
+  label_recurrence_yearly: "Yearly"
+  label_invoice_calendar: "Invoice Calendar"
+  label_wk_locked: "Locked"
+  error_wk_contract_locked: "Contract is locked and cannot be modified."
+  label_job_grade: "Job Grade"
+  label_cost_center: "Cost Center"
+  error_wk_org_unit_in_use: "This item is assigned to employees and cannot be deleted."
+  error_wk_training_in_use: "This course has assignments and cannot be deleted."
+  error_wk_training_assign_invalid: "Select a course and at least one employee."
+  error_wk_training_invalid_status: "Invalid training status."
+  notice_wk_training_assigned: "Assigned to %{created} employee(s); %{skipped} already assigned."
+  error_wk_onboarding_no_template: "No onboarding template is configured in the plugin settings."
+  notice_wk_onboarding_seeded: "Created %{count} onboarding task(s) from the template."
+  label_onboarding_template: "Onboarding Checklist Template"
+  label_onboarding_template_hint: "One task per line. Optionally add a category after a pipe, e.g. Complete bank details|HR"
+  label_kanban_view: "Kanban View"
+  button_list_view: "List View"
+  label_export_vcard: "Export vCard"

@@ -25,6 +25,20 @@ class WkorderentityController < WkbillingController
 	include WkgltransactionHelper
 	include WklogmaterialHelper
 
+	def calendar
+		@calendar_month = (params[:month].to_i > 0 ? params[:month].to_i : Date.current.month)
+		@calendar_year  = (params[:year].to_i > 0 ? params[:year].to_i : Date.current.year)
+		first_day = Date.civil(@calendar_year, @calendar_month, 1)
+		last_day  = (first_day >> 1) - 1
+		@calendar_start = first_day
+		@calendar_end = last_day
+		@invoices_by_date = WkInvoice
+			.where(invoice_type: 'I')
+			.where(:invoice_date => first_day..last_day)
+			.order(:invoice_date)
+			.group_by { |invoice| invoice.invoice_date }
+	end
+
 	def index
 		sort_init 'invoice_date', 'desc'
 
@@ -348,6 +362,13 @@ class WkorderentityController < WkbillingController
 			@invoice.invoice_number = params[:inv_number] if params[:inv_number].present?
 			@invoice.confirm_num = params[:confirm_num] if params[:confirm_num].present?
 			@invoice.description = params[:description] || ''
+			if getInvoiceType == 'I'
+				@invoice.is_recurring = (params[:is_recurring].to_s == '1')
+				@invoice.recurrence_interval = @invoice.is_recurring ? params[:recurrence_interval].presence : nil
+			end
+			if params[:wk_invoice].present? && params[:wk_invoice][:custom_field_values].present?
+				@invoice.custom_field_values = params[:wk_invoice][:custom_field_values]
+			end
 			if @invoice.status_changed?
 				@invoice.closed_on = Time.now
 			end

@@ -3,7 +3,8 @@
 <% wkaccounting_helper = Object.new.extend(WkaccountingHelper) %>
 <% ledgerType = wkaccounting_helper.getLedgerTypeHash %>
 <div class="autoscroll">
-<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<table class="wk-list-table">
   <thead>
          <tr>
 				<%= sort_header_tag('name', :caption => l(:field_name), class: "lbl-txt-align") %>

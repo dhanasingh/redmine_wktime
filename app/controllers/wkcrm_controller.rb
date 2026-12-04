@@ -18,7 +18,7 @@
 class WkcrmController < WkbaseController
 
   before_action :require_login
-  before_action :check_basic_perm, :only => [:index, :edit, :update]
+  before_action :check_basic_perm, :only => [:index, :edit, :update, :bulk_email]
   before_action :check_admin_perm, :only => [:destroy]
   include WkcrmHelper
   include WktimeHelper
@@ -41,14 +41,14 @@ class WkcrmController < WkbaseController
 			if hookType[0].blank? || params[:additionalContactType] == "false"
 				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where(:contact_type => params[:contact_type]).order(:first_name, :last_name)
 			else
-				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where("wk_crm_contacts.contact_type = '#{params[:contact_type]}' or wk_crm_contacts.contact_type = '#{hookType[0]}'").order(:first_name, :last_name)
+				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ['C', nil] }).where("wk_crm_contacts.contact_type = ? OR wk_crm_contacts.contact_type = ?", params[:contact_type], hookType[0]).order(:first_name, :last_name)
 			end
 		elsif params[:related_type] != "0"
 			hookType = call_hook(:additional_type)
 			if hookType[0].blank? || params[:additionalAccountType] == "false"
 				relatedId = WkAccount.where(:account_type => params[:account_type]).order(:name)
 			else
-				relatedId = WkAccount.where("wk_accounts.account_type = '#{params[:account_type]}' or wk_accounts.account_type = '#{hookType[0]}'").order(:name)
+				relatedId = WkAccount.where("wk_accounts.account_type = ? OR wk_accounts.account_type = ?", params[:account_type], hookType[0]).order(:name)
 			end
 		end
 
@@ -170,6 +170,9 @@ class WkcrmController < WkbaseController
 		wkContact.contact_type = getContactType
 		wkContact.created_by_user_id = User.current.id if wkContact.new_record?
 		wkContact.updated_by_user_id = User.current.id
+		if params[:wk_crm_contact].present? && params[:wk_crm_contact][:custom_field_values].present?
+			wkContact.custom_field_values = params[:wk_crm_contact][:custom_field_values]
+		end
 		if wkContact.valid?
 			addrId = updateAddress
 			wkContact.address_id = addrId unless addrId.blank?
@@ -305,5 +308,20 @@ class WkcrmController < WkbaseController
 
 	def isInvPaymentLink
 		false
+	end
+
+	def bulk_email
+		emails = Array(params[:emails]).map(&:to_s).reject(&:empty?).uniq
+		subj = params[:subject].to_s
+		body = params[:body].to_s
+		sent = 0
+		emails.each do |addr|
+			WkCrmMailer.contact_email(addr, subj, body).deliver_now
+			sent += 1
+		end
+		WkWebhook.dispatch('crm.bulk_email', { count: sent, subject: subj })
+		render json: { status: 'ok', sent: sent }
+	rescue StandardError => e
+		render json: { status: 'error', message: e.message }, status: :unprocessable_entity
 	end
 end

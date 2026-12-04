@@ -5,7 +5,8 @@
 	<% headerHash = controller.getIventoryListHeader  %>
 	<% ratePerHash = getRatePerHash(false) %>
 	<% assetTypeHash = getAssetTypeHash(false) %>
-	<table class="list time-entries" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<table class="wk-list-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
 		<thead>
 			<tr>
 				<%headerHash.each do |key, header|%>
