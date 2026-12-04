@@ -1,0 +1,23 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">Organization Chart</h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'directory' }, class: 'button' %>
+    <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'button' %>
+  </div>
+</div>
+
+<div class="wk-settings-card">
+  <% roots = (@by_manager[nil] || []) + (@by_manager[0] || []) %>
+  <% if roots.any? %>
+    <ul style="list-style:none; padding-left:0;">
+      <% roots.each do |root| %>
+        <%= render partial: 'wkuser/org_node', locals: { user: root } %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

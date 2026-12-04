@@ -22,6 +22,8 @@ class WkexchangerateController < WkbillingController
 
   menu_item :wkcrmenumeration
 
+  before_action :check_perm_and_redirect, :only => [:sync_rates]
+
 	def index
 		entries = WkExCurrencyRate.all
 		formPagination(entries)
@@ -30,6 +32,7 @@ class WkexchangerateController < WkbillingController
 	def update
 		arrId = WkExCurrencyRate.all.pluck(:id)
 		manual_flags = params[:is_manual] || {}
+		row_keys = Array(params[:row_key])
 		for i in 0..params[:exrate_id].length-1
 			if params[:exrate_id][i].blank?
 				curExchanges = WkExCurrencyRate.new
@@ -40,7 +43,7 @@ class WkexchangerateController < WkbillingController
 			curExchanges.from_c = params[:from_currency][i]
 			curExchanges.to_c = params[:to_currency][i]
 			curExchanges.ex_rate = params[:rate][i]
-			curExchanges.is_manual = manual_flags[i.to_s].to_s == '1'
+			curExchanges.is_manual = manual_flags[row_keys[i].to_s].to_s == '1'
 			curExchanges.save()
 
 			if curExchanges.from_c.present? && curExchanges.to_c.present? && curExchanges.ex_rate.present?
@@ -120,7 +123,14 @@ class WkexchangerateController < WkbillingController
 			end
 		end
 
-		resp = Net::HTTP.get_response(URI.parse(url))
+		begin
+			uri = URI.parse(url)
+		rescue URI::InvalidURIError
+			return {}
+		end
+		return {} unless uri.is_a?(URI::HTTP)
+
+		resp = WkSafeHttp.get(url)
 		return {} unless resp.is_a?(Net::HTTPSuccess)
 		data = JSON.parse(resp.body)
 		if provider == 'fawazahmed0'

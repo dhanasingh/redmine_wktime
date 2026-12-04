@@ -19,7 +19,10 @@ class WkIssue < ApplicationRecord
   include Redmine::SafeAttributes
   belongs_to :project
   belongs_to :issue
+  belongs_to :crm_contact, :class_name => 'WkCrmContact', :foreign_key => 'contact_id', :optional => true
+  belongs_to :crm_account, :class_name => 'WkAccount', :foreign_key => 'account_id', :optional => true
   # attr_protected :others, :issue_id, :project_id
 
-  safe_attributes 'project_id', 'issue_id', 'currency', 'rate', 'rate_per', 'min_points', 'max_points'
+  safe_attributes 'project_id', 'issue_id', 'currency', 'rate', 'rate_per', 'min_points', 'max_points',
+                  'contact_id', 'account_id'
 end

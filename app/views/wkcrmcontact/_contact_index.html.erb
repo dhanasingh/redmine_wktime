@@ -42,6 +42,7 @@
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>
+	<%= link_to 'vCard', { controller: controller_name, action: 'vcard' }, class: 'icon icon-vcard', title: l(:label_export_vcard, default: 'Export vCard') %>
 <% else %>
 	<p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>

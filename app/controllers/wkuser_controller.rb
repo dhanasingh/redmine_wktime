@@ -24,6 +24,7 @@ class WkuserController < WkbaseController
 	before_action :require_login
   before_action :check_perm_and_redirect, :only => [:edit, :save]
   before_action :check_save_perm, :only => [:save]
+  before_action :check_hr_admin_perm, :only => [:directory, :org_chart, :organization, :org_enum_save, :org_enum_destroy]
 
   accept_api_auth :index, :edit
 
@@ -90,7 +91,13 @@ class WkuserController < WkbaseController
   end
 
   def profile
-    @user = User.find(User.current.id)
+    target_id = params[:user_id].to_i
+    target_id = User.current.id unless target_id > 0
+    if target_id != User.current.id && !validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    @user = User.find_by(id: target_id) || User.current
     @wkuser = @user.erpmineuser
     render :profile
   end
@@ -119,11 +126,11 @@ class WkuserController < WkbaseController
     # end
     
     if errors.present?
+      flash[:error] = errors.join("<br>")
+      redirect_to action: "edit", tab: "wkuser", id: @user.id
+    else
       flash[:notice] = l(:notice_successful_update)
       redirect_to action: "index", tab: "wkuser"
-    else
-      flash[:error] = errors.join("<br>")
-      redirect_to action: "edit", tab: "wkuser"
     end
   end
 
@@ -134,7 +141,7 @@ class WkuserController < WkbaseController
       :bank_code, :loan_acc_number, :custom_number1, :custom_number2, :custom_date1, :custom_date2, :is_schedulable,
       :billing_rate, :billing_currency, :location_id, :perm_location, :department_id, :address_id, :shift_id, :created_by_user_id, :updated_by_user_id,
       :source_id, :source_type, :retirement_account, :marital_id, :state_insurance,:employee_id, :emerg_type_id, :emergency_contact,
-      :dept_section_id, :notes, :auto_approve_device, :allow_multi_device)
+      :dept_section_id, :notes, :auto_approve_device, :allow_multi_device, :position_id, :job_grade_id, :cost_center_id)
   end
 
 	def set_filter_session
@@ -161,6 +168,13 @@ class WkuserController < WkbaseController
     end
 	end
 
+  def check_hr_admin_perm
+    unless validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+  end
+
   def user_params
     params.permit(:parent_id)
   end
@@ -186,4 +200,87 @@ class WkuserController < WkbaseController
     result = save_attachments(@user.id, params[:attachments], params[:container_type])
     result.is_a?(String) ? [result] : []
   end
+
+  public
+
+  def directory
+    @q = params[:q].to_s.strip
+    scope = User.active.order(:firstname, :lastname)
+    if @q.present?
+      like = Redmine::Database.postgresql? ? 'ILIKE' : 'LIKE'
+      scope = scope.where("firstname #{like} ? OR lastname #{like} ? OR login #{like} ?", "%#{@q}%", "%#{@q}%", "%#{@q}%")
+    end
+    @employee_count = scope.count
+    @employee_pages = Paginator.new @employee_count, per_page_option, params["page"]
+    @employees = scope.limit(@employee_pages.per_page).offset(@employee_pages.offset).to_a
+  end
+
+  def org_chart
+    @users = User.active.includes(:erpmineuser).order(:firstname, :lastname).to_a
+    @by_manager = @users.group_by { |u| u.parent_id }
+  end
+
+  ORG_ENUM_TYPES = %w[DP PS JG CC].freeze
+
+  def organization
+    @org_tab = params[:org_tab].presence || 'departments'
+    @departments  = WkCrmEnumeration.where(enum_type: 'DP').order(:position, :name).to_a
+    @positions    = WkCrmEnumeration.where(enum_type: 'PS').order(:position, :name).to_a
+    @job_grades   = WkCrmEnumeration.where(enum_type: 'JG').order(:position, :name).to_a
+    @cost_centers = WkCrmEnumeration.where(enum_type: 'CC').order(:position, :name).to_a
+    @locations    = WkLocation.order(:name).to_a
+    @skills       = WkSkill.includes(:skill_set, :user).order(:id).limit(50).to_a
+    @counts = {
+      'DP' => WkUser.where.not(department_id: nil).group(:department_id).count,
+      'PS' => WkUser.where.not(position_id: nil).group(:position_id).count,
+      'JG' => WkUser.where.not(job_grade_id: nil).group(:job_grade_id).count,
+      'CC' => WkUser.where.not(cost_center_id: nil).group(:cost_center_id).count
+    }
+  end
+
+  def org_enum_save
+    enum_type = params[:enum_type].to_s
+    unless ORG_ENUM_TYPES.include?(enum_type)
+      flash[:error] = l(:notice_not_authorized)
+      redirect_to action: 'organization', org_tab: params[:org_tab]
+      return
+    end
+
+    entry = params[:enum_id].present? ? WkCrmEnumeration.find_by(id: params[:enum_id]) : WkCrmEnumeration.new
+    if entry.nil?
+      flash[:error] = l(:notice_not_authorized)
+      redirect_to action: 'organization', org_tab: params[:org_tab]
+      return
+    end
+
+    entry.name = params[:enum_name]
+    entry.position = params[:enum_position]
+    entry.active = params[:enum_active].to_s == '1'
+    entry.enum_type = enum_type
+
+    if entry.save
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = entry.errors.full_messages.join("<br>")
+    end
+    redirect_to action: 'organization', org_tab: params[:org_tab]
+  end
+
+  def org_enum_destroy
+    entry = WkCrmEnumeration.find_by(id: params[:enum_id], enum_type: ORG_ENUM_TYPES)
+    if entry.nil?
+      flash[:error] = l(:notice_not_authorized)
+    else
+      used = WkUser.where(department_id: entry.id).or(WkUser.where(position_id: entry.id))
+                   .or(WkUser.where(job_grade_id: entry.id)).or(WkUser.where(cost_center_id: entry.id)).exists?
+      if used
+        flash[:error] = l(:error_wk_org_unit_in_use)
+      else
+        entry.destroy
+        flash[:notice] = l(:notice_successful_delete)
+      end
+    end
+    redirect_to action: 'organization', org_tab: params[:org_tab]
+  end
+
 end

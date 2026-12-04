@@ -17,6 +17,7 @@
 
 class WkOpportunity < ApplicationRecord
 
+  acts_as_customizable
 
   belongs_to :parent, :polymorphic => true
   belongs_to :assigned_user, :class_name => 'User'

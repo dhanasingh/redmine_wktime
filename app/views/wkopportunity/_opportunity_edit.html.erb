@@ -109,6 +109,8 @@
 	</div>
 </fieldset>
 
+<%= render partial: 'wkbase/custom_field_values', locals: { object: (!@oppEditEntry.blank? ? @oppEditEntry[0] : WkOpportunity.new), prefix: 'wk_opportunity' } %>
+
 <div>
 	<%= submit_tag l(:button_save) ,:id => 'wkopportunity_save'%>
 </div>

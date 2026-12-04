@@ -15,5 +15,8 @@
     <p><%= f.select :billing_currency, currency_list, include_blank: true %></p>
     <p><%= f.select :gender, [['Male', 'M'], ['Female', 'F'], ['Other', 'O']], include_blank: true %></p>
     <p><%= f.select :location_id, WkLocation.order(:name).pluck(:name, :id), include_blank: true if defined?(WkLocation) %></p>
-    <p><%= f.select :department_id, WkDepartment.order(:name).pluck(:name, :id), include_blank: true if defined?(WkDepartment) %></p>
+    <p><%= f.select :department_id, WkCrmEnumeration.where(enum_type: 'DP').order(:name).pluck(:name, :id), include_blank: true if defined?(WkCrmEnumeration) %></p>
+    <p><%= f.select :position_id, WkCrmEnumeration.where(enum_type: 'PS', active: true).order(:position, :name).pluck(:name, :id), include_blank: true if defined?(WkCrmEnumeration) %></p>
+    <p><%= f.select :job_grade_id, WkCrmEnumeration.where(enum_type: 'JG', active: true).order(:position, :name).pluck(:name, :id), include_blank: true if defined?(WkCrmEnumeration) %></p>
+    <p><%= f.select :cost_center_id, WkCrmEnumeration.where(enum_type: 'CC', active: true).order(:position, :name).pluck(:name, :id), include_blank: true if defined?(WkCrmEnumeration) %></p>
   <% end %>

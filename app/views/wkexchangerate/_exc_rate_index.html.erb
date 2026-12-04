@@ -5,7 +5,7 @@
     <%= submit_tag 'Sync Rates Now', class: 'small' %>
   <% end %>
 </div>
-<%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :get, :id => 'query_form') do %>
+<%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :post, :id => 'query_form') do %>
 <% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
 <div class="autoscroll">
 <table class="wk-list-table" id="commit-keywords">
@@ -21,10 +21,11 @@
   </thead>
   <tbody>
 	<% unless @curentry.blank? %>
-		<% @curentry.each_with_index do |entry, idx| %>
+		<% @curentry.each do |entry| %>
 			<tr class="commit-keywords">
 				<td>
 					<%= hidden_field_tag "exrate_id[]",  entry.id  %>
+					<%= hidden_field_tag "row_key[]", "ex_#{entry.id}", :class => 'row-key' %>
 				</td>
 			  <td>
 				<%=h select_tag("from_currency[]",options_for_select(wkexpense_helper.options_for_currency,:selected => entry.from_c), :style => "width:200px;", :required => true) %>
@@ -38,8 +39,8 @@
 			  <td>
 				<% is_man = entry.respond_to?(:is_manual) && entry.is_manual %>
 				<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-				  <%= check_box_tag "is_manual[#{idx}]", '1', is_man, onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
-				  <span><%= is_man ? 'Manual' : 'Auto' %></span>
+				  <%= check_box_tag "is_manual[ex_#{entry.id}]", '1', is_man, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+				  <span class="manual-label"><%= is_man ? 'Manual' : 'Auto' %></span>
 				</label>
 			  </td>
 
@@ -54,6 +55,7 @@
 		<tr class="commit-keywords">
 		<td>
 			<%= hidden_field_tag "exrate_id[]",  ""  %>
+			<%= hidden_field_tag "row_key[]", "new_0", :class => 'row-key' %>
 		</td>
 		  <td>
 			<%=h select_tag("from_currency[]",options_for_select(wkexpense_helper.options_for_currency,:selected => ''), :style => "width:200px;", :required => true) %>
@@ -67,8 +69,8 @@
 		  </td>
 		  <td>
 			<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-			  <%= check_box_tag "is_manual[0]", '1', false, onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
-			  <span>Auto</span>
+			  <%= check_box_tag "is_manual[new_0]", '1', false, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+			  <span class="manual-label">Auto</span>
 			</label>
 		  </td>
 		<td class="buttons">
@@ -98,19 +100,30 @@
 <% end %>
 
 <script>
+	function newRowToken() {
+		return 'new_' + Date.now().toString() + '_' + Math.floor(Math.random() * 1000000).toString();
+	}
 	$('#commit-keywords').on('click', 'a.delete-commit-keywords', function(e){
 		e.preventDefault();
 		if ($('#commit-keywords tbody tr.commit-keywords').length > 1) {
 			$(this).parents('#commit-keywords tr').remove();
 		} else {
-			$('#commit-keywords tbody tr.commit-keywords').find('input, select').val('');
+			var $row = $('#commit-keywords tbody tr.commit-keywords').first();
+			$row.find('input, select').val('');
+			$row.find('input.row-key').val('new_0');
+			$row.find('input.manual-flag').val('1').prop('checked', false).attr('name', 'is_manual[new_0]');
+			$row.find('.manual-label').text('Auto');
 		}
 	});
 	$('#commit-keywords').on('click', 'a.add-commit-keywords', function(e){
 		e.preventDefault();
 		let row = $('#commit-keywords tr.commit-keywords:last');
 		row = row.clone();
+		var token = newRowToken();
 		row.find('input, select').val('');
+		row.find('input.row-key').val(token);
+		row.find('input.manual-flag').val('1').prop('checked', false).attr('name', 'is_manual[' + token + ']');
+		row.find('.manual-label').text('Auto');
 		const dd = row.find('select');
 		dd.each(function(){
 			const parent = $(this).parent('div');

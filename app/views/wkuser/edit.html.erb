@@ -9,6 +9,9 @@
   maritalArr = WkCrmEnumeration.where(enum_type: 'MS').order(:name).pluck(:name, :id)
   emergContactTypeArr = WkCrmEnumeration.where(enum_type: 'EC').order(:name).pluck(:name, :id)
   dept_section_arr = WkCrmEnumeration.where(enum_type: 'DS').order(:position).pluck(:name, :id)
+  positionArr = WkCrmEnumeration.where(enum_type: 'PS', active: true).order(:position, :name).pluck(:name, :id)
+  jobGradeArr = WkCrmEnumeration.where(enum_type: 'JG', active: true).order(:position, :name).pluck(:name, :id)
+  costCenterArr = WkCrmEnumeration.where(enum_type: 'CC', active: true).order(:position, :name).pluck(:name, :id)
   shiftArr = WkShift.where(in_active: true, is_schedulable: true).order(:name).pluck(:name, :id)
   shiftArr.unshift(["",''])
   parentArr = User.where.not("lft >= #{@user.lft} and rgt <= #{@user.rgt}")
@@ -50,6 +53,9 @@
           <p><%= f.select :perm_location, permLocationArr, {label: l(:label_permitted_location)} %></p>
           <p><%= f.select :department_id, departmentArr, {} %></p>
           <p><%= f.select :dept_section_id, dept_section_arr, {label:l(:label_dept_section)} %></p>
+          <p><%= f.select :position_id, positionArr, {label:l(:label_position), include_blank: true} %></p>
+          <p><%= f.select :job_grade_id, jobGradeArr, {label:l(:label_job_grade), include_blank: true} %></p>
+          <p><%= f.select :cost_center_id, costCenterArr, {label:l(:label_cost_center), include_blank: true} %></p>
           <p><%= f.check_box :is_schedulable %></p>
           <p><%= f.check_box :auto_approve_device %></p>
           <p><%= f.check_box :allow_multi_device %></p>

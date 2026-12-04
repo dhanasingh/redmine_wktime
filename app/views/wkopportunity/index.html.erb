@@ -48,6 +48,7 @@
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>
+	<%= link_to l(:label_kanban_view, default: 'Kanban View'), { controller: 'wkopportunity', action: 'index', view: 'kanban' }, class: 'icon icon-zoom-in' %>
 <% else %>
 	<p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>

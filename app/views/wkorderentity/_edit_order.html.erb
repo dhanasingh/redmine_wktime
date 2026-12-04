@@ -76,6 +76,19 @@
 				</tr>
 			<% end %>
 		<% end %>
+		<% if controller.getInvoiceType == 'I' %>
+			<tr>
+				<th align="left"><%= l(:label_recurring_invoice) %></th>
+				<td style="width: 200px;">
+					<%= hidden_field_tag('is_recurring', '0') %>
+					<%= check_box_tag('is_recurring', '1', (!@invoice.blank? && @invoice.is_recurring)) %>
+				</td>
+				<th align="left"><%= l(:label_recurrence_interval) %></th>
+				<td>
+					<%= select_tag('recurrence_interval', options_for_select(WkInvoice::RECURRENCE_INTERVALS.map { |i| [l(:"label_recurrence_#{i}"), i] }, @invoice&.recurrence_interval)) %>
+				</td>
+			</tr>
+		<% end %>
 		<% if controller.addDescription %>
 			<tr>
 				<th align="left"><label><%= l(:field_description) %></label></th>
@@ -83,6 +96,8 @@
 			</tr>
 		<% end %>
 	</table>
+
+	<%= render partial: 'wkbase/custom_field_values', locals: { object: @invoice, prefix: 'wk_invoice' } %>
 
 	<% if !@invoiceItem.blank? %>
 		<% if !@invoiceItem[0].blank? %>

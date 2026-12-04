@@ -273,3 +273,13 @@ lblYear = "<%=l(:label_year) %>";
 	<%=h select_tag('template_projDD', options_for_select(projArr))%>
 </div>
 <% end %>
+<fieldset class="box tabular">
+  <legend><%= l(:label_onboarding_template) %></legend>
+  <p>
+    <label for="settings_wktime_onboarding_template"><%= l(:label_onboarding_template) %></label>
+    <%= text_area_tag 'settings[wktime_onboarding_template]',
+          (@settings['wktime_onboarding_template'] || "Complete employee profile|HR\nIT equipment and email provisioning|IT\nSecurity and compliance orientation|Training"),
+          rows: 5, style: 'width: 60%; font-family: monospace;' %>
+  </p>
+  <p><em class="info"><%= l(:label_onboarding_template_hint) %></em></p>
+</fieldset>

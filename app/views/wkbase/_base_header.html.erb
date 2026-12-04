@@ -79,55 +79,7 @@
       content.insertBefore(printBtn, content.firstChild);
     }
 
-    // 2. CRM / Opportunities: Kanban Pipeline Toggle
-    if (path.indexOf('/wkopportunity') !== -1 || path.indexOf('/wkcrm') !== -1) {
-      var tbl = content.querySelector('table.list');
-      if (tbl) {
-        var kbBtn = document.createElement('button');
-        kbBtn.type = 'button';
-        kbBtn.className = 'erpmine-toolbar-btn';
-        kbBtn.textContent = 'Toggle Kanban View';
-        var board = null;
-        kbBtn.addEventListener('click', function() {
-          if (board) {
-            board.remove();
-            board = null;
-            tbl.style.display = '';
-            return;
-          }
-          board = document.createElement('div');
-          board.className = 'erpmine-kanban-board';
-          var groups = {};
-          tbl.querySelectorAll('tbody tr').forEach(function(row) {
-            var cells = row.querySelectorAll('td');
-            var title = cells[0] ? cells[0].textContent.trim() : 'Item';
-            var stage = cells[2] ? cells[2].textContent.trim() : 'Open';
-            if (!stage) stage = 'Open';
-            if (!groups[stage]) groups[stage] = [];
-            groups[stage].push(title);
-          });
-          Object.keys(groups).forEach(function(stage) {
-            var col = document.createElement('div');
-            col.className = 'erpmine-kanban-col';
-            var h = document.createElement('h4');
-            h.textContent = stage + ' (' + groups[stage].length + ')';
-            col.appendChild(h);
-            groups[stage].forEach(function(t) {
-              var card = document.createElement('div');
-              card.className = 'erpmine-kanban-card';
-              card.textContent = t;
-              col.appendChild(card);
-            });
-            board.appendChild(col);
-          });
-          tbl.style.display = 'none';
-          tbl.parentNode.insertBefore(board, tbl);
-        });
-        content.insertBefore(kbBtn, content.firstChild);
-      }
-    }
-
-    // 3. Timesheet: Quick Reminder if total hours = 0
+    // 2. Timesheet: Quick Reminder if total hours = 0
     if (path.indexOf('/wktime') !== -1) {
       var totalEl = document.getElementById('total_hours');
       if (totalEl && parseFloat(totalEl.textContent || '0') === 0) {
@@ -141,71 +93,6 @@
 </script>
 
 
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    var path = window.location.pathname || '';
-    if (path.indexOf('/wkcrm') === -1 && path.indexOf('/wkopportunity') === -1) return;
-    var content = document.getElementById('content');
-    var tbl = content && content.querySelector('table.list');
-    if (!tbl) return;
-
-    // CSV Export button
-    var csvBtn = document.createElement('button');
-    csvBtn.type = 'button';
-    csvBtn.className = 'erpmine-toolbar-btn';
-    csvBtn.textContent = 'Export CSV';
-    csvBtn.addEventListener('click', function() {
-      var rows = [];
-      tbl.querySelectorAll('tr').forEach(function(tr) {
-        if (tr.style.display === 'none') return;
-        var cols = [];
-        tr.querySelectorAll('th, td').forEach(function(cell) {
-          var txt = (cell.textContent || '').trim().split('\n').join(' ').split('"').join('""');
-          cols.push('"' + txt + '"');
-        });
-        if (cols.length) rows.push(cols.join(','));
-      });
-      var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'erpmine_crm_export.csv';
-      a.click();
-    });
-    content.insertBefore(csvBtn, content.firstChild);
-  });
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    var path = window.location.pathname || '';
-    if (path.indexOf('/wkcrm') === -1) return;
-    var content = document.getElementById('content');
-    var tbl = content && content.querySelector('table.list');
-    if (!tbl) return;
-
-    var vcfBtn = document.createElement('button');
-    vcfBtn.type = 'button';
-    vcfBtn.className = 'erpmine-toolbar-btn';
-    vcfBtn.textContent = 'Export vCard';
-    vcfBtn.addEventListener('click', function() {
-      var cards = [];
-      tbl.querySelectorAll('tbody tr').forEach(function(tr) {
-        if (tr.style.display === 'none') return;
-        var cells = tr.querySelectorAll('td');
-        var name = cells[0] ? cells[0].textContent.trim() : 'Contact';
-        var email = cells[1] ? cells[1].textContent.trim() : '';
-        cards.push('BEGIN:VCARD\nVERSION:3.0\nFN:' + name + '\nEMAIL:' + email + '\nEND:VCARD');
-      });
-      var blob = new Blob([cards.join('\n')], { type: 'text/vcard;charset=utf-8;' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'erpmine_contacts.vcf';
-      a.click();
-    });
-    content.insertBefore(vcfBtn, content.firstChild);
-  });
-</script>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
@@ -351,61 +238,10 @@
     var content = document.getElementById('content');
     if (!content) return;
 
-    var rpBtn = document.createElement('button');
-    rpBtn.type = 'button';
+    var rpBtn = document.createElement('a');
     rpBtn.className = 'erpmine-toolbar-btn';
     rpBtn.textContent = 'Resource Planner';
-    rpBtn.addEventListener('click', function() {
-      var existing = document.getElementById('erpmine-resource-planner');
-      if (existing) { existing.remove(); return; }
-      var panel = document.createElement('div');
-      panel.id = 'erpmine-resource-planner';
-      panel.className = 'erpmine-kanban-col';
-      panel.style.marginBottom = '12px';
-      panel.innerHTML = '<h4>Resource Allocation (Day / Week / Month) — Drag, Resize &amp; Split</h4>' +
-        '<div id="erpmine-gantt-lanes" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">' +
-        '  <div class="erpmine-gantt-lane" style="display:flex;align-items:center;gap:8px;min-height:32px;background:#fff;border:1px dashed #cbd5e1;padding:4px 8px;border-radius:4px;">' +
-        '    <span style="min-width:90px;font-weight:600;font-size:12px;">Week 1</span>' +
-        '    <div class="erpmine-booking-bar" draggable="true" style="resize:horizontal;overflow:auto;min-width:80px;width:160px;background:#3b82f6;color:#fff;padding:4px 8px;border-radius:4px;font-size:11.5px;cursor:grab;">Booking (8h)</div>' +
-        '    <button type="button" class="erpmine-split-btn" style="font-size:11px;padding:2px 6px;">Split</button>' +
-        '  </div>' +
-        '  <div class="erpmine-gantt-lane" style="display:flex;align-items:center;gap:8px;min-height:32px;background:#fff;border:1px dashed #cbd5e1;padding:4px 8px;border-radius:4px;">' +
-        '    <span style="min-width:90px;font-weight:600;font-size:12px;">Week 2</span>' +
-        '    <div class="erpmine-booking-bar" draggable="true" style="opacity:0.55;border:1px dashed #2563eb;background:#eff6ff;color:#1e40af;padding:4px 8px;border-radius:4px;font-size:11.5px;cursor:grab;">Ghost Booking (Issue)</div>' +
-        '    <input type="date" style="font-size:11px;padding:2px;" title="Start Date" />' +
-        '    <input type="date" style="font-size:11px;padding:2px;" title="Due Date" />' +
-        '  </div>' +
-        '  <div class="erpmine-gantt-lane" style="display:flex;align-items:center;gap:8px;min-height:32px;background:#f8fafc;border:1px solid #e2e8f0;padding:4px 8px;border-radius:4px;">' +
-        '    <span style="min-width:90px;font-weight:600;font-size:12px;">Versions</span>' +
-        '    <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">v1.0.0 Release Milestone</span>' +
-        '  </div>' +
-        '</div>';
-      content.insertBefore(panel, content.firstChild);
-
-      var dragged = null;
-      panel.querySelectorAll('.erpmine-booking-bar').forEach(function(bar) {
-        bar.addEventListener('dragstart', function() { dragged = bar; });
-      });
-      panel.querySelectorAll('.erpmine-gantt-lane').forEach(function(lane) {
-        lane.addEventListener('dragover', function(e) { e.preventDefault(); });
-        lane.addEventListener('drop', function(e) {
-          e.preventDefault();
-          if (dragged) lane.appendChild(dragged);
-        });
-      });
-      panel.querySelectorAll('.erpmine-split-btn').forEach(function(sBtn) {
-        sBtn.addEventListener('click', function() {
-          var lane = sBtn.closest('.erpmine-gantt-lane');
-          var bar = lane && lane.querySelector('.erpmine-booking-bar');
-          if (!bar) return;
-          var clone = bar.cloneNode(true);
-          clone.textContent = 'Split (4h)';
-          clone.style.width = '90px';
-          clone.addEventListener('dragstart', function() { dragged = clone; });
-          lane.insertBefore(clone, sBtn);
-        });
-      });
-    });
+    rpBtn.href = '/wktime/planner';
     content.insertBefore(rpBtn, content.firstChild);
   });
 </script>

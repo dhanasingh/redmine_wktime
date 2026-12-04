@@ -138,6 +138,7 @@ accept_api_auth :index, :edit
 		wkContract.contract_number = getPluginSetting('wktime_contract_no_prefix')
 		wkContract.start_date = params[:start_date]
 		wkContract.end_date = params[:end_date]
+		wkContract.is_locked = (params[:is_locked].to_s == '1') if validateERPPermission("M_BILL")
 		unless wkContract.save
 			errorMsg = wkContract.errors.full_messages.join("<br>")
 		end

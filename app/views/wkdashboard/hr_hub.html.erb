@@ -1,0 +1,101 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%
+  tabs = [
+    ['employee',   'My Dashboard'],
+    ['manager',    'My Team'],
+    ['finance',    'Finance & Payroll'],
+    ['workforce',  'Project & Workforce'],
+    ['executive',  'Executive'],
+    ['operations', 'HR Operations']
+  ]
+%>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">HR &amp; Role Dashboards</h2>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <% if @is_hr_admin %>
+      <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'directory' }, class: 'button' %>
+      <%= link_to 'Org Chart', { controller: 'wkuser', action: 'org_chart' }, class: 'button' %>
+      <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'button' %>
+      <%= link_to 'Training', { controller: 'wktraining', action: 'index' }, class: 'button' %>
+      <%= link_to 'Onboarding', { controller: 'wkonboarding', action: 'index' }, class: 'button' %>
+    <% end %>
+    <%= link_to 'Leave Requests', { controller: 'wkleaverequest', action: 'index' }, class: 'button' %>
+    <%= link_to 'Recruitment / Referrals', { controller: 'wkreferrals', action: 'index' }, class: 'button' %>
+    <%= link_to 'Back to Admin Dashboards', { controller: 'wkdashboard', action: 'index' }, class: 'button' %>
+  </div>
+</div>
+
+<div class="tabs">
+  <ul>
+    <% tabs.each do |key, label| %>
+      <li><%= link_to label, { controller: 'wkdashboard', action: 'hr_hub', hub_tab: key }, class: (@tab == key ? 'selected' : '') %></li>
+    <% end %>
+  </ul>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; margin-bottom:20px;">
+  <div class="wk-settings-card" style="margin:0;">
+    <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;">Active Employees</div>
+    <div style="font-size:26px; font-weight:700; color:#1e293b; margin-top:4px;"><%= @active_users_count.nil? ? '-' : @active_users_count %></div>
+  </div>
+  <div class="wk-settings-card" style="margin:0;">
+    <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;">Active Projects</div>
+    <div style="font-size:26px; font-weight:700; color:#1e293b; margin-top:4px;"><%= @projects_count.nil? ? '-' : @projects_count %></div>
+  </div>
+  <div class="wk-settings-card" style="margin:0;">
+    <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;">Pending Leave Approvals</div>
+    <div style="font-size:26px; font-weight:700; color:#d97706; margin-top:4px;"><%= @pending_leaves_count.nil? ? '-' : @pending_leaves_count %></div>
+  </div>
+  <div class="wk-settings-card" style="margin:0;">
+    <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;">My Leave Requests</div>
+    <div style="font-size:26px; font-weight:700; color:#2563eb; margin-top:4px;"><%= @my_leaves_count %></div>
+  </div>
+</div>
+
+<% if @tab == 'manager' %>
+  <div class="wk-settings-card">
+    <h3 style="margin-top:0;">My Team (<%= @team_users.size %>)</h3>
+    <% if @team_users.any? %>
+      <table class="wk-list-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+        <tbody>
+          <% @team_users.each do |u| %>
+            <tr>
+              <td><%= link_to u.name, { controller: 'wkuser', action: 'profile', user_id: u.id } %></td>
+              <td><%= u.mail %></td>
+              <td>Active</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata">No direct reports assigned.</p>
+    <% end %>
+  </div>
+<% elsif @tab == 'finance' %>
+  <div class="wk-settings-card">
+    <h3 style="margin-top:0;">Recent Invoices</h3>
+    <% if @recent_invoices.any? %>
+      <table class="wk-list-table">
+        <thead><tr><th>Invoice #</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <% @recent_invoices.each do |inv| %>
+            <tr>
+              <td><%= inv.invoice_number %></td>
+              <td><%= inv.invoice_date %></td>
+              <td><%= inv.status %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata">No invoices found.</p>
+    <% end %>
+  </div>
+<% else %>
+  <div class="wk-settings-card">
+    <h3 style="margin-top:0;"><%= tabs.to_h[@tab] || 'Overview' %></h3>
+    <p>Logged in as <strong><%= @user.name %></strong>. Use the tabs above to switch between Employee, Manager, Finance, Workforce, Executive, and HR Operations views.</p>
+  </div>
+<% end %>

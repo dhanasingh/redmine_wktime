@@ -89,7 +89,7 @@ module LoadPatch
 			return unless user && params && params[:erpmineuser].present?
 
 			eu = user.erpmineuser || WkUser.new(user_id: user.id)
-			permitted = params[:erpmineuser].permit(:join_date, :termination_date, :birth_date, :billing_rate, :billing_currency, :gender, :location_id, :department_id)
+			permitted = params[:erpmineuser].permit(:join_date, :termination_date, :birth_date, :billing_rate, :billing_currency, :gender, :location_id, :department_id, :position_id, :job_grade_id, :cost_center_id)
 			eu.assign_attributes(permitted)
 			eu.save
 		end

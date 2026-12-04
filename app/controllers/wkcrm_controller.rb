@@ -18,7 +18,7 @@
 class WkcrmController < WkbaseController
 
   before_action :require_login
-  before_action :check_basic_perm, :only => [:index, :edit, :update]
+  before_action :check_basic_perm, :only => [:index, :edit, :update, :bulk_email]
   before_action :check_admin_perm, :only => [:destroy]
   include WkcrmHelper
   include WktimeHelper
@@ -170,6 +170,9 @@ class WkcrmController < WkbaseController
 		wkContact.contact_type = getContactType
 		wkContact.created_by_user_id = User.current.id if wkContact.new_record?
 		wkContact.updated_by_user_id = User.current.id
+		if params[:wk_crm_contact].present? && params[:wk_crm_contact][:custom_field_values].present?
+			wkContact.custom_field_values = params[:wk_crm_contact][:custom_field_values]
+		end
 		if wkContact.valid?
 			addrId = updateAddress
 			wkContact.address_id = addrId unless addrId.blank?

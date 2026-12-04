@@ -17,6 +17,7 @@
 
 class WkCrmContact < ApplicationRecord
   include LocationScoped
+  acts_as_customizable
 
   belongs_to :account, class_name: 'WkAccount'
   has_many :billable_projects, as: :parent, class_name: "WkAccountProject", dependent: :destroy

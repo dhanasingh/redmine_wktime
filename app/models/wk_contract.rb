@@ -24,8 +24,16 @@ class WkContract < ApplicationRecord
   #belongs_to :account, :class_name => 'WkAccount'
   belongs_to :parent, :polymorphic => true
   validate :end_date_is_after_start_date
+  validate :locked_contract_not_changed, :on => :update
   # after_create_commit :send_notification
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
+
+  def locked_contract_not_changed
+    return unless is_locked?
+    return unless project_id_changed? || parent_id_changed? || parent_type_changed? || start_date_changed? || end_date_changed?
+
+    errors.add(:base, l(:error_wk_contract_locked))
+  end
 
   def end_date_is_after_start_date
 		if !end_date.blank?

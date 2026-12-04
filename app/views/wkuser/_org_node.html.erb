@@ -1,0 +1,19 @@
+<% children = @by_manager[user.id] || [] %>
+<li style="margin:4px 0;">
+  <span style="font-weight:600;">
+    <%= link_to user.name, { controller: 'wkuser', action: 'profile', user_id: user.id } %>
+  </span>
+  <% if user.erpmineuser&.role&.name.present? %>
+    <span style="font-size:11px; color:#64748b;"> — <%= user.erpmineuser.role.name %></span>
+  <% end %>
+  <% if user.erpmineuser&.department&.name.present? %>
+    <span style="font-size:11px; color:#94a3b8;">[<%= user.erpmineuser.department.name %>]</span>
+  <% end %>
+  <% if children.any? %>
+    <ul style="margin-top:6px; padding-left:22px; border-left:2px solid #cbd5e1; list-style:none;">
+      <% children.each do |child| %>
+        <%= render partial: 'wkuser/org_node', locals: { user: child } %>
+      <% end %>
+    </ul>
+  <% end %>
+</li>

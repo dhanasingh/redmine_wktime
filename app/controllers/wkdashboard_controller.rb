@@ -160,6 +160,18 @@ class WkdashboardController < WkbaseController
 		@empDash = getEmpDashboard
 	end
 
+	def hr_hub
+		@tab = params[:hub_tab].presence || 'employee'
+		@user = User.current
+		@is_hr_admin = validateERPPermission('A_EMP')
+		@active_users_count   = @is_hr_admin ? User.active.count : nil
+		@projects_count       = @is_hr_admin ? Project.active.count : nil
+		@pending_leaves_count = @is_hr_admin ? WkLeaveReq.where(status: 'N').count : nil
+		@my_leaves_count      = WkLeaveReq.where(user_id: @user.id).count
+		@team_users           = User.active.where(parent_id: @user.id).limit(20).to_a
+		@recent_invoices      = (showBilling && validateERPPermission('M_BILL')) ? WkInvoice.order(id: :desc).limit(5).to_a : []
+	end
+
 	def get_inv_payment_balance
 		from = @from
 		to   = @to
