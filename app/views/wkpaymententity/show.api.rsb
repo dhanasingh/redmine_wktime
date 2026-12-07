@@ -1,0 +1,30 @@
+api.payment do
+  api.id @wk_payment.id
+  api.payment_type_id @wk_payment.payment_type_id
+  api.payment_date @wk_payment.payment_date
+  api.reference_number @wk_payment.reference_number
+  api.description @wk_payment.description
+  api.parent(type: @wk_payment.parent_type, id: @wk_payment.parent_id, name: @wk_payment.parent&.name)
+  project = @wk_payment.webhook_project
+  api.project(id: project&.id, name: project&.name)
+  online = WkPgPayment.find_by(wk_payment_id: @wk_payment.id)
+  api.source online ? 'online' : 'manual'
+  if online
+    api.gateway(id: online.pg_id, pay_method: online.pg_pay_method, status: online.status,
+                transaction_date: online.pg_trans_date, amount: online.amount, currency: online.currency)
+  end
+
+  api.array :payment_items do
+    @wk_payment.payment_items.current_items.includes(invoice: :invoice_items).each do |item|
+      invoice = item.invoice
+
+      api.payment_item do
+        api.id item.id
+        api.invoice(id: invoice.id, number: invoice.invoice_number) if invoice
+        api.amount item.amount
+        api.original_amount item.original_amount
+        api.original_currency item.original_currency
+      end
+    end
+  end
+end

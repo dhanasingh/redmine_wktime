@@ -20,6 +20,7 @@ class WkPoQuote < ApplicationRecord
   belongs_to :purchase_order , :class_name => 'WkInvoice'
   belongs_to :quote , :class_name => 'WkInvoice'
   after_create_commit :send_notification
+  after_create_commit -> { Webhook.trigger(event_name('generated'), self) }
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
 
   def send_notification
@@ -37,4 +38,8 @@ class WkPoQuote < ApplicationRecord
   scope :getPurchaseOrder, -> {
     where(:quote_id => nil)
    }
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkpoquote/show.api.rsb', __dir__)
+  end
 end

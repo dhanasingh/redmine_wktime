@@ -1,0 +1,11 @@
+api.survey do
+  api.id @wk_survey.id
+  api.name @wk_survey.name
+  api.status @wk_survey.status
+  api.survey_for(type: @wk_survey.survey_for_type, id: @wk_survey.survey_for_id)
+  api.group_id @wk_survey.group_id
+  api.recur @wk_survey.recur
+  api.recur_every @wk_survey.recur_every
+  api.review @wk_survey.is_review
+  api.use_points @wk_survey.use_points
+end

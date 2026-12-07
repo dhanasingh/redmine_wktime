@@ -34,6 +34,8 @@ class WkLead < ApplicationRecord
   before_save :update_status_update_on
   after_create_commit :send_notification
   after_save :lead_notification
+  after_create_commit -> { Webhook.trigger(event_name('generated'), self) }
+  after_update_commit -> { Webhook.trigger(event_name('converted'), self) if saved_change_to_status? && status == 'C' }
 
   acts_as_attachable :view_permission => :view_files,
                     :edit_permission => :manage_files,
@@ -73,6 +75,15 @@ class WkLead < ApplicationRecord
 
   def name
 	  contact.name unless contact.blank?
+  end
+
+  def webhook_project
+    lead_projects = projects.to_a.uniq
+    lead_projects.one? ? lead_projects.first : nil
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wklead/show.api.rsb', __dir__)
   end
 
   def lead_notification

@@ -1,6 +1,9 @@
 require_relative 'lib/nested_set/location_nested_set'
 require_relative 'lib/erpmine_mcp_hook'
 
+# Plugin webhook form groups ERPmine events by module.
+ActionController::Base.prepend_view_path File.join(__dir__, 'app', 'views')
+
 # Requires every file in lib/load_patch and lib/send_patch, and includes each SendPatch::FooPatch
 Dir[File.join(File.dirname(__FILE__), 'lib', '**', '*.rb')].each do |file|
   path = File.dirname(file).split('/').last
@@ -169,6 +172,23 @@ Issue.class_eval do
 		self.wk_issue ||= WkIssue.new(:issue => self, :project => self.project)
 	end
 end
+
+WebhookPayload.register_model(Issue, WebhookPayload.events[:issue] | %w(time_exceeded))
+Wktime.acts_as_webhookable %w(submitted approved rejected)
+Wkexpense.acts_as_webhookable %w(submitted approved rejected)
+WkLeaveReq.acts_as_webhookable %w(requested approved rejected)
+WkContract.acts_as_webhookable %w(signed)
+WkInvoice.acts_as_webhookable %w(generated supplier_received)
+WkPayment.acts_as_webhookable %w(received supplier_sent)
+WkLead.acts_as_webhookable %w(generated converted)
+WkAssetProperty.acts_as_webhookable %w(disposed)
+WkOpportunity.acts_as_webhookable %w(status_changed)
+WkCrmActivity.acts_as_webhookable %w(completed)
+WkRfq.acts_as_webhookable %w(created)
+WkRfqQuote.acts_as_webhookable %w(received)
+WkPoQuote.acts_as_webhookable %w(generated)
+WkShipment.acts_as_webhookable %w(received)
+WkSurvey.acts_as_webhookable %w(closed filled)
 
 Redmine::Plugin.register :redmine_wktime do
   name 'ERPmine'

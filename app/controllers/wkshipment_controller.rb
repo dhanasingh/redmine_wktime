@@ -153,6 +153,7 @@ include WkinventoryHelper
 			@shipment.parent_id = params[:related_parent].to_i
 			@shipment.parent_type = params[:related_to]
 		end
+		new_shipment = @shipment.new_record?
 		@shipment.shipment_date = params[:shipment_date]
 		@shipment.serial_number = params[:serial_number]
 		@shipment.save()
@@ -241,6 +242,9 @@ include WkinventoryHelper
 		postShipmentAccounting(@shipment, assetAccountingHash, assetTotal)
 		updateInvStatus(params["si_id"]) if params["si_id"].present?
 		if errorMsg.nil?
+			if new_shipment && @shipment.shipment_type == 'I'
+				Webhook.trigger(@shipment.event_name('received'), @shipment)
+			end
 			redirect_to :action => 'index' , :tab => controller_name
 			flash[:notice] = l(:notice_successful_update)
 	   else

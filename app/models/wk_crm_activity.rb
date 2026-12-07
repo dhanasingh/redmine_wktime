@@ -24,6 +24,7 @@ class WkCrmActivity < ApplicationRecord
   validate :validate_crm_activity
   before_save :update_status_update_on
   after_save :activity_notification
+  after_save_commit -> { Webhook.trigger(event_name('completed'), self) if saved_change_to_status? && status == 'C' }
   belongs_to :interview_type, class_name: "WkCrmEnumeration"
 
   acts_as_attachable :view_permission => :view_files,
@@ -51,6 +52,10 @@ class WkCrmActivity < ApplicationRecord
 
   def update_status_update_on
 	self.status_update_on = DateTime.now if status_changed?
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkcrmactivity/show.api.rsb', __dir__)
   end
 
 	def activity_notification

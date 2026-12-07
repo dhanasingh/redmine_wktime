@@ -1,0 +1,8 @@
+api.rfq_quote do
+  api.id @wk_rfq_quote.id
+  api.rfq(id: @wk_rfq_quote.rfq_id, name: @wk_rfq_quote.rfq&.name)
+  api.quote(id: @wk_rfq_quote.quote_id, number: @wk_rfq_quote.quote&.invoice_number)
+  api.won @wk_rfq_quote.is_won
+  api.won_date @wk_rfq_quote.won_date
+  api.winning_note @wk_rfq_quote.winning_note
+end

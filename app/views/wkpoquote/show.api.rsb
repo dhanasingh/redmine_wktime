@@ -1,0 +1,6 @@
+api.purchase_order do
+  api.id @wk_po_quote.purchase_order_id
+  api.number @wk_po_quote.purchase_order&.invoice_number
+  api.quote(id: @wk_po_quote.quote_id, number: @wk_po_quote.quote&.invoice_number)
+  api.link_id @wk_po_quote.id
+end

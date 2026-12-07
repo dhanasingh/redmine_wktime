@@ -1,0 +1,27 @@
+api.wkexpense do
+  api.id @wkexpense.id
+  api.user(:id => @wkexpense.user_id, :name => @wkexpense.user.name) unless @wkexpense.user.nil?
+  api.begin_date @wkexpense.begin_date
+  api.status @wkexpense.status
+  api.amount @wkexpense.amount
+  api.notes @wkexpense.notes
+  api.submitted_on @wkexpense.submitted_on
+  api.submitter(:id => @wkexpense.submitter_id, :name => @wkexpense.submitter.name) unless @wkexpense.submitter.nil?
+  api.statusupdate_on @wkexpense.statusupdate_on
+  api.status_updater(:id => @wkexpense.statusupdater_id, :name => @wkexpense.updater.name) unless @wkexpense.updater.nil?
+
+  api.array :expense_entries do
+    @wkexpense.entries.preload(:project, :issue, :activity).each do |entry|
+      api.expense_entry do
+        api.id entry.id
+        api.project(:id => entry.project_id, :name => entry.project.name) unless entry.project.nil?
+        api.issue(:id => entry.issue_id, :subject => entry.issue.subject) unless entry.issue.nil?
+        api.activity(:id => entry.activity_id, :name => entry.activity.name) unless entry.activity.nil?
+        api.amount entry.amount
+        api.currency entry.currency
+        api.comments entry.comments
+        api.spent_on entry.spent_on
+      end
+    end
+  end
+end

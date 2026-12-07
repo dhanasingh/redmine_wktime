@@ -365,7 +365,7 @@ include ActionView::Helpers::TagHelper
 			end
 
 			# Time exceeded notify trigger
-			if errorMsg.blank? && params[:wktime_submit].present? && WkNotification.notify('timeExceeded')
+			if errorMsg.blank? && params[:wktime_submit].present? && (WkNotification.notify('timeExceeded') || Webhook.enabled?)
 				notify_time_exceeded(params[:startday], params[:user_id])
 			end
 

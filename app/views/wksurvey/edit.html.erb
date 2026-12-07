@@ -309,8 +309,7 @@
 <style>
 /* Redmine sticky fix — needed so sidebar position:sticky works inside #content */
 #wrapper, #content { overflow: visible !important; }
-/* Remove default Redmine page padding around #content so shell is edge-to-edge */
-.ed-root { margin: -10px -10px 0; }
-/* Kill the inner padding too so sidebar truly sits at left edge */
+/* Remove Redmine's page padding so the shell is edge-to-edge */
 #content { padding: 0 !important; }
+#content > h2 { padding: 14px 20px 6px; margin: 0; }
 </style>

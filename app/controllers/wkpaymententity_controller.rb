@@ -214,6 +214,7 @@ class WkpaymententityController < WkbillingController
 			@payment.parent_type = params[:related_to]
 			#@payment.gl_transaction_id = 1
 		end
+		new_payment = @payment.new_record?
 		@payment.payment_date = params[:payment_date]
 		@payment.payment_type_id = params[:payment_type_id].to_i
 		@payment.reference_number = params[:reference_number]
@@ -256,6 +257,12 @@ class WkpaymententityController < WkbillingController
 		unless @payment.id.blank?
 			#for mail notification
 			WkPayment.send_notification(@payment)
+			if new_payment && @payment.customer_payment?
+				Webhook.trigger(@payment.event_name('received'), @payment)
+			end
+			if new_payment && @payment.supplier_payment?
+				Webhook.trigger(@payment.event_name('supplier_sent'), @payment)
+			end
 
 			totalAmount = @payment.payment_items.current_items.sum(:original_amount)
 			moduleAmtHash = {getAutoPostModule => [totalAmount.round, totalAmount.round]}

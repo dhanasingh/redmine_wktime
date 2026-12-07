@@ -1,0 +1,8 @@
+api.rfq do
+  api.id @wk_rfq.id
+  api.name @wk_rfq.name
+  api.status @wk_rfq.status
+  api.start_date @wk_rfq.start_date
+  api.end_date @wk_rfq.end_date
+  api.description @wk_rfq.description
+end

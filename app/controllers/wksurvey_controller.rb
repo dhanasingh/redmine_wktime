@@ -298,7 +298,9 @@ class WksurveyController < WkbaseController
       if survey_response.valid? && (!surveyAnswers.blank? || !surveyReviews.blank? || api_request?)
         del_answers.destroy_all if !del_answers.blank?
         del_reviews.destroy_all if !del_reviews.blank?
-        survey_response.save
+        if survey_response.save && params[:commit] == "Submit" && !to_boolean(params[:isReview]) && @response.try(:status) != "C"
+          Webhook.trigger(survey.event_name('filled'), survey)
+        end
         params[:saved_survey_response_id] = survey_response.id
       end
     end

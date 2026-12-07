@@ -84,6 +84,7 @@ include WkpayrollHelper
 					errorMsg['trans'] = l(:error_trans_msg)
 				end
 			end
+			Webhook.trigger(@invoice.event_name('generated'), @invoice) if isgenerate && @invoice.invoice_type == 'I'
 		end
 		errorMsg
 	end

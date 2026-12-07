@@ -33,6 +33,7 @@ class WkSurvey < ApplicationRecord
   validates_presence_of :name
   attr_accessor :survey_attributes_from_params
   after_save :survey_notification, :process_follow_up_linkage_and_nested_set
+  after_update_commit -> { Webhook.trigger(event_name('closed'), self) if saved_change_to_status? && status == 'C' }
 
   scope :surveyTextQuestion, ->(survey_id){
       joins(:wk_survey_questions)
@@ -116,6 +117,10 @@ class WkSurvey < ApplicationRecord
 
   def result_questions
     self.wk_survey_questions.where(not_in_report: false)
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wksurvey/show.api.rsb', __dir__)
   end
 
   private

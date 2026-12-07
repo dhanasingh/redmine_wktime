@@ -2143,6 +2143,10 @@ end
 			estimated = root.total_estimated_hours.to_f || 0
 			spent = root.total_spent_hours.to_f || 0
 			if spent > estimated
+				week_hours = TimeEntry.where(issue_id: root.self_and_descendants.select(:id), user_id: user_id,
+					spent_on: startdate..(startdate + 6.days)).sum(:hours).to_f
+				Webhook.trigger(issue.event_name('time_exceeded'), issue) if estimated > 0 && spent - week_hours <= estimated
+				next unless WkNotification.notify('timeExceeded')
 				project = root.project
 				approvers = project.users.select { |u| u.active? && u.roles_for_project(project).any? { |r| r.allowed_to?(:approve_time_entries) } }
 				save_exceeded_notice(issue, approvers)

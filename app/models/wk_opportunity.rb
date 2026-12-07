@@ -26,6 +26,10 @@ class WkOpportunity < ApplicationRecord
   has_many :wkstatus, -> { where(status_for_type: 'WkOpportunity')}, foreign_key: "status_for_id", class_name: "WkStatus", :dependent => :destroy
   accepts_nested_attributes_for :wkstatus, allow_destroy: true
 
+  def webhook_payload_api_template
+    File.expand_path('../views/wkopportunity/show.api.rsb', __dir__)
+  end
+
   def self.opportunity_notification(oppEntry)
     opportunityHelper = Object.new.extend(WkopportunityHelper)
     salestagehash = opportunityHelper.getSaleStageHash

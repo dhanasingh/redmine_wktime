@@ -170,6 +170,8 @@ class WkopportunityController < WkcrmController
 			WkOpportunity.opportunity_notification(oppEntry)
 		end
 
+		Webhook.trigger(oppEntry.event_name('status_changed'), oppEntry) if errorMsg.blank? && notify
+
 		if errorMsg.blank?
 			redirect_to :controller => 'wkopportunity',:action => 'index' , :tab => 'wkopportunity'
 			flash[:notice] = l(:notice_successful_update)

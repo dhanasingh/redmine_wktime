@@ -27,6 +27,14 @@ class WkContract < ApplicationRecord
   # after_create_commit :send_notification
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
 
+  def webhook_payload_api_template
+    File.expand_path('../views/wkcontract/edit.api.rsb', __dir__)
+  end
+
+  def webhook_payload_ivars
+    {contractEntry: self}
+  end
+
   def end_date_is_after_start_date
 		if !end_date.blank?
 			if end_date < start_date

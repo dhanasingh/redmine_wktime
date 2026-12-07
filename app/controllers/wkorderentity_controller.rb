@@ -453,6 +453,12 @@ class WkorderentityController < WkbillingController
 			unless @invoice.id.blank?
 				saveOrderRelations
 				WkInvoice.send_notification(@invoice) if params[:invoice_id].blank?
+				if params[:invoice_id].blank? && @invoice.invoice_type == 'I'
+					Webhook.trigger(@invoice.event_name('generated'), @invoice)
+				end
+				if params[:invoice_id].blank? && @invoice.invoice_type == 'SI'
+					Webhook.trigger(@invoice.event_name('supplier_received'), @invoice)
+				end
 				totalAmount = @invoice.invoice_items.sum(:original_amount)
 				invoiceAmount = @invoice.invoice_items.where.not(:item_type => 'm').sum(:original_amount)
 

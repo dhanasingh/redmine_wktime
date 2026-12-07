@@ -1,0 +1,15 @@
+api.wk_crm_activity do
+  api.id @wk_crm_activity.id
+  api.name @wk_crm_activity.name
+  api.status @wk_crm_activity.status
+  api.status_updated_on @wk_crm_activity.status_update_on
+  api.activity_type @wk_crm_activity.activity_type
+  api.direction @wk_crm_activity.direction
+  api.start_date @wk_crm_activity.start_date
+  api.end_date @wk_crm_activity.end_date
+  api.duration @wk_crm_activity.duration
+  api.location @wk_crm_activity.location
+  api.parent(type: @wk_crm_activity.parent_type, id: @wk_crm_activity.parent_id, name: @wk_crm_activity.parent&.name)
+  api.assigned_user_id @wk_crm_activity.assigned_user_id
+  api.description @wk_crm_activity.description
+end

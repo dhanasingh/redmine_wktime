@@ -1,0 +1,27 @@
+api.wk_lead do
+  api.lead_id @wk_lead.id
+  api.type @wk_lead.contact&.contact_type == 'IC' ? 'referral' : 'lead'
+  api.status @wk_lead.status
+  api.status_updated_on @wk_lead.status_update_on
+  api.opportunity_amount @wk_lead.opportunity_amount
+  api.lead_source_id @wk_lead.lead_source_id
+  api.referred_by @wk_lead.referred_by
+  project = @wk_lead.webhook_project
+  api.project(id: project&.id, name: project&.name)
+
+  if @wk_lead.account
+    api.account(id: @wk_lead.account_id, name: @wk_lead.account.name, number: @wk_lead.account.account_number)
+  end
+
+  if @wk_lead.contact
+    api.contact do
+      api.id @wk_lead.contact.id
+      api.first_name @wk_lead.contact.first_name
+      api.last_name @wk_lead.contact.last_name
+      api.department @wk_lead.contact.department
+      api.location_id @wk_lead.contact.location_id
+      api.assigned_user_id @wk_lead.contact.assigned_user_id
+      api.description @wk_lead.contact.description
+    end
+  end
+end

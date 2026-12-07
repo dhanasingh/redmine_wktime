@@ -1,0 +1,19 @@
+api.wk_opportunity do
+  api.id @wk_opportunity.id
+  api.name @wk_opportunity.name
+  api.amount @wk_opportunity.amount
+  api.currency @wk_opportunity.currency
+  api.close_date @wk_opportunity.close_date
+  api.parent(type: @wk_opportunity.parent_type, id: @wk_opportunity.parent_id, name: @wk_opportunity.parent&.name)
+  api.assigned_user_id @wk_opportunity.assigned_user_id
+  api.opportunity_type_id @wk_opportunity.opportunity_type_id
+  api.lead_source_id @wk_opportunity.lead_source_id
+  api.probability @wk_opportunity.probability
+  api.next_step @wk_opportunity.next_step
+  api.description @wk_opportunity.description
+
+  stages = @wk_opportunity.wkstatus.order(status_date: :desc).limit(2).to_a
+  stage_names = WkCrmEnumeration.where(id: stages.map(&:status)).pluck(:id, :name).to_h
+  api.sales_stage(id: stages[0]&.status, name: stage_names[stages[0]&.status.to_i])
+  api.previous_sales_stage(id: stages[1]&.status, name: stage_names[stages[1]&.status.to_i])
+end

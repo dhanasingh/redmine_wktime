@@ -191,6 +191,7 @@ class WkpgBaseController < ApplicationController
     pg_items = pg_payment.wk_pg_payment_items
     to_currency = Setting.plugin_redmine_wktime['wktime_currency']
     result = [false, 'Unknown error']
+    payment = nil
 
     ActiveRecord::Base.transaction do
       parent = pg_payment.parent
@@ -244,6 +245,13 @@ class WkpgBaseController < ApplicationController
       result = [true, l(:notice_payment_successful)]
     end
 
+    if result.first && payment.customer_payment?
+      begin
+        Webhook.trigger(payment.event_name('received'), payment)
+      rescue StandardError => e
+        Rails.logger.error "create_payment: payment received webhook failed - #{e.message}"
+      end
+    end
     result
   rescue StandardError => e
     Rails.logger.error "Failed to create payment: #{e.message}\n#{e.backtrace.first(5).join("\n")}"

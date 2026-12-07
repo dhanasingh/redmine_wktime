@@ -20,6 +20,7 @@ class WkRfqQuote < ApplicationRecord
   belongs_to :quote , :class_name => 'WkInvoice'
   belongs_to :rfq , :class_name => 'WkRfq'
   after_create_commit :send_notification
+  after_create_commit -> { Webhook.trigger(event_name('received'), self) }
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
 
   def send_notification
@@ -29,5 +30,9 @@ class WkRfqQuote < ApplicationRecord
       subject = l(:label_quotes) + " " + l(:label_notification)
       WkNotification.notification(userId, emailNotes, subject, self,'quoteReceived')
     end
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkrfqquote/show.api.rsb', __dir__)
   end
 end
