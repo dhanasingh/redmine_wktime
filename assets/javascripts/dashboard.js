@@ -50,7 +50,7 @@ function renderChart(url, path){
   var width = screen.availWidth/3.25;
   var height = screen.availHeight/3.1;
 
-  var div = '<div class="icon-gravatar" id="'+path+'">' +
+  var div = '<div class="icon-gravatar" id="chart-'+name+'">' +
               '<canvas id="'+name+'" width='+width+' height='+height+'></canvas>' +
             '</div>';
 
