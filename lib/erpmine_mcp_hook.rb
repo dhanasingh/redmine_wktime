@@ -62,7 +62,7 @@ class ErpmineMcpHook < Redmine::Hook::Listener
     ['list_dashboard_graphs', :get, '/wkdashboard/get_graphs.json',
      'List the ERPmine dashboard graphs with their data and the caller\'s unseen-notification count. query: dashboard_type ("Emp" for the employee dashboard of leave balances and salary; omit it for the configured management graphs).'],
     ['get_dashboard_graph_detail', :get, '/wkdashboard/get_detail_report.json',
-     'Get the drill-down rows behind one dashboard graph. query: gPath (the graph path from list_dashboard_graphs), dashboard_type, from, to, group_id, project_id.'],
+     'Get the drill-down rows behind one dashboard graph. query: gPath (the graph key from list_dashboard_graphs), dashboard_type, from, to, group_id, project_id.'],
 
     # --- Time & Expense — time (wktime) ---------------------------------
     ['list_timesheets', :get, '/wktime.json',

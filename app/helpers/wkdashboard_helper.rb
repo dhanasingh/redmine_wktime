@@ -22,7 +22,8 @@ module WkdashboardHelper
 	include WktimeHelper
 
   def get_graphs_yaml_path
-		permittedfiles = []
+		return @graph_paths if @graph_paths
+		permittedfiles = {}
 		ymlFiles = Dir["plugins/redmine_wktime/lib/wkdashboard/*.rb"].map{ |file| file }
 		ymlFiles.each do |file|
 			fileName = File.basename(file).split("_").first
@@ -33,10 +34,10 @@ module WkdashboardHelper
 					# Profit/Loss comes from the general ledger, which has no location dimension,
 					# so hide it from location-restricted users (admins => accessible_location_ids nil).
 					(fileName == 'graph006' && showAccounting && WkLocation.accessible_location_ids.nil?))
-					permittedfiles << file
+					permittedfiles[fileName] = file
 			end
 		end
-		permittedfiles
+		@graph_paths = permittedfiles
   end
 
   def options_for_period_select(value)

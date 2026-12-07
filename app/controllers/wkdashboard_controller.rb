@@ -35,13 +35,14 @@ class WkdashboardController < WkbaseController
 		end
 	end
 
-	def graph(path=params[:gPath])
+	def graph(key=params[:gPath])
 		data = {}
 		group_id = session[controller_name].try(:[], :group_id)
 		project_id = session[controller_name].try(:[], :project_id)
 		setDateRange
 
 		begin
+			path = get_graphs_yaml_path.fetch(key)
 			load(path)
 			obj = getGraphModule(path)
 			data = obj.chart_data({from: @from, to: @to, group_id: group_id, project_id: project_id})
@@ -51,7 +52,7 @@ class WkdashboardController < WkbaseController
 		end
 
 		if params[:gPath].blank?
-			data[:gPath] = path
+			data[:gPath] = key
 			return(data)
 		else
 			render(json: data)
@@ -60,13 +61,13 @@ class WkdashboardController < WkbaseController
 
 	def get_detail_report
 		if params[:dashboard_type] != "Emp"
-			path = params[:gPath] if params[:gPath].present?
 			data = nil
 			group_id = session[controller_name].try(:[], :group_id)
 			project_id = session[controller_name].try(:[], :project_id)
 			setDateRange
 
 			begin
+				path = get_graphs_yaml_path.fetch(params[:gPath])
 				load(path)
 				obj = getGraphModule(path)
 				data = obj.get_detail_report({from: @from, to: @to, group_id: group_id, project_id: project_id})
@@ -106,7 +107,7 @@ class WkdashboardController < WkbaseController
 	end
 
 	def get_graphs
-		graphDetails = params[:dashboard_type] == "Emp" ? getEmpDashboard() : (get_graphs_yaml_path.sort).map{|path| graph(path)}
+		graphDetails = params[:dashboard_type] == "Emp" ? getEmpDashboard() : get_graphs_yaml_path.keys.sort.map{|key| graph(key)}
 		render json: {graphs: graphDetails, unseen_count: @unseen_count}
 	end
 

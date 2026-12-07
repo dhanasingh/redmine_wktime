@@ -19,6 +19,7 @@ class WkcrmdashboardController < WkcrmController
 
   menu_item	:wklead
   include WktimeHelper
+  include WkcrmdashboardHelper
 
   def index
     set_filter_session
@@ -30,11 +31,12 @@ class WkcrmdashboardController < WkcrmController
     super(filters)
 	end
 
-  def graph(path=params[:gPath])
+  def graph(key=params[:gPath])
     data = {}
     setDateRange
 
     begin
+      path = get_graphs_yaml_path.fetch(key)
       load(path)
       obj = getGraphModule(path)
       data = obj.chart_data({from: @from, to: @to})
@@ -44,7 +46,7 @@ class WkcrmdashboardController < WkcrmController
     end
 
     if params[:gPath].blank?
-      data[:gPath] = path
+      data[:gPath] = key
       return(data)
     else
       render(json: data)
@@ -68,11 +70,11 @@ class WkcrmdashboardController < WkcrmController
 	end
 
   def get_detail_report
-    path = params[:gPath] if params[:gPath].present?
     data = nil
     setDateRange
 
     begin
+      path = get_graphs_yaml_path.fetch(params[:gPath])
       load(path)
       obj = getGraphModule(path)
       data = obj.get_detail_report({from: @from, to: @to})
