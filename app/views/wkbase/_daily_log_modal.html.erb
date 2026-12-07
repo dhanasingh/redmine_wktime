@@ -1,0 +1,124 @@
+<% if User.current.logged? && (Setting.plugin_redmine_wktime || {})['wktime_daily_logout_prompt'].to_s == '1' %>
+<% questions = WkDailyLog.configured_questions %>
+<div id="wk-daily-log-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; padding:20px; border-radius:6px; max-width:640px; width:94%; max-height:90vh; overflow-y:auto; box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+    <h3 style="margin-top:0;"><%= l(:label_daily_work_summary) %></h3>
+    <p style="margin-top:0; color:#475569; font-size:13px;"><%= l(:label_daily_log_intro) %></p>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:10px; margin-bottom:14px;">
+      <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; margin-bottom:4px;"><%= l(:label_system_recorded) %></div>
+      <pre id="wk-daily-log-record" style="white-space:pre-wrap; font-size:12px; margin:0; color:#334155;"><%= l(:label_loading) %></pre>
+    </div>
+
+    <div id="wk-daily-log-questions">
+      <% questions.each_with_index do |question, index| %>
+        <div style="margin-bottom:10px;">
+          <label for="wk-daily-log-q-<%= index %>" style="display:block; font-weight:600; font-size:13px; margin-bottom:4px;">
+            <%= question[:question] %><% if question[:is_required] %><span style="color:#dc2626;"> *</span><% end %>
+          </label>
+          <textarea id="wk-daily-log-q-<%= index %>" data-required="<%= question[:is_required] ? '1' : '0' %>"
+                    rows="3" style="width:100%; box-sizing:border-box;"
+                    placeholder="<%= l(:label_your_answer) %>"></textarea>
+        </div>
+      <% end %>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label for="wk-daily-log-notes" style="display:block; font-weight:600; font-size:13px; margin-bottom:4px;"><%= l(:label_additional_notes_optional) %></label>
+      <textarea id="wk-daily-log-notes" rows="2" style="width:100%; box-sizing:border-box;"></textarea>
+    </div>
+
+    <div id="wk-daily-log-error" style="display:none; color:#dc2626; font-size:13px; margin-bottom:8px;"></div>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" id="wk-daily-log-skip" class="button"><%= l(:label_skip_and_sign_out) %></button>
+      <button type="button" id="wk-daily-log-submit" class="button-positive"><%= l(:label_submit_and_sign_out) %></button>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  var logoutLink = document.querySelector('a.logout');
+  if (!logoutLink) return;
+  var modal = document.getElementById('wk-daily-log-modal');
+  var recordEl = document.getElementById('wk-daily-log-record');
+  var notesEl = document.getElementById('wk-daily-log-notes');
+  var errorEl = document.getElementById('wk-daily-log-error');
+  var bypass = false;
+
+  function proceedLogout() { bypass = true; logoutLink.click(); }
+
+  function collectAnswers() {
+    var out = [];
+    document.querySelectorAll('#wk-daily-log-questions textarea').forEach(function(t) { out.push(t.value); });
+    return out;
+  }
+
+  function firstMissing() {
+    var bad = null;
+    document.querySelectorAll('#wk-daily-log-questions textarea').forEach(function(t) {
+      if (!bad && t.getAttribute('data-required') === '1' && !t.value.trim()) {
+        bad = t.previousElementSibling ? t.previousElementSibling.textContent.trim() : 'question';
+      }
+    });
+    return bad;
+  }
+
+  function loadRecord() {
+    recordEl.textContent = '<%= j l(:label_loading) %>';
+    fetch('<%= wkdailylog_preview_path %>', { headers: { 'Accept': 'application/json' } })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { recordEl.textContent = d.record || ''; })
+      .catch(function() { recordEl.textContent = '<%= j l(:label_unavailable) %>'; });
+  }
+
+  function submitLog(skip) {
+    errorEl.style.display = 'none';
+    if (!skip) {
+      var missing = firstMissing();
+      if (missing) { errorEl.textContent = '<%= j l(:label_please_answer) %> ' + missing; errorEl.style.display = 'block'; return; }
+    }
+    var token = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
+    var body = new URLSearchParams();
+    if (skip) { body.append('skip', '1'); }
+    else {
+      collectAnswers().forEach(function(v) { body.append('answers[]', v); });
+      if (notesEl.value.trim()) { body.append('user_notes', notesEl.value); }
+    }
+    // Never trap the user in the modal: if the server is slow (AI summary is
+    // bounded server-side), abort after 15s and sign out anyway.
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var abortTimer = setTimeout(function() { if (controller) controller.abort(); proceedLogout(); }, 15000);
+    fetch('<%= wkdailylog_path %>', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': token, 'Accept': 'application/json' },
+      body: body.toString(),
+      signal: controller ? controller.signal : undefined
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      clearTimeout(abortTimer);
+      if (d && d.ok === false) {
+        errorEl.textContent = d.error || '<%= j l(:label_save_failed) %>';
+        errorEl.style.display = 'block';
+        return;
+      }
+      proceedLogout();
+    }).catch(function() { clearTimeout(abortTimer); proceedLogout(); });
+  }
+
+  logoutLink.addEventListener('click', function(e) {
+    if (bypass) return;
+    e.preventDefault();
+    fetch('<%= wkdailylog_status_path %>', { headers: { 'Accept': 'application/json' } })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.done) { proceedLogout(); }
+        else { modal.style.display = 'flex'; loadRecord(); }
+      })
+      .catch(proceedLogout);
+  });
+
+  document.getElementById('wk-daily-log-submit').addEventListener('click', function() { submitLog(false); });
+  document.getElementById('wk-daily-log-skip').addEventListener('click', function() { submitLog(true); });
+})();
+</script>
+<% end %>

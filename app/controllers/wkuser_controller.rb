@@ -50,7 +50,11 @@ class WkuserController < WkbaseController
         entries = entries.in_group(getSession(:group_id))
       end
       if getSession(:name).present?
-        entries = entries.where("LOWER(users.firstname) like LOWER('%#{getSession(:name)}%') or LOWER(users.lastname) like LOWER('%#{getSession(:name)}%') or LOWER(users.login) like LOWER('%#{getSession(:name)}%')")
+        name_like = "%#{getSession(:name)}%"
+        entries = entries.where(
+          "LOWER(users.firstname) LIKE LOWER(?) OR LOWER(users.lastname) LIKE LOWER(?) OR LOWER(users.login) LIKE LOWER(?)",
+          name_like, name_like, name_like
+        )
       end
 
       respond_to do |format|

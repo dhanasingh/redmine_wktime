@@ -1,0 +1,112 @@
+<% statuses = WktimeAiBridge.statuses %>
+<% selected = (@settings['wktime_ai_provider'].presence || 'auto') %>
+<% mcp = WktimeAiBridge.mcp_status %>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_ai_provider) %></legend>
+
+  <p>
+    <label for="settings_wktime_ai_provider"><%= l(:label_ai_provider) %></label>
+    <%= select_tag 'settings[wktime_ai_provider]',
+          options_for_select([
+            [l(:label_ai_auto_detect), 'auto'],
+            *statuses.map { |s| [s[:name], s[:key]] },
+            [l(:label_ai_disabled), 'disabled']
+          ], selected),
+          id: 'settings_wktime_ai_provider' %>
+  </p>
+  <p style="padding-left:0;">
+    <em class="info"><%= l(:label_ai_provider_hint) %></em>
+  </p>
+
+  <table class="wk-list-table" style="max-width:760px;">
+    <thead>
+      <tr>
+        <th><%= l(:label_ai_plugin) %></th>
+        <th style="width:110px;"><%= l(:label_ai_installed) %></th>
+        <th style="width:110px;"><%= l(:label_ai_enabled) %></th>
+        <th style="width:120px;"><%= l(:label_ai_configured) %></th>
+        <th style="width:160px;"><%= l(:label_ai_model) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% statuses.each do |s| %>
+        <tr>
+          <td><%= s[:name] %></td>
+          <td><%= s[:installed] ? '✓' : '—' %></td>
+          <td><%= s[:enabled] ? '✓' : '—' %></td>
+          <td><%= s[:configured] ? '✓' : '—' %></td>
+          <td><%= s[:model].presence || '—' %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_ai_verify) %></legend>
+  <p style="padding-left:0;">
+    <em class="info"><%= l(:label_ai_verify_hint) %></em>
+  </p>
+  <p>
+    <button type="button" class="small" id="wk-ai-verify-btn"><%= l(:button_ai_verify_now) %></button>
+  </p>
+  <div id="wk-ai-verify-result" style="display:none; max-width:760px;"></div>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_mcp_integration) %></legend>
+  <table class="wk-list-table" style="max-width:760px;">
+    <tbody>
+      <tr>
+        <th style="width:240px;"><%= l(:label_mcp_plugin) %></th>
+        <td><%= mcp[:installed] ? l(:label_ai_installed) : l(:label_mcp_not_installed) %></td>
+      </tr>
+      <tr>
+        <th><%= l(:label_mcp_tools_registered) %></th>
+        <td><%= mcp[:tools] %></td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="padding-left:0;">
+    <em class="info"><%= l(:label_mcp_hint) %></em>
+  </p>
+</fieldset>
+
+<script>
+(function() {
+  var btn = document.getElementById('wk-ai-verify-btn');
+  if (!btn) return;
+  var box = document.getElementById('wk-ai-verify-result');
+
+  function row(label, value) {
+    return '<tr><th style="width:170px; text-align:left;">' + label + '</th><td>' + (value == null ? '—' : String(value)) + '</td></tr>';
+  }
+
+  btn.addEventListener('click', function() {
+    btn.disabled = true;
+    box.style.display = 'block';
+    box.innerHTML = '<p><em><%= j l(:label_loading) %></em></p>';
+    var token = document.querySelector('meta[name="csrf-token"]');
+    fetch('<%= wkaitest_verify_path %>', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': token ? token.content : '', 'Accept': 'application/json' }
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      var colour = d.ok ? '#16a34a' : '#dc2626';
+      var heading = d.ok ? '<%= j l(:label_ai_verify_ok) %>' : '<%= j l(:label_ai_verify_failed) %>';
+      var html = '<h3 style="margin-top:0;color:' + colour + ';">' + heading + '</h3><table class="wk-list-table">';
+      html += row('<%= j l(:label_ai_plugin) %>', d.provider || '—');
+      html += row('<%= j l(:label_ai_model) %>', d.model || '—');
+      html += row('<%= j l(:label_ai_latency) %>', d.latency_ms == null ? '—' : d.latency_ms + ' ms');
+      html += row('<%= j l(:label_ai_reply) %>', d.reply || '—');
+      html += row('<%= j l(:label_ai_error) %>', d.error || '—');
+      html += '</table>';
+      box.innerHTML = html;
+      btn.disabled = false;
+    }).catch(function() {
+      box.innerHTML = '<p style="color:#dc2626;"><%= j l(:label_ai_verify_failed) %></p>';
+      btn.disabled = false;
+    });
+  });
+})();
+</script>

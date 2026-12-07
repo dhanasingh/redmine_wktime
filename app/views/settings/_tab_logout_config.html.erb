@@ -1,0 +1,31 @@
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_logout_configuration) %></legend>
+
+  <p>
+    <label for="settings_wktime_daily_logout_prompt"><%= l(:label_logout_prompt_enabled) %></label>
+    <%= hidden_field_tag 'settings[wktime_daily_logout_prompt]', '0' %>
+    <%= check_box_tag 'settings[wktime_daily_logout_prompt]', '1', @settings['wktime_daily_logout_prompt'].to_s == '1', id: 'settings_wktime_daily_logout_prompt' %>
+    <em class="info"><%= l(:label_logout_prompt_hint) %></em>
+  </p>
+
+  <p>
+    <label for="settings_wktime_daily_login_gate"><%= l(:label_login_gate_enabled) %></label>
+    <%= hidden_field_tag 'settings[wktime_daily_login_gate]', '0' %>
+    <%= check_box_tag 'settings[wktime_daily_login_gate]', '1', @settings['wktime_daily_login_gate'].to_s == '1', id: 'settings_wktime_daily_login_gate' %>
+    <em class="info"><%= l(:label_login_gate_hint) %></em>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_logout_questions) %></legend>
+
+  <p>
+    <label for="settings_wktime_logout_questions"><%= l(:label_logout_questions) %></label>
+    <%= text_area_tag 'settings[wktime_logout_questions]',
+          (@settings['wktime_logout_questions'].presence || WkDailyLog::DEFAULT_QUESTIONS.join("\n")),
+          rows: 6, style: 'width: 60%; font-family: monospace;', id: 'settings_wktime_logout_questions' %>
+  </p>
+  <p style="padding-left: 0;">
+    <em class="info"><%= l(:label_logout_questions_hint) %></em>
+  </p>
+</fieldset>

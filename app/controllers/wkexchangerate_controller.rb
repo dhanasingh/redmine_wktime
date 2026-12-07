@@ -32,19 +32,26 @@ class WkexchangerateController < WkbillingController
 	def update
 		arrId = WkExCurrencyRate.all.pluck(:id)
 		manual_flags = params[:is_manual] || {}
-		row_keys = Array(params[:row_key])
-		for i in 0..params[:exrate_id].length-1
-			if params[:exrate_id][i].blank?
+		row_keys      = Array(params[:row_key])
+		exrate_ids    = Array(params[:exrate_id])
+		from_currency = Array(params[:from_currency])
+		to_currency   = Array(params[:to_currency])
+		rates         = Array(params[:rate])
+
+		exrate_ids.each_with_index do |exrate_id, i|
+			if exrate_id.blank?
 				curExchanges = WkExCurrencyRate.new
 			else
-				curExchanges = WkExCurrencyRate.find(params[:exrate_id][i].to_i)
-				arrId.delete(params[:exrate_id][i].to_i)
+				curExchanges = WkExCurrencyRate.find_by(:id => exrate_id.to_i)
+				next if curExchanges.nil?
+				arrId.delete(exrate_id.to_i)
 			end
-			curExchanges.from_c = params[:from_currency][i]
-			curExchanges.to_c = params[:to_currency][i]
-			curExchanges.ex_rate = params[:rate][i]
+
+			curExchanges.from_c = from_currency[i]
+			curExchanges.to_c = to_currency[i]
+			curExchanges.ex_rate = rates[i]
 			curExchanges.is_manual = manual_flags[row_keys[i].to_s].to_s == '1'
-			curExchanges.save()
+			curExchanges.save
 
 			if curExchanges.from_c.present? && curExchanges.to_c.present? && curExchanges.ex_rate.present?
 				WkExchangeRateHistory.create(

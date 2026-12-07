@@ -810,7 +810,9 @@ end
 				{ :name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing },
 				{ :name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory },
 				{ :name => 'currencies', :partial => 'settings/tab_currencies', :label => :label_currencies },
-				{ :name => 'ui_preferences', :partial => 'settings/tab_ui_preferences', :label => :label_ui_preferences }
+				{ :name => 'ui_preferences', :partial => 'settings/tab_ui_preferences', :label => :label_ui_preferences },
+				{ :name => 'logout_config', :partial => 'settings/tab_logout_config', :label => :label_logout_configuration },
+				{ :name => 'ai_integration', :partial => 'settings/tab_ai', :label => :label_ai_integration }
 			   ]
 	end
 

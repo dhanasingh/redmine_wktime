@@ -1,3 +1,13 @@
+# For Daily Work Log
+get 'wkdailylog/status', :to => 'wkdailylog#status'
+get 'wkdailylog/preview', :to => 'wkdailylog#preview'
+get 'wkdailylog/pending', :to => 'wkdailylog#pending'
+post 'wkdailylog', :to => 'wkdailylog#create'
+
+# AI Integration (settings verification)
+post 'wkaitest/verify', :to => 'wkaitest#verify'
+get 'wkaitest/diagnostics', :to => 'wkaitest#diagnostics'
+
 # For Dashboard
 
 get 'wkdashboard', :to => 'wkdashboard#index'

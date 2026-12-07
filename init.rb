@@ -313,3 +313,15 @@ Redmine::Plugin.register :redmine_wktime do
 	end
 
 end
+
+require_relative 'lib/wktime_ai_bridge'
+
+class WktimeDailyLogHook < Redmine::Hook::ViewListener
+  render_on :view_layouts_base_body_bottom, :partial => 'wkbase/daily_log_modal'
+end
+
+Rails.configuration.to_prepare do
+  unless ApplicationController.included_modules.include?(WktimeDailyLogGatePatch)
+    ApplicationController.send(:include, WktimeDailyLogGatePatch)
+  end
+end

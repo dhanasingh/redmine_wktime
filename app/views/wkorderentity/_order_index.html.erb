@@ -54,6 +54,9 @@
 			<% other_formats_links do |f| %>
 				<%= f.link_to_with_query_parameters 'CSV', {} %>
 			<% end %>
+			<% if controller_name == 'wkinvoice' %>
+				<%= link_to l(:label_invoice_calendar), { :controller => 'wkinvoice', :action => 'calendar' }, :class => 'icon icon-calendar' %>
+			<% end %>
 		<% end %>
 	<% else %>
 		<p class="nodata"><%= l(:label_no_data) %></p>
