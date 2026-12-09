@@ -19,4 +19,19 @@ class WkStatus < ApplicationRecord
   belongs_to :status_for, :polymorphic => true
 
   validates_presence_of :status_date, :status
+
+  after_save :sync_leave_req_status
+
+  private
+
+  def sync_leave_req_status
+    return unless status_for_type == 'WkLeaveReq' && status_for_id.present?
+    return unless WkLeaveReq.column_names.include?('status')
+
+    latest = WkStatus
+             .where(status_for_type: 'WkLeaveReq', status_for_id: status_for_id)
+             .order(status_date: :desc, id: :desc)
+             .first
+    WkLeaveReq.where(id: status_for_id).update_all(status: latest.status) if latest
+  end
 end

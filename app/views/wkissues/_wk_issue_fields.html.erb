@@ -62,3 +62,18 @@
 		<%= call_hook(:view_wkissue_fields_bottom, issue: @issue) %>
 	</fieldset>
 <% end %>
+
+<% if defined?(WkCrmContact) && defined?(WkAccount) %>
+  <p>
+    <label for="erpmineissues_contact_id">CRM Contact</label>
+    <%= select_tag 'erpmineissues[contact_id]',
+          options_for_select(WkCrmContact.order(:first_name).limit(200).map { |c| ["#{c.first_name} #{c.last_name}".strip, c.id] }, @issue&.erpmineissues&.contact_id),
+          include_blank: true %>
+  </p>
+  <p>
+    <label for="erpmineissues_account_id">CRM Company</label>
+    <%= select_tag 'erpmineissues[account_id]',
+          options_for_select(WkAccount.order(:name).limit(200).pluck(:name, :id), @issue&.erpmineissues&.account_id),
+          include_blank: true %>
+  </p>
+<% end %>

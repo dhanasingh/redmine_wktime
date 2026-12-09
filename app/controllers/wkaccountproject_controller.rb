@@ -107,11 +107,11 @@ include WkaccountprojectHelper
 			#saveAccountInvoiceComponents
 			if params[:invoice_components].present?
 				params[:invoice_components].each do |param|
-					param.permit!
+					permitted_param = param.permit(:invoice_component_id, :value, :account_project_id)
 					accInvCompId = params["acc_inv_comp_id_#{param[:invoice_component_id]}"]
-					param[:account_project_id] = wkaccountproject.id
+					permitted_param[:account_project_id] = wkaccountproject.id
 					wkAccInvComp = accInvCompId.present? ? WkAccInvoiceComponents.find(accInvCompId) :  WkAccInvoiceComponents.new
-					wkAccInvComp.assign_attributes(param)
+					wkAccInvComp.assign_attributes(permitted_param)
 					if wkAccInvComp.save()
 						compId << wkAccInvComp.id
 					else

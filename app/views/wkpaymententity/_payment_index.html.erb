@@ -1,6 +1,7 @@
 <%= form_tag({:controller => controller_name, :action => 'index', :tab => controller_name}, :method => :get, :id =>
      'query_form') do %>
-		<fieldset>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+		<div class="wk-filter-bar" style="display:block;">
 			<div style="float:right">
 				<%  parentAccountId = 0
 					parentArr = options_for_wktime_account(false, controller.getOrderAccountType, controller.additionalAccountType)
@@ -25,7 +26,7 @@
 				<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 			</p>
 			<div style="clear:both;"></div>
-		</fieldset>
+		</div>
 <% end %>
 <div class="wk-contextual">
 	<div class="total-hours">

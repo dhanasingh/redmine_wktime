@@ -96,8 +96,14 @@ class WkopportunityController < WkcrmController
 		oppDetails = oppDetails.reorder(sort_clause)
 		respond_to do |format|
 			format.html do
-				formPagination(oppDetails)
-			  render :layout => !request.xhr?
+				if params[:view] == 'kanban'
+					@kanban_stages = getSaleStageHash
+					@kanban_groups = oppDetails.reorder(nil).to_a.group_by { |opp| get_sales_stage(opp) }
+					render :kanban, :layout => !request.xhr?
+				else
+					formPagination(oppDetails)
+					render :layout => !request.xhr?
+				end
 			end
 			format.api do
 				@opportunity = oppDetails
@@ -152,6 +158,9 @@ class WkopportunityController < WkcrmController
 		oppEntry.parent_id = params[:related_parent]
 		oppEntry.parent_type = params[:related_to].to_s
 		oppEntry.updated_at = Time.now
+		if params[:wk_opportunity].present? && params[:wk_opportunity][:custom_field_values].present?
+			oppEntry.custom_field_values = params[:wk_opportunity][:custom_field_values]
+		end
 		notify = params[:opp_id].present? && params[:sales_stage].to_i != get_sales_stage(oppEntry)
 		unless oppEntry.valid?
 			@tempoppEntry << oppEntry

@@ -17,6 +17,9 @@
 
 class WkinvoiceController < WkorderentityController
 
+	skip_before_action :require_login, :only => [:public_view]
+	skip_before_action :check_if_login_required, :only => [:public_view]
+
 	accept_api_auth :index, :edit, :update, :get_inv_proj, :get_account_proj_ids, :export
 	@@invmutex = Mutex.new
 
@@ -436,5 +439,12 @@ class WkinvoiceController < WkorderentityController
 
 	def showQuantityPopup
 		true
+	end
+
+	def public_view
+		return render_404 if params[:token].blank?
+		@invoice = WkInvoice.where(invoice_type: 'I').find_by(public_token: params[:token])
+		return render_404 unless @invoice
+		render :public_view, :layout => 'base'
 	end
 end

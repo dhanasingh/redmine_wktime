@@ -51,7 +51,7 @@ module WksurveyHelper
 
     surveys = get_survey_with_userGroup(nil)
     unless params[:survey_name].blank?
-        surveys = surveys.where("LOWER(name) LIKE lower('%#{params[:survey_name]}%')")
+        surveys = surveys.where("LOWER(name) LIKE LOWER(?)", "%#{params[:survey_name]}%")
     end
 
     unless params[:status].blank?

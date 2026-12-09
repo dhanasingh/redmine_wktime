@@ -645,7 +645,7 @@ end
 			tabs = []
 			tabs << {:name => 'wktime', :partial => 'wktime/tab_content', :label => :label_wktime} if showTime
 			tabs << {:name => 'wkexpense', :partial => 'wktime/tab_content', :label => :label_wkexpense} if showExpense
-		 elsif params[:controller] == "wkattendance" || params[:controller] == "wkpayroll" || params[:controller] == "wkscheduling"  || params[:controller] == "wkschedulepreference" || params[:controller] == "wkshift" || params[:controller] == "wkpublicholiday" || params[:controller] == "wksurvey" || params[:controller] == "wkleaverequest" || params[:controller] == "wkskill" || params[:controller] == "wkreferrals" || params[:controller] == "wkuser" || params[:controller] == "wkdevices"
+		 elsif params[:controller] == "wkattendance" || params[:controller] == "wkpayroll" || params[:controller] == "wkscheduling"  || params[:controller] == "wkschedulepreference" || params[:controller] == "wkshift" || params[:controller] == "wkpublicholiday" || params[:controller] == "wksurvey" || params[:controller] == "wkleaverequest" || params[:controller] == "wkskill" || params[:controller] == "wkreferrals" || params[:controller] == "wkuser" || params[:controller] == "wkdevices" || params[:controller] == "wktraining" || params[:controller] == "wkonboarding"
 				tabs = []
 				if showAttendance
 					tabs <<	{name: 'wkuser', partial: 'wktime/tab_content', :label => :label_employee}
@@ -807,8 +807,12 @@ end
 				{:name => 'payroll_settings', :partial => 'settings/tab_payroll', :label => :label_payroll},
 				{ :name => 'crm', :partial => 'settings/tab_crm', :label => :label_crm },
 				{:name => 'billing', :partial => 'settings/tab_billing', :label => :label_wk_billing},
-				{:name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing},
-				{:name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory}
+				{ :name => 'purchase', :partial => 'settings/tab_purchase', :label => :label_purchasing },
+				{ :name => 'inventory', :partial => 'settings/tab_inventory', :label => :label_inventory },
+				{ :name => 'currencies', :partial => 'settings/tab_currencies', :label => :label_currencies },
+				{ :name => 'ui_preferences', :partial => 'settings/tab_ui_preferences', :label => :label_ui_preferences },
+				{ :name => 'logout_config', :partial => 'settings/tab_logout_config', :label => :label_logout_configuration },
+				{ :name => 'ai_integration', :partial => 'settings/tab_ai', :label => :label_ai_integration }
 			   ]
 	end
 

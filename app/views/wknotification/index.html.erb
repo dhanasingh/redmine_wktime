@@ -3,116 +3,81 @@
 <%= render partial: "wkcrmenumeration/render_settings_tabs" %>
 
 <style>
-  label{
-  width: auto !important;}
+  .wk-notify-wrap { padding: 16px 0; }
+  .wk-notify-global { background: #fff; border: 1px solid #dde3ea; border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .wk-notify-global label { font-size: 13px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 8px; width: auto !important; float: none !important; cursor: pointer; }
+  .wk-notify-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .wk-notify-card { background: #fff; border: 1px solid #dde3ea; border-radius: 6px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .wk-notify-card legend { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #3c6ea6; padding: 0; margin-bottom: 10px; border: none; display: block; }
+  .wk-notify-card p { margin: 0 0 6px 0; }
+  .wk-notify-card label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #333; font-weight: normal; width: auto !important; float: none !important; cursor: pointer; }
+  .wk-notify-card input[type=checkbox] { margin: 0; flex-shrink: 0; }
 </style>
 
 <%= form_tag({controller: controller_name, action: 'update'}, method: :post, id: 'query_form') do %>
-  <fieldset class="box tabular">
-  <p><label style="text-align: left; padding-left: 10px;">
-    <%= l(:label_send_email_notifications) %><%= check_box_tag "email", 1, @checkEmail %></label>
-  </p>
-    <div class="icon-gravatar">
-      <fieldset>
+  <div class="wk-notify-wrap">
+
+    <div class="wk-notify-global">
+      <label>
+        <%= check_box_tag "email", 1, @checkEmail %>
+        <%= l(:label_send_email_notifications) %>
+      </label>
+    </div>
+
+    <div class="wk-notify-grid">
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_wktime) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Time_nonSubmission]", 1, (@notification.include? "nonSubmission") %> <%= l(:label_non_submission) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Time_timeRejected]", 1, (@notification.include? "timeRejected") %> <%= l(:label_time_rejected) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Time_timeApproved]", 1, (@notification.include? "timeApproved") %> <%= l(:label_time_approved) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Time_timeExceeded]", 1, (@notification.include? "timeExceeded") %> <%= l(:label_time_exceeded) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[Time_nonSubmission]",        1, (@notification.include? "nonSubmission")        %> <%= l(:label_non_submission) %></label></p>
+        <p><label><%= check_box_tag "notify[Time_timeRejected]",         1, (@notification.include? "timeRejected")         %> <%= l(:label_time_rejected) %></label></p>
+        <p><label><%= check_box_tag "notify[Time_timeApproved]",         1, (@notification.include? "timeApproved")         %> <%= l(:label_time_approved) %></label></p>
+        <p><label><%= check_box_tag "notify[Time_timeExceeded]",         1, (@notification.include? "timeExceeded")         %> <%= l(:label_time_exceeded) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_hr) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[HR_leaveRequested]", 1, (@notification.include? "leaveRequested") %> <%= l(:label_leave_requested) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[HR_leaveApproved]", 1, (@notification.include? "leaveApproved") %> <%= l(:label_leave_approved) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[HR_leaveRequested]",         1, (@notification.include? "leaveRequested")       %> <%= l(:label_leave_requested) %></label></p>
+        <p><label><%= check_box_tag "notify[HR_leaveApproved]",          1, (@notification.include? "leaveApproved")        %> <%= l(:label_leave_approved) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_crm) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[CRM_leadGenerated]", 1, (@notification.include? "leadGenerated") %> <%= l(:label_lead_generated) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[CRM_leadConverted]", 1, (@notification.include? "leadConverted") %> <%= l(:label_lead_converted) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[CRM_opportunityStatusChanged]", 1, (@notification.include? "opportunityStatusChanged") %> <%= l(:label_opportunity_status_changed) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[CRM_salesActivityCompleted]", 1, (@notification.include? "salesActivityCompleted") %> <%= l(:label_sales_activity_completed) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[CRM_leadGenerated]",              1, (@notification.include? "leadGenerated")           %> <%= l(:label_lead_generated) %></label></p>
+        <p><label><%= check_box_tag "notify[CRM_leadConverted]",              1, (@notification.include? "leadConverted")           %> <%= l(:label_lead_converted) %></label></p>
+        <p><label><%= check_box_tag "notify[CRM_opportunityStatusChanged]",   1, (@notification.include? "opportunityStatusChanged") %> <%= l(:label_opportunity_status_changed) %></label></p>
+        <p><label><%= check_box_tag "notify[CRM_salesActivityCompleted]",     1, (@notification.include? "salesActivityCompleted")  %> <%= l(:label_sales_activity_completed) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_wk_billing) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Billing_invoiceGenerated]", 1, (@notification.include? "invoiceGenerated") %> <%= l(:label_invoice_generated) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Billing_paymentReceived]", 1, (@notification.include? "paymentReceived") %> <%= l(:label_payment_received) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Billing_contractSigned]", 1, (@notification.include? "contractSigned") %> <%= l(:label_contract_signed) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[Billing_invoiceGenerated]",  1, (@notification.include? "invoiceGenerated")     %> <%= l(:label_invoice_generated) %></label></p>
+        <p><label><%= check_box_tag "notify[Billing_paymentReceived]",   1, (@notification.include? "paymentReceived")      %> <%= l(:label_payment_received) %></label></p>
+        <p><label><%= check_box_tag "notify[Billing_contractSigned]",    1, (@notification.include? "contractSigned")       %> <%= l(:label_contract_signed) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_purchasing) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Purchasing_rfqCreated]", 1, (@notification.include? "rfqCreated") %> <%= l(:label_rfq_created) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Purchasing_quoteReceived]", 1, (@notification.include? "quoteReceived") %> <%= l(:label_quote_received) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Purchasing_purchaseOrderGenerated]", 1, (@notification.include? "purchaseOrderGenerated") %> <%= l(:label_po_generated) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Purchasing_supplierInvoiceReceived]", 1, (@notification.include? "supplierInvoiceReceived") %> <%= l(:label_supplier_invoice_received) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Purchasing_supplierPaymentSent]", 1, (@notification.include? "supplierPaymentSent") %> <%= l(:label_supplier_payment_sent) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[Purchasing_rfqCreated]",             1, (@notification.include? "rfqCreated")             %> <%= l(:label_rfq_created) %></label></p>
+        <p><label><%= check_box_tag "notify[Purchasing_quoteReceived]",          1, (@notification.include? "quoteReceived")          %> <%= l(:label_quote_received) %></label></p>
+        <p><label><%= check_box_tag "notify[Purchasing_purchaseOrderGenerated]", 1, (@notification.include? "purchaseOrderGenerated") %> <%= l(:label_po_generated) %></label></p>
+        <p><label><%= check_box_tag "notify[Purchasing_supplierInvoiceReceived]",1, (@notification.include? "supplierInvoiceReceived")%> <%= l(:label_supplier_invoice_received) %></label></p>
+        <p><label><%= check_box_tag "notify[Purchasing_supplierPaymentSent]",    1, (@notification.include? "supplierPaymentSent")    %> <%= l(:label_supplier_payment_sent) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_inventory) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Inventory_receiveGoods]", 1, (@notification.include? "receiveGoods") %> <%= l(:label_receive_goods) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Inventory_disposeAsset]", 1, (@notification.include? "disposeAsset") %> <%= l(:label_dispose_asset) %></label>
-        </p>
-      </fieldset>
-    </div>
-    <div class="icon-gravatar">
-      <fieldset>
+        <p><label><%= check_box_tag "notify[Inventory_receiveGoods]",    1, (@notification.include? "receiveGoods")         %> <%= l(:label_receive_goods) %></label></p>
+        <p><label><%= check_box_tag "notify[Inventory_disposeAsset]",    1, (@notification.include? "disposeAsset")         %> <%= l(:label_dispose_asset) %></label></p>
+      </div>
+
+      <div class="wk-notify-card">
         <legend><%= l(:label_survey) %></legend>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Survey_surveyClosed]", 1, (@notification.include? "surveyClosed") %> <%= l(:label_survey_closed) %></label>
-        </p>
-        <p><label style="text-align: left; float:left;">
-          <%= check_box_tag "notify[Survey_fillSurvey]", 1, (@notification.include? "fillSurvey") %> <%= l(:label_fill_survey) %></label>
-        </p>
-      </fieldset>
+        <p><label><%= check_box_tag "notify[Survey_surveyClosed]",       1, (@notification.include? "surveyClosed")         %> <%= l(:label_survey_closed) %></label></p>
+        <p><label><%= check_box_tag "notify[Survey_fillSurvey]",         1, (@notification.include? "fillSurvey")           %> <%= l(:label_fill_survey) %></label></p>
+      </div>
+
     </div>
-  </fieldset>
- <%= submit_tag l(:button_save), :class => "small", :name => nil %>
+
+    <%= submit_tag l(:button_save), class: "small", name: nil %>
+  </div>
 <% end %>

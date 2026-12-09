@@ -653,7 +653,7 @@ class WkattendanceController < WkbaseController
 
 	def leavesettings
 		if request.post?
-      setting = params[:settings] ? params[:settings].permit!.to_h : {}
+      setting = params[:settings] ? params[:settings].to_unsafe_h : {}
 			if setting.present?
 				setting.each do |key, value|
 					leaveSettings = WkSetting.where("name = ?", key ).first

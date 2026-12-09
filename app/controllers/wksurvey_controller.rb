@@ -205,8 +205,7 @@ class WksurveyController < WkbaseController
     points = showSurveyPoints(params,params[:survey_id])
     if @response.blank? || @response.status == "O" || to_boolean(params[:isReview])
       if api_request? && params["wksurvey"].present?
-        params.permit!
-        resParams = (params["wksurvey"]).to_h
+        resParams = params.require(:wksurvey).permit(:id, :survey_id, :user_id, :group_id, :group_date, :status, answers: [:id, :question_id, :choice_id, :choice_text], reviews: [:id, :user_id, :comment_text]).to_h
         {answers: "wk_survey_answers", reviews: "wk_survey_reviews"}.each{|key, attr| resParams[attr + "_attributes"] = resParams[key] || []; resParams.delete(key)}
         survey_response = @response.blank? ? WkSurveyResponse.new : WkSurveyResponse.find(@response.id)
         survey_response.assign_attributes(resParams)
@@ -360,7 +359,7 @@ class WksurveyController < WkbaseController
   end
 
   def survey_result
-    @survey_result_Entries = WkSurveyQuestion.where("wk_survey_questions.survey_id = #{params[:survey_id]} AND wk_survey_questions.question_type NOT IN ('TB', 'MTB') AND wk_survey_questions.not_in_report = #{booleanFormat(false)}").select("wk_survey_questions.survey_id, wk_survey_questions.id, wk_survey_questions.name AS question_name")
+    @survey_result_Entries = WkSurveyQuestion.where("wk_survey_questions.survey_id = ? AND wk_survey_questions.question_type NOT IN ('TB', 'MTB') AND wk_survey_questions.not_in_report = ?", params[:survey_id].to_i, booleanFormat(false)).select("wk_survey_questions.survey_id, wk_survey_questions.id, wk_survey_questions.name AS question_name")
     .order("wk_survey_questions.survey_id, wk_survey_questions.id")
 
     # Load all reportable questions grouped by their survey group, in survey order

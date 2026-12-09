@@ -1,0 +1,49 @@
+<fieldset class="box tabular wk-settings-card">
+  <legend>UI Preferences</legend>
+  <p>
+    <label for="settings_wktime_employee_default_view">Default Employee Directory View</label>
+    <%= select_tag 'settings[wktime_employee_default_view]',
+          options_for_select([
+            ['Table View', 'table'],
+            ['Card Directory', 'cards']
+          ], @settings['wktime_employee_default_view'].presence || 'table'),
+          id: 'settings_wktime_employee_default_view' %>
+  </p>
+  <p>
+    <label for="settings_wktime_default_dashboard">Default Dashboard</label>
+    <%= select_tag 'settings[wktime_default_dashboard]',
+          options_for_select([
+            ['Admin Dashboards', 'admin'],
+            ['HR & Role Dashboards', 'hr_hub']
+          ], @settings['wktime_default_dashboard'].presence || 'admin'),
+          id: 'settings_wktime_default_dashboard' %>
+  </p>
+  <p>
+    <label for="settings_wktime_table_density">Table Density</label>
+    <%= select_tag 'settings[wktime_table_density]',
+          options_for_select([
+            ['Normal', 'normal'],
+            ['Compact', 'compact']
+          ], @settings['wktime_table_density'].presence || 'normal'),
+          id: 'settings_wktime_table_density' %>
+  </p>
+  <p>
+    <label for="settings_wktime_card_columns">Card Grid Columns</label>
+    <%= select_tag 'settings[wktime_card_columns]',
+          options_for_select([
+            ['Auto (Responsive)', 'auto'],
+            ['3 Columns', '3'],
+            ['4 Columns', '4']
+          ], @settings['wktime_card_columns'].presence || 'auto'),
+          id: 'settings_wktime_card_columns' %>
+  </p>
+  <p>
+    <label for="settings_wktime_show_floating_timer">Show Floating Quick Timer</label>
+    <%= hidden_field_tag 'settings[wktime_show_floating_timer]', '0' %>
+    <%= check_box_tag 'settings[wktime_show_floating_timer]', '1', @settings['wktime_show_floating_timer'].to_s != '0', id: 'settings_wktime_show_floating_timer' %>
+  </p>
+  <p>
+    <label for="settings_wktime_menu_location">ERPmine Menu Location</label>
+    <%= select_tag 'settings[wktime_menu_location]', options_for_select([['Top Menu', 'top'], ['Administration Menu', 'admin'], ['Hidden', 'hide']], @settings['wktime_menu_location'] || 'top'), id: 'settings_wktime_menu_location' %>
+  </p>
+</fieldset>

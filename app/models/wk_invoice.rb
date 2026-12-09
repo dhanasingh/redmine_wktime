@@ -15,7 +15,11 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+require 'securerandom'
+
 class WkInvoice < ApplicationRecord
+
+  acts_as_customizable
 
   #belongs_to :account, :class_name => 'WkAccount'
   belongs_to :parent, :polymorphic => true
@@ -48,11 +52,54 @@ class WkInvoice < ApplicationRecord
   validates_presence_of :parent_id, :parent_type
 
   before_save :increase_inv_key
+  before_create :generate_public_token
   # after_create_commit :send_notification
   before_destroy :update_billing_schedule
 
+  def generate_public_token
+    return unless invoice_type == 'I'
+    return unless self.class.column_names.include?('public_token')
+    return if public_token.present?
+
+    self.public_token = SecureRandom.urlsafe_base64(24)
+  end
+
+  TEMPLATE_TOKENS = {
+    'invoice_number' => :invoice_number,
+    'client_name'    => :client_name,
+    'total_amount'   => :total_invoice_amount,
+    'currency'       => :template_currency,
+    'due_date'       => :end_date,
+    'invoice_date'   => :invoice_date,
+    'status'         => :status
+  }.freeze
+
   def total_invoice_amount
 	self.invoice_items.sum(:original_amount)
+  end
+
+  def client_name
+    parent&.try(:name).to_s
+  end
+
+  def template_currency
+    invoice_items.first&.original_currency.to_s
+  end
+
+  # Renders the configured invoice template by replacing {{token}} placeholders.
+  # Uses deterministic string operations (no regular expressions).
+  def render_template(template = nil)
+    template = template.to_s
+    template = Setting.plugin_redmine_wktime['wktime_invoice_template'].to_s if template.blank?
+    return '' if template.blank?
+
+    result = template.dup
+    TEMPLATE_TOKENS.each do |token, method_name|
+      value = public_send(method_name)
+      value = format('%.2f', value.to_f) if method_name == :total_invoice_amount
+      result = result.gsub("{{#{token}}}", value.to_s)
+    end
+    result
   end
 
   def total_paid_amount
@@ -94,5 +141,42 @@ class WkInvoice < ApplicationRecord
   scope :filterInvItems, ->(invoice){
     invoice.invoice_items.where("item_type NOT IN ('t','r')")
    }
+
+  RECURRENCE_INTERVALS = %w[weekly monthly quarterly yearly].freeze
+
+  def recurring?
+    is_recurring? && RECURRENCE_INTERVALS.include?(recurrence_interval.to_s)
+  end
+
+  def next_recurrence_date(from_date = invoice_date)
+    base = from_date.presence || Date.current
+    case recurrence_interval.to_s
+    when 'weekly'    then base + 7
+    when 'monthly'   then base >> 1
+    when 'quarterly' then base >> 3
+    when 'yearly'    then base >> 12
+    end
+  end
+
+  # Builds (but does not save) the next period's invoice with copied items.
+  def build_recurring_copy
+    return nil unless recurring?
+
+    copy = WkInvoice.new(
+      parent_id: parent_id,
+      parent_type: parent_type,
+      invoice_type: invoice_type,
+      status: 'o',
+      start_date: next_recurrence_date,
+      end_date: end_date.present? ? (end_date >> 1) : nil,
+      description: description,
+      is_recurring: true,
+      recurrence_interval: recurrence_interval
+    )
+    invoice_items.each do |item|
+      copy.invoice_items.build(item.attributes.except('id', 'invoice_id', 'created_at', 'updated_at'))
+    end
+    copy
+  end
 
 end

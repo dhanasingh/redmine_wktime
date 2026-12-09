@@ -1,28 +1,30 @@
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <div class="autoscroll">
-<table class="list time-entries">
-  <thead>
-         <tr>
-		 		<%= sort_header_tag('type', :caption => l(:field_type), class: "lbl-txt-align") %>
-		 		<%= sort_header_tag('name', :caption => l(:field_name), class: "lbl-txt-align") %>
-		 		<%= sort_header_tag('position', :caption => l(:label_position), class: "lbl-txt-align") %>
-				<th class="lbl-txt-align"><%= l(:field_active)   %></th>
-				<th class="lbl-txt-align"><%= l(:field_is_default)   %></th>
-				<th></th>
-         </tr>
-  </thead>
-   <tbody>
-	<% @crmenum.each do |entry| %>
-		<tr>
-			<td class="lbl-txt-align"><%=h enumType[entry.enum_type]  %></td>
-		    <td class="lbl-txt-align"><%= link_to I18n.t("#{entry.name.gsub('.', '/')}", :default => entry.name), {:controller => 'wkcrmenumeration', :action => 'edit', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'}, :title => l(:button_edit)  %></td>
-			<td class="lbl-txt-align"><%=h entry.position unless entry.position.blank?  %></td>
-			<td class="lbl-txt-align"><%=h checked_image entry.active?  %></td>
-			<td class="lbl-txt-align"><%=h checked_image entry.is_default?  %></td>
-			<td class="lbl-txt-align"><%= link_to sprite_icon('edit'), {:controller => 'wkcrmenumeration', :action => 'edit', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'}, :title => l(:button_edit) %>
-							<%= link_to sprite_icon('del'), {:controller => 'wkcrmenumeration', :action => 'destroy', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'},  :data => {:confirm => l(:text_are_you_sure)}, :method => :delete, :title => l(:button_delete) %></td>
-		</tr>
-	<% end %>
-   </tbody>
-</table>
+  <table class="wk-list-table">
+    <thead>
+      <tr>
+        <%= sort_header_tag('type', :caption => l(:field_type)) %>
+        <%= sort_header_tag('name', :caption => l(:field_name)) %>
+        <%= sort_header_tag('position', :caption => l(:label_position)) %>
+        <th><%= l(:field_active) %></th>
+        <th><%= l(:field_is_default) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @crmenum.each do |entry| %>
+        <tr>
+          <td><%= h enumType[entry.enum_type] %></td>
+          <td><%= link_to I18n.t("#{entry.name.gsub('.', '/')}", :default => entry.name), {:controller => 'wkcrmenumeration', :action => 'edit', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'}, :title => l(:button_edit) %></td>
+          <td><%= h entry.position unless entry.position.blank? %></td>
+          <td><%= h checked_image entry.active? %></td>
+          <td><%= h checked_image entry.is_default? %></td>
+          <td class="actions">
+            <%= link_to sprite_icon('edit'), {:controller => 'wkcrmenumeration', :action => 'edit', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'}, :title => l(:button_edit) %>
+            <%= link_to sprite_icon('del'),  {:controller => 'wkcrmenumeration', :action => 'destroy', :enum_id => entry.id, id: entry.id, :tab => 'wkcrmenumeration'}, :data => {:confirm => l(:text_are_you_sure)}, :method => :delete, :title => l(:button_delete) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </div>

@@ -1,5 +1,8 @@
 <div>
   <div style="float:left"><%= title l(:label_admin_dashboards) %></div>
+  <div style="float:right; margin-top:4px;">
+    <%= link_to 'HR & Role Dashboards', { controller: 'wkdashboard', action: 'hr_hub' }, class: 'erpmine-toolbar-btn' %>
+  </div>
 </div>
 <div style="clear:both"></div>
 <%= render :partial => "wkdashboard/filters" %>

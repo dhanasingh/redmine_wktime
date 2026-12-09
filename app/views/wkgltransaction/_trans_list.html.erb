@@ -18,7 +18,8 @@
 	.tooltip-inner{max-width:500px;padding:3px 8px;color:#fff;text-align:center;background-color:#000;border-radius:4px}
 	.tooltip-arrow{position:absolute;width:0;height:0;border-color:transparent;border-style:solid}
 </style>
-<table class="list time-entries" style="width: <%= width %>; float:left;">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<table class="wk-list-table" style="width: <%= width %>; float:left;">
   <thead>
     <tr>
 			<%= sort_header_tag('trans_type', :caption => l(:field_type), class: "lbl-txt-align", title: "") %>

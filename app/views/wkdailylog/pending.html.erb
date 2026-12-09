@@ -1,0 +1,29 @@
+<% _summary, _ai, record = WkDailyLog.compile_for(User.current, @log_date, '') %>
+<h2><%= l(:label_complete_previous_log) %> (<%= @log_date %>)</h2>
+<p><%= l(:label_complete_previous_log_intro, date: @log_date) %></p>
+
+<%= form_tag wkdailylog_path, method: :post do %>
+  <%= hidden_field_tag :log_date, @log_date %>
+
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:10px; margin-bottom:14px; max-width:720px;">
+    <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; margin-bottom:4px;"><%= l(:label_system_recorded) %></div>
+    <pre style="white-space:pre-wrap; font-size:12px; margin:0; color:#334155;"><%= record %></pre>
+  </div>
+
+  <% @questions.each_with_index do |question, index| %>
+    <p>
+      <label for="answer_<%= index %>" style="display:block; font-weight:600;">
+        <%= question[:question] %><% if question[:is_required] %><span style="color:#dc2626;"> *</span><% end %>
+      </label>
+      <%= text_area_tag "answers[#{index}]", '', rows: 3, id: "answer_#{index}",
+            required: question[:is_required], style: 'width: 100%; max-width: 720px;' %>
+    </p>
+  <% end %>
+
+  <p>
+    <label for="user_notes" style="display:block; font-weight:600;"><%= l(:label_additional_notes_optional) %></label>
+    <%= text_area_tag :user_notes, @log.user_notes, rows: 2, id: 'user_notes', style: 'width: 100%; max-width: 720px;' %>
+  </p>
+
+  <p><%= submit_tag l(:label_submit_work_log), class: 'button-positive' %></p>
+<% end %>

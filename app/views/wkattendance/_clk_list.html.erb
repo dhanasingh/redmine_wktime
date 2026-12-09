@@ -10,7 +10,8 @@
 	<%= hidden_field_tag 'back_url', url_for(:controller => params[:controller], :action => params[:action]) %>
 	<div class="autoscroll">
 
-		<table class="list time-entries" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+		<table class="wk-list-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
 			<thead>
 				<tr>
 					<%= sort_header_tag('name', :caption => l(:field_user), class: "lbl-txt-align", style:(show_on_map ? "width:55%" : "")) %>

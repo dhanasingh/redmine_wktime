@@ -28,7 +28,7 @@
   <%# VERTICAL — a plain <tr> row to drop inside an existing <table>. -%>
   <tr>
     <th align="left"><label for="<%= instance_id %>_value"><%= location_label %></label></th>
-    <td align="left" style="padding-left:40px;">
+    <td align="left" style="padding-left:20px;">
       <%= select_tag field_name, options_for_select(loc_opts, selected_value),
             select_opts.merge(:style => "width:250px;") %>
     </td>

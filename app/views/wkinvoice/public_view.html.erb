@@ -1,0 +1,30 @@
+<%
+  total = @invoice.total_invoice_amount
+  currency = @invoice.template_currency
+  status_label = @invoice.status == 'o' ? l(:label_open_issues) : l(:label_closed_issues)
+  rendered_template = @invoice.render_template
+%>
+<div style="max-width:720px; margin:40px auto; padding:24px; border:1px solid #e2e8f0; border-radius:8px; font-family:Arial, Helvetica, sans-serif;">
+  <h1 style="margin-top:0; font-size:22px;">
+    <%= l(:label_invoice) %> #<%= @invoice.invoice_number %>
+  </h1>
+  <% if rendered_template.present? %>
+    <pre style="white-space:pre-wrap; font-family:inherit; margin-bottom:20px;"><%= rendered_template %></pre>
+  <% end %>
+  <table style="width:100%; border-collapse:collapse;">
+    <tbody>
+      <tr>
+        <th style="text-align:left; padding:6px 0; width:40%;"><%= l(:label_invoice_date) %></th>
+        <td style="padding:6px 0;"><%= format_date(@invoice.invoice_date) if @invoice.invoice_date %></td>
+      </tr>
+      <tr>
+        <th style="text-align:left; padding:6px 0;"><%= l(:field_status) %></th>
+        <td style="padding:6px 0;"><%= status_label %></td>
+      </tr>
+      <tr>
+        <th style="text-align:left; padding:6px 0;"><%= l(:label_total) %></th>
+        <td style="padding:6px 0;"><%= currency %> <%= number_with_precision(total, precision: 2) %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

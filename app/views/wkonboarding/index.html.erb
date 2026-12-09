@@ -1,0 +1,83 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">Employee Onboarding — <%= @user.name %></h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to 'HR Dashboards', { controller: 'wkdashboard', action: 'hr_hub' }, class: 'button' %>
+    <% if @user.id != User.current.id %>
+      <%= link_to 'Back to me', { controller: 'wkonboarding', action: 'index' }, class: 'button' %>
+    <% end %>
+  </div>
+</div>
+
+<div class="wk-settings-card" style="margin-bottom:14px;">
+  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+    <div>
+      <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;">Progress</div>
+      <div style="font-size:22px; font-weight:700; color:#1e293b;"><%= @completed %> / <%= @total %> completed</div>
+    </div>
+    <div style="flex:1; min-width:200px;">
+      <div style="height:12px; background:#e2e8f0; border-radius:6px; overflow:hidden;">
+        <div style="height:12px; width:<%= @progress %>%; background:#2563eb;"></div>
+      </div>
+      <div style="font-size:12px; color:#64748b; margin-top:4px;"><%= @progress %>% complete</div>
+    </div>
+    <% if validateERPPermission('A_EMP') %>
+      <%= link_to 'Generate from template', { controller: 'wkonboarding', action: 'seed_template', user_id: @user.id },
+            method: :post, class: 'button' %>
+    <% end %>
+  </div>
+</div>
+
+<div class="wk-settings-card">
+  <% if @tasks.any? %>
+    <table class="wk-list-table">
+      <thead>
+        <tr><th style="width:40px;"></th><th>Task</th><th style="width:130px;">Category</th><th style="width:120px;">Status</th><th style="width:110px;">Due</th><th style="width:110px;">Completed</th><th style="width:130px;">Actions</th></tr>
+      </thead>
+      <tbody>
+        <% @tasks.each do |t| %>
+          <tr>
+            <td>
+              <%= form_tag({ controller: 'wkonboarding', action: 'toggle', user_id: @user.id }, method: :post, id: "toggle_#{t.id}") do %>
+                <%= hidden_field_tag 'task_id', t.id %>
+              <% end %>
+              <%= check_box_tag 'done', '1', t.status == 'completed', form: "toggle_#{t.id}", onchange: "this.form.submit();" %>
+            </td>
+            <td>
+              <span style="<%= t.status == 'completed' ? 'text-decoration:line-through;color:#94a3b8;' : '' %>"><%= t.name %></span>
+              <% if t.notes.present? %><div style="font-size:11px;color:#64748b;"><%= t.notes %></div><% end %>
+            </td>
+            <td><%= t.category %></td>
+            <td><%= t.status %></td>
+            <td><%= t.due_date %></td>
+            <td><%= t.completed_on %></td>
+            <td>
+              <% if validateERPPermission('A_EMP') %>
+                <%= link_to l(:button_delete), { controller: 'wkonboarding', action: 'destroy', task_id: t.id, user_id: @user.id },
+                      method: :delete, class: 'icon icon-del', data: { confirm: l(:text_are_you_sure) } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata">No onboarding tasks yet.<% if validateERPPermission('A_EMP') %> Add one below or generate from the configured template.<% end %></p>
+  <% end %>
+
+  <% if validateERPPermission('A_EMP') %>
+    <fieldset class="box tabular" style="margin-top:14px;">
+      <legend><%= l(:label_new_item, 'Onboarding Task') %></legend>
+      <%= form_tag({ controller: 'wkonboarding', action: 'save', user_id: @user.id }, method: :post) do %>
+        <p><label for="new_task_name"><%= l(:field_name) %></label><%= text_field_tag 'task_name', '', size: 45, id: 'new_task_name', required: true %></p>
+        <p><label for="new_task_category">Category</label><%= text_field_tag 'task_category', '', size: 30, id: 'new_task_category' %></p>
+        <p><label for="new_task_due_date">Due date</label><%= date_field_tag 'task_due_date', nil, id: 'new_task_due_date' %></p>
+        <p><label for="new_task_position">Position</label><%= number_field_tag 'task_position', (@total + 1), min: 1, id: 'new_task_position', style: 'width:70px;' %></p>
+        <p><label for="new_task_notes">Notes</label><%= text_area_tag 'task_notes', '', rows: 2, cols: 50, id: 'new_task_notes' %></p>
+        <p><%= submit_tag l(:button_add), class: 'small' %></p>
+      <% end %>
+    </fieldset>
+  <% end %>
+</div>

@@ -2,7 +2,8 @@
 <% show_on_map = session[controller_name].try(:[], :show_on_map) %>
 <div class="autoscroll">
 
-	<table class="list time-entries" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<table class="wk-list-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
 		<thead>
 			<tr>
 				<th class="lbl-txt-align" style="<%= show_on_map ? 'width:30%' : '' %>"><%= l(:field_name) %></th>

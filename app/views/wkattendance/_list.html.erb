@@ -1,5 +1,6 @@
 <div class="autoscroll">
-	<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+	<table class="wk-list-table">
 		<thead>
 			<tr>
 			<%= sort_header_tag('name', :caption => l(:field_user), class: "lbl-txt-align") %>

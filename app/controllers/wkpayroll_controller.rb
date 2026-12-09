@@ -217,7 +217,7 @@ class WkpayrollController < WkbaseController
 		if errorMsg.blank?
 			if params[:taxsettings].present?
 					redirect_to :action => 'income_tax', action_type: 'userSettings', user_id: userId, method: 'saveTaxVal',
-												taxsettings: params[:taxsettings].permit!.to_h
+												taxsettings: params[:taxsettings].to_unsafe_h
 			else
 				redirect_to :action => 'usrsettingsindex', tab: "payroll"
 				flash[:notice] = l(:notice_successful_update)

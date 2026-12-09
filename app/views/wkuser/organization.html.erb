@@ -1,0 +1,137 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+  <h2 style="margin:0;">Organization</h2>
+  <div style="display:flex; gap:8px;">
+    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'index', tab: 'wkuser', view: 'cards' }, class: 'erpmine-toolbar-btn' %>
+    <%= link_to 'Org Chart', { controller: 'wkuser', action: 'org_chart' }, class: 'erpmine-toolbar-btn' %>
+  </div>
+</div>
+
+<%
+  org_tabs = [
+    ['departments',  'Departments'],
+    ['positions',    'Positions'],
+    ['locations',    'Locations'],
+    ['job_grades',   'Job Grades'],
+    ['cost_centers', 'Cost Centers'],
+    ['skills',       'Skills']
+  ]
+  enum_tab_map = { 'departments'  => ['DP', @departments],
+                   'positions'    => ['PS', @positions],
+                   'job_grades'   => ['JG', @job_grades],
+                   'cost_centers' => ['CC', @cost_centers] }
+  current_enum = enum_tab_map[@org_tab]
+%>
+
+<div class="tabs">
+  <ul>
+    <% org_tabs.each do |k, lbl| %>
+      <li><%= link_to lbl, { controller: 'wkuser', action: 'organization', org_tab: k }, class: (@org_tab == k ? 'selected' : '') %></li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="wk-settings-card">
+  <% if current_enum %>
+    <% enum_type, items = current_enum %>
+    <h3 style="margin-top:0;"><%= org_tabs.to_h[@org_tab] %> (<%= items.size %>)</h3>
+
+    <% if items.any? %>
+      <table class="wk-list-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th style="width:90px;">Position</th>
+            <th style="width:90px;">Active</th>
+            <th style="width:110px;">Employees</th>
+            <th style="width:170px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.each do |item| %>
+            <tr>
+              <td><%= text_field_tag 'enum_name', item.name, size: 28, form: "enum_form_#{item.id}", required: true %></td>
+              <td><%= number_field_tag 'enum_position', item.position, min: 1, style: 'width:70px;', form: "enum_form_#{item.id}" %></td>
+              <td><%= hidden_field_tag 'enum_active', '0', form: "enum_form_#{item.id}" %><%= check_box_tag 'enum_active', '1', item.active, form: "enum_form_#{item.id}" %></td>
+              <td><%= (@counts[enum_type] || {})[item.id].to_i %></td>
+              <td>
+                <%= submit_tag l(:button_save), class: 'small', form: "enum_form_#{item.id}" %>
+                <%= link_to l(:button_delete), { controller: 'wkuser', action: 'org_enum_destroy', enum_id: item.id, org_tab: @org_tab },
+                      method: :delete, class: 'icon icon-del', data: { confirm: l(:text_are_you_sure) } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% items.each do |item| %>
+        <%= form_tag({ controller: 'wkuser', action: 'org_enum_save' }, method: :post, id: "enum_form_#{item.id}", style: 'display:none;') do %>
+          <%= hidden_field_tag 'enum_id', item.id %>
+          <%= hidden_field_tag 'enum_type', enum_type %>
+          <%= hidden_field_tag 'org_tab', @org_tab %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+    <fieldset class="box tabular" style="margin-top:14px;">
+      <legend><%= l(:label_new_item, org_tabs.to_h[@org_tab].singularize) %></legend>
+      <%= form_tag({ controller: 'wkuser', action: 'org_enum_save' }, method: :post) do %>
+        <%= hidden_field_tag 'enum_type', enum_type %>
+        <%= hidden_field_tag 'org_tab', @org_tab %>
+        <p><label for="new_enum_name"><%= l(:field_name) %></label><%= text_field_tag 'enum_name', '', size: 40, id: 'new_enum_name', required: true %></p>
+        <p><label for="new_enum_position">Position</label><%= number_field_tag 'enum_position', (items.map(&:position).compact.max || 0) + 1, min: 1, id: 'new_enum_position', style: 'width:70px;' %></p>
+        <p><label for="new_enum_active"><%= l(:field_active) %></label><%= hidden_field_tag 'enum_active', '0' %><%= check_box_tag 'enum_active', '1', true, id: 'new_enum_active' %></p>
+        <p><%= submit_tag l(:button_add), class: 'small' %></p>
+      <% end %>
+    </fieldset>
+
+  <% elsif @org_tab == 'locations' %>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">Locations (<%= @locations.size %>)</h3>
+      <%= link_to 'Manage Locations', { controller: 'wklocation', action: 'index', tab: 'wklocation' }, class: 'erpmine-toolbar-btn' %>
+    </div>
+    <% if @locations.any? %>
+      <% loc_counts = WkUser.where.not(location_id: nil).group(:location_id).count %>
+      <table class="wk-list-table">
+        <thead><tr><th>Name</th><th>Main</th><th>Employees</th></tr></thead>
+        <tbody>
+          <% @locations.each do |loc| %>
+            <tr>
+              <td><%= loc.name %></td>
+              <td><%= loc.is_main ? 'Yes' : 'No' %></td>
+              <td><%= loc_counts[loc.id].to_i %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+  <% elsif @org_tab == 'skills' %>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">Skills (<%= @skills.size %>)</h3>
+      <%= link_to 'Manage Skills', { controller: 'wkskill', action: 'index', tab: 'wkskill' }, class: 'erpmine-toolbar-btn' %>
+    </div>
+    <% if @skills.any? %>
+      <table class="wk-list-table">
+        <thead><tr><th>Employee</th><th>Skill Set</th><th>Rating</th><th>Experience (yrs)</th></tr></thead>
+        <tbody>
+          <% @skills.each do |s| %>
+            <tr>
+              <td><%= s.user&.name %></td>
+              <td><%= s.skill_set&.name %></td>
+              <td><%= s.rating %></td>
+              <td><%= s.experience %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  <% end %>
+</div>

@@ -232,7 +232,11 @@ class WkschedulingController < WkbaseController
 			sqlStr = sqlStr+(sqlCondStr || "")+ " order by l.id"
 			@locationDept = WkLocation.find_by_sql(sqlStr)
 			if !name.blank?
-				entries = entries.where("users.type = 'User' and (LOWER(users.firstname) like LOWER('%#{name}%') or LOWER(users.lastname) like LOWER('%#{name}%'))")
+				name_like = "%#{name}%"
+				entries = entries.where(
+					"users.type = 'User' AND (LOWER(users.firstname) LIKE LOWER(?) OR LOWER(users.lastname) LIKE LOWER(?))",
+					name_like, name_like
+				)
 			end
 			userIds = entries.pluck(:user_id)
 			userIds = [0] if userIds.blank?

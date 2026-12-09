@@ -1,3 +1,13 @@
+# For Daily Work Log
+get 'wkdailylog/status', :to => 'wkdailylog#status'
+get 'wkdailylog/preview', :to => 'wkdailylog#preview'
+get 'wkdailylog/pending', :to => 'wkdailylog#pending'
+post 'wkdailylog', :to => 'wkdailylog#create'
+
+# AI Integration (settings verification)
+post 'wkaitest/verify', :to => 'wkaitest#verify'
+get 'wkaitest/diagnostics', :to => 'wkaitest#diagnostics'
+
 # For Dashboard
 
 get 'wkdashboard', :to => 'wkdashboard#index'
@@ -9,6 +19,7 @@ get 'wkdashboard/get_graphs', to: 'wkdashboard#get_graphs'
 get 'wkdashboard/get_detail_report', to: 'wkdashboard#get_detail_report'
 
 get 'wkdashboard/employee_dashboard', to: 'wkdashboard#employee_dashboard'
+get 'wkdashboard/hr_hub', to: 'wkdashboard#hr_hub'
 
 get 'wkdashboard/get_inv_detail_report', to: 'wkdashboard#get_inv_detail_report'
 
@@ -25,6 +36,10 @@ post 'wktime/update', :to => 'wktime#update'
 delete 'wktime/:id/destroy', :to => 'wktime#destroy'
 
 get 'wktime/get_issue_loggers', :to => 'wktime#get_issue_loggers'
+
+get 'wktime/planner', :to => 'wktime#planner'
+
+post 'wktime/update_planner_booking', :to => 'wktime#update_planner_booking'
 
 get 'wktime/getissues', :to => 'wktime#getissues'
 
@@ -284,6 +299,33 @@ get 'wkreferrals/get_emp_details', to: 'wkreferrals#get_emp_details'
 # For HR Employee
 
 get 'wkuser', :to => 'wkuser#index'
+get 'wkuser/directory', :to => 'wkuser#directory'
+get 'wkuser/org_chart', :to => 'wkuser#org_chart'
+get 'wkuser/organization', :to => 'wkuser#organization'
+get 'wkuser/profile', :to => 'wkuser#profile'
+
+# Old URLs kept working — they now serve the real pages directly (no redirect)
+get 'wkuser/training', :to => 'wktraining#index'
+get 'wkuser/onboarding', :to => 'wkonboarding#index'
+
+get 'wkuser/org_enum_save', :to => 'wkuser#org_enum_save'
+post 'wkuser/org_enum_save', :to => 'wkuser#org_enum_save'
+delete 'wkuser/org_enum_destroy', :to => 'wkuser#org_enum_destroy'
+
+# Training & Certifications
+get 'wktraining', :to => 'wktraining#index'
+post 'wktraining/save_course', :to => 'wktraining#save_course'
+delete 'wktraining/destroy_course', :to => 'wktraining#destroy_course'
+post 'wktraining/assign', :to => 'wktraining#assign'
+post 'wktraining/update_assignment', :to => 'wktraining#update_assignment'
+delete 'wktraining/destroy_assignment', :to => 'wktraining#destroy_assignment'
+
+# Onboarding
+get 'wkonboarding', :to => 'wkonboarding#index'
+post 'wkonboarding/save', :to => 'wkonboarding#save'
+post 'wkonboarding/toggle', :to => 'wkonboarding#toggle'
+delete 'wkonboarding/destroy', :to => 'wkonboarding#destroy'
+post 'wkonboarding/seed_template', :to => 'wkonboarding#seed_template'
 
 get 'wkuser/:id/edit', :to => 'wkuser#edit'
 
@@ -344,6 +386,8 @@ delete 'wkcrmactivity/:id', :to => 'wkcrmactivity#destroy'
 # For CRM Contact
 
 get 'wkcrmcontact', :to => 'wkcrmcontact#index'
+
+get 'wkcrmcontact/vcard', :to => 'wkcrmcontact#vcard'
 
 get 'wkcrmcontact/edit', :to => 'wkcrmcontact#edit'
 
@@ -428,6 +472,8 @@ get 'wkinvoice/invreport', :to => 'wkinvoice#invreport'
 get 'wkinvoice/get_inv_proj', :to => 'wkinvoice#get_inv_proj'
 
 get 'wkinvoice/export', :to => 'wkinvoice#export'
+
+get 'wkinvoice/calendar', :to => 'wkinvoice#calendar'
 
 get 'wkorderentity/get_product_tax', to: 'wkorderentity#get_product_tax'
 
@@ -890,7 +936,8 @@ delete 'wktax/:id', :to => 'wktax#destroy'
 
 get 'wkexchangerate', :to => 'wkexchangerate#index'
 
-get 'wkexchangerate/update', :to => 'wkexchangerate#update'
+post 'wkexchangerate/update', :to => 'wkexchangerate#update'
+post 'wkexchangerate/sync_rates', :to => 'wkexchangerate#sync_rates'
 
 # For Settings Permission
 
@@ -999,3 +1046,7 @@ resources :wkdevices, only: [:index, :update, :destroy] do
     post :check
   end
 end
+
+post 'wkcrm/bulk_email', to: 'wkcrm#bulk_email'
+
+get 'wkinvoice/public/:token', to: 'wkinvoice#public_view'

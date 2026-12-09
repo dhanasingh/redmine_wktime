@@ -1,12 +1,21 @@
-<%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :get, :id => 'query_form') do %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<div class="wk-filter-bar" style="justify-content:space-between;">
+  <span><strong>Provider:</strong> <%= Setting.plugin_redmine_wktime['wktime_fx_provider'].presence || 'frankfurter' %></span>
+  <%= form_tag({:controller => 'wkexchangerate', :action => 'sync_rates', :tab => 'wkexchangerate'}, :method => :post, :style => 'margin:0;') do %>
+    <%= submit_tag 'Sync Rates Now', class: 'small' %>
+  <% end %>
+</div>
+<%= form_tag({:controller => "wkexchangerate", :action => 'update', :tab => 'wkexchangerate'}, :method => :post, :id => 'query_form') do %>
 <% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
-<table class="list" id="commit-keywords">
+<div class="autoscroll">
+<table class="wk-list-table" id="commit-keywords">
   <thead>
     <tr>
 	<th></th>
       <th><%= l(:label_from_currency) %></th>
       <th><%= l(:label_to_currency) %></th>
       <th><%= l(:label_exchange_rate) %></th>
+      <th>Mode (Manual Override)</th>
       <th class="buttons"></th>
     </tr>
   </thead>
@@ -16,6 +25,7 @@
 			<tr class="commit-keywords">
 				<td>
 					<%= hidden_field_tag "exrate_id[]",  entry.id  %>
+					<%= hidden_field_tag "row_key[]", "ex_#{entry.id}", :class => 'row-key' %>
 				</td>
 			  <td>
 				<%=h select_tag("from_currency[]",options_for_select(wkexpense_helper.options_for_currency,:selected => entry.from_c), :style => "width:200px;", :required => true) %>
@@ -25,6 +35,13 @@
 			  </td>
 			   <td>
 				<%= text_field_tag("rate[]", entry.ex_rate, :id => nil, :style => "width:200px;", :required => true) %>
+			  </td>
+			  <td>
+				<% is_man = entry.respond_to?(:is_manual) && entry.is_manual %>
+				<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+				  <%= check_box_tag "is_manual[ex_#{entry.id}]", '1', is_man, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+				  <span class="manual-label"><%= is_man ? 'Manual' : 'Auto' %></span>
+				</label>
 			  </td>
 
 			  <td class="buttons">
@@ -38,6 +55,7 @@
 		<tr class="commit-keywords">
 		<td>
 			<%= hidden_field_tag "exrate_id[]",  ""  %>
+			<%= hidden_field_tag "row_key[]", "new_0", :class => 'row-key' %>
 		</td>
 		  <td>
 			<%=h select_tag("from_currency[]",options_for_select(wkexpense_helper.options_for_currency,:selected => ''), :style => "width:200px;", :required => true) %>
@@ -48,6 +66,12 @@
 		  <td>
 			<%= text_field_tag("rate[]",
 							   '', :id => nil, :size => 30, :required => true) %>
+		  </td>
+		  <td>
+			<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+			  <%= check_box_tag "is_manual[new_0]", '1', false, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+			  <span class="manual-label">Auto</span>
+			</label>
 		  </td>
 		<td class="buttons">
 				<%= link_to(sprite_icon('del', l(:button_delete)), '#',
@@ -61,6 +85,7 @@
 	  <td></td>
       <td></td>
       <td></td>
+      <td></td>
       <td class="buttons">
         <%= link_to(sprite_icon('add', l(:button_add)), '#',
                     :class => 'add-commit-keywords icon-only icon-add',
@@ -69,24 +94,36 @@
     </tr>
   </tbody>
 </table>
+</div>
 <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <p><%= submit_tag l(:button_save) %></p>
 <% end %>
 
 <script>
+	function newRowToken() {
+		return 'new_' + Date.now().toString() + '_' + Math.floor(Math.random() * 1000000).toString();
+	}
 	$('#commit-keywords').on('click', 'a.delete-commit-keywords', function(e){
 		e.preventDefault();
 		if ($('#commit-keywords tbody tr.commit-keywords').length > 1) {
 			$(this).parents('#commit-keywords tr').remove();
 		} else {
-			$('#commit-keywords tbody tr.commit-keywords').find('input, select').val('');
+			var $row = $('#commit-keywords tbody tr.commit-keywords').first();
+			$row.find('input, select').val('');
+			$row.find('input.row-key').val('new_0');
+			$row.find('input.manual-flag').val('1').prop('checked', false).attr('name', 'is_manual[new_0]');
+			$row.find('.manual-label').text('Auto');
 		}
 	});
 	$('#commit-keywords').on('click', 'a.add-commit-keywords', function(e){
 		e.preventDefault();
 		let row = $('#commit-keywords tr.commit-keywords:last');
 		row = row.clone();
+		var token = newRowToken();
 		row.find('input, select').val('');
+		row.find('input.row-key').val(token);
+		row.find('input.manual-flag').val('1').prop('checked', false).attr('name', 'is_manual[' + token + ']');
+		row.find('.manual-label').text('Auto');
 		const dd = row.find('select');
 		dd.each(function(){
 			const parent = $(this).parent('div');

@@ -670,7 +670,7 @@ module WkpayrollHelper
 		else
 			userList = User.where(type: "User").order("#{User.table_name}.firstname ASC,#{User.table_name}.lastname ASC")
 		end
-		userList = userList.where("(LOWER(firstname) like LOWER('%#{params[:name]}%') or LOWER(lastname) like LOWER('%#{params[:name]}%'))") if params[:name].present?
+		userList = userList.where("(LOWER(firstname) LIKE LOWER(?) OR LOWER(lastname) LIKE LOWER(?))", "%#{params[:name]}%", "%#{params[:name]}%") if params[:name].present?
 		userList = userList.where("status = ?", params[:status]) if params[:status].present?
 		filterByAccessibleLocation(userList)
 	end

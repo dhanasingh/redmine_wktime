@@ -18,7 +18,8 @@
     </div>
 <% end %>
 <div>
-<table class="list time-entries">
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<table class="wk-list-table">
     <tr>
         <th>#</th>
         <%= call_hook(:survey_response_list_header, survey: @survey, show_survey_result: survey_helper.showSurveyResult(params), position: :start) %>

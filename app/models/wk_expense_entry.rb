@@ -23,7 +23,7 @@ class WkExpenseEntry < TimeEntry
   # Without this override, acts_as_customizable searches for a (non-existent)
   # WkExpenseEntryCustomField type and silently drops the submitted values.
   def available_custom_fields
-    TimeEntryCustomField.sorted.to_a
+    (TimeEntryCustomField.sorted.to_a + WkExpenseCustomField.sorted.to_a).uniq
   end
 
   # This model inherits TimeEntry behavior but persists in its own table.
