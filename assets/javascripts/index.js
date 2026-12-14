@@ -529,9 +529,10 @@ function progrpChanged(btnoption, userid, needBlankOption) {
 }
 
 function accProjChanged(uid, fldId, isparent, blankOptions) {
-	var acc_name = document.getElementById(fldId);
-	var parentId = 0
-	if (acc_name.length > 0) {
+	var acc_name = fldId ? document.getElementById(fldId) : null;
+	// no parent field ('All' filter) lists every project; an empty parent dropdown lists none
+	var parentId = acc_name ? 0 : "";
+	if (acc_name && acc_name.length > 0) {
 		parentId = acc_name.options[acc_name.selectedIndex].value;
 	}
 	var parentType = "WkAccount";
@@ -550,14 +551,23 @@ function accProjChanged(uid, fldId, isparent, blankOptions) {
 	var needBlankOption = blankOptions;
 	var projDropdown = document.getElementById("project_id");
 	userid = uid;
-	$.ajax({
+	// only the latest request may fill the list
+	if (projDropdown && projDropdown.wkOptionsRequest) projDropdown.wkOptionsRequest.abort();
+	var request = $.ajax({
 		url: accountUrl,
 		type: 'get',
 		data: { parent_id: parentId, parent_type: parentType },
-		success: function (data) { updateUserDD(data, projDropdown, userid, needBlankOption, false, ""); },
+		success: function (data) {
+			updateUserDD(data, projDropdown, userid, needBlankOption, false, "");
+			$(projDropdown).trigger('wk:options-updated');
+		},
+		error: function (xhr, status) {
+			if (status !== 'abort') $(projDropdown).trigger('wk:options-failed');
+		},
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
+	if (projDropdown) projDropdown.wkOptionsRequest = request;
 }
 
 function actRelatedDd(uid, loadProjects, needBlankOption, actType, contactType, loadPayment, loadInvoiceNo = false, loadSIDD = '') {
@@ -597,30 +607,37 @@ function submitFiletrForm() {
 }
 
 function rfqTOQuoteChanged(uid, loadDdId) {
-	var rfqDD = document.getElementById("rfq_id");
-	var rfqId = rfqDD.options[rfqDD.selectedIndex].value;
+	// .val() so an empty dropdown (no suppliers or RFQs yet) does not throw
+	var rfqId = $("#rfq_id").val() || "";
 	var parentId = "", ParentType = "WkAccount";
-	if (document.getElementById("polymorphic_filter_2").checked) {
-		var contactDD = document.getElementById("contact_id");
-		parentId = contactDD.options[contactDD.selectedIndex].value;
+	if ($("#polymorphic_filter").val() == "2") {
+		parentId = $("#contact_id").val() || "";
 		ParentType = "WkCrmContact";
 	}
 	else {
-		var actDD = document.getElementById("account_id");
-		parentId = actDD.options[actDD.selectedIndex].value;
+		parentId = $("#account_id").val() || "";
 	}
 	var loadDropdown = document.getElementById(loadDdId);
 	var needBlankOption = false;
 	userid = uid;
 	var $this = $(this);
-	$.ajax({
+	// only the latest request may fill the list
+	if (loadDropdown && loadDropdown.wkOptionsRequest) loadDropdown.wkOptionsRequest.abort();
+	var request = $.ajax({
 		url: rfqQuoteUrl,
 		type: 'get',
 		data: { rfq_id: rfqId, parent_id: parentId, parent_type: ParentType },
-		success: function (data) { updateUserDD(data, loadDropdown, userid, needBlankOption, false, ""); },
+		success: function (data) {
+			updateUserDD(data, loadDropdown, userid, needBlankOption, false, "");
+			$(loadDropdown).trigger('wk:options-updated');
+		},
+		error: function (xhr, status) {
+			if (status !== 'abort') $(loadDropdown).trigger('wk:options-failed');
+		},
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
+	if (loadDropdown) loadDropdown.wkOptionsRequest = request;
 }
 
 function dateRangeValidation(fromId, toId) {
@@ -929,14 +946,13 @@ function setProductLogAttribute(data, qtyDD, cpDD, spDD, logType) {
 
 function getSupplierInvoice(uid, loadDdId) {
 	var parentId = "", ParentType = "WkAccount";
-	if (document.getElementById("polymorphic_filter_2").checked) {
-		var contactDD = document.getElementById("contact_id");
-		parentId = contactDD.options[contactDD.selectedIndex].value;
+	// .val() so an empty dropdown (no suppliers yet) does not throw
+	if ($("#polymorphic_filter").val() == "2") {
+		parentId = $("#contact_id").val() || "";
 		ParentType = "WkCrmContact";
 	}
 	else {
-		var actDD = document.getElementById("account_id");
-		parentId = actDD.options[actDD.selectedIndex].value;
+		parentId = $("#account_id").val() || "";
 	}
 	var loadDropdown = document.getElementById(loadDdId);
 	var needBlankOption = true;
@@ -1188,24 +1204,6 @@ function reportersChanged(ele) {
 			$("#project_id").attr("disabled", true);
 			$("#user_id").removeAttr("disabled");
 			break;
-	}
-}
-
-function getprojects(ele, isAccProj, isSIProj) {
-	switch (ele.value) {
-		case '2': ddeleID = 'contact_id'
-			break;
-		case '3': ddeleID = 'account_id'
-			break;
-		case '4': ddeleID = 'lead_id'
-			break;
-		default: ddeleID = ele.id
-	}
-	if (isAccProj) {
-		accProjChanged('', ddeleID, false, true);
-	}
-	if (isSIProj) {
-		getSupplierInvoice('', 'si_id')
 	}
 }
 

@@ -202,20 +202,8 @@ class WkorderentityController < WkbillingController
 	end
 
 	def edit
-		@invoice = nil
-		@invoiceItem = nil
-		@projectsDD = Array.new
-		@issuesDD = Hash.new
-		@productItemsDD = getproductItems
-    @currency = nil
-		@preBilling = false
-		@rfgQuoteEntry = nil
-		@rfqObj = nil
-		@poObj = nil
-		@siObj = nil
+		initialize_order_entity_form
 		@preBilling = to_boolean(params[:preview_billing]) unless params[:preview_billing].blank?
-		@listKey = 0
-		@invList = Hash.new{|hsh,key| hsh[key] = {} }
 		parentType = ""
 		parentId = ""
 		filter_type = params[:polymorphic_filter]
@@ -250,7 +238,7 @@ class WkorderentityController < WkbillingController
 
 		if !params[:new_invoice].blank? && params[:new_invoice] == "true"
 			if parentId.blank?
-				flash[:error] = "Account and Contacts can't be empty."
+				flash[:error] = l(:error_account_contact_blank)
 				return redirect_to :action => 'new'
 			end
 			newOrderEntity(parentId, parentType)
@@ -264,7 +252,8 @@ class WkorderentityController < WkbillingController
 			@invoiceItem = @invoiceItem.order(:project_id, :item_type)
 			render :action => 'invreport', :layout => false
 		end
-
+		# bare edit URL: no order to show, so open the create form
+		redirect_to :action => 'new' if @invoice.nil? && !performed? && !api_request?
 	end
 
 	def invreport
@@ -306,7 +295,43 @@ class WkorderentityController < WkbillingController
 	end
 
 	def new
+		initialize_order_entity_form
+		@currency = requested_order_currency
+		@invoice = WkInvoice.new(
+			invoice_date: Date.today,
+			start_date: params[:start_date].presence || Date.today,
+			end_date: params[:end_date].presence || Date.today + 30,
+			status: 'o',
+			modifier_id: User.current.id
+		)
+		if editInvNumber || getInvoiceType == 'PO'
+			@generated_invoice_number = next_order_number
+			@invoice.invoice_number = @generated_invoice_number
+		end
+	end
 
+	def load_order_items
+		initialize_order_entity_form
+		@currency = requested_order_currency
+		parentType, parentId = order_parent_from_params
+		errors = order_setup_errors(parentId)
+
+		if errors.present?
+			return render json: {error: errors.join("\n")}, status: :unprocessable_entity
+		end
+
+		newOrderEntity(parentId, parentType)
+		# setupNewInvoice redirects on a non-XHR request
+		return if performed?
+		if @order_setup_error.present?
+			return render json: {error: @order_setup_error}, status: :unprocessable_entity
+		end
+
+		unless @invoice.present? && @invoice.parent_id.present?
+			return render json: {error: l(:label_no_data)}, status: :unprocessable_entity
+		end
+
+		render partial: 'wkorderentity/edit_order_items', layout: false
 	end
 
 	def update
@@ -345,7 +370,9 @@ class WkorderentityController < WkbillingController
 
 			end
 			@invoice.status = params[:field_status] if params[:field_status].present?
-			@invoice.invoice_number = params[:inv_number] if params[:inv_number].present?
+			if params[:inv_number].present? && params[:inv_number] != params[:generated_inv_number]
+				@invoice.invoice_number = params[:inv_number]
+			end
 			@invoice.confirm_num = params[:confirm_num] if params[:confirm_num].present?
 			@invoice.description = params[:description] || ''
 			if @invoice.status_changed?
@@ -485,7 +512,9 @@ class WkorderentityController < WkbillingController
 			@invoice = WkInvoice.find(params["invoice_id"].to_i)
 			@invoice.invoice_date = params[:inv_date]
 			@invoice.status = params[:field_status] if params[:field_status].present?
-			@invoice.invoice_number = params[:inv_number] if params[:inv_number].present?
+			if params[:inv_number].present? && params[:inv_number] != params[:generated_inv_number]
+				@invoice.invoice_number = params[:inv_number]
+			end
 			@invoice.confirm_num = params[:confirm_num] if params[:confirm_num].present?
 			@invoice.description = params[:description] || ''
 			@invoice.save
@@ -1056,12 +1085,22 @@ class WkorderentityController < WkbillingController
 				setTempEntity(start_date, end_date, parentId, parentType, params[:populate_items], params[:project_id])
 			else
 				client = parentType.constantize.find(parentId)
-				flash[:error] = l(:warn_billable_project_not_configured, :name => client.name)
-				redirect_to :action => 'new'
+				@order_setup_error = l(:warn_billable_project_not_configured, :name => client.name)
+				if request.xhr?
+					flash.now[:error] = @order_setup_error
+				else
+					flash[:error] = @order_setup_error
+					redirect_to :action => 'new'
+				end
 			end
 		else
-			flash[:error] = l(:warning_select_project)
-			redirect_to :action => 'new'
+			@order_setup_error = l(:warning_select_project)
+			if request.xhr?
+				flash.now[:error] = @order_setup_error
+			else
+				flash[:error] = @order_setup_error
+				redirect_to :action => 'new'
+			end
 		end
 	end
 
@@ -1089,5 +1128,81 @@ class WkorderentityController < WkbillingController
 		issues = Issue.where(project_id: project_id)
 		issues = issues.open if !includeClosedIssues
 		issues.order(id: :desc) || []
+	end
+
+	private
+
+	def requested_order_currency
+		params[:inv_currency].presence || Setting.plugin_redmine_wktime['wktime_currency']
+	end
+
+	def next_order_number
+		next_key = WkInvoice.where(invoice_type: getInvoiceType).maximum(:invoice_num_key).to_i + 1
+		"#{getPluginSetting(getOrderNumberPrefix)}#{next_key}"
+	end
+
+	def initialize_order_entity_form
+		@invoice = nil
+		@invoiceItem = nil
+		@projectsDD = Array.new
+		@issuesDD = Hash.new
+		@productItemsDD = getproductItems
+		@currency = nil
+		@preBilling = false
+		@rfgQuoteEntry = nil
+		@rfqObj = nil
+		@poObj = nil
+		@siObj = nil
+		@rfqQuotObj = nil
+		@poId = nil
+		@order_setup_error = nil
+		@listKey = 0
+		@invList = Hash.new{|hsh,key| hsh[key] = {} }
+	end
+
+	def order_parent_from_params
+		case params[:polymorphic_filter]
+		when '2'
+			['WkCrmContact', params[:contact_id]]
+		when '3'
+			['WkAccount', params[:account_id]]
+		when '4'
+			['WkLead', params[:lead_id]]
+		else
+			# never trust a client-sent class name
+			[nil, nil]
+		end
+	end
+
+	def order_setup_errors(parentId)
+		errors = []
+		errors << l(:error_account_contact_blank) if parentId.blank?
+		errors << l(:warning_select_project) if showProjectDD && params[:project_id].blank?
+		start_date = order_date_param(:start_date)
+		end_date = order_date_param(:end_date)
+		errors << "#{l(:label_start_date)} #{l('activerecord.errors.messages.not_a_date')}" unless start_date
+		errors << "#{l(:label_end_date)} #{l('activerecord.errors.messages.not_a_date')}" unless end_date
+		errors << "#{l(:label_end_date)} #{l('activerecord.errors.messages.greater_than_start_date')}" if start_date && end_date && end_date < start_date
+
+		case getInvoiceType
+		when 'Q'
+			errors << l(:error_please_select_rfq) if params[:rfq_id].blank?
+		when 'PO'
+			if params[:rfq_id].present? != params[:quote_id].present?
+				errors << l(:error_please_select_rfq) if params[:rfq_id].blank?
+				errors << l(:error_please_select_winning_quote) if params[:quote_id].blank?
+			end
+		when 'SI'
+			purchase_order_optional = Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].to_i == 1
+			errors << l(:error_please_select_po) if params[:rfq_id].present? && !purchase_order_optional && params[:po_id].blank?
+		end
+
+		errors
+	end
+
+	def order_date_param(name)
+		params[name].to_s.to_date
+	rescue ArgumentError
+		nil
 	end
 end

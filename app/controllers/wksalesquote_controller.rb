@@ -24,7 +24,7 @@ class WksalesquoteController < WkquoteController
 
 	before_action :require_login
 
-  before_action :check_perm_and_redirect, :only => [:index, :edit, :update]
+	before_action :check_perm_and_redirect, :only => [:index, :new, :edit, :update, :load_order_items, :download_docx]
   before_action :check_crm_admin_and_redirect, :only => [:destroy]
 	include WkorderentityHelper
 
@@ -229,5 +229,134 @@ class WksalesquoteController < WkquoteController
 
 	def includeClosedIssues
 		Setting.plugin_redmine_wktime['wktime_sales_quote_closed_issues'].present? && Setting.plugin_redmine_wktime['wktime_sales_quote_closed_issues'].to_i == 1
+	end
+
+	def download_docx
+		@invoice = WkInvoice.find_by!(id: params[:invoice_id], invoice_type: getInvoiceType)
+		# parent is nil when deleted or outside the user's location scope
+		return render_404 if @invoice.parent.nil?
+		template =ProposalTemplates::DocxTemplateRegistry.new('wksalesquote').fetch(params[:template])
+		proposal = sales_quote_proposal_data(@invoice)
+		document = render_sales_quote_docx(template, proposal)
+		filename = "#{@invoice.invoice_number.to_s.parameterize.presence || 'sales-quote'}-#{template.id}.docx"
+
+		send_data(
+			document,
+			type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			filename: filename,
+			disposition: 'attachment'
+		)
+	rescue ActiveRecord::RecordNotFound, ProposalTemplates::DocxTemplateRegistry::UnknownTemplate
+		render_404
+	end
+
+	private
+
+	def sales_quote_docx_values(invoice, proposal)
+		customer_name = invoice&.parent&.name.to_s
+		{
+			'ProposalTitle' => customer_name,
+			'ProposalDate' => proposal[:quote_date],
+			'QuoteNumber' => proposal[:quote_number],
+			'CompanyName' => proposal[:company_name],
+			'CustomerName' => customer_name,
+			'CustomerRequirement' => proposal[:description],
+			'SupplierAddress' => proposal[:supplier_address],
+			'CustomerAddress' => proposal[:customer_address],
+			'Description' => proposal[:description],
+			'Currency' => proposal[:currency],
+			'GrandTotal' => proposal[:grand_total],
+			'AmountInWords' => proposal[:amount_in_words]
+		}
+	end
+
+	def render_sales_quote_docx(template, proposal)
+		ProposalTemplates::DocxTemplateRenderer.new(template.path).render(
+			fields: sales_quote_docx_values(@invoice, proposal),
+			items: sales_quote_docx_items(proposal),
+			taxes: sales_quote_docx_items(proposal, :taxes),
+			terms: sales_quote_docx_terms(proposal),
+			remove_empty_collections: ['Items', 'Taxes']
+		)
+	end
+
+	def sales_quote_docx_items(proposal, key = :items)
+		proposal[key].each_with_index.map do |item, index|
+			{
+				'Index' => (index + 1).to_s,
+				'Name' => item[:name],
+				'BillingType' => item[:billing_type],
+				'Rate' => item[:rate],
+				'Quantity' => item[:quantity],
+				'Currency' => item[:currency],
+				'Amount' => item[:amount],
+				'StartDate' => proposal[:quote_start_date],
+				'EndDate' => proposal[:quote_end_date]
+			}
+		end
+	end
+
+	def sales_quote_docx_terms(proposal)
+		proposal[:terms].each_with_index.map do |term, index|
+			{'Index' => (index + 1).to_s, 'Name' => term[:name], 'Value' => term[:value]}
+		end
+	end
+
+	def sales_quote_proposal_data(invoice)
+		items = invoice.invoice_items.order(:project_id, :item_type, :id).to_a
+		# same rows as SQL item_type != 'r' (which also skips NULL)
+		project_ids = items.reject { |item| item.item_type.nil? || item.item_type == 'r' }.map(&:project_id).uniq
+		components = getInvoiceComponents(
+			invoice.parent_id,
+			invoice.parent_type,
+			project_ids,
+			getOrderComponetsId
+		)
+		grand_total = items.sum { |item| item.original_amount || 0 }
+		line_items = items.reject { |item| %w[t r].include?(item.item_type) }
+		# same order as the PDF: tax rows, then round-off last
+		tax_items = items.select { |item| item.item_type == 't' } + items.select { |item| item.item_type == 'r' }
+
+		{
+			company_name: Setting.app_title,
+			supplier_address: getSupplierAddress(invoice),
+			customer_address: getCustomerAddress(invoice),
+			quote_number: invoice.invoice_number,
+			quote_date: format_date(invoice.invoice_date),
+			quote_start_date: format_date(invoice.start_date),
+			quote_end_date: format_date(invoice.end_date),
+			description: invoice.description.to_s,
+			items: line_items.map { |item| sales_quote_proposal_item(item) },
+			taxes: tax_items.map { |item| sales_quote_proposal_item(item) },
+			currency: items.first&.original_currency.to_s,
+			grand_total: proposal_decimal(grand_total),
+			amount_in_words: "#{numberInWords(grand_total)} #{l(:label_only)}",
+			terms: Array(components).map do |component|
+				{
+					name: component[:name] || component['name'],
+					value: component[:value] || component['value']
+				}
+			end
+		}
+	end
+
+	def sales_quote_proposal_item(item)
+		rate = proposal_decimal(item.rate)
+		percent_rate = rate.present? && item.item_type.present? && !%w[i c m a e r].include?(item.item_type)
+		rate = "#{rate}%" if percent_rate
+
+		{
+			name: item.name.to_s,
+			billing_type: item.item_type == 'r' ? '' : getInvoiceItemType(item).to_s,
+			rate: rate,
+			quantity: proposal_decimal(item.quantity),
+			# templates put Currency before Rate; on a tax row that would read "$18.00%"
+			currency: percent_rate ? '' : item.original_currency.to_s,
+			amount: proposal_decimal(item.original_amount)
+		}
+	end
+
+	def proposal_decimal(value)
+		value.present? ? format('%.2f', value) : ''
 	end
 end

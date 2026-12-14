@@ -26,20 +26,19 @@
 			projid =session[controller_name].try(:[], :project_id)
 			leadID =session[controller_name].try(:[], :lead_id) %>
 
-			<%= render partial: "wkbilling/index_filters", locals: { :contact_id => contactId, :account_id => accountId, :rfq_id => rfqId, :filter_session => filterSession, :project_id => projid, :pjtChanged => controller.needChangedProject, :isapply => false, :isproject => true, :isAll => true, :blankOptionForPjt => true, :blankForActDD => true, :blankForContactDD => true, :needQuotePoDD => false, :isFilter => true, :loadSIDD => false, lead_id: leadID } %>
-
-			<p style="float:left;"><%= render :partial => 'wktime/date_range' %></p>
+			<div class="wk-order-list-filter-fields">
+				<%= render partial: 'wkbilling/index_filters', locals: { :contact_id => contactId, :account_id => accountId, :rfq_id => rfqId, :filter_session => filterSession, :project_id => projid, :pjtChanged => controller.needChangedProject, :isapply => false, :isproject => true, :isAll => true, :blankOptionForPjt => true, :blankForActDD => true, :blankForContactDD => true, :needQuotePoDD => false, :isFilter => true, :loadSIDD => false, lead_id: leadID } %>
+				<div class="wk-order-list-date-range"><%= render :partial => 'wktime/date_range' %></div>
+				<%= render partial: 'wkbilling/filter_actions' %>
+			</div>
 
 			<%= hidden_field_tag('generate', false) %>
+		<% if controller.isInvGenUnbilledLink %>
 		<p class="buttons">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
-			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-			<% if controller.isInvGenUnbilledLink %>
 				<%= link_to sprite_icon('document', l(:label_generate) + ' ' + l(:label_invoice)), 'javascript:selectEntryPopup(false);', :name => 'generate', :class => 'icon' %>
 				<%= link_to_function sprite_icon('document', l(:label_preview_invoice)), "javascript:invoiceFormSubmission(true); ", :class => 'icon' %>
-			<% end %>
-
 		</p>
+		<% end %>
 	</fieldset>
 	<% end %>
 	<% if @invoiceEntries.present? || @invList.present?%>

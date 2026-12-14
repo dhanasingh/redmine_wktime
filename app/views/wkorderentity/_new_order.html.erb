@@ -1,62 +1,72 @@
 <%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
-<%= javascript_include_tag 'invoice', :plugin => "redmine_wktime" %>
 <script type="text/javascript">
 	actRelatedUrl="<%= "#{url_for(:controller => "wkcrm", :action => 'get_act_related_ids', :additionalContactType => controller.additionalContactType, :additionalAccountType => controller.additionalAccountType)}" %>";
 	accountUrl="<%= "#{url_for(:controller => "wkinvoice", :action => 'get_account_proj_ids')}" %>";
+	orderItemsUrl="<%= "#{url_for(:controller => controller_name, :action => 'load_order_items')}" %>";
+	orderRequiresProject=<%= controller.showProjectDD %>;
+	orderBlankProject=<%= controller.needBlankProject %>;
+	orderReloadConfirm="<%= j l(:warn_reload_order_items) %>";
 </script>
-<% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
-<%  parentArr = options_for_wktime_account(false, 'A', controller.additionalAccountType)
-	projectArr = nil
-	if !parentArr.blank?
-		account = WkAccount.find(parentArr[0][1].to_i)
-		projectArr = account.projects.pluck(:name, :id)
-		isAccBilling = false
-		if account.account_billing
-			projectArr.unshift(["", 0])
-			isAccBilling = true
-		end
-	else
-		projectArr = ["", 0]
-	end
- %>
-<%	projects = Project.where("#{Project.table_name}.status not in(#{Project::STATUS_CLOSED},#{Project::STATUS_ARCHIVED})").order('name') %>
-<%	projArr = options_for_wktime_project(projects,true) %>
-<% rfq_arr = WkRfq.where(:status => 'o').pluck(:name, :id) %>
-<%= form_tag({:controller => controller_name, :action => 'edit'}, :method => :get, :id => 'query_form') do %>
-<%=h hidden_field_tag("new_invoice",   true )  %>
-<%=h hidden_field_tag("isAccBilling",   isAccBilling )  %>
-<%= render partial: "wkbilling/index_filters", locals: { :contact_id => params[:contact_id] || nil, :account_id => params[:account_id] || nil, :filter_session => params[:filter_session] || 2, :project_id => nil, :pjtChanged => controller.needChangedProject, :isapply => false, :isproject => controller.showProjectDD, :isAll => false, :blankOptionForPjt => controller.needBlankProject, :blankForActDD => false, :blankForContactDD => false, :rfq_id => nil, :needQuotePoDD => true, :isFilter => false, :loadSIDD => false, lead_id: params[:lead_id] || nil } %>
-<div style="clear:both;"></div>
-<table>
-<%#= render partial: "wkcrm/view_polymorphic", locals: { parentObject:  nil , :parentType => "", :parentId => "", :index => false, :needParentProject => true, :padding => nil, :needblankType => false } %>
-<!-- <tr>
-	<th align="left"><label><%#= l(:label_project) %></label></th>
-	<td style="padding-left:40px;"><%#=h select_tag('project_id', options_for_select(projectArr)) %></td>
-</tr> -->
-<%# if controller.requireRfqDD %>
-<!-- <tr>
-	<th align="left"><label><%= l(:label_rfq) %></label></th>
-	<td style="padding-left:40px;"><%=h select_tag('rfq_id', options_for_select(rfq_arr), :style=>"width:80px;" ) %></td>
-</tr> -->
-<%# end %>
-<tr>
-	<th align="left"><%= l(:field_currency) %></th>
-	<td style="padding-left:40px;"> <%=h select_tag("inv_currency",options_for_select(wkexpense_helper.options_for_currency, :selected => Setting.plugin_redmine_wktime['wktime_currency'])) %></td>
-</tr>
-<tr>
-	<th align="left"><%= l(:label_start_date) %></th>
-	<td align="left" style="padding-left:40px;"><%=h date_field_tag('start_date',Date.today, :size => 10, :required => true, :onchange =>"dateRangeValidation('start_date', 'end_date')") %> <%= calendar_for('start_date') %></td>
-</tr>
-<tr>
-	<th align="left"><%= l(:label_end_date) %></th>
-	<td align="left" style="padding-left:40px;"><%=h date_field_tag('end_date',Date.today+30, :size => 10, :required => true, :onchange =>"dateRangeValidation('start_date', 'end_date')") %> <%= calendar_for('end_date') %></td>
-</tr>
-<% if !controller.getPopulateChkBox.blank? %>
-<tr>
-	<th align="left"><label><%= controller.getPopulateChkBox %></label></th>
-	<td style="padding-left:40px;"><%= check_box_tag('populate_items', 1, false ) %></td>
-</tr>
-<% end %>
-</table>
-<%= submit_tag l(:button_continue), :onclick => "return submitNewInvoiceForm(#{isAccBilling});",  :hidden => false, :id => 'new_invoice' %>
-<% end %>
+
+<%
+	wkexpense_helper = Object.new.extend(WkexpenseHelper)
+	parentArr = options_for_wktime_account(false, 'A', controller.additionalAccountType)
+	selected_account_id = params[:account_id].presence || parentArr.dig(0, 1)
+	account = WkAccount.find_by(id: selected_account_id)
+	isAccBilling = account&.account_billing || false
+
+	selected_filter = params[:polymorphic_filter].presence || params[:filter_session].presence || '3'
+	selected_currency = params[:inv_currency].presence || @currency || Setting.plugin_redmine_wktime['wktime_currency']
+	selected_start_date = params[:start_date].presence || @invoice&.start_date || Date.today
+	selected_end_date = params[:end_date].presence || @invoice&.end_date || Date.today + 30
+%>
+
+<div class="wk-order-setup-sections" id="new_order_fields">
+	<%= hidden_field_tag 'isAccBilling', isAccBilling %>
+	<fieldset class="wk-order-setup wk-order-card wk-order-related-card">
+		<div class="wk-order-setup-grid">
+			<%= render partial: 'wkbilling/index_filters', locals: {
+				contact_id: params[:contact_id],
+				account_id: params[:account_id],
+				filter_session: selected_filter,
+				project_id: params[:project_id],
+				pjtChanged: controller.needChangedProject,
+				isapply: false,
+				isproject: controller.showProjectDD,
+				isAll: false,
+				blankOptionForPjt: controller.needBlankProject,
+				blankForActDD: false,
+				blankForContactDD: false,
+				rfq_id: params[:rfq_id],
+				needQuotePoDD: true,
+				isFilter: false,
+				loadSIDD: false,
+				lead_id: params[:lead_id]
+			} %>
+			<div class="wk-filters wk-order-setup-fields">
+				<p class="wk-filter wk-order-currency-filter">
+					<label for="inv_currency"><%= l(:field_currency) %> <span class="required" aria-hidden="true">*</span></label>
+					<%= select_tag 'inv_currency', options_for_select(wkexpense_helper.options_for_currency, selected: selected_currency), required: true %>
+				</p>
+				<div class="wk-order-date-range">
+					<p class="wk-filter wk-order-date-filter">
+						<label for="start_date"><%= l(:label_start_date) %> <span class="required" aria-hidden="true">*</span></label>
+						<%= date_field_tag 'start_date', selected_start_date, size: 10, required: true, onchange: "dateRangeValidation('start_date', 'end_date')" %>
+						<%= calendar_for('start_date') %>
+					</p>
+					<p class="wk-filter wk-order-date-filter">
+						<label for="end_date"><%= l(:label_end_date) %> <span class="required" aria-hidden="true">*</span></label>
+						<%= date_field_tag 'end_date', selected_end_date, size: 10, required: true, onchange: "dateRangeValidation('start_date', 'end_date')" %>
+						<%= calendar_for('end_date') %>
+					</p>
+				</div>
+			</div>
+			<% if controller.getPopulateChkBox.present? %>
+				<p class="wk-filter wk-order-setup-check">
+					<label for="populate_items"><%= controller.getPopulateChkBox %></label>
+					<%= check_box_tag 'populate_items', 1, params[:populate_items] == '1' %>
+				</p>
+			<% end %>
+		</div>
+	</fieldset>
+</div>

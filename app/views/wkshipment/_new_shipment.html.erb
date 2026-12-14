@@ -1,3 +1,4 @@
+<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'invoice', :plugin => "redmine_wktime" %>
 <script type="text/javascript"> 
@@ -7,7 +8,7 @@
 </script>
 <%= form_tag({:controller => controller_name, :action => 'edit'}, :method => :get, :id => 'query_form') do %>
 <%=h hidden_field_tag("new_shipment",   true )  %>
-<%= render partial: "wkbilling/index_filters", locals: { :contact_id => nil, :account_id => 1, :filter_session => 2, :project_id => nil, :pjtChanged => false, :isapply => false, :isproject => false, :isAll => false, :blankOptionForPjt => false, :blankForActDD => false, :blankForContactDD => false, :rfq_id => nil, :needQuotePoDD => true, :isFilter => false, :loadSIDD => true } %>
+<%= render partial: "wkbilling/index_filters", locals: { :contact_id => nil, :account_id => 1, :filter_session => '3', :project_id => nil, :pjtChanged => false, :isapply => false, :isproject => false, :isAll => false, :blankOptionForPjt => false, :blankForActDD => false, :blankForContactDD => false, :rfq_id => nil, :needQuotePoDD => true, :isFilter => false, :loadSIDD => true } %>
 <div style="clear:both;"></div>
 <table>
 <tr>

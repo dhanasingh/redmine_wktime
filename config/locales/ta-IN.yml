@@ -1185,6 +1185,10 @@ ta-IN:
   label_sales_quote: விற்பனை மேற்கோள்
   label_sales_quote_items: விற்பனை மேற்கோள் பொருள்
   label_new_sales_quote: புதிய விற்பனை மேற்கோள்
+  label_download_docx: DOCX
+  label_select_docx_template: DOCX வார்ப்புருவைத் தேர்ந்தெடுக்கவும்
+  error_account_contact_blank: "கணக்கு மற்றும் தொடர்புகள் காலியாக இருக்கக்கூடாது."
+  warn_reload_order_items: "இந்த விவரங்களை மாற்றினால் பொருள் வரிசைகள் மீண்டும் ஏற்றப்படும். தொடரவா?"
   label_sales_quote_no_prefix: விற்பனை மேற்கோள் எண் முன்னொட்டு
   label_add_all_rows: அனைத்து வரிசைகளையும் சேர்
   label_delete_all_rows: அனைத்து வரிசைகளையும் நீக்கு

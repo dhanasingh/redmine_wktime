@@ -1,110 +1,135 @@
 <%
-	polymorphic_filter = filter_session
+	lead_id = local_assigns[:lead_id]
+	rfq_id = local_assigns[:rfq_id]
+	needQuotePoDD = local_assigns.fetch(:needQuotePoDD, false)
+	default_filter = isAll ? '1' : '2'
+	polymorphic_filter = filter_session.present? ? filter_session.to_s : default_filter
+	parent_id = 0
+	parent_type = 'WkAccount'
 
-	allSelection = false
-	contactSelection = false
-	accountSelection = false
-	leadSelection = false
-	if polymorphic_filter == '1' || polymorphic_filter.blank?
-		allSelection = true
+	case polymorphic_filter
+	when '2'
+		parent_id = contact_id
+		parent_type = 'WkCrmContact'
+	when '3'
+		parent_id = account_id
+	when '4'
+		parent_id = lead_id
+		parent_type = 'WkLead'
 	end
-%>
-<% parent_id = 0 %>
-<% parent_type = 'WkAccount' %>
-<script type="text/javascript">
-	$(document).ready(function()
-	{
-		<% if polymorphic_filter == '1' || polymorphic_filter.blank? %>
-			<% allSelection = true %>
-			$("#account_id").attr("disabled", true);
-			$("#contact_id").attr("disabled", true);
-			$("#lead_id").attr("disabled", true);
-		<% elsif polymorphic_filter == '2' %>
-			<% contactSelection = true %>
-			<% parent_id = contact_id %>
-			<% parent_type = 'WkCrmContact' %>
-			$("#account_id").attr("disabled", true);
-			$("#lead_id").attr("disabled", true);
-			$("#contact_id").removeAttr("disabled");
-		<% elsif polymorphic_filter == '4' %>
-			<% leadSelection = true %>
-			<% parent_id = lead_id %>
-			<% parent_type = 'WkLead' %>
-			$("#contact_id").attr("disabled", true);
-			$("#account_id").attr("disabled", true);
-			$("#lead_id").removeAttr("disabled");
-		<% else  %>
-			<% accountSelection = true %>
-			<% parent_id = account_id %>
-			<% parent_type = 'WkAccount' %>
-			$("#contact_id").attr("disabled", true);
-			$("#lead_id").attr("disabled", true);
-			$("#account_id").removeAttr("disabled");
-		<% end %>
 
-	});
-</script>
-<%
 	contactArr = relatedValues('WkCrmContact', nil, controller.getOrderContactType, blankForContactDD, controller.additionalContactType, controller.additionalAccountType)
 	accountArr = options_for_wktime_account(blankForActDD, controller.getOrderAccountType, controller.additionalAccountType)
-	projects = Project.where("#{Project.table_name}.status not in(#{Project::STATUS_CLOSED},#{Project::STATUS_ARCHIVED})").order('name')
-	leads = relatedValues('WkLead', nil, controller.getOrderContactType, false, controller.additionalContactType, controller.additionalAccountType)
-	projArr = options_for_wktime_project(projects,true)
-	isPjtBlank = true
-	if pjtChanged
-		accountProjects = getProjArrays(parent_id, parent_type)
-		projArr = accountProjects.collect{|m| [ m.project_name, m.project_id ] } if !accountProjects.blank?
-		if !project_id.blank? && polymorphic_filter != '1'
-				projArr.unshift(["", '0'])
+	leads = relatedValues('WkLead', nil, controller.getOrderContactType, false, controller.additionalContactType, controller.additionalAccountType) if controller.addLeadDD
+	projArr = []
+
+	if isproject
+		projects = Project.where("#{Project.table_name}.status not in(#{Project::STATUS_CLOSED},#{Project::STATUS_ARCHIVED})").order('name')
+		projArr = options_for_wktime_project(projects, true)
+
+		if pjtChanged
+			accountProjects = getProjArrays(parent_id, parent_type)
+			projArr = accountProjects.collect { |project| [project.project_name, project.project_id] } if accountProjects.present?
+			projArr.unshift(['', '0']) if project_id.present? && polymorphic_filter != '1'
+		end
+
+		if ['wkshipment', 'wkdelivery'].include?(controller_name)
+			projArr[0] = [l(:label_all_projects), 'AP']
+			projArr.unshift(['', ''])
 		end
 	end
 
-	if ['wkshipment', 'wkdelivery'].include? controller_name
-		projArr[0] = [l(:label_all_projects),'AP']
-		projArr.unshift(["",''])
-	end
+	related_options = []
+	related_options << [l(:label_all).capitalize, '1'] if isAll
+	related_options.concat([[l(:label_contact), '2'], [controller.getAccountDDLbl, '3']])
+	related_options << [l(:label_lead), '4'] if controller.addLeadDD
+	additional_filter_partial = controller.getAdditionalDD
+	required_fields = !isFilter
+	required_mark = required_fields ? safe_join([' ', content_tag(:span, '*', class: 'required', 'aria-hidden': true)]) : ''
+	parent_onchange = "if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); } if(#{loadSIDD}) { getSupplierInvoice(#{User.current.id}, 'si_id'); } if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id'); }"
+	# shipment/delivery controllers share this partial but have no getInvoiceType
+	invoice_type = controller.try(:getInvoiceType)
+	additional_fields_required = required_fields && invoice_type == 'Q'
 %>
-<table>
-<tr>
-	<% if isAll %>
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '1', allSelection, :onclick => " $('#contact_id').attr('disabled', true);$('#account_id').attr('disabled', true);$('#lead_id').attr('disabled', true);", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %>
-	<%= l(:label_all).capitalize %></th>
-	<td><td>
-	<% end %>
 
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '2', contactSelection, :onclick => " $('#account_id').attr('disabled', true);$('#contact_id').removeAttr('disabled');$('#lead_id').attr('disabled', true);if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');}", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %>
-	<%= l(:label_contact) %></th>
-	<td><%=h select_tag('contact_id', options_for_select(contactArr, :selected => contact_id.blank? ? contactArr : contact_id  ),
-	:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); } if(#{loadSIDD}) { getSupplierInvoice(#{User.current.id}, 'si_id'); } if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');} ") %>
-	</td>
+<script type="text/javascript">
+	function updatePolymorphicFilter(element, refreshDependentFields) {
+		var selectedType = element.value;
+		var targetByType = {
+			'2': '#polymorphic-contact-filter',
+			'3': '#polymorphic-account-filter',
+			'4': '#polymorphic-lead-filter'
+		};
+		var parentFieldByType = {'2': 'contact_id', '3': 'account_id', '4': 'lead_id'};
 
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '3', accountSelection, :onclick => " $('#account_id').removeAttr('disabled');$('#contact_id').attr('disabled', true);$('#lead_id').attr('disabled', true);if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');}", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %><%= controller.getAccountDDLbl %></th>
-	<td><%=h select_tag('account_id', options_for_select(accountArr, :selected => account_id.blank? ? accountArr : account_id ),
-	:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); } if(#{loadSIDD}) { getSupplierInvoice(#{User.current.id}, 'si_id'); } if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');} ") %></td>
+		$('.wk-polymorphic-filter-value').hide().find('select').prop('disabled', true);
+
+		if (targetByType[selectedType]) {
+			$(targetByType[selectedType]).show().find('select').prop('disabled', false);
+		}
+
+		if (!refreshDependentFields) return;
+
+		// same call as the parent dropdowns' onchange, so the blank-project setting matches
+		if (<%= pjtChanged %>) {
+			accProjChanged('', parentFieldByType[selectedType] || null, false, <%= blankOptionForPjt %>);
+		}
+		if (<%= loadSIDD %>) {
+			getSupplierInvoice(<%= User.current.id %>, 'si_id');
+		}
+
+		if (<%= controller.loadPurchaseDD %> && (selectedType === '2' || selectedType === '3')) {
+			rfqTOQuoteChanged(<%= User.current.id %>, 'po_id');
+		}
+	}
+
+	$(document).ready(function() {
+		updatePolymorphicFilter(document.getElementById('polymorphic_filter'), false);
+	});
+</script>
+
+<div class="wk-filters wk-polymorphic-filters">
+	<p class="wk-filter">
+		<label for="polymorphic_filter"><%= l(:field_type) %><%= required_mark %></label>
+		<%= select_tag 'polymorphic_filter', options_for_select(related_options, polymorphic_filter), onchange: 'updatePolymorphicFilter(this, true)', required: required_fields %>
+	</p>
+
+	<p class="wk-filter wk-polymorphic-filter-value" id="polymorphic-contact-filter">
+		<label for="contact_id"><%= l(:label_contact) %><%= required_mark %></label>
+		<%= select_tag 'contact_id', options_for_select(contactArr, selected: contact_id.blank? ? contactArr : contact_id),
+			onchange: parent_onchange, required: required_fields %>
+	</p>
+
+	<p class="wk-filter wk-polymorphic-filter-value" id="polymorphic-account-filter">
+		<label for="account_id"><%= controller.getAccountDDLbl %><%= required_mark %></label>
+		<%= select_tag 'account_id', options_for_select(accountArr, selected: account_id.blank? ? accountArr : account_id),
+			onchange: parent_onchange, required: required_fields %>
+	</p>
 
 	<% if controller.addLeadDD %>
-		<th align="left"><%= radio_button_tag 'polymorphic_filter', '4', leadSelection, onclick: " $('#lead_id').removeAttr('disabled');$('#contact_id').attr('disabled', true);$('#account_id').attr('disabled', true);", onchange: " getprojects(this, #{pjtChanged}, #{loadSIDD})"%><%= l(:label_lead) %></th>
-		<td><%= select_tag('lead_id', options_for_select(leads, selected: lead_id.blank? ? leads : lead_id ),
-		:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); }") %></td>
+		<p class="wk-filter wk-polymorphic-filter-value" id="polymorphic-lead-filter">
+			<label for="lead_id"><%= l(:label_lead) %><%= required_mark %></label>
+			<%= select_tag 'lead_id', options_for_select(leads, selected: lead_id.blank? ? leads : lead_id),
+				onchange: "if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); }", required: required_fields %>
+		</p>
 	<% end %>
 
 	<% if isproject %>
-		<th align="left" style="padding-left: 10px;"><label><%= l(:label_project) %></label></th>
-		<td><%=h select_tag('project_id', options_for_select(projArr, :selected => project_id.nil? ? projArr : project_id)) %></td>
-	<% end  %>
-
-	<% unless controller.getAdditionalDD.blank?  %>
-		<%= render partial: controller.getAdditionalDD, locals: { rfq_id: rfq_id, reqQuotePoDD: needQuotePoDD, onchngeMethodName: "", needRfqBlank: isFilter }%>
+		<p class="wk-filter">
+			<label for="project_id"><%= l(:label_project) %><%= required_mark %></label>
+			<%= select_tag 'project_id', options_for_select(projArr, selected: project_id.nil? ? projArr : project_id), required: required_fields %>
+		</p>
 	<% end %>
 
+	<% if additional_filter_partial.present? %>
+		<table class="wk-additional-filters <%= 'wk-additional-filters--paired' if ['PO', 'SI'].include?(invoice_type) %>">
+			<tr>
+			<%= render partial: additional_filter_partial, locals: { rfq_id: rfq_id, reqQuotePoDD: needQuotePoDD, onchngeMethodName: '', needRfqBlank: isFilter, requiredFields: additional_fields_required } %>
+			</tr>
+		</table>
+	<% end %>
+</div>
 
 <% if isapply %>
-		<td>
-			<%= submit_tag l(:button_apply), :class => "small", :name => nil %>
-			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-		</td>
-		<td></td>
-<% end  %>
-
-<tr>
-</table>
+	<%= render partial: 'wkbilling/filter_actions' %>
+<% end %>

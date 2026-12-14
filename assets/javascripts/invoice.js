@@ -5,6 +5,12 @@ var rowlength = null;
 var lastRow = null;
 var lastDatePicker = null;
 var $rowClone = null;
+var orderItemsRequest = null;
+var orderItemsTimer = null;
+var orderItemsDirty = false;
+var orderSetupCancelled = false;
+var orderSetupSnapshot = {};
+var restoringOrderSetup = false;
 
 $(document).ready(function() {
 	$('.date').each(function() {
@@ -90,98 +96,286 @@ $(document).ready(function() {
 		});
 	}
 
-	// for searchable dopdown
-	if($("#invoiceTable .productItemsDD").length > 0){
-		$("#invoiceTable .productItemsDD").select2();
+	bindInvoiceItemEvents();
+	let searchParams = new URLSearchParams(window.location.search);
+	initInvoiceItemRows(!(searchParams.has("invoice_id") && searchParams.get("invoice_id") > 0));
 
-		if(["I", "SQ"].includes($('#invoice_type').val())){
-			//Show Product Items for material & Asset invoice only
-			$("#invoiceTable .productItemsDD").each(function(){
-				showHideProductItem(this);
-			});
-			$("#invoiceTable .item_types").change(function(){
-				showHideProductItem(this);
-				invItemChange(this);
-			});
-		}
-		else{
-			$("[id^='serial_number_img_']").hide();
-		}
-
-		$(".productItemsDD").change(function(){
-			let row = parseInt((this.name).split('_').pop());
-			let text = $("#invoice_item_id_"+row).val() != "" ? $("#invoice_item_id_"+row+ " option:selected").text() : "";
-			$("#invoiceTable #name_"+row).val(text);
-		});
-
-			//Apply tax rows
-		if(["SI", "I", "SQ"].includes($('#invoice_type').val())){
-			let searchParams = new URLSearchParams(window.location.search);
-				if(!(searchParams.has("invoice_id") && searchParams.get("invoice_id") > 0)){
-				let productIDs = [];
-				$(".productItemsDD").each(function(){
-					let id = (this.value).split(",").shift();
-					if(!productIDs.includes(id)){
-						productIDs.push(id);
-						applyTax(this, "invoice_item");
-					}
-				});
-
-				let projectIDs = [];
-				$("[id^='project_id_']").each(function(){
-					if(!projectIDs.includes(this.value)){
-						projectIDs.push(this.value);
-						applyTax(this, "project");
-					}
-				});
-			}
-
-			$(".productItemsDD").change(function(){
-				let row = parseInt((this.name).split('_').pop());
-				let text = ["", '0'].includes($("#invoice_item_id_"+row).val()) ? "" : $("#invoice_item_id_"+row+ " option:selected").text();
-				$("#invoiceTable #name_"+row).val(text);
-
-				var itemType = $("#invoiceTable #item_type_"+row).val();
-				if ((["m", "a"].includes(itemType) && ["I"].includes($('#invoice_type').val())) || ["SI"].includes($('#invoice_type').val())){
-					applyTax(this, "invoice_item");
-				}
-				if(["I", "SQ"].includes($('#invoice_type').val())){
-					fillInvFields(row);
-				}
-			});
-
-			$("[id^='project_id_']").change(function(){
-				//load itemDD
-				url = "/"+controller_name+"/get_issue_dd";
-				data = {project_id: $(this).val() };
-				let row = parseInt((this.name).split('_').pop());
-				changeDD = document.getElementById("invoice_item_id_"+row);
-				$.ajax({
-					url: url,
-					data: data,
-					success: function(resData){
-						updateUserDD(resData, changeDD, 1, true, false, label_prod_item);
-						$("#invoice_item_id_"+row).val(null).trigger('change');
-						$("#name_"+row).val('');
-					},
-					beforeSend: function(){ $(this).addClass("ajax-loading"); },
-					complete: function(){ $(this).removeClass("ajax-loading"); }
-				});
-				applyTax(this, "project");
-			});
-
-			//Updating Tax rows
-			$(".item_types").change(function(){
-				if(["i", "e"].includes(this.value)){
-					let row = parseInt((this.name).split('_').pop());
-					applyTax(document.getElementById("project_id_"+row), "project");
-					$("#invoice_item_id_"+row).val("");
-				}
-				removeTaxRows();
-			})
-		}
-	}
+	initializeNewOrderForm();
 });
+
+// Per-content setup of order item rows: on page load, and after the new-order rows load by AJAX.
+function initInvoiceItemRows(isNewOrder){
+	let productDDs = $("#invoiceTable .productItemsDD");
+	if(productDDs.length === 0){
+		return;
+	}
+	let invoiceType = $("#invoice_type").val();
+	// for searchable dropdown
+	productDDs.each(function(){
+		if(!$(this).data("select2")) $(this).select2();
+	});
+	if(["I", "SQ"].includes(invoiceType)){
+		//Show Product Items for material & Asset invoice only
+		productDDs.each(function(){ showHideProductItem(this); });
+	}
+	else{
+		$("[id^='serial_number_img_']").hide();
+	}
+	if(isNewOrder && ["SI", "I", "SQ"].includes(invoiceType)){
+		applyInitialTaxes();
+	}
+}
+
+// Delegated so "Add Row" clones and AJAX-loaded rows get them too; select-only skips the theme's wrapper divs.
+function bindInvoiceItemEvents(){
+	$(document).on("change", "#invoiceTable select.item_types", function(){
+		let invoiceType = $("#invoice_type").val();
+		if(["I", "SQ"].includes(invoiceType)){
+			showHideProductItem(this);
+			invItemChange(this);
+		}
+		//Updating Tax rows
+		if(["SI", "I", "SQ"].includes(invoiceType)){
+			if(["i", "e"].includes(this.value)){
+				let row = parseInt((this.name).split('_').pop());
+				applyTax(document.getElementById("project_id_"+row), "project");
+				$("#invoice_item_id_"+row).val("");
+			}
+			removeTaxRows();
+		}
+	});
+
+	$(document).on("change", "#invoiceTable select.productItemsDD", function(){
+		let invoiceType = $("#invoice_type").val();
+		let row = parseInt((this.name).split('_').pop());
+		let text = ["", "0", null].includes($("#invoice_item_id_"+row).val()) ? "" : $("#invoice_item_id_"+row+" option:selected").text();
+		$("#invoiceTable #name_"+row).val(text);
+
+		let itemType = $("#invoiceTable #item_type_"+row).val();
+		if((["m", "a"].includes(itemType) && invoiceType == "I") || invoiceType == "SI"){
+			applyTax(this, "invoice_item");
+		}
+		if(["I", "SQ"].includes(invoiceType)){
+			fillInvFields(row);
+		}
+	});
+
+	$(document).on("change", "#invoiceTable select[id^='project_id_']", function(){
+		if(!["SI", "I", "SQ"].includes($("#invoice_type").val())){
+			return;
+		}
+		//load itemDD
+		let projectField = this;
+		let row = parseInt((this.name).split('_').pop());
+		let changeDD = document.getElementById("invoice_item_id_"+row);
+		$.ajax({
+			url: "/"+controller_name+"/get_issue_dd",
+			data: {project_id: $(this).val()},
+			success: function(resData){
+				updateUserDD(resData, changeDD, 1, true, false, label_prod_item);
+				$("#invoice_item_id_"+row).val(null).trigger('change');
+				$("#name_"+row).val('');
+			},
+			beforeSend: function(){ $(projectField).addClass("ajax-loading"); },
+			complete: function(){ $(projectField).removeClass("ajax-loading"); }
+		});
+		applyTax(this, "project");
+	});
+}
+
+// First tax pass for an unsaved order: one applyTax per distinct product and project.
+function applyInitialTaxes(){
+	let productIDs = [];
+	$(".productItemsDD").each(function(){
+		let id = (this.value).split(",").shift();
+		if(!productIDs.includes(id)){
+			productIDs.push(id);
+			applyTax(this, "invoice_item");
+		}
+	});
+
+	let projectIDs = [];
+	$("[id^='project_id_']").each(function(){
+		if(!projectIDs.includes(this.value)){
+			projectIDs.push(this.value);
+			applyTax(this, "project");
+		}
+	});
+}
+
+function initializeNewOrderForm(){
+	var setupFields = $("#new_order_fields");
+	if(setupFields.length === 0){
+		return;
+	}
+
+	setupFields.on("change", ":input", function(){
+		if(restoringOrderSetup){
+			return;
+		}
+		if(orderItemsDirty && !confirm(orderReloadConfirm)){
+			orderSetupCancelled = true;
+			restoreOrderSetupField(this);
+			return;
+		}
+
+		orderSetupCancelled = false;
+		orderItemsDirty = false;
+		// current rows' hidden fields are stale until the reload replaces them
+		$("#items_save").prop("disabled", true);
+		scheduleNewOrderItemsLoad(350);
+	});
+
+	setupFields.on("wk:options-updated", "select", function(){
+		// cancelled change: keep the rows, re-select the value they were loaded with
+		if(orderSetupCancelled){
+			if(orderSetupSnapshot[this.name] !== undefined) $(this).val(orderSetupSnapshot[this.name]);
+			return;
+		}
+		scheduleNewOrderItemsLoad(0);
+	});
+
+	// the dependent list is stale, so rows built now would use the old project/quote/PO
+	setupFields.on("wk:options-failed", "select", function(){
+		if(orderSetupCancelled){
+			return;
+		}
+		clearTimeout(orderItemsTimer);
+		renderNewOrderItemsMessage();
+	});
+
+	$("#order-items-container").on("change input", ":input:not([type='hidden'])", function(){
+		orderItemsDirty = true;
+	});
+
+	var waitsForDependentOptions = false;
+	var polymorphicFilter = document.getElementById("polymorphic_filter");
+	if(orderRequiresProject && polymorphicFilter && document.getElementById("project_id")){
+		var parentFieldByType = {"2": "contact_id", "3": "account_id", "4": "lead_id"};
+		var parentFieldId = parentFieldByType[polymorphicFilter.value];
+		accProjChanged("", parentFieldId, false, orderBlankProject);
+		waitsForDependentOptions = true;
+	}
+
+	if(document.getElementById("quote_id") && document.getElementById("rfq_id")){
+		rfqTOQuoteChanged("", "quote_id");
+		waitsForDependentOptions = true;
+	}
+
+	var purchaseOrderDropdown = document.getElementById("po_id");
+	if(purchaseOrderDropdown && purchaseOrderDropdown.tagName === "SELECT" && document.getElementById("rfq_id")){
+		rfqTOQuoteChanged("", "po_id");
+		waitsForDependentOptions = true;
+	}
+
+	if(!waitsForDependentOptions){
+		scheduleNewOrderItemsLoad(0);
+	}
+}
+
+// Cancelled change: restore the loaded value; its own onchange re-syncs dependent lists (no reload while dirty).
+function restoreOrderSetupField(field){
+	var saved = orderSetupSnapshot[field.name];
+	if(saved === undefined){
+		return;
+	}
+	restoringOrderSetup = true;
+	if(field.type === "checkbox"){
+		field.checked = saved;
+	}
+	else{
+		$(field).val(saved);
+	}
+	$(field).trigger("change");
+	restoringOrderSetup = false;
+}
+
+function captureOrderSetup(){
+	var values = {};
+	$("#new_order_fields :input[name]").each(function(){
+		values[this.name] = this.type === "checkbox" ? this.checked : $(this).val();
+	});
+	return values;
+}
+
+function scheduleNewOrderItemsLoad(delay){
+	clearTimeout(orderItemsTimer);
+	orderItemsTimer = setTimeout(function(){
+		// a pending project/quote/PO list reloads the rows itself via wk:options-updated
+		if(!newOrderOptionsPending()) loadNewOrderItems();
+	}, delay || 0);
+}
+
+function newOrderOptionsPending(){
+	return $("#new_order_fields select").toArray().some(function(select){
+		return select.wkOptionsRequest && select.wkOptionsRequest.state() === "pending";
+	});
+}
+
+// Parent and type-specific rules (project, RFQ, quote, PO) are checked by the server, which returns the message to show.
+function newOrderSetupIsReady(){
+	return $("#inv_currency").val() && $("#start_date").val() && $("#end_date").val();
+}
+
+function newOrderSetupData(){
+	var data = {};
+	$("#new_order_fields :input[name]").each(function(){
+		if(this.type !== "checkbox" || this.checked){
+			data[this.name] = this.value;
+		}
+	});
+	return data;
+}
+
+function renderNewOrderItemsMessage(message){
+	var container = $("#order-items-container");
+	container.empty();
+	container.append($("<br>"));
+	container.append($("<h2>").text(container.data("itemLabel") || ""));
+	container.append($("<label>").css("white-space", "pre-line").append($("<b>").text(message || container.data("emptyLabel") || "")));
+}
+
+function loadNewOrderItems(extraData){
+	if(!newOrderSetupIsReady()){
+		if(orderItemsRequest){
+			orderItemsRequest.abort();
+		}
+		renderNewOrderItemsMessage();
+		return;
+	}
+
+	var container = $("#order-items-container");
+	// abort first: its .always runs synchronously and would clear the spinner
+	if(orderItemsRequest){
+		orderItemsRequest.abort();
+	}
+	container.addClass("ajax-loading");
+
+	var requestSetup = captureOrderSetup();
+	orderItemsRequest = $.ajax({
+		url: orderItemsUrl,
+		type: "get",
+		data: $.extend(newOrderSetupData(), extraData),
+		dataType: "html"
+	}).done(function(html){
+		container.html(html);
+		orderSetupSnapshot = requestSetup;
+		hideProductType();
+		initInvoiceItemRows(true);
+		orderItemsDirty = false;
+	}).fail(function(xhr, status){
+		if(status === "abort"){
+			return;
+		}
+		// dataType is html, so jQuery leaves responseJSON unset on the JSON error reply
+		var message = container.data("emptyLabel");
+		try { message = JSON.parse(xhr.responseText).error || message; } catch(e) {}
+		renderNewOrderItemsMessage(message);
+	}).always(function(){
+		container.removeClass("ajax-loading");
+		orderItemsRequest = null;
+	});
+}
 
 function invoiceFormSubmission(isPreview)
 {
@@ -701,11 +895,14 @@ function hideProductType()
 
 function showWinningNote()
 {
+	var winningNoteField = document.getElementById('winning_note_field');
 	if(document.getElementById('quote_won').checked)
 	{
+		if(winningNoteField) winningNoteField.style.display = 'flex';
 		document.getElementById("lbl_winning_note").style.display = 'block';
 		document.getElementById("winning_note").style.display = 'block';
 	} else {
+		if(winningNoteField) winningNoteField.style.display = 'none';
 		document.getElementById("lbl_winning_note").style.display = 'none';
 		document.getElementById("winning_note").style.display = 'none';
 	}
@@ -771,7 +968,7 @@ function selectEntryPopup() {
 	fromDate = fromdateval.getFullYear() + '-' + (("0" + (fromdateval.getMonth() + 1)).slice(-2)) + '-' + (("0" + fromdateval.getDate()).slice(-2));
 	var accID = $('#account_id').val()
 	var contactID = $('#contact_id').val()
-	var filter = $('input[name="polymorphic_filter"]:checked').val();
+	var filter = $('#polymorphic_filter').val();
 	var projectID = $('#project_id').val()
 	var data = {dateval: toDate, fromDate: fromDate, accID: accID, contactID: contactID, projectID: projectID, filter_type: filter}
 	if(isNaN(dateval.getFullYear()) || isNaN(fromdateval.getFullYear())){
@@ -903,6 +1100,8 @@ function applyTax(ele, type){
 			url: url,
 			data: data,
 			success: function(resData){
+				// rows reloaded while waiting: stale answer
+				if(!document.contains(ele)) return;
 				if(resData.length > 0) renderTaxRows(resData, ele);
 			},
 			beforeSend: function(){ $(this).addClass("ajax-loading"); },
@@ -966,21 +1165,21 @@ function renderTaxRows(data, ele){
 	data.map((item, index) =>{
 		index += rowIndex +1;
 		tr += '<tr>';
-		tr += '<td style="width: 5%"></td>';
+		tr += '<td style="width: 3%"></td>';
 		//Project
-		tr += '<td style="width:'+(invoiceType == 'I' ? '10%' : '0%')+'">'+(item.project || "");
+		tr += '<td style="width:'+(['I', 'SQ'].includes(invoiceType) ? '11%' : '0%')+'">'+(item.project || "");
 		tr += '<input type="hidden" name="tax_project_id_'+index+'" id="tax_project_id_'+index+'" value="'+(item.project_id || "")+'"></td>';
 		//Product item
 		tr += '<td style="width: 20%; text-align: center;">'+(item.product || "");
 		tr += '<input type="hidden" name="tax_invoice_item_id_'+index+'" id="tax_invoice_item_id_'+index+'" value="'+(item.product_id || "")+'"></td>';
 
-		tr += '<td style="width: 20%; text-align: center;">'+item.name+'</td>';
-		tr += '<td style="width: 5%; text-align: center;">'+item.type+'</td>';
-		tr += '<td style="width:11%; text-align: center;">'+(item.rate).toFixed(2)+' % <input type="hidden" name="tax_rate_'+index+'" id="tax_rate_'+index+'" value="'+item.rate+'"></td>';
+		tr += '<td style="width: 17%; text-align: center;">'+item.name+'</td>';
+		tr += '<td style="width: 8%; text-align: center;">'+item.type+'</td>';
+		tr += '<td style="width:10%; text-align: center;">'+(item.rate).toFixed(2)+' % <input type="hidden" name="tax_rate_'+index+'" id="tax_rate_'+index+'" value="'+item.rate+'"></td>';
 		tr += '<td style="width: 11%"></td>';
-		tr += '<td style="width: 7%; text-align: right;">'+item.org_currency+' <label id="org_taxamount_'+index+'">'+(item.org_amount || "0.00")+'</label></td>';
-		tr += '<td style="width: 7%; text-align: right;">'+item.currency+' <label id="taxamount_'+index+'">'+(item.amount || "0.00")+'</label></td>';
-		tr += '<td style="width: 5%"></td>';
+		tr += '<td style="width: 12%; text-align: right;">'+item.org_currency+' <label id="org_taxamount_'+index+'">'+(item.org_amount || "0.00")+'</label></td>';
+		tr += '<td style="width: 8%; text-align: right;">'+item.currency+' <label id="taxamount_'+index+'">'+(item.amount || "0.00")+'</label></td>';
+		tr += '<td style="width: 3%"></td>';
 		tr += '</tr>';
 	});
 	$("#taxTable").find("tr:last").before(tr);

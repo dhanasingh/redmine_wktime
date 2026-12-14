@@ -3,17 +3,18 @@
 </script>
 <%
 	onchgVal = ""
-	needRfqBlankdd = true
+	required_fields = local_assigns.fetch(:requiredFields, false)
+	needRfqBlankdd = !required_fields
 	if reqQuotePoDD
 		onchgVal = " rfqTOQuoteChanged(#{User.current.id}, 'quote_id');"
-		needRfqBlankdd = true
 	end
 %>
-<%= render partial: "wkquote/quoteadditionaldd", locals: { rfq_id: session[controller_name].try(:[], :rfq_id), onchngeMethodName: onchgVal, needRfqBlank: needRfqBlankdd }%>
+<%= render partial: "wkquote/quoteadditionaldd", locals: { rfq_id: session[controller_name].try(:[], :rfq_id), onchngeMethodName: onchgVal, needRfqBlank: needRfqBlankdd, requiredFields: required_fields }%>
 	
 <% if reqQuotePoDD %>
-	<% rfq_arr = getRfqArray(true) #WkRfq.where(:status => 'o').order(id: :desc).pluck(:name, :id) %>
+	<% rfq_arr = getRfqArray(needRfqBlankdd) #WkRfq.where(:status => 'o').order(id: :desc).pluck(:name, :id) %>
 	<% rfqId = rfq_arr.blank? ? 0 : rfq_arr[0][1]  %>
-	<th align="left"><label><%= l(:label_winning_quote) %></label></th>
-	<td><%=h select_tag('quote_id', options_for_rfqQuote_select(true, rfqId )) %></td>
+	<% winning_quote_required = required_fields %>
+	<th align="left"><label for="quote_id"><%= l(:label_winning_quote) %><%= ' ' if winning_quote_required %><%= content_tag(:span, '*', class: 'required', 'aria-hidden': true) if winning_quote_required %></label></th>
+	<td><%=h select_tag('quote_id', options_for_rfqQuote_select(!winning_quote_required, rfqId ), required: winning_quote_required) %></td>
 <% end %>

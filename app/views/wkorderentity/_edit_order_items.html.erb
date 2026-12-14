@@ -1,6 +1,8 @@
 <br/>
-<%= javascript_include_tag 'select2.min', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'select2.min', :plugin => "redmine_wktime" %>
+<% unless params[:action] == 'load_order_items' %>
+	<%= javascript_include_tag 'select2.min', :plugin => "redmine_wktime" %>
+	<%= stylesheet_link_tag 'select2.min', :plugin => "redmine_wktime" %>
+<% end %>
 <script type="text/javascript">
 	prevTab = 'tab-<%= "wkreport" %>';
 	wkInvReportUrl = '<%=url_for(:controller => controller_name, :action => "edit", :tab => controller_name)%>';
@@ -72,10 +74,10 @@
 				<% else %>
 					<th style="width: 0%"></th>
 				<% end %>
-				<th class="lbl-txt-align: center" style="width: 17%"><%= l(:label_invoice_name) %></th>
+				<th class="lbl-txt-align: center" style="width: 17%"><%= l(:label_invoice_name) %> <span class="required" aria-hidden="true">*</span></th>
 				<th class="lbl-txt-align: center" style="width: 8%"><%= l(:label_item_type) %></th>
-				<th class="lbl-txt-align: center" style="width: 10%"><%= l(:label_rate) %></th>
-				<th class="lbl-txt-align: center" style="width: 11%"><%= l(:field_quantity) %></th>
+				<th class="lbl-txt-align: center" style="width: 10%"><%= l(:label_rate) %> <span class="required" aria-hidden="true">*</span></th>
+				<th class="lbl-txt-align: center" style="width: 11%"><%= l(:field_quantity) %> <span class="required" aria-hidden="true">*</span></th>
 				<% if @invoice.id.present? && @invoice.invoice_type == 'SI'%>
 					<th class="lbl-txt-align: center" style="width: 8%"><%= l(:label_received_quantity) %></th>
 				<% end %>
@@ -371,11 +373,11 @@
 							<%= hidden_field_tag("tax_project_id_#{tax_index}", entry.project_id) %>
 							<%= hidden_field_tag("tax_invoice_item_id_#{tax_index}", entry.product_id) %>
 						</td>
-						<td class="lbl-txt-align: center" style="width: <%= entry&.project&.name.present? ? '10%' : '0%' %>"><%= entry&.project&.name if prodItemName.blank? %></td>
-						<td style="width: <%= prodItemName.present? ? '20%' : '0%' %>"><%= prodItemName %></td>
-						<td class="lbl-txt-align: center" style="width:17%;"><%=  entry.name %></td>
-						<td class="lbl-txt-align: center" style="width: 8%"><label id="taxitem_type_<%= tax_index.to_s %>"><%= l(:label_tax) %></label></td>
-						<td class="lbl-txt-align: center" style="width: 10%">
+						<td class="lbl-txt-align: center" style="width: <%= @projectsDD.present? ? '11%' : '0%' %>"><%= entry&.project&.name if prodItemName.blank? %></td>
+						<td style="width: <%= @productItemsDD.present? ? '20%' : '0%' %>; text-align: center;"><%= prodItemName %></td>
+						<td class="lbl-txt-align: center" style="width:17%; text-align: center;"><%=  entry.name %></td>
+						<td class="lbl-txt-align: center" style="width: 8%; text-align: center;"><label id="taxitem_type_<%= tax_index.to_s %>"><%= l(:label_tax) %></label></td>
+						<td class="lbl-txt-align: center" style="width: 10%; text-align: center;">
 							<label id="taxrate_<%= tax_index.to_s %>"><%= html_hours("%.2f" % entry.rate) %> % </label>
 							<%= hidden_field_tag("tax_rate_#{tax_index}", entry.rate ) %>
 						</td>
@@ -476,7 +478,7 @@
 					<% round_index = round_index + 1 %>
 			<% end %>
 
-				<tr>
+				<tr class="wk-order-total-row">
 					<td style="width: 3%"></td>
 					<td style="width: <%= @projectsDD.present? ? "11%" : "0%" %>"></td>
 					<td style="width: <%= @productItemsDD.present? ? "20%" : "0%" %>"></td>
@@ -506,7 +508,11 @@
 	<% if !@preBilling && !isDisable %>
 	<%= link_to sprite_icon('add', l(:button_add_row)), "#", { :onclick => "javascript:invoiceAddRow('invoiceTable', 'totalrow');",  :class => 'icon icon-add' } %>
 	<% if controller.addAllRows %>
-		<%= link_to sprite_icon('add', l(:label_add_all_rows)), request.params.merge(populate_items: '1'),  data: {:confirm => l(:warn_add_all_rows)},  class: 'icon icon-add' %>
+		<% if params[:action] == 'load_order_items' %>
+			<%= link_to sprite_icon('add', l(:label_add_all_rows)), "#", { :onclick => "if(confirm('#{j l(:warn_add_all_rows)}')) loadNewOrderItems({populate_items: '1'}); return false;", :class => 'icon icon-add' } %>
+		<% else %>
+			<%= link_to sprite_icon('add', l(:label_add_all_rows)), request.params.merge(populate_items: '1'),  data: {:confirm => l(:warn_add_all_rows)},  class: 'icon icon-add' %>
+		<% end %>
 		<%= link_to sprite_icon('del', l(:label_delete_all_rows)), "#", { :onclick => "javascript:deleteAllRows('invoiceTable', 'totalrow');",  :class => 'icon icon-add'} %>
 	<% end %>
 <% end %>
@@ -517,6 +523,16 @@
 <%=h hidden_field_tag("invoice_id",  (params[:loadUnBilled].present? || controller.addAllRows && params[:populate_items]) ? params[:invoice_id] : @invoice.id )  %>
 <%=h hidden_field_tag("parent_type", @invoice.parent_type)  %>
 <%=h hidden_field_tag("parent_id", @invoice.parent_id)  %>
+<% if @invoice.new_record? %>
+	<%= hidden_field_tag 'inv_start_date', @invoice.start_date %>
+	<%= hidden_field_tag 'inv_end_date', @invoice.end_date %>
+	<%= hidden_field_tag 'rfq_id', (@rfqObj&.id || @rfgQuoteEntry&.rfq_id || '') %>
+	<%= hidden_field_tag 'rfq_quote_id', (@rfgQuoteEntry&.id || '') %>
+	<%= hidden_field_tag 'po_id', (@poObj&.id || '') %>
+	<%= hidden_field_tag 'po_quote_id', (@rfqQuotObj&.quote_id || @poObj&.quote_id || '') %>
+	<%= hidden_field_tag 'si_id', (@siObj&.id || '') %>
+	<%= hidden_field_tag 'si_inv_id', (@poId.presence || @siObj&.purchase_order_id || '') %>
+<% end %>
 <%= hidden_field_tag("additional_item_type", call_hook(:modify_product_log_type)) %>
 <%= submit_tag l(:button_save), :hidden => false, :id => 'items_save', :onclick => "return saveEntity()", :disabled => (@preBilling) if !@preBilling %>
 <% if !@preBilling && controller.addUnbilledItems && @invPaymentItems.blank? && @invoice&.id.present? %>
@@ -530,6 +546,9 @@
 		<%= link_to l(:label_export_invoice), "javascript: openInvReportPopup();" %>&nbsp; |
 		<%= f.link_to 'PDF', url: {controller: controller_name, action: 'export', invoice_id: @invoice.id} %>&nbsp;
 		<%= f.link_to 'CSV', url: {controller: controller_name, action: 'export', invoice_id: @invoice.id} %>
+		<% if controller_name == 'wksalesquote' %>
+			<%= render partial: 'wksalesquote/docx_download', locals: {invoice: @invoice} %>
+		<% end %>
 	<% end %>
 <% end %>
 <% if !@invoice.id.blank? && controller.isInvPaymentLink  %>

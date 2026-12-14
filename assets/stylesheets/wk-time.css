@@ -2235,6 +2235,647 @@ fieldset.surveyquestion.ed-qrow > legend{display:none}
     margin: 0;
 }
 
+/* new receipt has no fieldset: bold like the other filter labels */
+.wk-filters .wk-filter > label {
+    font-weight: bold;
+}
+
+.wk-polymorphic-filters {
+    margin-top: 8px;
+}
+
+.wk-order-setup {
+    margin-bottom: 14px;
+}
+
+.wk-order-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid #dfe5ec;
+    border-radius: 10px;
+    background: #f7f9fb;
+    box-shadow: 0 3px 12px rgba(36, 50, 66, 0.05);
+}
+
+fieldset.wk-order-card {
+    min-width: 0;
+}
+
+.wk-order-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 220px));
+    align-items: end;
+    gap: 14px 24px;
+}
+
+.wk-order-meta-grid--edit {
+    grid-template-columns: repeat(4, minmax(180px, 220px));
+}
+
+.wk-order-meta-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wk-order-meta-field > label {
+    min-height: 18px;
+    line-height: 18px;
+    font-weight: 600;
+}
+
+.wk-order-meta-control,
+.wk-order-meta-value {
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+}
+
+.wk-order-related-link {
+    color: #0b63b6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.wk-order-related-link:hover,
+.wk-order-related-link:focus-visible {
+    text-decoration: underline;
+}
+
+.wk-order-meta-control input[type="date"] {
+    box-sizing: border-box;
+    width: 130px !important;
+    height: 34px;
+}
+
+.wk-order-meta-control input[type="text"] {
+    box-sizing: border-box;
+    width: 220px !important;
+    height: 34px;
+    max-width: 100%;
+}
+
+/* quote / SI / PO numbers as short as the date */
+.controller-wkquote .wk-order-meta-control #inv_number,
+.controller-wksupplierinvoice .wk-order-meta-control #inv_number {
+    width: 130px !important;
+}
+
+.controller-wkpurchaseorder .wk-generated-order-number {
+    width: 130px;
+}
+
+.wk-order-meta-control select {
+    box-sizing: border-box;
+    width: 220px;
+    max-width: 100%;
+    height: 34px;
+}
+
+/* theme dropdown otherwise stops at its 196px min-width */
+.wk-order-meta-control .ui.dropdown {
+    box-sizing: border-box;
+    width: 220px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* flush with the label like other controls */
+.wk-order-meta-control input[type="checkbox"] {
+    margin-left: 0;
+}
+
+.wk-order-meta-field--wide {
+    grid-column: 1 / -1;
+}
+
+.wk-order-meta-field--wide textarea {
+    box-sizing: border-box;
+    width: 600px;
+    max-width: 100%;
+    min-height: 75px;
+}
+
+/* sales quote DOCX menu in the "Also available in" line: no "| " separator inside it, items start-aligned */
+.other-formats .wk-docx-download .drdn-content:before {
+    content: none;
+}
+
+.other-formats .wk-docx-download .drdn-content {
+    top: 22px;
+    text-align: start;
+}
+
+.other-formats .wk-docx-download .drdn-trigger .icon-svg {
+    vertical-align: middle;
+}
+
+/* sales quote edit: description under cols 1-3, "modified by" beside it */
+.wk-order-meta-grid--edit .wk-order-meta-field--sq-description {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+}
+
+.wk-order-meta-field--sq-description textarea {
+    width: 100%;
+    max-width: none;
+}
+
+.wk-order-meta-grid--edit .wk-order-meta-field--sq-modifier {
+    grid-column: 4;
+    grid-row: 2;
+    align-self: start;
+}
+
+.wk-order-items-card {
+    overflow: visible;
+    background: #fff;
+    padding-bottom: 10px;
+}
+
+.wk-order-items-card > br:first-child {
+    display: none;
+}
+
+.wk-order-items-card .wk-contextual:first-of-type h2,
+.wk-order-items-card > h2:first-of-type {
+    margin-top: 0;
+}
+
+.wk-order-items-card .autoscroll {
+    margin-right: -16px;
+    margin-left: -16px;
+    overflow: visible;
+}
+
+.wk-order-items-card .autoscroll table {
+    width: 100%;
+    table-layout: fixed;
+    border-right: 0;
+    border-left: 0;
+}
+
+.wk-order-items-card #invoiceTable {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.wk-order-items-card #invoiceTable th,
+.wk-order-items-card #invoiceTable td {
+    min-width: 0;
+}
+
+/* Do not leave empty zero-width placeholder columns when optional project/product fields are hidden. */
+.wk-order-items-card table th[style*="width: 0%"],
+.wk-order-items-card table td[style*="width: 0%"],
+/* new SI tax rows from renderTaxRows use "width:0%" (no space) */
+.controller-wksupplierinvoice.action-new .wk-order-items-card table td[style*="width:0%"] {
+    display: none;
+}
+
+.wk-order-items-card .wk-order-total-row {
+    background: #f4f7fb;
+    border-top: 2px solid #d6e0eb;
+}
+
+.wk-order-items-card .wk-order-total-row td {
+    height: 32px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-weight: 600;
+}
+
+.wk-order-items-card .productItemsDD {
+    display: block;
+    box-sizing: border-box;
+    width: 88% !important;
+    max-width: 88%;
+    min-width: 0;
+}
+
+.wk-order-items-card td .select2-container {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.wk-order-items-card td[headers="product_item"] .select2-container {
+    width: 88% !important;
+    max-width: 88%;
+}
+
+.wk-generated-order-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    min-height: 34px;
+    box-sizing: border-box;
+    padding: 2px 10px;
+    border: 1px solid #d4dee9;
+    border-radius: 5px;
+    background: #f3f6fa;
+    color: #173b64;
+    font-weight: 600;
+}
+
+.wk-order-items-card table input:not([type="hidden"]):not([type="checkbox"]),
+.wk-order-items-card table select,
+.wk-order-items-card table .select2-container {
+    box-sizing: border-box;
+    min-height: 34px;
+    height: 34px;
+}
+
+.wk-order-setup-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 16px;
+    padding: 6px 0 2px;
+}
+
+.wk-order-setup-grid > .wk-filters {
+    display: contents;
+}
+
+.wk-order-setup-grid .wk-filter {
+    display: flex;
+    flex: 0 1 220px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 180px;
+    max-width: 240px;
+}
+
+.wk-order-setup-grid .wk-filter label,
+.wk-order-setup-grid .wk-additional-filters th {
+    min-height: 18px;
+    padding: 0;
+    line-height: 18px;
+    text-align: left;
+}
+
+.wk-order-setup-grid .wk-filter select,
+.wk-order-setup-grid .wk-filter input:not([type="checkbox"]),
+.wk-order-setup-grid .wk-filter .select2-container,
+.wk-order-setup-grid .wk-additional-filters select,
+.wk-order-setup-grid .wk-additional-filters .select2-container {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    min-height: 34px;
+    height: 34px;
+    margin: 0;
+}
+
+/* theme dropdowns default to 32px; match the 34px inputs so labels line up */
+.wk-order-setup-grid .ui.selection.dropdown {
+    min-height: 34px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+.wk-order-setup-grid .wk-order-currency-filter {
+    flex: 0 0 120px;
+    min-width: 120px;
+    max-width: 120px;
+}
+
+.wk-order-setup-grid .wk-order-currency-filter .ui.dropdown {
+    min-width: 0;
+}
+
+/* start + end date wrap as one pair */
+.wk-order-setup-grid .wk-order-date-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 16px;
+}
+
+.wk-order-setup-grid .wk-order-date-filter {
+    flex: 0 0 130px;
+    min-width: 130px;
+    max-width: 130px;
+}
+
+.wk-order-setup-grid .wk-order-date-filter input[type="date"] {
+    width: 130px !important;
+}
+
+.wk-order-setup-grid .wk-polymorphic-filters,
+.wk-order-setup-grid .wk-order-setup-fields {
+    margin: 0;
+    padding: 0;
+}
+
+.wk-order-setup-grid .wk-additional-filters {
+    flex: 1 1 210px;
+    width: auto;
+    max-width: 460px;
+    margin: 0;
+}
+
+/* a lone RFQ table must not grow and push Currency to the right edge */
+.wk-order-setup-grid .wk-additional-filters:not(.wk-additional-filters--paired) {
+    flex-grow: 0;
+}
+
+/* RFQ 220px + Winning Quote / Purchase Order 160px (short numbers) */
+.wk-order-setup-grid .wk-additional-filters--paired {
+    flex: 0 0 396px;
+    min-width: 396px;
+    max-width: 396px;
+}
+
+.wk-order-setup-grid .wk-additional-filters--paired tr {
+    grid-template-columns: 220px 160px;
+}
+
+.wk-order-setup-grid .wk-additional-filters tbody,
+.wk-order-setup-grid .wk-additional-filters tr {
+    display: grid;
+    grid-auto-columns: minmax(220px, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
+    gap: 6px 16px;
+}
+
+/* tbody holds one tr; a second grid row only added a gap that lifted RFQ */
+.wk-order-setup-grid .wk-additional-filters tbody {
+    grid-template-rows: none;
+}
+
+.wk-order-setup-grid .wk-additional-filters th,
+.wk-order-setup-grid .wk-additional-filters td {
+    box-sizing: border-box;
+    padding: 0;
+}
+
+/* beats the inline padding-left on the RFQ th */
+.wk-order-setup-grid .wk-additional-filters th {
+    padding-left: 0 !important;
+}
+
+.wk-order-setup-grid .wk-additional-filters .ui.dropdown {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+/* top-aligned: an overflow-hidden inline-block on the baseline adds descender height */
+.wk-order-setup-grid .ui.dropdown > .text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: top;
+}
+
+.wk-order-setup-grid .wk-additional-filters input:not([type="checkbox"]),
+.wk-order-setup-grid .wk-additional-filters button {
+    box-sizing: border-box;
+    min-height: 34px;
+    height: 34px;
+}
+
+/* outside .wk-filters, so drop the default p margin; top-align as the checkbox is shorter than 34px inputs */
+.wk-order-setup-grid .wk-order-setup-check {
+    flex: 0 1 auto;
+    min-width: max-content;
+    margin: 0;
+    align-self: flex-start;
+}
+
+.wk-order-setup-grid .wk-order-setup-check input[type="checkbox"] {
+    align-self: flex-start;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+}
+
+.wk-order-setup-fields {
+    margin-top: 8px;
+}
+
+/* quote, SI + PO edit: 220px fields wrap to fit the width; Winning Note sits beside Winning Quote when it fits */
+@media screen and (min-width: 701px) {
+	.controller-wkquote .wk-order-meta-grid--edit,
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 14px 24px;
+	}
+
+	.controller-wkquote .wk-order-meta-grid--edit > .wk-order-meta-field,
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit > .wk-order-meta-field,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit > .wk-order-meta-field {
+		flex: 0 0 220px;
+	}
+
+	.controller-wkquote .wk-order-meta-grid--edit > .wk-order-meta-field--wide {
+		flex: 1 1 260px;
+		max-width: 600px;
+	}
+
+	.controller-wkquote .wk-order-meta-grid--edit > .wk-order-meta-field--wide textarea {
+		width: 100%;
+	}
+
+	/* new pages are one row: flow fields so the narrow date keeps the 24px gap */
+	.wk-order-meta-grid:not(.wk-order-meta-grid--edit) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 14px 24px;
+	}
+
+	.wk-order-meta-grid:not(.wk-order-meta-grid--edit) > .wk-order-meta-field {
+		flex: 0 0 220px;
+	}
+
+	.wk-order-meta-grid:not(.wk-order-meta-grid--edit) > .wk-order-meta-field--wide {
+		flex-basis: 100%;
+	}
+
+	/* number field hugs its control: 220px input, or the narrow read-only number box */
+	.wk-order-meta-grid:not(.wk-order-meta-grid--edit) > .wk-order-meta-field--number,
+	.controller-wkquote .wk-order-meta-grid--edit > .wk-order-meta-field--number,
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit > .wk-order-meta-field--number,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit > .wk-order-meta-field--number {
+		flex: 0 0 auto;
+	}
+
+	/* date field: 130px box, label kept on one line */
+	.wk-order-meta-grid:not(.wk-order-meta-grid--edit) > .wk-order-meta-field--date,
+	.controller-wkquote .wk-order-meta-grid--edit > .wk-order-meta-field--date,
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit > .wk-order-meta-field--date,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit > .wk-order-meta-field--date {
+		flex: 0 0 auto;
+		width: max-content;
+		min-width: 130px;
+	}
+
+	/* 130px number boxes, label kept on one line */
+	.controller-wkquote .wk-order-meta-grid > .wk-order-meta-field--number,
+	.controller-wksupplierinvoice .wk-order-meta-grid > .wk-order-meta-field--number,
+	.controller-wkpurchaseorder .wk-order-meta-grid > .wk-order-meta-field--number {
+		width: max-content;
+		min-width: 130px;
+	}
+
+	/* SI/PO edit: bottom-aligned so wrapped labels keep the boxes level; equal 34px controls keep labels level */
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit {
+		align-items: flex-end;
+	}
+
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit .wk-order-meta-control > *,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit .wk-order-meta-control > * {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit .ui.selection.dropdown,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit .ui.selection.dropdown {
+		min-height: 34px;
+		padding-top: 9px;
+		padding-bottom: 9px;
+	}
+
+	/* SI/PO edit: text-only fields as wide as their text, up to 220px */
+	.controller-wksupplierinvoice .wk-order-meta-grid--edit > .wk-order-meta-field--value,
+	.controller-wkpurchaseorder .wk-order-meta-grid--edit > .wk-order-meta-field--value {
+		flex: 0 1 auto;
+		max-width: 220px;
+	}
+}
+
+@media screen and (max-width: 1100px) {
+	.wk-order-meta-grid--edit {
+		grid-template-columns: repeat(2, minmax(180px, 220px));
+	}
+
+	/* sales quote edit: drop the 4-column placement */
+	.wk-order-meta-grid--edit .wk-order-meta-field--sq-description {
+		grid-column: 1 / -1;
+		grid-row: auto;
+	}
+
+	.wk-order-meta-grid--edit .wk-order-meta-field--sq-modifier {
+		grid-column: auto;
+		grid-row: auto;
+	}
+}
+
+@media screen and (max-width: 700px) {
+	.wk-order-card {
+		padding: 12px;
+		border-radius: 8px;
+	}
+
+	.wk-order-items-card .autoscroll {
+		margin-right: -12px;
+		margin-left: -12px;
+	}
+
+    .wk-order-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wk-order-setup-grid .wk-filter,
+    .wk-order-setup-grid .wk-order-date-range,
+    .wk-order-setup-grid .wk-additional-filters {
+        flex-basis: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .wk-order-setup-grid .wk-additional-filters tbody,
+    .wk-order-setup-grid .wk-additional-filters tr {
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .wk-order-setup-grid .wk-additional-filters--paired tr {
+        grid-template-columns: none;
+    }
+}
+
+.wk-polymorphic-filter-value {
+    display: none;
+}
+
+.wk-additional-filters {
+    border-collapse: collapse;
+    width: auto;
+}
+
+.wk-additional-filters th,
+.wk-additional-filters td {
+    padding: 0 3px;
+    white-space: nowrap;
+}
+
+.wk-order-list-filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 4px;
+}
+
+.wk-order-list-filter-fields > .wk-filters {
+    display: contents;
+}
+
+.wk-order-list-filter-fields > .wk-filter,
+.wk-order-list-filter-fields > .wk-additional-filters,
+.wk-order-list-filter-fields > .wk-order-list-date-range,
+.wk-order-list-filter-fields > .wk-filter-actions-group {
+    flex: 0 0 auto;
+}
+
+.wk-order-list-filter-fields > .wk-filter-actions-group {
+    order: 2;
+}
+
+.wk-order-list-date-range,
+.wk-order-list-date-range > div {
+    order: 1;
+    margin: 0;
+}
+
+.wk-filter-actions-group {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.wk-filter-actions-row {
+    display: flex;
+    flex: none;
+}
+
+.wk-filter-actions {
+    margin: 0;
+    white-space: nowrap;
+}
+
 /* items, tax and round-off tables must share one column grid */
 #invoiceTable, #taxTable, #roundOffTable {
     table-layout: fixed;

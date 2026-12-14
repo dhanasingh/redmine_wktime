@@ -1328,6 +1328,10 @@ en:
   label_sales_quote: Sales Quote
   label_sales_quote_items: Sales Quote Items
   label_new_sales_quote: New Sales Quote
+  label_download_docx: DOCX
+  label_select_docx_template: Select a DOCX template
+  error_account_contact_blank: "Account and Contacts can't be empty."
+  warn_reload_order_items: "Changing these details will reload the item rows. Continue?"
   label_sales_quote_no_prefix: Sales Quote Number Prefix
   label_add_all_rows: Add All Rows
   label_delete_all_rows: Delete All Rows

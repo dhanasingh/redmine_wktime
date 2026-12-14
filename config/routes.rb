@@ -383,6 +383,8 @@ get 'wksalesquote', :to => 'wksalesquote#index'
 
 get 'wksalesquote/new', :to => 'wksalesquote#new'
 
+get 'wksalesquote/load_order_items', :to => 'wksalesquote#load_order_items'
+
 get 'wksalesquote/edit', :to => 'wksalesquote#edit'
 
 get 'wksalesquote/:id/edit', :to => 'wksalesquote#edit'
@@ -395,11 +397,15 @@ get 'wksalesquote/invreport', :to => 'wksalesquote#invreport'
 
 get 'wksalesquote/export', :to => 'wksalesquote#export'
 
+get 'wksalesquote/docx', :to => 'wksalesquote#download_docx'
+
 # For Billing Invoice
 
 get 'wkinvoice', :to => 'wkinvoice#index'
 
 get 'wkinvoice/new', :to => 'wkinvoice#new'
+
+get 'wkinvoice/load_order_items', :to => 'wkinvoice#load_order_items'
 
 get 'wkinvoice/edit', :to => 'wkinvoice#edit'
 
@@ -527,6 +533,8 @@ get 'wkquote', :to => 'wkquote#index'
 
 get 'wkquote/new', :to => 'wkquote#new'
 
+get 'wkquote/load_order_items', :to => 'wkquote#load_order_items'
+
 get 'wkquote/edit', :to => 'wkquote#edit'
 
 get 'wkquote/:id/edit', :to => 'wkquote#edit'
@@ -544,6 +552,8 @@ get 'wkquote/export', :to => 'wkquote#export'
 get 'wkpurchaseorder', :to => 'wkpurchaseorder#index'
 
 get 'wkpurchaseorder/new', :to => 'wkpurchaseorder#new'
+
+get 'wkpurchaseorder/load_order_items', :to => 'wkpurchaseorder#load_order_items'
 
 get 'wkpurchaseorder/edit', :to => 'wkpurchaseorder#edit'
 
@@ -564,6 +574,8 @@ get 'wkpurchaseorder/export', :to => 'wkpurchaseorder#export'
 get 'wksupplierinvoice', :to => 'wksupplierinvoice#index'
 
 get 'wksupplierinvoice/new', :to => 'wksupplierinvoice#new'
+
+get 'wksupplierinvoice/load_order_items', :to => 'wksupplierinvoice#load_order_items'
 
 get 'wksupplierinvoice/edit', :to => 'wksupplierinvoice#edit'
 

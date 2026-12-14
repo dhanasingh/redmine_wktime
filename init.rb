@@ -1,5 +1,7 @@
 require_relative 'lib/nested_set/location_nested_set'
 require_relative 'lib/erpmine_mcp_hook'
+require_relative 'lib/proposal_templates/docx_template_registry'
+require_relative 'lib/proposal_templates/docx_template_renderer'
 
 # Plugin webhook form groups ERPmine events by module.
 ActionController::Base.prepend_view_path File.join(__dir__, 'app', 'views')
