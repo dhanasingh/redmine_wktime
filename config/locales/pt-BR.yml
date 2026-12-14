@@ -286,6 +286,9 @@ pt-BR:
   label_rate: Taxa
   label_tax_detail: Detalhe do imposto
   label_new_tax: Novo imposto
+  label_quick_create_error: "Não foi possível criar o novo valor."
+  label_quick_required_error: "Preencha os campos obrigatórios."
+  label_new_uom: "Nova unidade de medida"
   label_invoice_name: Descrição do item
   label_item_type: Tipo de item
   label_invoice_number: Número da fatura
@@ -677,6 +680,10 @@ pt-BR:
   label_new_category: Nova categoria
   label_new_brand: Nova marca
   label_new_model: Novo modelo
+  label_save_add_item: "Salvar e adicionar item"
+  error_product_save_failed: "Não foi possível salvar o produto."
+  label_variant: "Variante"
+  error_invalid_variant_attributes: "Escolha no máximo um valor de cada grupo de atributos deste produto."
   label_location_type: Tipo de localização
   label_new_location: Novo local
   label_location_detail: Detalhe do local
@@ -685,6 +692,7 @@ pt-BR:
   label_new_product_attribute: Novos atributos
   label_new_attribute_group: Novo grupo de atributos
   label_models: Modelos
+  label_brands: Marcas
   label_transfer: Transferência
   label_selling_price_error: O preço de venda não pode estar vazio
   label_quantity_error: A quantidade não pode estar vazia

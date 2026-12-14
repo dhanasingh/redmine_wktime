@@ -297,6 +297,9 @@ ru:
   label_rate: Rate
   label_tax_detail: Tax Detail
   label_new_tax: New Tax
+  label_quick_create_error: "Не удалось создать новое значение."
+  label_quick_required_error: "Заполните обязательные поля."
+  label_new_uom: "Новая единица измерения"
   label_invoice_name: Item Description
   label_item_type: Item Type
   label_invoice_number: Invoice Number
@@ -688,6 +691,10 @@ ru:
   label_new_category: New Category
   label_new_brand: New Brand
   label_new_model: New Model
+  label_save_add_item: "Сохранить и добавить позицию"
+  error_product_save_failed: "Не удалось сохранить продукт."
+  label_variant: "Вариант"
+  error_invalid_variant_attributes: "Выберите не более одного значения из каждой группы атрибутов этого продукта."
   label_location_type: Location Type
   label_new_location: New Location
   label_location_detail: Location Detail
@@ -696,6 +703,7 @@ ru:
   label_new_product_attribute: New  Attributes
   label_new_attribute_group: New Attribute Group
   label_models: Models
+  label_brands: Brands
   label_transfer: Transfer
   label_selling_price_error: Selling price cannot be empty
   label_quantity_error: Quantity cannot be empty

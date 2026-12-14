@@ -412,7 +412,84 @@ function invoiceFormSubmission(isPreview)
 	}
 }
 
+function renumberReceiptRow(row, oldNumber, newNumber) {
+	$(row).find('[id]').each(function () {
+		var id = this.id;
+		if (id == String(oldNumber)) {
+			this.id = String(newNumber);
+		} else if (id.endsWith('_' + oldNumber)) {
+			this.id = id.slice(0, -String(oldNumber).length) + newNumber;
+		}
+		if (this.name && this.name.endsWith('_' + oldNumber)) {
+			this.name = this.name.slice(0, -String(oldNumber).length) + newNumber;
+		}
+	});
+	$(row).find('[id^="item_index_"]').text(newNumber);
+}
+
+function receiptAddRow(rowCount) {
+	var table = $('#shipmentTable');
+	var lastRow = table.find('tbody tr:last');
+	if (!lastRow.length) return;
+	var oldNumber = Number(lastRow.find('[id^="item_id_"]').attr('id').split('_').pop());
+	var newNumber = oldNumber + 1;
+	var row = lastRow.clone(true);
+	row.find('select').each(function () {
+		var wrapper = $(this).parent('.ui.dropdown');
+		if (wrapper.length) {
+			wrapper.before(this);
+			wrapper.remove();
+		} else {
+			$(this).siblings('.ui.dropdown').remove();
+		}
+		$(this).removeClass('ui dropdown');
+	});
+	renumberReceiptRow(row, oldNumber, newNumber);
+	row.find('input:text, textarea').val('').prop('disabled', false);
+	row.find('select').prop('disabled', false);
+	row.find('select').removeData('productChangedRequest');
+	row.find('[id^="item_id_"], [id^="org_currency_"], [id^="org_cost_price_"], [id^="org_over_head_price_"], [id^="org_selling_price_"]').val('');
+	row.find('[id^="is_editable_"]').val('false');
+	row.find('[id^="invoice_item_id_"]').val('');
+	row.find('.receipt-attribute-cell').empty();
+	row.find('select[id^="product_item_id_"]').each(function () {
+		this.options.length = 0;
+		this.add(new Option('', '', true, true));
+	});
+	var productSelect = row.find('select[id^="product_id_"]')[0];
+	if (productSelect && productSelect.options.length) productSelect.selectedIndex = 0;
+	row.find('.receipt-delete').show();
+	row.find('.receipt-existing-details').empty();
+	table.find('tbody').append(row);
+	$('#' + rowCount).val(newNumber);
+	if (productSelect && productSelect.value && typeof receiptProductChanged === 'function') {
+		receiptProductChanged(productSelect);
+	} else {
+		if (typeof updateReceiptAttributeColumns === 'function') updateReceiptAttributeColumns();
+	}
+}
+
+function receiptDeleteRow(rowCount) {
+	var table = $('#shipmentTable');
+	var rows = table.find('tbody tr');
+	var target = $(table[0].rows[row_id]);
+	if (!target.length || !target.closest('tbody').length) return;
+	if (rows.length == 1) receiptAddRow(rowCount);
+	target.remove();
+	table.find('tbody tr').each(function (index) {
+		var oldNumber = Number($(this).find('[id^="item_id_"]').attr('id').split('_').pop());
+		renumberReceiptRow(this, oldNumber, index + 1);
+	});
+	$('#' + rowCount).val(table.find('tbody tr').length);
+	$('#availabelInvIds').val(table.find('[id^="item_id_"]').map(function () { return this.value; }).get());
+	if (typeof updateReceiptAttributeColumns === 'function') updateReceiptAttributeColumns();
+}
+
 function invoiceAddRow(tableId, rowCount){
+	if (tableId == 'shipmentTable') {
+		receiptAddRow(rowCount);
+		return;
+	}
 	if(!$("#deliveryTable").length || ($("#"+rowCount).val() >= 1)){
 		table = document.getElementById(tableId);
 		rowlength = table.rows.length;
@@ -492,9 +569,6 @@ function invoiceAddRow(tableId, rowCount){
 		$("#material_id_"+(rowlength)).val("");
 		$("#original_amount_"+(rowlength)).html("0.00");
 		$("#amount_"+(rowlength)).html("0.00");
-	}
-	if(tableId == "shipmentTable"){
-		$("#invoice_item_id_"+(rowlength)).val("");
 	}
 
 	// For Load invoice type dropdown
@@ -619,6 +693,10 @@ function setTaxAmounts(totals, type){
 }
 
 function deleteRow(tableId, totalrow){
+	if (tableId == 'shipmentTable') {
+		receiptDeleteRow(totalrow);
+		return;
+	}
 	if(tableId == "txnTable"){
 		var table = document.getElementById(tableId);
 		var rowlength = table.rows.length;
@@ -672,12 +750,6 @@ function deleteRow(tableId, totalrow){
 			// Update Item Index label
 			updateIndexLabel(index + 1);
 		});
-		if(tableId == 'shipmentTable'){
-			var availabel_inv_ids = $('[id^=item_id]').map(function(){
-				return $(this).val();
-			}).get();
-			$('#availabelInvIds').val(availabel_inv_ids)
-		}
 
 		removeTaxRows();
 	}

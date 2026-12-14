@@ -74,6 +74,16 @@ form#wkdelivery_edit div.autoscroll{
   overflow: visible;
 }
 
+form#wkshipment_edit div.autoscroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+form#wkshipment_edit div.autoscroll:has(.ui.dropdown.active),
+form#wkshipment_edit div.autoscroll:has(.ui.dropdown.visible) {
+  overflow: visible;
+}
+
 form#wktime_edit .contextual{
   float: none;
   text-align: right;

@@ -701,6 +701,46 @@ function productCategoryChanged(changeDDId, uid, logType) {
 	});
 }
 
+function updateReceiptAttributeColumns() {
+	var table = document.getElementById('shipmentTable');
+	if (!table || !window.receiptProductGroupIds) return;
+	jQuery(table).find('tbody tr').each(function () {
+		var row = jQuery(this);
+		var product = row.find('select[id^="product_id_"]').first();
+		if (!product.length) return;
+		var rowNumber = product.attr('id').replace('product_id_', '');
+		var groupIds = window.receiptProductGroupIds[product.val()] || [];
+		var cell = row.find('.receipt-attribute-cell');
+		var disabled = row.find('input[id^="is_editable_"]').val() === 'true';
+		// Compare as sets: server and client may sort group names differently.
+		var current = cell.find('select').map(function () { return this.id.split('_')[3]; }).get().sort().join(',');
+		if (current === groupIds.map(String).sort().join(',')) return;
+		cell.empty();
+		groupIds.forEach(function (groupId) {
+			var id = 'product_attribute_id_' + groupId + '_' + rowNumber;
+			var name = (window.receiptProductGroupNames || {})[groupId] || '';
+			var box = jQuery('<div class="receipt-attribute" style="display:inline-block;margin-right:6px;margin-bottom:10px;vertical-align:top;"></div>');
+			box.append(jQuery('<label style="display:block;font-size:11px;color:grey;"></label>').text(name));
+			box.append(jQuery('<select style="width: 100px;"></select>').attr({id: id, name: id}).prop('disabled', disabled).append(new Option('', '', true, true)));
+			cell.append(box);
+		});
+	});
+}
+
+function receiptProductChanged(productSelect) {
+	var row = jQuery(productSelect).closest('tr');
+	var rowNumber = productSelect.id.replace('product_id_', '');
+	var itemSelect = document.getElementById('product_item_id_' + rowNumber);
+	if (itemSelect) updateUserDD('', itemSelect, null, true, false, '');
+	updateReceiptAttributeColumns();
+	productChanged(productSelect.id, 'product_item_id_' + rowNumber, null, false, false, null, null);
+	row.find('.receipt-attribute-cell select').each(function () {
+		if (!this.disabled) productChanged(productSelect.id, this.id, null, false, true, null, null);
+	});
+	productChanged(productSelect.id, 'product_type_' + rowNumber, null, false, false, null, null);
+	setUOMValue(productSelect.id);
+}
+
 function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank, logTypeId, locationId) {
 	var currDD = document.getElementById(curDDId);
 	var needBlankOption = needBlank;
@@ -717,7 +757,7 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 		rowNum = curDDId.replace("product_id", "")
 		if (changeDDId.includes("product_attribute_id")) {
 			updateDD = "product_attribute_id"
-			changeDD = document.getElementById("product_attribute_id" + rowNum);
+			changeDD = document.getElementById(changeDDId);
 		}
 		if (changeDDId.includes("product_item_id")) {
 			updateDD = "product_item_id"
@@ -752,6 +792,7 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 	var materialEntryId = editingMaterial ? jQuery('#matterial_entry_id').val() : null;
 	var currentItemId = editingMaterial && materialEntryId ? jQuery('#product_item').data('currentItemId') : null;
 	var requestData = { id: currDD.value, ptype: changeDDId, product_id: productId, update_DD: updateDD, log_type: logType, location_id: locId };
+	if (updateDD == "product_attribute_id" && changeDDId.indexOf("product_attribute_id_") == 0) requestData.group_id = changeDDId.split('_')[3];
 	if (materialEntryId) requestData.matterial_entry_id = materialEntryId;
 	var request = $.ajax({
 		url: productModifyUrl,
@@ -763,7 +804,17 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 				(logTypeId == null || (currentLogType == 'M' ? 'I' : currentLogType) == requestedLogType) &&
 				jQuery(changeDD).data('productChangedRequest') === request;
 			if (!isCurrentRequest) return;
-			updateUserDD(data, changeDD, userid, needBlankOption, false, "");
+			updateUserDD(data, changeDD, updateDD === 'product_attribute_id' ? null : userid, needBlankOption, false, "");
+			if (changeDD && window.jQuery && jQuery.fn.dropdown) {
+				var $dropdown = jQuery(changeDD).closest('.ui.dropdown');
+				if (!$dropdown.length) $dropdown = jQuery(changeDD).siblings('.ui.dropdown').first();
+				if ($dropdown.length) {
+					$dropdown.dropdown('refresh');
+					var selected = changeDD.options[changeDD.selectedIndex];
+					$dropdown.dropdown('set text', selected ? selected.text : '');
+					$dropdown.dropdown('set selected', changeDD.value || '');
+				}
+			}
 			// On the Log Material form, dependent product items should immediately
 			// use the first available inventory item. An empty response remains an
 			// empty dropdown, which is the only time a blank value is shown.
@@ -796,6 +847,34 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 		}
 	});
 	jQuery(changeDD).data('productChangedRequest', request);
+}
+
+function updateProductVariantSelectors(productSelect) {
+	var container = document.getElementById('product-variant-selectors');
+	if (!container) return;
+	var productId = productSelect.value;
+	container.innerHTML = '';
+	if (!productId) return;
+	$.getJSON(container.getAttribute('data-url'), {product_id: productId}, function (groups) {
+		if (productSelect.value !== productId || !document.documentElement.contains(container)) return;
+		groups.forEach(function (group) {
+			var field = document.createElement('div');
+			field.className = 'wk-variant-option';
+			var label = document.createElement('label');
+			label.htmlFor = 'product_attribute_group_' + group.id;
+			label.textContent = group.name;
+			var select = document.createElement('select');
+			select.id = label.htmlFor;
+			select.name = 'product_attribute_ids[]';
+			select.appendChild(new Option('', ''));
+			group.attributes.forEach(function (attribute) {
+				select.appendChild(new Option(attribute.name, attribute.id));
+			});
+			field.appendChild(label);
+			field.appendChild(select);
+			container.appendChild(field);
+		});
+	});
 }
 
 function productAssetChanged(curDDId, changeDDId, uid, needBlank) {
@@ -1230,7 +1309,7 @@ function profitLossAmount(disposeAmnt) {
 
 function setUOMValue(product_id) {
 	var productId = document.getElementById(product_id).value;
-	rowNum = product_id.replace("product_id", "")
+	var rowNum = product_id.replace("product_id", "")
 	var url = "/wkshipment/get_product_uom?product_id=" + productId;
 	$.ajax({
 		url: url,

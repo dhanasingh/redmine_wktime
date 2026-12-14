@@ -12,9 +12,10 @@
 		unless productItem.blank?
 			sqlCond = " product_id = " + productItem.product_id.to_s
 		else
-			firstProduct = WkProduct.where(:product_type => controller.getItemType).order(:name).first
+			firstProduct = @presetProduct || WkProduct.where("product_type is null or product_type = ?", controller.getItemType).order(:name).first
 			unless firstProduct.blank?
-				attributeSql = " group_id = " + firstProduct.attribute_group_id.to_s
+				groupIds = firstProduct.attribute_group_ids
+				attributeSql = groupIds.any? ? " group_id IN (#{groupIds.join(',')})" : "1 = 0"
 			end
 		end
 	%>
@@ -56,12 +57,30 @@
 			<%# else %>
 				<%#=  inventoryHook %>
 			<% end %>
-			<tr>
-				<th style="text-align: left"><%= l(:label_attribute) %></th>
-				<td style="text-align: left;padding-left:40px;">
-					<%=h select_tag("product_attribute_id", generic_options_for_select(WkProductAttribute, attributeSql, 'name', 'name', 'id', invntItem.blank? ? '' : invntItem.product_attribute_id, true), :disabled => isDisable || isTransfer) %>
-				</td>
-			</tr>
+			<% if controller.showProductItem %>
+				<% attributeProduct = productItem&.product || firstProduct %>
+				<% selected_attributes = invntItem&.variant_attributes&.index_by(&:group_id) || {} %>
+				<tr>
+					<th scope="row" style="text-align:left"><%= l(:label_variant) %></th>
+					<td style="text-align:left;padding-left:40px;">
+						<div id="product-variant-selectors" class="wk-variant-panel" data-url="<%= url_for(controller: 'wkproductitem', action: 'variant_options') %>">
+							<% attributeProduct&.attribute_groups&.order(:name)&.each do |group| %>
+								<div class="wk-variant-option">
+									<%= label_tag "product_attribute_group_#{group.id}", group.name %>
+									<%= select_tag("product_attribute_ids[]", generic_options_for_select(WkProductAttribute, "group_id = #{group.id}", 'name', 'name', 'id', selected_attributes[group.id]&.id, true), id: "product_attribute_group_#{group.id}", disabled: isDisable || isTransfer) %>
+								</div>
+							<% end %>
+						</div>
+					</td>
+				</tr>
+			<% else %>
+				<tr>
+					<th style="text-align:left"><%= l(:label_attribute) %></th>
+					<td style="text-align:left;padding-left:40px;">
+						<%=h invntItem&.variant_attributes&.map(&:name)&.join(', ') %>
+					</td>
+				</tr>
+			<% end %>
 			<% has_parent = @parentEntry.present? || invntItem&.parent_id.present? %>
 			<% if !has_parent && (invntItem.blank? || invntItem.parent_id.blank?) %>
 				<tr>

@@ -18,7 +18,7 @@
 class WkproductController < WkinventoryController
 
   before_action :require_login
-  before_action :check_basic_perm, :only => [:index, :edit, :update, :destroy, :category, :update_category]
+  before_action :check_basic_perm, :only => [:index, :edit, :update, :create_reference, :destroy, :category, :update_category]
 
   accept_api_auth :index, :edit
 
@@ -86,11 +86,23 @@ class WkproductController < WkinventoryController
 		product.product_type = params[:product_type].blank? ? nil : params[:product_type]
 		product.category_id = params[:category_id]
 		product.uom_id = params[:uom_id]
-		product.attribute_group_id = params[:attribute_group_id]
+		attributeGroupIds = Array(params[:attribute_group_ids]).reject(&:blank?).map(&:to_i).uniq
+		attributeGroupIds = [params[:attribute_group_id].to_i] if attributeGroupIds.empty? && params[:attribute_group_id].present?
+		groups = WkAttributeGroup.where(id: attributeGroupIds).to_a
 		product.description = params[:description]
 		product.depreciation_rate = params[:depreciation_rate].to_f/100.00
 		product.ledger_id = params[:ledger_id]
-		if product.save()
+		saved = false
+		if groups.length == attributeGroupIds.length && groups.any?
+			product.transaction do
+				product.attribute_groups = groups
+				saved = product.save
+				raise ActiveRecord::Rollback unless saved
+			end
+		else
+			product.errors.add(:attribute_groups, :invalid)
+		end
+		if saved
 			unless product.id.blank?
 				taxId = params[:tax_id]
 				WkProductTax.where(:product_id => product.id).where.not(:tax_id => taxId).delete_all()
@@ -108,13 +120,106 @@ class WkproductController < WkinventoryController
 					}
 				end
 			end
-		    redirect_to :controller => 'wkproduct',:action => 'index' , :tab => 'wkproduct'
-		    flash[:notice] = l(:notice_successful_update)
-		else
-		    redirect_to :controller => 'wkproduct',:action => 'edit' , :product_id => params[:product_id], :tab => 'wkproduct'
-		    flash[:error] = product.errors.full_messages.join("<br>")
+		end
+		respond_to do |format|
+			format.html {
+				if saved
+					redirect_to :controller => 'wkproduct',:action => 'index' , :tab => 'wkproduct'
+					flash[:notice] = l(:notice_successful_update)
+				else
+					redirect_to :controller => 'wkproduct',:action => 'edit' , :product_id => params[:product_id], :tab => 'wkproduct'
+					flash[:error] = product.errors.full_messages.join("<br>")
+				end
+			}
+			# "Save & Add Item": save in place and open the inventory section below.
+			format.js {
+				@productEntry = product
+				@errorMsgs = saved ? [] : product.errors.full_messages
+			}
 		end
     end
+
+	def create_reference
+		kind = params[:kind].to_s
+		unless validateERPPermission("A_INV_PRVLG") && (kind != 'ledger' || validateERPPermission("A_ACC_PRVLG"))
+			render_403
+			return
+		end
+
+		name = params[:name].to_s.strip
+		if name.blank? || name.length > 255
+			render json: {errors: [l(:field_name) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+			return
+		end
+		if params[:description].to_s.length > 255
+			render json: {errors: [l(:field_description) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+			return
+		end
+
+		case kind
+		when 'category'
+			record = WkProductCategory.new(name: name, description: params[:description].to_s.strip)
+			label = name
+		when 'uom'
+			short_name = params[:short_desc].to_s.strip
+			if short_name.blank? || short_name.length > 255
+				render json: {errors: [l(:label_wk_leave_short_name) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+				return
+			end
+			record = WkMesureUnit.new(name: name, short_desc: short_name)
+			label = short_name
+		when 'attribute_group'
+			record = WkAttributeGroup.new(name: name, description: params[:description].to_s.strip)
+			label = name
+		when 'ledger'
+			ledger_type = params[:ledger_type].to_s
+			unless Object.new.extend(WkaccountingHelper).getLedgerTypeHash.key?(ledger_type)
+				render json: {errors: [l(:field_type) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+				return
+			end
+			record = WkLedger.new(name: name, ledger_type: ledger_type, owner: 'u', opening_balance: 0,
+				currency: Setting.plugin_redmine_wktime['wktime_currency'])
+			label = name
+		when 'tax'
+			rate_text = params[:rate_pct].to_s.strip
+			rate = Float(rate_text, exception: false)
+			if rate.nil? || !rate.finite? || rate.negative?
+				render json: {errors: [l(:label_rate) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+				return
+			end
+			record = WkTax.new(name: name, rate_pct: rate)
+			label = name
+		when 'brand', 'model'
+			product = WkProduct.find_by(id: params[:product_id])
+			if product.blank?
+				render json: {errors: [l(:label_product) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+				return
+			end
+			description = params[:description].to_s.strip
+			if kind == 'brand'
+				# Same links the Brand screen saves: the brand plus its product mapping.
+				record = WkBrand.new(name: name, description: description)
+				record.brand_products.build(product_id: product.id)
+			else
+				brand = WkBrand.find_by(id: params[:brand_id])
+				if brand.blank?
+					render json: {errors: [l(:label_brand) + " " + I18n.t("errors.messages.blank")]}, status: :unprocessable_entity
+					return
+				end
+				record = WkProductModel.new(name: name, description: description, product_id: product.id, brand_id: brand.id)
+			end
+			label = name
+		else
+			render json: {errors: [I18n.t("errors.messages.invalid")]}, status: :bad_request
+			return
+		end
+
+		if record.save
+			render json: {id: record.id, label: label}
+		else
+			render json: {errors: record.errors.full_messages}, status: :unprocessable_entity
+		end
+	end
 
 	def destroy
 		product = WkProduct.find(params[:product_id].to_i)

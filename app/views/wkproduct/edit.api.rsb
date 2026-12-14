@@ -7,7 +7,10 @@ api.wk_product do
     api.category_name @productEntry&.category&.name
     api.uom_id @productEntry.uom_id
     api.uom_name @productEntry&.uom&.short_desc
-    api.attribute_group_id @productEntry.attribute_group_id
+    api.attribute_group_id @productEntry.attribute_group_ids.first
+    api.array :attribute_group_ids do
+      @productEntry.attribute_group_ids.each { |id| api.id id }
+    end
     api.ledger_id @productEntry.ledger_id
     # Stored as a fraction; the form shows and posts it as a percentage.
     api.depreciation_rate (@productEntry.depreciation_rate.to_f * 100.0).round(4)

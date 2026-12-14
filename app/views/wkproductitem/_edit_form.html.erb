@@ -1,3 +1,4 @@
+<%= stylesheet_link_tag 'product_variants', plugin: 'redmine_wktime' %>
 <%
 	if @inventoryItem.blank?
 		if @parentEntry.blank?
@@ -20,15 +21,17 @@
 <% end %>
 
 <%= form_tag({:controller => controller_name, :action => 'update'}, :method => :post, :id => 'query_form', :remote => modal) do %>
-	<div id="product_item_form" style="max-height: 75vh; overflow-y: auto; overflow-x: hidden; padding-right: 10px;">
+	<div id="product_item_form" style="<%= 'max-height: 75vh; overflow-y: auto; ' unless @embedded %>overflow-x: hidden; padding-right: 10px;">
+		<%= hidden_field_tag('embedded', 1) if @embedded %>
 		<%=h hidden_field_tag('product_item_id', @productItem.blank? ? "" :@productItem.id) %>
 		<%=h hidden_field_tag('inventory_item_id', @inventoryItem.blank? ? "" :@inventoryItem.id) %>
-		<%=h hidden_field_tag('product_type', controller.getItemType) %>
+		<%=h hidden_field_tag('product_type', controller.getItemType, id: 'product_item_type') %>
 		<%= call_hook(:view_product_item, :inventoryItem => @inventoryItem) %>
-			<%= render :partial => 'wkproductitem/edit_product_item', locals: {invntItem: @inventoryItem} %>
+			<%# Quick-create needs product_quick_reference.js: on the item page and the product page, not in other popups. %>
+			<%= render :partial => 'wkproductitem/edit_product_item', locals: {invntItem: @inventoryItem, quick_reference: !modal || @embedded} %>
 		<div style="clear:both;"></div>
 		<fieldset id="date-range" class="collapsible">
-			<% expand_additional = @inventoryItem.present? || @parentEntry.present? %>
+			<% expand_additional = @inventoryItem.present? || @parentEntry.present? || @embedded %>
 			<legend onclick="toggleFieldset(this); resizeAjaxModal();" class="icon icon-<%= expand_additional ? "expanded" : "collapsed" %>"><%= l(:label_additional_info) %></legend>
 			<div class="splitcontent" style="display:<%= expand_additional ? 'flex' : 'none' %>;">
 				<% if controller.showAssetProperties %>
@@ -44,7 +47,10 @@
 		<% if controller.getItemType == "A" && @inventoryItem && !@inventoryItem.asset_property.is_disposed %>
 			<%= button_tag(l(:label_dispose_asset), type: "button", onclick: "window.location.href='#{url_for(controller: "wkasset", action: "dispose_asset", inventory_item_id: params[:inventory_item_id])}'") %>
 		<% end %>
-		<% if modal %>
+		<% if @embedded %>
+			<%# The product is already saved, so Cancel ends the flow on the product list. %>
+			<%= link_to l(:button_cancel), url_for(controller: 'wkproduct', action: 'index', tab: 'wkproduct') %>
+		<% elsif modal %>
 			<%= link_to_function l(:button_cancel), "hideModal(this);" %>
 		<% end %>
 	</div>

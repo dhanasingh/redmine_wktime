@@ -1,6 +1,8 @@
 <tr onclick="  row_id  = this.rowIndex ">
 	<%
 		productItem = entry.product_item
+		attributeGroups = (productItem&.product || WkProduct.order(:name).first)&.attribute_groups&.order(:name).to_a || []
+		selectedAttributes = entry.variant_attributes.index_by(&:group_id)
 		isDisable = isUsedInventoryItem(entry)
 		sqlCond = ""
 		attributeSql = ""
@@ -8,7 +10,8 @@
 		uomID = ""
 		unless productItem.blank?
 			sqlCond = " product_id = " + productItem.product_id.to_s
-			attributeSql = " group_id = " + productItem.product.attribute_group_id.to_s
+			groupIds = productItem.product.attribute_group_ids
+			attributeSql = groupIds.any? ? " group_id IN (#{groupIds.join(',')})" : "1 = 0"
 			productType = productItem.product.product_type
 			uomID = productItem.product.uom_id
 		else
@@ -16,7 +19,8 @@
 			productId = firstProduct.blank? ? 0 : firstProduct.id
 			sqlCond = " product_id = " + productId.to_s
 			unless firstProduct.blank?
-				attributeSql = " group_id = " + firstProduct.attribute_group_id.to_s
+				groupIds = firstProduct.attribute_group_ids
+				attributeSql = groupIds.any? ? " group_id IN (#{groupIds.join(',')})" : "1 = 0"
 				productType = firstProduct.product_type
 				uomID = firstProduct.uom_id
 			end
@@ -28,7 +32,6 @@
 		end
 		notesArr = getInvoiceItemsNotes(entry.supplier_invoice_id)
 	%>
-	<%= hidden_field_tag "availabelInvIds" %>
 	<td class="lbl-txt-align" headers="item_id">
 		<%=h hidden_field_tag("item_id_#{row_index}",   entry.id )  %>
 		<%=h hidden_field_tag("is_editable_#{row_index}",   isDisable )  %>
@@ -40,7 +43,7 @@
 		<%=h select_tag("invoice_item_id_#{row_index.to_s}", options_for_select(notesArr, :selected => entry.invoice_item_id), :disabled => isDisable, :style => "width: 100px;") %>
 	</td>
 	<td class="lbl-txt-align" headers="product_id">
-		<%=h select_tag("product_id_#{row_index.to_s}", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productItem.blank? ? nil :productItem.product_id, false), :onchange => "productChanged(this.id, 'product_item_id_#{row_index.to_s}', #{User.current.id}, false, false, null, null);productChanged(this.id, 'product_attribute_id_#{row_index.to_s}', #{User.current.id}, false, false, null, null);productChanged(this.id, 'product_type_#{row_index.to_s}', #{User.current.id}, false, false, null, null);setUOMValue(this.id)", :disabled => isDisable, :style => "width: 100px;") %>
+		<%=h select_tag("product_id_#{row_index.to_s}", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productItem.blank? ? nil :productItem.product_id, false), :onchange => "receiptProductChanged(this)", :disabled => isDisable, :style => "width: 100px;") %>
 	</td>
 	<td class="lbl-txt-align" headers="product_type">
 		<%=h select_tag("product_type_#{row_index.to_s}",options_for_select(productTypeArr, :selected => entry.blank? ? productTypeArr : entry.product_type ), :disabled => isDisable, :required => true, :style => "width: 100px;") %>
@@ -48,25 +51,31 @@
 	<td class="lbl-txt-align" headers="product_item_id">
 		<%=h select_tag("product_item_id_#{row_index.to_s}", product_item_select(sqlCond, false, productItem.blank? ? nil :productItem.id), :disabled => isDisable, :required => true, :style => "width: 100px;") %>
 	</td>
-	<td class="lbl-txt-align" headers="product_attribute_id">
-		<%=h select_tag("product_attribute_id_#{row_index.to_s}", generic_options_for_select(WkProductAttribute, attributeSql, 'name', 'name', 'id',  entry.blank? ? nil :entry.product_attribute_id, true), :disabled => isDisable, :style => "width: 100px;") %>
+	<td class="lbl-txt-align receipt-attribute-cell" headers="product_attribute_id">
+		<% attributeGroups.each do |group| %>
+		<div class="receipt-attribute" style="display:inline-block;margin-right:6px;margin-bottom:10px;vertical-align:top;">
+			<label style="display:block;font-size:11px;color:grey;"><%= group.name %></label>
+			<%=h select_tag("product_attribute_id_#{group.id}_#{row_index}", generic_options_for_select(WkProductAttribute, "group_id = #{group.id}", 'name', 'name', 'id', selectedAttributes[group.id]&.id, true), :disabled => isDisable, :style => "width: 100px;") %>
+		</div>
+		<% end %>
 	</td>
 	<td headers="fixed_serial_number">
 		<%= text_field_tag "serial_number_#{row_index}",  entry&.serial_number || '', disabled: isDisable, style: "width: 120px;margin-top: 18px;" %>
 		<p style="text-align: center;color: grey;"><%= l(:label_fixed) %></p>
 	</td>
-  <td headers="running_serial_number" style="display:inline-block;margin-top: 18px;width: 150px;">
-		<%= text_field_tag "running_sn_#{row_index}",  entry&.running_sn || '', disabled: isDisable, style: "width: 85%;" %>
-		<span><%= image_tag("withoutcommant.png", plugin: "redmine_wktime", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer;", onclick: "getReceiptAssignedSNs(this.id);") %></span>
+	<td headers="running_serial_number" style="width: 150px; min-width: 150px; white-space: nowrap;">
+		<div style="display:flex;align-items:center;gap:4px;margin-top: 18px;">
+			<%= text_field_tag "running_sn_#{row_index}",  entry&.running_sn || '', disabled: isDisable, style: "width: 127px;" %>
+			<span><%= image_tag("withoutcommant.png", plugin: "redmine_wktime", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer; display:block;", onclick: "getReceiptAssignedSNs(this.id);") %></span>
+		</div>
 		<p style="text-align: center;color: grey;"><%= l(:label_running) %></p>
-  </td>
+	</td>
 	<td class="lbl-txt-align" headers="notes">
 		<%= text_field_tag "notes_#{row_index}",  entry.notes, :required => false, :disabled => isDisable, :style => "width: 150px;" %>
 	</td>
 	<td class="lbl-txt-align" headers="currency">
 		<% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
 		<%=h select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, :selected => entry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : entry.currency), :disabled => isDisable, :style => "width: 100%;") %>
-
 	</td>
 	<td class="lbl-txt-align" headers="cost_price"><%= text_field_tag "cost_price_#{row_index}",   ("%.2f" % entry.cost_price unless entry.cost_price.blank?) ,:maxlength => 14, :size => "#{controller.textfield_size}",  :disabled => isDisable %>
 	</td>
@@ -87,13 +96,13 @@
 		<%=h select_tag("project_id_#{row_index.to_s}", options_for_select(get_projects, :selected => entry.project_id), :disabled => isDisable, :style => "width: 80px;") %>
 	</td>
 	<td>
-		<% unless isDisable || !controller.hasDeletePermission %>
+		<% if controller.hasDeletePermission %>
 			<%= link_to sprite_icon('del'), "javascript:deleteRow('shipmentTable', 'totalrow');", :id => row_index,
-				:data => {:confirm => l(:text_are_you_sure)},
-				:title => l(:button_delete) %>
+				:data => {:confirm => l(:text_are_you_sure)}, :title => l(:button_delete),
+				:class => 'receipt-delete', :style => (isDisable ? 'display:none' : nil) %>
 		<% end %>
 	</td>
-	<td class="lbl-txt-align">
+	<td class="lbl-txt-align receipt-existing-details">
 		<% if params[:shipment_id].present? %>
 			<%= link_to l(:label_details), {:controller => entry.product_type == 'I' ? 'wkproductitem' : 'wkasset', :action => 'edit', :inventory_item_id => entry.id, :product_item_id => entry.product_item_id } %>
 		<% end %>

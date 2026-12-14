@@ -19,7 +19,7 @@ class WkproductitemController < WkinventoryController
 
   menu_item :wkproduct
   before_action :require_login
-  before_action :check_basic_perm, :only => [:index, :edit, :update, :destroy, :transfer, :update_transfer]
+  before_action :check_basic_perm, :only => [:index, :edit, :variant_options, :update, :destroy, :transfer, :update_transfer]
 
   accept_api_auth :index, :edit, :update
 
@@ -115,6 +115,7 @@ class WkproductitemController < WkinventoryController
 			end
 			format.csv{
 				entries = WkProductItem.find_by_sql(selectStr + sqlStr + orderStr)
+				set_inventory_attribute_names(entries)
 				headers = getIventoryListHeader
 				data = getCsvData(entries)
 				send_data(csv_export(headers: headers, data: data), type: "text/csv; header=present", filename: getItemType == "A" ? 'asset.csv' : 'productitem.csv')
@@ -130,7 +131,8 @@ class WkproductitemController < WkinventoryController
 		left outer join wk_products p on pit.product_id = p.id " + get_comp_condition('p') + "
 		left outer join wk_brands b on pit.brand_id = b.id " + get_comp_condition('b') + "
 		left outer join wk_product_models m on pit.product_model_id = m.id " + get_comp_condition('m') + "
-		left outer join wk_product_attributes a on iit.product_attribute_id = a.id " + get_comp_condition('a') + "
+		left outer join wk_inv_item_attributes ar on ar.inventory_item_id = iit.id and ar.id = (select min(ar2.id) from wk_inv_item_attributes ar2 where ar2.inventory_item_id = iit.id)
+		left outer join wk_product_attributes a on ar.product_attribute_id = a.id " + get_comp_condition('a') + "
 		left outer join wk_locations l on iit.location_id = l.id " + get_comp_condition('l') + "
 		left outer join projects on iit.project_id = projects.id " + get_comp_condition('projects') + "
 		left outer join wk_mesure_units uom on iit.uom_id = uom.id " + get_comp_condition('uom') + "
@@ -157,7 +159,15 @@ class WkproductitemController < WkinventoryController
 			@parentEntry = WkInventoryItem.find(params[:parentId])
 		end
 		@assembledComponent = WkInventoryItem.get_assembled_component(@inventoryItem&.id) if @inventoryItem.present?
+		set_embedded_product
 	end
+
+	# Product page ("Save & Add Item") opens this form inline for one product.
+	def set_embedded_product
+		@embedded = params[:embedded].present?
+		@presetProduct = WkProduct.find(params[:product_id]) if @embedded && params[:product_id].present?
+	end
+	private :set_embedded_product
 
 	def transfer
 		unless params[:inventory_item_id].blank?
@@ -165,37 +175,63 @@ class WkproductitemController < WkinventoryController
 		end
 	end
 
+	def variant_options
+		product = WkProduct.find(params[:product_id])
+		groups = product.attribute_groups.order(:name).to_a
+		render json: groups.map { |group|
+			{id: group.id, name: group.name,
+			 attributes: group.product_attributes.order(:name).pluck(:name, :id).map { |name, id| {id: id, name: name} }}
+		}
+	end
+
 	def update
 		barndId = params[:brand_id].blank? ? nil : params[:brand_id]
 		modelId = params[:product_model_id].blank? ? nil : params[:product_model_id]
-		existingItem = WkProductItem.where(:product_id => params[:product_id], :brand_id => barndId, :product_model_id => modelId)
-		if params[:product_item_id].blank?
-			productItem = WkProductItem.new
-			productItem = existingItem[0] unless existingItem[0].blank?
-		else
-			productItem = existingItem[0]
-			productItem = WkProductItem.new if existingItem[0].blank?
-		end
+		# Older API clients (MCP hooks) still post a single product_attribute_id.
+		attributesPosted = params.key?(:product_attribute_ids) || params.key?(:product_attribute_id)
+		attributeIds = Array(params[:product_attribute_ids] || params[:product_attribute_id]).reject(&:blank?).map(&:to_i).uniq
+		productItem = WkProductItem.find_or_initialize_by(:product_id => params[:product_id], :brand_id => barndId, :product_model_id => modelId)
+		# find_by: a bad product_id falls through to the product item's own validation.
+		product = WkProduct.find_by(id: params[:product_id])
+		groupIds = product ? product.attribute_groups.pluck(:id) : []
+		selectedAttributes = WkProductAttribute.where(id: attributeIds).pluck(:id, :group_id)
+		inventoryRequested = params[:available_quantity].present? || params[:inventory_item_id].present?
+		validAttributes = !inventoryRequested || (
+			selectedAttributes.length == attributeIds.length &&
+			selectedAttributes.all? { |_, groupId| groupIds.include?(groupId) } &&
+			selectedAttributes.map(&:last).uniq.length == selectedAttributes.length
+		)
+		productItem.errors.add(:base, l(:error_invalid_variant_attributes)) unless validAttributes
 		productItem.part_number = params[:part_number]
 		productItem.product_id = params[:product_id]
 		productItem.brand_id = params[:brand_id]
 		productItem.product_model_id = params[:product_model_id]
-		if productItem.save()
-			inventoryItem = nil
-			if !params[:available_quantity].blank?
-				locationId = params[:location_id].to_i
-				projId = params[:project_id]
-				unless params[:parent_id].blank?
-					invItem = WkInventoryItem.find(params[:parent_id].to_i)
-					locationId = invItem.location_id
-					projId = invItem.project_id
+		saved = validAttributes && productItem.save
+		inventoryItem = nil
+		if saved
+			# Item and its attribute links are saved together, or not at all.
+			begin
+				WkInventoryItem.transaction do
+					if !params[:available_quantity].blank?
+						locationId = params[:location_id].to_i
+						projId = params[:project_id]
+						unless params[:parent_id].blank?
+							invItem = WkInventoryItem.find(params[:parent_id].to_i)
+							locationId = invItem.location_id
+							projId = invItem.project_id
+						end
+						inventoryItem = updateInventoryItem(productItem.id, locationId,projId)
+					elsif !params[:inventory_item_id].blank?
+						inventoryItem = WkInventoryItem.find(params[:inventory_item_id].to_i)
+						inventoryItem.selling_price = params[:selling_price]
+						inventoryItem.is_loggable = params[:is_loggable]
+						inventoryItem.save
+					end
+					inventoryItem.replace_variant_attributes!(attributeIds) if attributesPosted && inventoryItem&.persisted?
 				end
-				inventoryItem = updateInventoryItem(productItem.id, locationId,projId)
-			elsif !params[:inventory_item_id].blank?
-				inventoryItem = WkInventoryItem.find(params[:inventory_item_id].to_i)
-				inventoryItem.selling_price = params[:selling_price]
-				inventoryItem.is_loggable = params[:is_loggable]
-				inventoryItem.save
+			rescue ActiveRecord::RecordInvalid => e
+				productItem.errors.add(:base, e.record.errors.full_messages.join(', '))
+				inventoryItem = nil
 			end
 			unless inventoryItem.blank?
 				assetProperty = updateAssetProperty(inventoryItem) if inventoryItem.product_type != 'I' #!inventoryItem.blank? &&
@@ -232,7 +268,10 @@ class WkproductitemController < WkinventoryController
 				end
 			}
 			format.js {
+				set_embedded_product
 				if errorMsg.blank?
+					# Product page: the browser goes on to the product list, which shows this.
+					flash[:notice] = l(:notice_successful_update) if @embedded
 					saveAssembledItem(params[:assemble], inventoryItem) if params[:assemble].present?
 					@parentEntry = (inventoryItem.present? && inventoryItem.parent_id.present?) ? WkInventoryItem.find(inventoryItem.parent_id) : nil
 				else
@@ -267,7 +306,7 @@ class WkproductitemController < WkinventoryController
 					(new_sn.to_i..org_end_sn_no.to_i).each{ split_quantity += 1;}
 					sourceItem.available_quantity = source_quantity
 					splitItem.available_quantity = split_quantity
-					splitItem.save()
+					splitItem.replace_variant_attributes!(sourceItem.variant_attribute_values.pluck(:product_attribute_id)) if splitItem.save
 				else
 					sourceItem.available_quantity = availQuantity
 				end
@@ -276,6 +315,7 @@ class WkproductitemController < WkinventoryController
 			end
 			if sourceItem.save()
 				targetItem = updateInventoryItem(params[:product_item_id].to_i, params[:location_id].to_i, params[:project_id])
+				targetItem.replace_variant_attributes!(sourceItem.variant_attribute_values.pluck(:product_attribute_id)) if targetItem.persisted?
 				if sourceItem.product_type == 'A'
 					depreciationFreq = Setting.plugin_redmine_wktime['wktime_depreciation_frequency']
 					finacialPeriodArr = getFinancialPeriodArray(Date.today, Date.today, depreciationFreq, 1)
@@ -319,7 +359,6 @@ class WkproductitemController < WkinventoryController
 		else
 			inventoryItem.product_item_id = productItemId
 			# inventoryItem.serial_number = params[:serial_number]
-			inventoryItem.product_attribute_id = params[:product_attribute_id]
 			if sysCurrency != params[:currency]
 				inventoryItem.org_currency = params[:currency]
 				inventoryItem.org_cost_price = params[:cost_price]
@@ -440,6 +479,12 @@ class WkproductitemController < WkinventoryController
 		setLimitAndOffset()
 		rangeStr = formPaginationCondition()
 		@productInventory = WkProductItem.find_by_sql(selectStr + query + orderStr + rangeStr)
+		set_inventory_attribute_names(@productInventory)
+	end
+
+	def set_inventory_attribute_names(entries)
+		names = WkInventoryItem.attribute_names_by_id(entries.map(&:inventory_item_id))
+		entries.each { |entry| entry['product_attribute_name'] = names[entry.inventory_item_id] || '' }
 	end
 
 	def formPaginationCondition

@@ -2,15 +2,24 @@
 <%
 	productId = 0
 	brandId = 0
-	unless @productItem.blank?
+	if @productItem.present?
 		productId = @productItem.product_id.to_i
 		brandId = @productItem.brand_id.to_i
+	elsif @presetProduct.present?
+		productId = @presetProduct.id
 	else
 		firstProduct = WkProduct.where(productSqlCond).order(:name).first
 		productId = firstProduct.id unless firstProduct.blank?
 	end
 	brandSql = 'id in (select brand_id from wk_brand_products where product_id = ' + productId.to_s + get_comp_cond('wk_brand_products') + ')'
 	parentArr = parentArray(controller.getItemType, true, false, nil, @parentEntry&.id || nil)
+	# Opened from the product page: the item belongs to that product only.
+	if @embedded && productId > 0
+		productSqlCond = "id = #{productId}"
+	end
+	quick_reference = local_assigns[:quick_reference] && validateERPPermission("A_INV_PRVLG")
+	brand_options = generic_options_for_select(WkBrand, brandSql, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.brand_id, true)
+	model_options = generic_options_for_select(WkProductModel, 'product_id = ' + productId.to_s + ' and brand_id = ' + brandId.to_s, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.product_model_id, true)
 %>
 <div class="splitcontent">
 	<fieldset class="box tabular">
@@ -26,20 +35,26 @@
 				<tr>
 					<th align="left"><%= l(:label_product) %></th>
 					<td align="left" style="padding-left:40px;">
-						<%=h select_tag("product_id", generic_options_for_select(WkProduct, productSqlCond, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.product_id, false), :onchange => "if(#{ controller.showProductItem }) { productChanged(this.id, 'brand_id', #{User.current.id}, true, true, null, null);productChanged(this.id, 'product_attribute_id', #{User.current.id}, false, false, null, null); }") %>
+						<%=h select_tag("product_id", generic_options_for_select(WkProduct, productSqlCond, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.product_id, false), :onchange => "if(#{ controller.showProductItem }) { productChanged(this.id, 'brand_id', #{User.current.id}, true, true, null, null); updateProductVariantSelectors(this); }") %>
 					</td>
 				</tr>
 				<% if controller.showProductItem %>
 					<tr>
 						<th align="left"><%= l(:label_brand) %></th>
 						<td align="left" style="padding-left:40px;">
-							<%=h select_tag("brand_id", generic_options_for_select(WkBrand, brandSql, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.brand_id, true), :onChange => "productChanged(this.id,'product_model_id', #{User.current.id}, false, true, null, null);") %>
+							<div class="wk-product-reference-control">
+								<%=h select_tag("brand_id", brand_options + (quick_reference ? options_for_select([[l(:label_new_brand), '__quick_reference__']]) : ''.html_safe), :onChange => "if (this.value !== '__quick_reference__' && !jQuery(this).data('wkRestoring')) productChanged(this.id,'product_model_id', #{User.current.id}, false, true, null, null);") %>
+								<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'brand', target: 'brand_id', title: l(:label_new_brand), param_fields: {product_id: 'product_id'}} if quick_reference %>
+							</div>
 						</td>
 					</tr>
 					<tr>
 						<th align="left"><%= l(:label_model) %></th>
 						<td align="left" style="padding-left:40px;">
-							<%=h select_tag("product_model_id", generic_options_for_select(WkProductModel, 'product_id = ' + productId.to_s + ' and brand_id = ' + brandId.to_s, 'name', 'name', 'id', @productItem.blank? ? '' : @productItem.product_model_id, true)) %>
+							<div class="wk-product-reference-control">
+								<%=h select_tag("product_model_id", model_options + (quick_reference ? options_for_select([[l(:label_new_model), '__quick_reference__']]) : ''.html_safe)) %>
+								<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'model', target: 'product_model_id', title: l(:label_new_model), param_fields: {product_id: 'product_id', brand_id: 'brand_id'}} if quick_reference %>
+							</div>
 						</td>
 					</tr>
 					<tr>
@@ -51,7 +66,7 @@
 		</div>
 	</fieldset>
 
-	<% if isChecked('asset_save_geo_location') && params[:controller] == 'wkasset'%>
+	<% if isChecked('asset_save_geo_location') && params[:controller] == 'wkasset' && !@embedded %>
 			<% 	locations = [!invntItem ? ["", ""] : [ invntItem.asset_property.try(:longitude) || '', invntItem.asset_property.try(:latitude) || '', l(:field_name)+": "+invntItem.asset_property.name+"\n"+l(:label_rate)+": "+invntItem.asset_property.rate.to_s+" "+invntItem.asset_property.rate_per+"\n"+l(:field_location)+": "+(invntItem.location_id ? invntItem.location_id.to_s : "")]]
 					locations = [["", ""]] if locations.length == 0
 			%>

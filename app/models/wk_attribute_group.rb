@@ -17,6 +17,7 @@
 
 class WkAttributeGroup < ApplicationRecord
 
-  has_many :products, foreign_key: "attribute_group_id", class_name: "WkProduct", :dependent => :restrict_with_error
+  has_many :attribute_group_values, class_name: 'WkProductAttrGroup', foreign_key: :attribute_group_id, dependent: :restrict_with_error
+  has_many :products, through: :attribute_group_values, source: :product
   has_many :product_attributes, foreign_key: "group_id", class_name: "WkProductAttribute", :dependent => :destroy
 end

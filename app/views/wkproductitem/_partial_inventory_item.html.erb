@@ -46,14 +46,15 @@ th{
 	<th><%= l(itemType == "I" && invntItem.present? ? :label_available_quantity : :field_quantity) %></th>
 	<td  style="padding-left:40px;" id="productItem">
 		<%= (itemType == "I" && (params[:isAssemble] || @assembledComponent.present?)) ? '1' : (text_field_tag "available_quantity", ("%.2f" % invntItem.available_quantity unless invntItem.blank?), :disabled => isDisable && !isTransfer, :maxlength => 14) %>&nbsp;&nbsp;
-    <%= link_to l(itemType == "I" ? :label_consumed_items : :label_used_items), "javascript:showQuantityDetails();" if invntItem.present? && !isTransfer %>
+    <%# The details popup reads the item from the page URL, so it is only offered on the item page. %>
+    <%= link_to l(itemType == "I" ? :label_consumed_items : :label_used_items), "javascript:showQuantityDetails();" if invntItem.present? && !isTransfer && !@embedded %>
 	</td>
 </tr>
 
 <tr>
 	<th><%= l(:label_uom) %></th>
 	<td style="padding-left:40px;">
-		<%=h select_tag("uom_id", generic_options_for_select(WkMesureUnit, nil, 'short_desc', 'short_desc', 'id', invntItem.blank? ? '' : invntItem.uom_id, false), :disabled => isDisable && !isTransfer) %>
+		<%=h select_tag("uom_id", generic_options_for_select(WkMesureUnit, nil, 'short_desc', 'short_desc', 'id', invntItem.blank? ? @presetProduct&.uom_id.to_s : invntItem.uom_id, false), :disabled => isDisable && !isTransfer) %>
 	</td>
 </tr>
 

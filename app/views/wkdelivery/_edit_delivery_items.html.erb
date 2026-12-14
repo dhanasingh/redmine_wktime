@@ -43,7 +43,8 @@
 		    <% row_index = row_index + 1 %>
 			<% end %>
 	<% else %>
-		<%= render partial: 'edit_delivery_row' %>
+	<%= render partial: 'edit_delivery_row', locals: { row_index: row_index, entry: WkDeliveryItem.new } %>
+		<% row_index += 1 %>
 	<% end %>
 
    </tbody>
@@ -52,7 +53,7 @@
 </div>
 <div class="wk-contextual">
 	<%= link_to sprite_icon('add', l(:button_add_row)), "#", { onclick: "javascript:invoiceAddRow('deliveryTable', 'totalrow');",  class: 'icon icon-add' } if params[:delivery_id].blank? %>
-</div style="clear:both">
+</div>
 <%= hidden_field_tag("totalrow",  row_index-1 )  %>
 <%= hidden_field_tag("delivery_id",  @shipment.id )  %>
 <% unless @deliveryItem.blank?  %>
@@ -66,6 +67,7 @@
 		<%= l(:label_total) %>: &nbsp;<%= @deliveryItem[0]&.currency %> <%= "%.2f" % @deliveryItem&.sum('total_quantity * selling_price')%>
 	</div>
 <%end%>
+<%= submit_tag l(:button_save),  hidden: false, id: 'items_save', disabled: false %>
 <div style="clear:both;"></div>
 <% if params[:delivery_id].present? %>
 	<% url = url_for(controller: 'wkdelivery', action: 'delivery_slip', delivery_id: params[:delivery_id]) %>
@@ -74,7 +76,6 @@
 		style: 'color:blue;text-decoration: underline;' %>
 	</div>
 <% end %>
-<%= submit_tag l(:button_save),  hidden: false, id: 'items_save', disabled: false %>
 <!-- For Geolocation -->
 <% if isChecked('asset_save_geo_location') %>
 	<%

@@ -46,7 +46,7 @@
 			</td>
 			<th style="text-align: left"><label><%= l(:label_supplier_invoice) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= select_tag('si_id', options_for_select(siArr, selected: invoiceID), onchange: "populateSIInvoice();") %>
+				<%= ": "%><%= select_tag('si_id', options_for_select(siArr, selected: invoiceID), onchange: "populateSIInvoice();", style: "width: 150px; max-width: 100%;") %>
 				<%= link_to(l(:label_invoice_details), {controller: 'wksupplierinvoice', action: 'edit', invoice_id: invoiceID, new_invoice: false, preview_billing: false, tab: 'wksupplierinvoice', id: invoiceID},{style:"padding-left: 5px"}) if params[:shipment_id].present? && invoice_no.present? %>
 			</td>
 		</tr>

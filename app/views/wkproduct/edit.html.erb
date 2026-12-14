@@ -1,25 +1,49 @@
 <%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'invoice', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'product_quick_reference', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'product_quick_reference', :plugin => "redmine_wktime" %>
+<%# Item form (shown below after "Save & Add Item") reuses the item screen's scripts. %>
+<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'accountproject', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'product_inventory', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'product_variants', :plugin => "redmine_wktime" %>
+<script type="text/javascript">
+	productModifyUrl="<%= url_for(:controller => 'wklogmaterial', :action => 'modify_product_dd') %>";
+</script>
 <h2><%= l(:label_product) %></h2>
+<div id="wk-product-messages"></div>
 <%
 	ledgers = Array.new
 	ledgers << [ "", ""]
 	ledgers = ledgers + WkLedger.order(:name).pluck(:name, :id)
+	inventory_admin = validateERPPermission("A_INV_PRVLG")
+	ledger_admin = inventory_admin && validateERPPermission("A_ACC_PRVLG")
 %>
-<%= form_tag({:controller => "wkproduct", :action => 'update'}, :method => :post, :id => 'query_form') do %>
-	<fieldset class="box tabular" >
-	<legend><%= l(:label_details) %></legend>
-	<%=h hidden_field_tag('product_id', @productEntry.blank? ? nil : @productEntry.id) %>
+<%= form_tag({:controller => "wkproduct", :action => 'update'}, :method => :post, :id => 'product_form') do %>
+	<fieldset class="box tabular wk-product-details" id="wk-product-details">
+	<% if @productEntry.blank? %>
+		<%# New product: "Save & Add Item" collapses this; click the heading to reopen. %>
+		<legend onclick="toggleFieldset(this);" class="icon icon-expanded wk-product-details-toggle"><%= sprite_icon('angle-down') %><%= l(:label_product) %></legend>
+	<% else %>
+		<legend><%= l(:label_product) %></legend>
+	<% end %>
+	<%=h hidden_field_tag('product_id', @productEntry.blank? ? nil : @productEntry.id, :id => 'product_entry_id') %>
+	<div class="wk-product-details-body">
 	<table >
 		<tr>
-			<th align="left"><%= l(:field_name) %></th>
+			<th align="left"><%= l(:field_name) %> <span class="required">*</span></th>
 			<td align="left" style="padding-left:40px;"><%=h text_field_tag("name",@productEntry.blank? ? nil : @productEntry.name, :required => true,:size => 85) %> </td>
 			<td></td>
 		</tr>
 		<tr>
-			<th align="left"><%= l(:field_category) %></th>
+			<th align="left"><%= l(:field_category) %> <span class="required">*</span></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag("category_id", generic_options_for_select(WkProductCategory, nil, 'name', 'name', 'id', @productEntry.blank? ? nil : @productEntry.category_id, false)) %>
+				<div class="wk-product-reference-control">
+					<% category_options = generic_options_for_select(WkProductCategory, nil, 'name', 'name', 'id', @productEntry.blank? ? nil : @productEntry.category_id, false) %>
+					<% category_options = options_for_select([['', '']]) if category_options.blank? %>
+					<%=h select_tag("category_id", category_options + (inventory_admin ? options_for_select([[l(:label_new_category), '__quick_reference__']]) : ''.html_safe)) %>
+					<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'category', target: 'category_id', title: l(:label_new_category)} if inventory_admin %>
+				</div>
 			</td>
 			<td></td>
 		</tr>
@@ -49,21 +73,35 @@
 		<tr>
 			<th align="left" style="padding-left:130px;"><label id="lbl_depreciation_account"><%= l(:label_accounting_ledger) %></label></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag("ledger_id", options_for_select(ledgers, :selected => @productEntry.blank? ? ledgers : @productEntry.ledger_id )) %>
+				<div class="wk-product-reference-control">
+					<%=h select_tag("ledger_id", options_for_select(ledgers, :selected => @productEntry.blank? ? ledgers : @productEntry.ledger_id ) + (ledger_admin ? options_for_select([[l(:label_new_ledger), '__quick_reference__']]) : ''.html_safe)) %>
+					<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'ledger', target: 'ledger_id', title: l(:label_new_ledger)} if ledger_admin %>
+				</div>
 			</td>
 			<td></td>
 		</tr>
 		<tr>
-			<th align="left"><%= l(:label_attribute) %></th>
+			<th align="left"><%= l(:label_attribute) %> <span class="required">*</span></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag("attribute_group_id", generic_options_for_select(WkAttributeGroup, nil, 'name', 'name', 'id', @productEntry.blank? ? nil : @productEntry.attribute_group_id, false), :disabled => false) %>
+				<div class="wk-product-reference-control">
+					<% selected_groups = @productEntry&.attribute_groups&.pluck(:id) || [] %>
+					<% attribute_options = generic_options_for_select(WkAttributeGroup, nil, 'name', 'name', 'id', selected_groups, true) %>
+					<% attribute_options = options_for_select([['', '']]) if attribute_options.blank? %>
+					<%=h select_tag("attribute_group_ids[]", attribute_options + (inventory_admin ? options_for_select([[l(:label_new_attribute_group), '__quick_reference__']]) : ''.html_safe), :multiple => true, :size => 4, :id => 'attribute_group_ids') %>
+					<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'attribute_group', target: 'attribute_group_ids', title: l(:label_new_attribute_group)} if inventory_admin %>
+				</div>
 			</td>
 			<td></td>
 		</tr>
 		<tr>
-			<th align="left"><%= l(:label_uom) %></th>
+			<th align="left"><%= l(:label_uom) %> <span class="required">*</span></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag("uom_id", generic_options_for_select(WkMesureUnit, nil, 'short_desc', 'short_desc', 'id', @productEntry.blank? ? nil : @productEntry.uom_id, false), :disabled => false) %>
+				<div class="wk-product-reference-control">
+					<% uom_options = generic_options_for_select(WkMesureUnit, nil, 'short_desc', 'short_desc', 'id', @productEntry.blank? ? nil : @productEntry.uom_id, false) %>
+					<% uom_options = options_for_select([['', '']]) if uom_options.blank? %>
+					<%=h select_tag("uom_id", uom_options + (inventory_admin ? options_for_select([[l(:label_new_uom), '__quick_reference__']]) : ''.html_safe), :id => 'product_uom_id', :disabled => false) %>
+					<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'uom', target: 'product_uom_id', title: l(:label_new_uom)} if inventory_admin %>
+				</div>
 			</td>
 			<td></td>
 		</tr>
@@ -75,11 +113,26 @@
 		<tr>
 			<th align="left"><%= l(:label_applicable_taxes) %></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag('tax_id', generic_options_for_select(WkTax, nil, 'name', 'name', 'id', @productEntry.blank? ? nil : @applicableTaxes, false), :size => 5, :multiple=> true) %>
+				<div class="wk-product-reference-control">
+					<%=h select_tag('tax_id', generic_options_for_select(WkTax, nil, 'name', 'name', 'id', @productEntry.blank? ? nil : @applicableTaxes, false) + (inventory_admin ? options_for_select([[l(:label_new_tax), '__quick_reference__']]) : ''.html_safe), :size => 5, :multiple=> true) %>
+					<% if inventory_admin %>
+						<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'tax', target: 'tax_id', title: l(:label_new_tax)} %>
+					<% end %>
+				</div>
 			</td>
 			<td></td>
 		</tr>
 	</table>
+	</div>
 </fieldset>
 	<%= submit_tag l(:button_save), :class => "small", :name => nil %>
+	<% if @productEntry.blank? %>
+		<%# New product only: saves the product in place, collapses its details and opens the item form below. %>
+		<%= button_tag l(:label_save_add_item), :type => 'button', :class => 'small', :id => 'wk-product-add-item',
+			:data => {:item_types => ['', 'I', 'A'], :error_message => l(:error_product_save_failed)} %>
+	<% end %>
+<% end %>
+<%= render partial: 'wkproduct/inventory_items', locals: {product: nil} if @productEntry.blank? %>
+<% if @productEntry.present? %>
+	<%= render partial: 'wkproduct/brand_model_accordion', locals: {product: @productEntry} %>
 <% end %>

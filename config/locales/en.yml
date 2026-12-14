@@ -336,6 +336,9 @@ en:
   label_rate: Rate
   label_tax_detail: Tax Detail
   label_new_tax: New Tax
+  label_quick_create_error: Could not create the new value.
+  label_quick_required_error: Complete the required fields.
+  label_new_uom: New UOM
   label_invoice_name: Item Description
   label_item_type: Item Type
   label_invoice_number: Invoice Number
@@ -728,6 +731,10 @@ en:
   label_new_category: New Category
   label_new_brand: New Brand
   label_new_model: New Model
+  label_save_add_item: "Save & Add Item"
+  error_product_save_failed: "Could not save the product."
+  label_variant: "Variant"
+  error_invalid_variant_attributes: "Choose at most one value from each of this product's attribute groups."
   label_location_type: Location Type
   label_new_location: New Location
   label_location_detail: Location Detail
@@ -736,6 +743,7 @@ en:
   label_new_product_attribute: New  Attributes
   label_new_attribute_group: New Attribute Group
   label_models: Models
+  label_brands: Brands
   label_transfer: Transfer
   label_selling_price_error: Selling price cannot be empty
   label_quantity_error: Quantity cannot be empty

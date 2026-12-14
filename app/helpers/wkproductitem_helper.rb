@@ -80,7 +80,7 @@ include WklogmaterialHelper
 		products = WkProduct.getProducts(type)
 		attributeArr = []
 		if products.present?
-			attributes = WkProductAttribute.getGrpAttribute(products.first.attribute_group_id)
+			attributes = products.first.product_attributes.distinct.order(:name)
 			attributes.each { |p| attributeArr << { value: p.id, label: p.name }}
 		end
 		attributeArr

@@ -24,7 +24,36 @@ class WkInventoryItem < ApplicationRecord
   belongs_to :location, :class_name => 'WkLocation'
   belongs_to :parent, foreign_key: "parent_id", class_name: "WkInventoryItem"
   belongs_to :uom, class_name: "WkMesureUnit"
-  belongs_to :product_attribute, :class_name => 'WkProductAttribute'
+  has_many :variant_attribute_values, class_name: 'WkInvItemAttribute', foreign_key: :inventory_item_id, dependent: :destroy
+  has_many :variant_attributes, through: :variant_attribute_values, source: :product_attribute
+  def product_attribute
+    variant_attributes.first
+  end
+
+  def product_attribute_id
+    product_attribute&.id
+  end
+
+  def variant_attribute_names
+    variant_attributes.map(&:name).join(', ')
+  end
+
+  def self.attribute_names_by_id(ids)
+    WkInvItemAttribute.where(inventory_item_id: Array(ids).compact)
+      .includes(:product_attribute).order(:id).group_by(&:inventory_item_id)
+      .transform_values { |links| links.map { |link| link.product_attribute.name }.join(', ') }
+  end
+
+  # Ignores attributes whose group is not (or no longer) on this item's product.
+  def replace_variant_attributes!(attribute_ids)
+    ids = Array(attribute_ids).reject(&:blank?).map(&:to_i).uniq
+    group_ids = product_item&.product&.attribute_group_ids.to_a
+    ids = WkProductAttribute.where(id: ids, group_id: group_ids).pluck(:id)
+    variant_attribute_values.where.not(product_attribute_id: ids).delete_all
+    (ids - variant_attribute_values.pluck(:product_attribute_id)).each do |attribute_id|
+      variant_attribute_values.create!(product_attribute_id: attribute_id)
+    end
+  end
   belongs_to :project, :class_name => 'Project'
   has_many :material_entries, foreign_key: "inventory_item_id", class_name: "WkMaterialEntry", :dependent => :restrict_with_error
   has_many :transferred_items, foreign_key: "parent_id", class_name: "WkInventoryItem", :dependent => :restrict_with_error
@@ -67,7 +96,7 @@ class WkInventoryItem < ApplicationRecord
   end
 
   scope :get_delivery_entry, ->{
-    joins(:product_item, :product_attribute)
+    joins(:product_item)
     .joins("INNER JOIN wk_products ON wk_products.id = wk_product_items.product_id" + get_comp_con('wk_products'))
     .joins("INNER JOIN wk_brands ON wk_brands.id = wk_product_items.brand_id" + get_comp_con('wk_brands'))
     .joins("INNER JOIN wk_product_models ON wk_product_models.id = wk_product_items.product_model_id" + get_comp_con('wk_product_models'))

@@ -57,7 +57,7 @@
 								<% end %>
 							</td>
 						<% elsif (colName == "product_attribute_name" && !show_on_map) %>
-							<td class="lbl-txt-align"><%=h entry.id.blank? ? entry[colName] : (entry.product_attribute.blank? ? "" : entry.product_attribute.name)  %></td>
+							<td class="lbl-txt-align"><%=h entry.id.blank? ? entry[colName] : entry.variant_attribute_names %></td>
 						<% elsif (colName == "location_name" && !show_on_map) %>
 							<td class="lbl-txt-align"><%=h entry.id.blank? ? entry[colName] : (entry.location.blank? ? "" : entry.location.name)  %></td>
 						<% elsif colName == "project_name" %>

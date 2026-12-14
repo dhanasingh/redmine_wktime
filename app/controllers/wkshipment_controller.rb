@@ -179,7 +179,8 @@ include WkinventoryHelper
 			end
 			unless isUsedInventoryItem(shipmentItem)
 				shipmentItem.product_item_id = params["product_item_id_#{i}"].to_i
-				shipmentItem.product_attribute_id = params["product_attribute_id_#{i}"]
+				attributeGroupIds = WkProductItem.find_by(id: shipmentItem.product_item_id)&.product&.attribute_group_ids.to_a
+				selectedAttributeIds = attributeGroupIds.map { |groupId| params["product_attribute_id_#{groupId}_#{i}"] }.compact_blank
 				if sysCurrency != params["currency_#{i}"]
 					shipmentItem.org_currency = params["currency_#{i}"]
 					shipmentItem.org_cost_price = params["cost_price_#{i}"]
@@ -223,19 +224,20 @@ include WkinventoryHelper
 							dupItem.running_sn = ''
 						end
 						index += 1
-						dupItem.save
+						dupItem.replace_variant_attributes!(selectedAttributeIds) if dupItem.save
 						postAssetProperties(dupItem)
 					end
 					shipmentItem.serial_number = shipmentItem.serial_number.to_s + shipmentItem.running_sn.to_s
 					shipmentItem.running_sn = ''
 				end
-				shipmentItem.save()
+				shipmentItem.replace_variant_attributes!(selectedAttributeIds) if shipmentItem.save
 				postAssetProperties(shipmentItem)
 			end
 			savedRows = savedRows + 1
 		end
 
 		if !arrId.blank?
+			WkInvItemAttribute.where(inventory_item_id: arrId).delete_all
 			WkInventoryItem.where(:id => arrId).delete_all
 		end
 
@@ -323,7 +325,8 @@ include WkinventoryHelper
 			product = WkProduct.find(params[:product_id].to_i)
 			unless product.blank?
 				productAttr = product.product_attributes
-				itemArr << "" + ',' +  "" + "\n"
+				productAttr = productAttr.where(group_id: params[:group_id].to_i) if params[:group_id].present?
+				itemArr << "" + ',' +  "" + "\n" unless params[:group_id].present?
 				productAttr.each do |item|
 					itemArr << item.id.to_s() + ',' +  item.name + "\n"
 				end

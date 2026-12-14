@@ -8,8 +8,15 @@ api.array :wk_product, api_meta(:total_count => @entry_count, :offset => @offset
       api.category_id entry.category_id
       api.uom entry&.uom&.short_desc
       api.uom_id entry.uom_id
-      api.attribute_group entry&.attribute_group&.name
-      api.attribute_group_id entry.attribute_group_id
+      groups = entry.attribute_groups.order(:id).pluck(:id, :name)
+      api.attribute_group groups.first&.last
+      api.attribute_group_id groups.first&.first
+      api.array :attribute_groups do
+        groups.each { |_, name| api.name name }
+      end
+      api.array :attribute_group_ids do
+        groups.each { |id, _| api.id id }
+      end
       api.depreciation_rate entry.depreciation_rate
       api.ledger_id entry.ledger_id
       api.description entry.description

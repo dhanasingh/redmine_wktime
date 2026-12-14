@@ -15,6 +15,10 @@ api.wk_shipment do
         api.inventory_item_id item.id
         api.product_item_id item.product_item_id
         api.product_attribute_id item.product_attribute_id
+        api.product_attribute_name item.variant_attribute_names
+        api.array :product_attribute_ids do
+          item.variant_attributes.each { |attribute| api.id attribute.id }
+        end
         api.serial_number item.serial_number
         api.location_id item.location_id
         api.project_id item.project_id

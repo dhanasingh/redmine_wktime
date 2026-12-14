@@ -298,6 +298,9 @@ fr:
   label_rate: Rate
   label_tax_detail: Tax Detail
   label_new_tax: New Tax
+  label_quick_create_error: "Impossible de créer la nouvelle valeur."
+  label_quick_required_error: "Remplissez les champs obligatoires."
+  label_new_uom: "Nouvelle unité de mesure"
   label_invoice_name: Item Description
   label_item_type: Item Type
   label_invoice_number: Invoice Number
@@ -689,6 +692,10 @@ fr:
   label_new_category: New Category
   label_new_brand: New Brand
   label_new_model: New Model
+  label_save_add_item: "Enregistrer et ajouter un article"
+  error_product_save_failed: "Impossible d'enregistrer le produit."
+  label_variant: "Variante"
+  error_invalid_variant_attributes: "Choisissez au plus une valeur dans chaque groupe d'attributs de ce produit."
   label_location_type: Location Type
   label_new_location: New Location
   label_location_detail: Location Detail
@@ -697,6 +704,7 @@ fr:
   label_new_product_attribute: New Attributes
   label_new_attribute_group: New Attribute Group
   label_models: Models
+  label_brands: Brands
   label_transfer: Transfer
   label_selling_price_error: Selling price cannot be empty
   label_quantity_error: Quantity cannot be empty

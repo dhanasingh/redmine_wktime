@@ -256,6 +256,9 @@ ta-IN:
   label_rate: வீதம்
   label_tax_detail: வரி விவரம்
   label_new_tax: புதிய வரி
+  label_quick_create_error: "புதிய மதிப்பை உருவாக்க முடியவில்லை."
+  label_quick_required_error: "தேவையான புலங்களை நிரப்பவும்."
+  label_new_uom: "புதிய அளவீட்டு அலகு"
   label_invoice_name: பொருள் விளக்கம்
   label_item_type: பொருள் வகை
   label_invoice_number: விலைப்பட்டியல் எண்
@@ -612,12 +615,17 @@ ta-IN:
   label_new_product: புதிய தயாரிப்பு
   label_new_brand: புதிய வியாபாரக் குறி
   label_new_model: புதிய மாதிரி
+  label_save_add_item: "Save & Add Item"
+  error_product_save_failed: "Could not save the product."
+  label_variant: "மாறுபாடு"
+  error_invalid_variant_attributes: "இந்த தயாரிப்பின் ஒவ்வொரு பண்புக் குழுவிலிருந்தும் அதிகபட்சம் ஒரு மதிப்பைத் தேர்ந்தெடுக்கவும்."
   label_location_type: இட வகை
   label_new_location: புதிய இடம்
   label_location_detail: இட விபரம்
   label_new_product_attribute: புதிய பண்புக்கூறுகள்
   label_new_attribute_group: புதிய பண்புக்கூறு குழு
   label_models: மாதிரிகள்
+  label_brands: அடையாளங்கள்
   label_transfer: மாற்றம்
   label_quantity_error: அளவு காலியாக இருக்கக்கூடாது
   label_project_error: திட்ட காலி முடியாது
