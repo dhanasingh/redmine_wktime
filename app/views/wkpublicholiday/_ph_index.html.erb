@@ -21,7 +21,7 @@
 						<% actualIds = actualIds.blank? ? entry.id.to_s  : (actualIds + "," + entry.id.to_s) %>
 					</td>
 						<td>
-						<%= date_field_tag('holiday_date[]', entry.holiday_date, :required => true, :style => "width:150px;", :disabled => !validateERPPermission('A_ATTEND')) %><%= calendar_for('holiday_date[]') %>
+						<%= date_field_tag('holiday_date[]', entry.holiday_date, :required => true, :style => "width:150px;", :disabled => !validateERPPermission('A_ATTEND')) %>
 						</td>
 					<td>
 						<%=h select_tag("location_id[]", generic_options_for_select(WkLocation, nil, 'name', 'name', 'id', entry.location_id.nil? ? "" : entry.location_id , true, true), :style => "width:150px;", :disabled => !validateERPPermission('A_ATTEND') ) %>
@@ -51,7 +51,7 @@
 						<%= hidden_field_tag "ph_id[]",  ""  %>
 					</td>
 					<td>
-						<%= date_field_tag('holiday_date[]',Date.today.to_s, :style => "width:150px;", :required => true) %><%= calendar_for('holiday_date[]') %>
+						<%= date_field_tag('holiday_date[]',Date.today.to_s, :style => "width:150px;", :required => true) %>
 					</td>
 					<td>
 						<%=h select_tag("location_id[]", generic_options_for_select(WkLocation, nil, 'name', 'name', 'id', nil, true, true), :style => "width:150px;") %>

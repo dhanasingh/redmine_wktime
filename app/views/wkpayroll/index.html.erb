@@ -60,6 +60,7 @@
 	</div>
 
 	<%= render :partial => 'wkpayroll/payroll_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "payroll" } %>
 
 	<% url = "?format=csv"
 		params.each do |name, val|

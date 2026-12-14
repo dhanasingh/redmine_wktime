@@ -1000,6 +1000,23 @@ include ActionView::Helpers::TagHelper
 		html_hours(l_hours(total))
 	end
 
+	def board_days(entries)
+		entries = entries.select(&:spent_on)
+		return {} if entries.empty?
+		dates = entries.map(&:spent_on)
+		spField = getSpecificField()
+		sql = "select t.user_id, t.spent_on, sum(t.#{spField}) as total from #{getEntityNames[1]} t" +
+			" where t.user_id in (?) and t.spent_on between ? and ?" + eligible_projects('t') + get_comp_condition('t') +
+			" group by t.user_id, t.spent_on"
+		sql = ActiveRecord::Base.sanitize_sql_array([sql, entries.map(&:user_id).uniq, dates.min, dates.max + 6])
+		totals = ActiveRecord::Base.connection.select_all(sql).each_with_object({}) do |row, days|
+			days[[row['user_id'].to_i, row['spent_on'].to_s.to_date]] = row['total'].to_f
+		end
+		entries.to_h do |entry|
+			["#{entry.user_id}:#{entry.spent_on}", (0..6).map { |i| totals[[entry.user_id, entry.spent_on + i]] || 0 }]
+		end
+	end
+
 	 def get_status
 		if !params[:startDate].blank?
 			status = getTimeEntryStatus(params[:startDate].to_date,params[:user_id])
@@ -2661,12 +2678,10 @@ private
 		elsif !session[controller_name].blank?
 			selected_proj_id = session[controller_name].try(:[], :project_id)
 		end
-		if !selected_proj_id.blank? && !setFirstProj #( !isAccountUser || !projList.blank? )
-			sel_project = projList.select{ |proj| proj.id == selected_proj_id.to_i } if !projList.blank?
-			selected_project ||= sel_project[0] if !sel_project.blank?
-		else
-			selected_project ||= projList[0] if !projList.blank?
+		if selected_proj_id.present? && !setFirstProj && projList.present?
+			selected_project = projList.find { |proj| proj.id.to_s == selected_proj_id.to_s || proj.identifier == selected_proj_id }
 		end
+		selected_project || projList&.first
 	end
 
 	def check_view_redirect

@@ -85,6 +85,7 @@
       <% end %>
     </tbody>
   </table>
+  <%= render partial: "wkbase/board", locals: { page: "devices" } %>
   <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <% else %>
   <p class="nodata"><%= l(:label_no_data) %></p>

@@ -33,6 +33,7 @@
 
 <% if @leave_entries.present? %>
 <%= render :partial => "wkattendance/list"%>
+<%= render partial: "wkbase/board", locals: { page: "leave" } %>
 <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <% other_formats_links do |f| %>
 <%= f.link_to_with_query_parameters "CSV", {} %>

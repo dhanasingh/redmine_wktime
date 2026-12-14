@@ -28,6 +28,7 @@ class WkshiftController < WkbaseController
 
 	def edit
 		entries = nil
+		params[:shift_id] ||= params[:id]
 		set_filter_session
 		departmentID =  session[controller_name].try(:[], :department_id)
 		locationID =  session[controller_name].try(:[], :location_id)

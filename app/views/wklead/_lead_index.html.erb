@@ -32,6 +32,7 @@
 
 <% if @leadEntries.present? %>
 	<%= render :partial => 'lead_list', locals: { entries: @leadEntries } %>
+	<%= render partial: "wkbase/board", locals: { page: "leads" } %>
 	<% other_formats_links do |f| %>
 	<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

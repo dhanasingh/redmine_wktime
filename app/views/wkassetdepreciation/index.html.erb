@@ -4,6 +4,7 @@
 
 <% if @depreciation_entries.present? %>
 	<%= render :partial => 'wkassetdepreciation/list'%>
+	<%= render partial: "wkbase/board", locals: { page: "depreciation" } %>
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

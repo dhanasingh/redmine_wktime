@@ -24,6 +24,7 @@ class WklogmaterialController < TimelogController
   include QueriesHelper
 
   def index
+		return render_404 unless api_request?
 		super
 		respond_to do |format|
 			format.api {

@@ -1,0 +1,3 @@
+<%= stylesheet_link_tag "boards", :plugin => "redmine_wktime" %>
+<%= tag.span :id => "wk-board-view", :hidden => true, :data => { :view => session[:wk_board_view] || "board", :url => url_for(:controller => "wkbase", :action => "board_view") } %>
+<%= javascript_include_tag "boards/common", "boards/#{page}", :plugin => "redmine_wktime" %>

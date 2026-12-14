@@ -172,7 +172,7 @@ class WksurveyController < WkbaseController
     sort_init "id", "asc"
 
     sort_update "Response_By" => "CONCAT(U.firstname, U.lastname)",
-                "Response_status" => "ST.status",
+                "Response_status" => "wk_statuses.status",
                 "Response_date" => "status_date"
 
     getSurveyForType(params)

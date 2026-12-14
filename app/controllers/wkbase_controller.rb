@@ -21,7 +21,7 @@ class WkbaseController < ApplicationController
 
 	skip_before_action :check_if_login_required, only: [:login]
 	before_action :require_login, except: [:login]
-	before_action :clear_sort_session, :unseen
+	before_action :clear_sort_session, :unseen, except: [:board_view]
 	before_action :activate_location_scope
 	before_action :check_update_user_permissions, :only => [:update_wkuser_data, :update_wkuser_val]
 	accept_api_auth :get_user_permissions, :update_clockinout, :my_account, :get_groups, :save_issue_log
@@ -49,6 +49,11 @@ class WkbaseController < ApplicationController
 
 	def render_user_login(user)
 		render json: { user: user.as_json(only: [:id, :login, :firstname, :lastname, :mail, :admin]).merge(api_key: user.api_key) }
+	end
+
+	def board_view
+		session[:wk_board_view] = params[:view] == 'table' ? 'table' : 'board'
+		head :no_content
 	end
 
 	def update_clockinout

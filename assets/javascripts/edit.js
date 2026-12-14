@@ -370,7 +370,7 @@ function getCustFldToolTip()
 			{
 				str=",";
 			}
-			if(cust_field.val() != null && cust_field.val() !="")
+			if(cust_field.val() != null && cust_field.val() !="" && cust_field.val() != cust_field.prop("defaultValue"))
 			{
 					cusfield += str + cust_field.val();
 					str=",";

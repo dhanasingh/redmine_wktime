@@ -98,6 +98,10 @@ form#query_form .autoscroll {
   width: auto;
 }
 
+#comment-dlg #_edit_comments_ {
+  flex: 1;
+}
+
 .ui-dialog .ui-dialog-buttonpane button {
   margin-left: 10px;
 }

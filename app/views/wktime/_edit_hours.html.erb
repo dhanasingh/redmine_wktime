@@ -89,7 +89,7 @@
 
 								<% cv = custom_value.custom_field.multiple? ?  custom_value.value.join(',') : custom_value.value %>
 								<%=h hidden_field_tag('_custom_field_values_' + custom_value.custom_field.id.to_s + "_" + @row.to_s() +'[]', cv) %>
-								<% cvs << cv unless cv.blank? %>
+								<% cvs << cv unless cv.blank? || cv.squish == custom_value.custom_field.default_value.to_s.squish %>
 
 							<% end %>
 						<% end %>

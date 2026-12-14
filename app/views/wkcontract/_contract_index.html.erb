@@ -18,6 +18,7 @@
 
 <% if  @contract_entries.present? %>
  	<%= render :partial => 'wkcontract/contract_list'%>
+ 	<%= render partial: "wkbase/board", locals: { page: "contracts" } %>
 	<% other_formats_links do |f| %>
   	<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

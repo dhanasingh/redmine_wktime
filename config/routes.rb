@@ -139,7 +139,7 @@ get 'projects/wk_expense_entries/report' , :to => 'wkexpense#report'
 
 #For HR Attendance (Leave & Clock)
 
-resources :wk_attendances, :controller => 'wkimportattendance'  do
+resources :wk_attendances, :controller => 'wkimportattendance', :only => [:new] do
 	collection do
 		post 'show'
 	end
@@ -924,6 +924,8 @@ get 'wkbase/my_account', to: 'wkbase#my_account'
 get 'wkbase/get_groups', to: 'wkbase#get_groups'
 
 post 'wkbase/update_clockinout', :to => 'wkbase#update_clockinout'
+
+post 'wkbase/board_view', :to => 'wkbase#board_view'
 
 get 'wkbase/get_user_permissions', :to => 'wkbase#get_user_permissions'
 

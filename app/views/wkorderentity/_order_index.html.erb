@@ -49,6 +49,7 @@
 		<%= html_hours("%.2f" % @totalInvAmt) %></p>
 	</div>
 		<%= render :partial => 'wkorderentity/order_list'%>
+		<%= render partial: "wkbase/board", locals: { page: "invoices" } %>
 		<% if !@previewBilling %>
 			<% other_formats_links do |f| %>
 				<%= f.link_to_with_query_parameters 'CSV', {} %>

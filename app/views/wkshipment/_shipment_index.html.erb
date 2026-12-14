@@ -38,6 +38,7 @@
 
 <% if @shipmentEntries.present? %>
 	<%= render :partial => 'wkshipment/shipment_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "shipments" } %>
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

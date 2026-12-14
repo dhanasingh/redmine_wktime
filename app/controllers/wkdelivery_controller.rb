@@ -76,10 +76,10 @@ class WkdeliveryController < WkinventoryController
 			) AS CS ON CS.status_for_id = wk_statuses.status_for_id AND CS.status_date = wk_statuses.status_date")
 			sqlwhere = sqlwhere + " and wk_statuses.status = '#{delivery_status}'  "
 		end
-		projectId = nil if projectId.blank?
-		shipmentIDs = projectId != 'AP' ? delivery.where(wk_delivery_items: {project_id: projectId}).pluck(:id) : []
 		delivery = delivery.where(sqlwhere)
-		delivery = delivery.where(" wk_shipments.id IN (?)", shipmentIDs) if shipmentIDs.length > 0
+		if projectId.present? && projectId != 'AP'
+			delivery = delivery.where(id: WkShipment.joins(:delivery_items).where(wk_delivery_items: {project_id: projectId}).select(:id))
+		end
 		delivery = delivery.reorder(sort_clause)
 		respond_to do |format|
 			format.html {
