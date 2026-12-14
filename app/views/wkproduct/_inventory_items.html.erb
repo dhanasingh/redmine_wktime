@@ -1,0 +1,15 @@
+<%# Stock of a saved product, created in place with the item screen's own form. %>
+<% item_controller = product&.persisted? ? product.item_controller : nil %>
+<% if item_controller %>
+	<% new_url = url_for(controller: item_controller, action: 'edit', format: 'js', product_id: product.id, embedded: 1) %>
+	<div id="wk-product-inventory-section" class="wk-product-inventory" data-new-url="<%= new_url %>">
+		<fieldset class="box">
+			<legend><%= item_controller == 'wkasset' ? l(:label_asset) : l(:label_inventory) %></legend>
+			<div id="wk-product-item-messages"></div>
+			<%# Opened by "Save & Add Item"; Save or Cancel returns to the product list. %>
+			<div id="wk-product-item-form"></div>
+		</fieldset>
+	</div>
+<% else %>
+	<div id="wk-product-inventory-section"></div>
+<% end %>

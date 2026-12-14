@@ -1,0 +1,114 @@
+<%
+	brands = product.brands.order(:name).to_a
+	models = product.product_models.order(:name).to_a
+	brand_names = brands.map { |brand| [brand.id, brand.name] }.to_h
+	brand_names.merge!(WkBrand.where(id: models.map(&:brand_id) - brand_names.keys).pluck(:id, :name).to_h)
+	can_add = validateERPPermission("A_INV_PRVLG")
+	brand_edit_url = url_for(controller: 'wkbrand', action: 'edit', brand_id: '__ID__', id: '__ID__')
+	model_edit_url = url_for(controller: 'wkbrand', action: 'edit_product_model', product_model_id: '__ID__', brand_id: '__BRAND__', id: '__ID__')
+%>
+<div id="accordion" class="wk-product-brand-model" data-product-id="<%= product.id %>">
+	<label><%= l(:label_brands) %></label>
+	<div>
+		<% if can_add %>
+			<div class="contextual">
+				<%= link_to sprite_icon('add', l(:label_new_brand)), '#', class: 'icon icon-add wk-product-ref-new', data: {dialog: 'wk-product-brand-dialog'} %>
+			</div>
+		<% end %>
+		<table class="list" id="wk-product-brand-list" data-edit-url="<%= brand_edit_url %>">
+			<thead>
+				<tr>
+					<th class="lbl-txt-align">#</th>
+					<th class="lbl-txt-align"><%= l(:field_name) %></th>
+					<th class="lbl-txt-align"><%= l(:field_description) %></th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<% brands.each do |brand| %>
+					<% edit_url = brand_edit_url.gsub('__ID__', brand.id.to_s) %>
+					<tr>
+						<td class="lbl-txt-align"><%= brand.id %></td>
+						<td class="lbl-txt-align"><%= link_to brand.name, edit_url, title: l(:button_edit) %></td>
+						<td class="lbl-txt-align"><%= brand.description %></td>
+						<td align="center"><%= link_to sprite_icon('edit'), edit_url, title: l(:button_edit) %></td>
+					</tr>
+				<% end %>
+			</tbody>
+		</table>
+		<p class="nodata"<% if brands.any? %> style="display:none"<% end %>><%= l(:label_no_data) %></p>
+	</div>
+
+	<label><%= l(:label_models) %></label>
+	<div>
+		<% if can_add %>
+			<div class="contextual">
+				<%= link_to sprite_icon('add', l(:label_new_model)), '#', class: 'icon icon-add wk-product-ref-new', data: {dialog: 'wk-product-model-dialog'} %>
+			</div>
+		<% end %>
+		<table class="list" id="wk-product-model-list" data-edit-url="<%= model_edit_url %>">
+			<thead>
+				<tr>
+					<th class="lbl-txt-align">#</th>
+					<th class="lbl-txt-align"><%= l(:field_name) %></th>
+					<th class="lbl-txt-align"><%= l(:label_brand) %></th>
+					<th class="lbl-txt-align"><%= l(:field_description) %></th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<% models.each do |model| %>
+					<% edit_url = model_edit_url.gsub('__ID__', model.id.to_s).gsub('__BRAND__', model.brand_id.to_s) %>
+					<tr>
+						<td class="lbl-txt-align"><%= model.id %></td>
+						<td class="lbl-txt-align"><%= link_to model.name, edit_url, title: l(:button_edit) %></td>
+						<td class="lbl-txt-align"><%= brand_names[model.brand_id] %></td>
+						<td class="lbl-txt-align"><%= model.description %></td>
+						<td align="center"><%= link_to sprite_icon('edit'), edit_url, title: l(:button_edit) %></td>
+					</tr>
+				<% end %>
+			</tbody>
+		</table>
+		<p class="nodata"<% if models.any? %> style="display:none"<% end %>><%= l(:label_no_data) %></p>
+	</div>
+</div>
+
+<% if can_add %>
+	<%# Popups for the "New" links; product_inventory.js posts them to create_reference. %>
+	<template id="wk-product-edit-icon"><%= sprite_icon('edit') %></template>
+	<% dialog_data = {url: url_for(controller: 'wkproduct', action: 'create_reference'), product_id: product.id,
+		create_label: l(:button_create), cancel_label: l(:button_cancel), edit_title: l(:button_edit),
+		required_message: l(:label_quick_required_error), error_message: l(:label_quick_create_error)} %>
+	<div id="wk-product-brand-dialog" class="wk-product-ref-dialog" title="<%= l(:label_new_brand) %>" style="display:none"
+		data-kind="brand" data-list="wk-product-brand-list" <%= tag.attributes(data: dialog_data) %>>
+		<form>
+			<p>
+				<label for="wk_product_brand_name"><%= l(:field_name) %> <span class="required">*</span></label>
+				<%= text_field_tag 'name', nil, id: 'wk_product_brand_name', maxlength: 255, class: 'wk-product-ref-name' %>
+			</p>
+			<p>
+				<label for="wk_product_brand_description"><%= l(:field_description) %></label>
+				<%= text_area_tag 'description', nil, id: 'wk_product_brand_description', maxlength: 255, rows: 3, class: 'wk-product-ref-description' %>
+			</p>
+			<div class="wk-product-quick-errors" role="alert" style="display:none"></div>
+		</form>
+	</div>
+	<div id="wk-product-model-dialog" class="wk-product-ref-dialog" title="<%= l(:label_new_model) %>" style="display:none"
+		data-kind="model" data-list="wk-product-model-list" <%= tag.attributes(data: dialog_data) %>>
+		<form>
+			<p>
+				<label for="wk_product_model_name"><%= l(:field_name) %> <span class="required">*</span></label>
+				<%= text_field_tag 'name', nil, id: 'wk_product_model_name', maxlength: 255, class: 'wk-product-ref-name' %>
+			</p>
+			<p>
+				<label for="wk_product_model_brand"><%= l(:label_brand) %> <span class="required">*</span></label>
+				<%= select_tag 'brand_id', options_for_select([['', '']] + brands.map { |brand| [brand.name, brand.id] }), id: 'wk_product_model_brand', class: 'wk-product-ref-brand' %>
+			</p>
+			<p>
+				<label for="wk_product_model_description"><%= l(:field_description) %></label>
+				<%= text_area_tag 'description', nil, id: 'wk_product_model_description', maxlength: 255, rows: 3, class: 'wk-product-ref-description' %>
+			</p>
+			<div class="wk-product-quick-errors" role="alert" style="display:none"></div>
+		</form>
+	</div>
+<% end %>

@@ -1,5 +1,7 @@
 <%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'accountproject', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'product_quick_reference', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'product_quick_reference', :plugin => "redmine_wktime" %>
 <script type="text/javascript">
 	productModifyUrl="<%= "#{url_for(:controller => "wklogmaterial", :action => 'modify_product_dd')}" %>";
 </script>

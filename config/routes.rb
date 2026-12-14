@@ -639,6 +639,8 @@ get 'wkproduct/:id/edit', :to => 'wkproduct#edit'
 
 post 'wkproduct/update', :to => 'wkproduct#update'
 
+post 'wkproduct/create_reference', :to => 'wkproduct#create_reference'
+
 delete 'wkproduct/:id', :to => 'wkproduct#destroy'
 
 get 'wkproduct/category', :to => 'wkproduct#category'
@@ -698,6 +700,8 @@ get 'wkproductitem', :to => 'wkproductitem#index'
 post 'wkproductitem/index', :to => 'wkproductitem#index'
 
 get 'wkproductitem/edit', :to => 'wkproductitem#edit'
+
+get 'wkproductitem/variant_options', :to => 'wkproductitem#variant_options'
 
 get 'wkproductitem/:id/edit', :to => 'wkproductitem#edit'
 

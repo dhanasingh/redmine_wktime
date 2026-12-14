@@ -1,0 +1,46 @@
+<div class="wk-product-quick-reference"
+     data-kind="<%= kind %>"
+     data-target="<%= target %>"
+     data-url="<%= url_for(controller: 'wkproduct', action: 'create_reference') %>"
+     data-error-message="<%= l(:label_quick_create_error) %>"
+     data-required-message="<%= l(:label_quick_required_error) %>"
+     data-option-label="<%= title %>"<% if local_assigns[:param_fields] %>
+     data-param-fields="<%= param_fields.to_json %>"<% end %>>
+  <%= link_to sprite_icon('add', title), '#', class: 'wk-product-quick-open icon icon-add', aria: {expanded: false} %>
+  <div class="wk-product-quick-fields" role="group" aria-label="<%= title %>" hidden>
+    <h4 class="wk-product-quick-title"><%= title %></h4>
+    <div class="wk-product-quick-body">
+      <p>
+        <label for="quick_<%= kind %>_name"><%= l(:field_name) %> <span class="required">*</span></label>
+        <%= text_field_tag "quick_#{kind}_name", nil, id: "quick_#{kind}_name", maxlength: 255, class: 'wk-product-quick-name' %>
+      </p>
+      <% case kind %>
+      <% when 'category', 'attribute_group', 'brand', 'model' %>
+        <p>
+          <label for="quick_<%= kind %>_description"><%= l(:field_description) %></label>
+          <%= text_area_tag "quick_#{kind}_description", nil, id: "quick_#{kind}_description", maxlength: 255, rows: 3, class: 'wk-product-quick-description' %>
+        </p>
+      <% when 'uom' %>
+        <p>
+          <label for="quick_<%= kind %>_short"><%= l(:label_wk_leave_short_name) %> <span class="required">*</span></label>
+          <%= text_field_tag "quick_#{kind}_short", nil, id: "quick_#{kind}_short", maxlength: 255, class: 'wk-product-quick-short' %>
+        </p>
+      <% when 'ledger' %>
+        <p>
+          <label for="quick_<%= kind %>_type"><%= l(:field_type) %> <span class="required">*</span></label>
+          <%= select_tag "quick_#{kind}_type", options_for_select([['', '']] + Object.new.extend(WkaccountingHelper).getLedgerTypeHash.invert.to_a), id: "quick_#{kind}_type", class: 'wk-product-quick-ledger-type' %>
+        </p>
+      <% when 'tax' %>
+        <p>
+          <label for="quick_<%= kind %>_rate"><%= l(:label_rate) %> (%) <span class="required">*</span></label>
+          <%= number_field_tag "quick_#{kind}_rate", nil, id: "quick_#{kind}_rate", min: 0, step: 'any', class: 'wk-product-quick-rate' %>
+        </p>
+      <% end %>
+      <div class="wk-product-quick-errors" role="alert" hidden></div>
+    </div>
+    <div class="wk-product-quick-actions">
+      <%= button_tag l(:button_cancel), type: 'button', class: 'wk-product-quick-cancel' %>
+      <%= button_tag l(:button_create), type: 'button', class: 'wk-product-quick-save' %>
+    </div>
+  </div>
+</div>

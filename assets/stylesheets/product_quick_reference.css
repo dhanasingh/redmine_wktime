@@ -1,0 +1,164 @@
+.wk-product-details > table > tbody > tr > th,
+.wk-product-details > .wk-product-details-body > table > tbody > tr > th {
+  vertical-align: top;
+  padding-top: 8px;
+}
+
+.wk-product-reference-control {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5em 0.75em;
+}
+
+.wk-product-reference-control > select,
+.wk-product-reference-control > .ui.dropdown {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: 100%;
+}
+
+.wk-product-quick-reference {
+  display: contents;
+}
+
+.wk-product-quick-open {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.wk-product-quick-menu-ready .wk-product-quick-open {
+  display: none;
+}
+
+.wk-product-reference-control .ui.dropdown .menu .item[data-value="__quick_reference__"] {
+  border-top: 1px solid #e2e6eb;
+  color: #0066cc;
+  font-weight: 600;
+}
+
+.wk-product-quick-fields {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: 100%;
+  padding: 16px 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(36, 59, 90, 0.18);
+}
+
+.wk-product-quick-fields[hidden],
+.wk-product-quick-errors[hidden] {
+  display: none;
+}
+
+.wk-product-quick-title {
+  display: block;
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.wk-product-quick-body {
+  padding: 0;
+}
+
+.wk-product-quick-fields p {
+  margin: 0 0 0.65em;
+  padding: 0;
+  min-block-size: 0;
+  clear: none;
+  overflow: visible;
+}
+
+.wk-product-quick-fields label {
+  display: block;
+  margin-bottom: 0.25em;
+  font-weight: 600;
+  float: none;
+  width: auto;
+  inline-size: auto;
+  margin-inline-start: 0;
+  text-align: left;
+  line-height: normal;
+}
+
+.wk-product-quick-fields input,
+.wk-product-quick-fields textarea {
+  box-sizing: border-box;
+  width: 258px;
+  inline-size: 258px;
+  max-width: 100%;
+  max-inline-size: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+
+.wk-product-quick-fields textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.wk-product-quick-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 0 0;
+}
+
+.wk-product-quick-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.wk-product-quick-errors {
+  margin: 0.7em 0;
+  color: #b51d1d;
+}
+
+@media (max-width: 600px) {
+  .wk-product-reference-control {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .wk-product-quick-fields {
+    width: 100%;
+  }
+}
+
+.wk-product-details-toggle {
+  cursor: pointer;
+}
+
+/* Brand / Model popups on the product edit page */
+.wk-product-ref-dialog label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.wk-product-ref-dialog input,
+.wk-product-ref-dialog textarea,
+.wk-product-ref-dialog select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Space between the product Save button and the Brand / Model sections */
+.wk-product-brand-model {
+  margin-top: 24px;
+}
