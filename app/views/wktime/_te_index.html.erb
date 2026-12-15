@@ -71,7 +71,7 @@
 						</script>
 						<tr>
 							<th><%= radio_button_tag 'filter_type', '1', projGrp,
-							:onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").attr("disabled", true);$("#project_id").removeAttr("disabled");' %>
+							:onclick => 'progrpChanged(this, ' + User.current.id.to_s + ', true);$("#user_id").removeAttr("disabled");$("#group_id").attr("disabled", true);$("#project_id").removeAttr("disabled");' %>
 							<%=l(:field_project)%></th>
 							<td class="project" align="left"><%=h select_tag('project_id',
 							options_for_select(options_for_wktime_project(@manage_view_spenttime_projects),
@@ -80,7 +80,7 @@
 
 							<% if !@groups.blank? %>
 								<th><%= radio_button_tag 'filter_type', '2', !projGrp,
-								:onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").removeAttr("disabled");$("#project_id").attr("disabled", true);' %>
+								:onclick => 'progrpChanged(this, ' + User.current.id.to_s + ', true);$("#user_id").removeAttr("disabled");$("#group_id").removeAttr("disabled");$("#project_id").attr("disabled", true);' %>
 								<%=l(:label_group_plural)%></th>
 								<td>
 									<%=h select_tag('group_id',
@@ -130,7 +130,11 @@
 </fieldset>
 <% if @entries.present? %>
 	<div class="total-hours">
-		<p><%= l(:label_total) %>: <%= "#{@unit}" %>&nbsp;<%= controller.total_all(@total_hours) %></p>
+		<% if controller_name == 'wktime' && @show_logged_project_hours %>
+			<p><%= l(:label_wk_project_total) %>: <%= controller.total_all(@total_project_hours) %></p>
+		<% else %>
+			<p><%= l(:label_total) %>: <%= "#{@unit}" %>&nbsp;<%= controller.total_all(@total_hours) %></p>
+		<% end %>
 	</div>
 	<%= render :partial => 'wktime/list', :locals => { :entries => @entries }%>
 	<%= render :partial => 'wktime/board' %>

@@ -12,7 +12,7 @@ api.wk_expense do
     (@users || []).each { |name, id| api.user(:value => id, :label => name) }
   end
   api.total @wktime.amount unless @wktime.nil?
-  if !@wktime.nil? && !@wktime.notes.blank? && @wktime.status == 'r'
+  if !@wktime.nil? && !@wktime.notes.blank? && ['r', 'pr'].include?(@wktime.status)
 	api.notes @wktime.notes
   end
   api.array :wk_expense_entries do

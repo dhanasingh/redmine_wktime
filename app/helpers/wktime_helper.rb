@@ -40,8 +40,11 @@ module WktimeHelper
 							[l(:label_new), 'n'],
 							[l(:default_issue_status_rejected), 'r'],
 							[l(:wk_status_submitted), 's'],
-							[l(:wk_status_approved), 'a']],
-							value.blank? ? ['e','n','r','s','a'] : value)
+							[l(:wk_status_approved), 'a'],
+							[l(:wk_status_partially_submitted), 'ps'],
+							[l(:wk_status_partially_approved), 'pa'],
+							[l(:wk_status_partially_rejected), 'pr']],
+							value.blank? ? ['e','n','r','s','a','ps','pa','pr'] : value)
 	end
 
 	def options_for_sheet_select(value)
@@ -61,11 +64,94 @@ module WktimeHelper
 			statusStr = l(:wk_status_submitted)
 		when 'e'
 			statusStr = l(:wk_status_empty)
+		when 'ps'
+			statusStr = l(:wk_status_partially_submitted)
+		when 'pa'
+			statusStr = l(:wk_status_partially_approved)
+		when 'pr'
+			statusStr = l(:wk_status_partially_rejected)
 		else
 			statusStr = l(:label_new)
 		end
 		return statusStr
 	end
+
+  # Presentation rules only. Status persistence and action authorization stay in the controller.
+  def wk_partial_status?(status)
+    %w[ps pa pr].include?(status)
+  end
+
+  def wk_entry_status(entry, sheet_status = @wktime&.status)
+    return 'n' if @prev_template || entry&.new_record?
+    stored = entry&.wkstatus&.status
+    return stored if %w[n s a r].include?(stored)
+    # Legacy partial approvals/rejections recorded only the changed entries; the rest stayed submitted.
+    return 's' if %w[pa pr].include?(sheet_status)
+    %w[n s a r].include?(sheet_status) ? sheet_status : 'n'
+  end
+
+  def wk_entry_visible?(entry)
+    return true if @user == User.current || validateERPPermission('A_TE_PRVLG')
+    project_scopes = isSupervisorApproval ? [@approvable_projects] :
+      [@approvable_projects, @manage_projects, @manage_others_log]
+    visible_project_ids = project_scopes.
+      compact.flat_map { |projects| projects.map(&:id) }.uniq
+    visible_project_ids.include?(entry.project_id)
+  end
+
+  def wk_entry_editable?(entry)
+    return false if @locked || !@editable
+    return true if @prev_template || entry.nil? || entry.new_record?
+    return false unless %w[n r].include?(wk_entry_status(entry))
+    return false if isBilledTimeEntry(entry) || (entry.has_attribute?('payroll_id') && entry.payroll_id.to_i > 0)
+    return true if validateERPPermission('A_TE_PRVLG')
+    return true if @edittimelogs == 'true'
+    return false if @edittimelogs == 'false' && @manage_projects.present? && @user != User.current
+    entry.editable_by?(User.current)
+  end
+
+  def prepare_wk_sheet_ui
+    return unless @renderer.showTEStatus
+    records = (@entries.to_a + (@userEntries || []).to_a + (@approverEntries || []).to_a)
+    ActiveRecord::Associations::Preloader.new(records: records.compact, associations: :wkstatus).call
+    visible = @entries.select { |entry| wk_entry_visible?(entry) }
+    @editable &&= visible.empty? || @prev_template || visible.any? { |entry| wk_entry_editable?(entry) }
+    @wk_sheet_actions = wk_sheet_actions(visible)
+  end
+
+  def wk_sheet_actions(visible_entries)
+    actions = {save: false, submit: false, unsubmit: false, approve: false, reject: false, unapprove: false}
+    return actions if @locked
+    actions[:save] = @editable && (visible_entries.empty? || @prev_template || visible_entries.any? { |entry| wk_entry_editable?(entry) })
+    sheet_controller = respond_to?(:controller) ? controller : self
+    return actions unless sheet_controller.hasApprovalSystem && !@renderer.showSpentOnInRow
+    actions[:submit] = actions[:save]
+    all_entries = (@userEntries || []).to_a
+    all_states = all_entries.map { |entry| wk_entry_status(entry) }
+    # Owners may request recall of submitted entries in a partially approved sheet.
+    actions[:unsubmit] = !actions[:submit] &&
+      (@user == User.current || validateERPPermission('A_TE_PRVLG')) &&
+      all_states.include?('s') &&
+      (!all_states.include?('a') || @wktime&.status == 'pa')
+    if sheet_controller.check_approvable_status
+      scoped_states = (@approverEntries || []).map { |entry| wk_entry_status(entry) }
+      has_submitted = scoped_states.include?('s')
+      has_approved = scoped_states.include?('a')
+      actions[:unsubmit] ||= !actions[:submit] && has_submitted
+      actions[:approve] = actions[:reject] = has_submitted
+      actions[:unapprove] = !has_submitted && has_approved
+    end
+    actions
+  end
+
+  # Existing row subpartials use @editable for selectors, comments, currency and custom fields.
+  def with_wk_row_editability(editable)
+    previous = @editable
+    @editable = editable
+    yield
+  ensure
+    @editable = previous
+  end
 
 	# Indentation of Subprojects based on levels
 	def options_for_wktime_project(projects, needBlankRow=false)
@@ -727,6 +813,10 @@ end
 		date
 	end
 
+	def project_hours_for(entry)
+		(entry&.project_hours || 0).to_f.round(2)
+	end
+
 	#Code snippet taken from application_helper.rb  - include_calendar_headers_tags method
 	def getStartOfWeek
 		start_of_week = Setting.start_of_week
@@ -894,19 +984,27 @@ end
 		end
 		cond += get_comp_cond('t') + get_comp_cond('w')
 		sDay = getDateSqlString('t.spent_on')
-		time_sqlStr = " SELECT t.* FROM time_entries t inner join wktimes w on w.begin_date =  #{ sDay} and w.user_id =t.user_id #{cond}"
+		time_sqlStr = " SELECT t.* FROM time_entries t inner join wktimes w on w.begin_date =  #{ sDay} and w.user_id =t.user_id" +
+			" left join wk_statuses ws on ws.status_for_type = 'TimeEntry' and ws.status_for_id = t.id #{cond}"
 		time_entry = TimeEntry.find_by_sql(time_sqlStr)
-		expense_sqlStr = " SELECT t.* FROM wk_expense_entries t inner join wkexpenses w on w.begin_date =  #{ sDay} and w.user_id =t.user_id #{cond}"
+		expense_sqlStr = " SELECT t.* FROM wk_expense_entries t inner join wkexpenses w on w.begin_date =  #{ sDay} and w.user_id =t.user_id" +
+			" left join wk_statuses ws on ws.status_for_type = 'WkExpenseEntry' and ws.status_for_id = t.id #{cond}"
 		expense_entry = WkExpenseEntry.find_by_sql(expense_sqlStr)
 		ret = (!time_entry.blank? && time_entry.size > 0) ||  (!expense_entry.blank? && expense_entry.size > 0)
 	end
 
 	def getIssueSqlString(issue_id)
-		" where t.issue_id = #{issue_id} and (w.status ='s' OR w.status ='a')"
+		" where t.issue_id = #{issue_id} and #{submitted_entry_sql}"
 	end
 
 	def getProjectSqlString(project_id)
-		" where t.project_id = #{project_id} and (w.status ='s' OR w.status ='a')"
+		" where t.project_id = #{project_id} and #{submitted_entry_sql}"
+	end
+
+	# SQL twin of wk_entry_status: the entry is submitted or approved.
+	def submitted_entry_sql
+		"(w.status in ('s','a') OR (w.status in ('ps','pa','pr') AND " +
+			"COALESCE(ws.status, CASE WHEN w.status = 'ps' THEN 'n' ELSE 's' END) in ('s','a')))"
 	end
 
 	def getAccountUserProjects
@@ -2080,8 +2178,15 @@ end
 
 	def statusValidation(time_entry)
 		status = getTimeEntryStatus(time_entry.spent_on, time_entry.user_id)
-		valid = time_entry.activity_id.blank? || time_entry.hours.blank? || status.blank? || ('a' != status && 's' != status && 'l' != status)
+		valid = time_entry.activity_id.blank? || time_entry.hours.blank? || status.blank? || !te_entry_locked?(time_entry, status)
 		return valid ? "" : l(:label_warning_wktime_time_entry)
+	end
+
+	# Core spent-time guard: partial sheets lock only their submitted/approved entries.
+	def te_entry_locked?(entry, sheet_status)
+		return true if %w[a s l].include?(sheet_status)
+		return false unless wk_partial_status?(sheet_status) && entry&.persisted?
+		%w[a s].include?(wk_entry_status(entry, sheet_status))
 	end
 
 	# Location dropdown options for API/mobile clients: scoped to the current user's

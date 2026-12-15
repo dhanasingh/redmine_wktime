@@ -757,7 +757,7 @@ module SendPatch::TimelogControllerPatch
 						@time_entries.each do |t|
 					# ============= ERPmine_patch Redmine 7.0  =====================
 						status = wktime_helper.getTimeEntryStatus(t.spent_on, t.user_id)
-						if !status.blank? && ('a' == status || 's' == status || 'l' == status)
+						if !status.blank? && wktime_helper.te_entry_locked?(t, status)
 							errMsg = "#{l(:error_time_entry_delete)}"
 							raise ActiveRecord::Rollback
 						end
@@ -777,7 +777,7 @@ module SendPatch::TimelogControllerPatch
 						destroyed = WkExpenseEntry.transaction do
 							@time_entries.each do |e|
 								status = wktime_helper.getExpenseEntryStatus(e.spent_on, e.user_id)
-								errMsg = "#{l(:error_expense_delete)}" if !status.blank? && ('a' == status || 's' == status || 'l' == status)
+								errMsg = "#{l(:error_expense_delete)}" if !status.blank? && wktime_helper.te_entry_locked?(e, status)
 								raise ActiveRecord::Rollback unless errMsg.blank? && e.destroy && e.destroyed?
 							end
 						end

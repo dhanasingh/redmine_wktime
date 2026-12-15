@@ -1258,13 +1258,13 @@ function myReportUser(optionID, userID) {
 		url: userCurrentUrl,
 		type: 'get',
 		data: { filter_type: value, user_id: userID, format: fmt },
-		success: function (data) { updateUserDD(data, userDropdown, userID, true, false, "All Users"); },
+		success: function (data) { updateUserDD(data, userDropdown, userID, true, false, "All Users", "0"); },
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
 }
 
-function reportersChanged(ele) {
+function reportersChanged(ele, userid) {
 	switch (ele.value) {
 		case '3':
 			$("#group_id").attr("disabled", true);
@@ -1272,13 +1272,13 @@ function reportersChanged(ele) {
 			$("#user_id").attr("disabled", true);
 			break;
 		case '4':
-			myReportUser(ele, "#{User.current.id}");
+			myReportUser(ele, userid);
 			$("#group_id").attr("disabled", true);
 			$("#project_id").attr("disabled", true);
 			$("#user_id").removeAttr("disabled");
 			break;
 		case '5':
-			myReportUser(ele, "#{User.current.id}");
+			myReportUser(ele, userid);
 			$("#group_id").attr("disabled", true);
 			$("#project_id").attr("disabled", true);
 			$("#user_id").removeAttr("disabled");

@@ -8,7 +8,7 @@
     page: '.controller-wktime.action-index, .controller-wkexpense.action-index',
     layout: 'approval',
     statusFilter: '#query_form select#status',
-    statusColors: APPROVAL_COLORS,
+    statusColors: { ...APPROVAL_COLORS, ps: 'orange', pa: 'teal', pr: 'rose' },
     columns: { col0: 'week', hours: 'value', amount: 'value' },
     card: c => {
       const week = c.text('week');

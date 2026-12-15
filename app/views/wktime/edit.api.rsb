@@ -22,7 +22,7 @@ api.wk_time do
     end
   end
   api.total @wktime.hours unless @wktime.nil?
-  if !@wktime.nil? && !@wktime.notes.blank? && @wktime.status == 'r'
+  if !@wktime.nil? && !@wktime.notes.blank? && ['r', 'pr'].include?(@wktime.status)
 	api.notes @wktime.notes
   end
   render_api_custom_values @wktime.nil? ? Wktime.new.custom_field_values : @wktime.custom_field_values, api
