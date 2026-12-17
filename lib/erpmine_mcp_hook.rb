@@ -318,15 +318,15 @@ class ErpmineMcpHook < Redmine::Hook::Listener
     ['list_products_catalogue', :get, '/wkproduct.json',
      'List the product catalogue — the product definitions, not the stock on hand. query: name, category_id, offset, limit. For sellable/loggable stock use list_inventory_items; for the material-logging dropdowns use list_products.'],
     ['get_product', :get, '/wkproduct/edit.json',
-     'Get one product with its category, unit of measure, attribute group, depreciation rate, applicable taxes, brands and models. query: product_id. Products are created and edited from the ERPmine UI — the REST API is read-only.'],
+     'Get one product with its category, unit of measure, attribute groups (attribute_group_ids), depreciation rate, applicable taxes, brands and models. query: product_id. Products are created and edited from the ERPmine UI — the REST API is read-only.'],
 
     # --- Inventory — stock items (wkproductitem) ------------------------
     ['list_inventory_items', :get, '/wkproductitem.json',
      'List stock on hand — every inventory item with its product, brand, model, serial number, location, quantity on hand and selling price. query: name, product_id, brand_id, location_id, project_id, available_items ("1" to show only items with stock left), offset, limit.'],
     ['get_inventory_item', :get, '/wkproductitem/edit.json',
-     'Get one inventory item with its pricing, quantities, location and assembled components. query: inventory_item_id, or product_item_id to load the product-item side alone.'],
+     'Get one inventory item with its pricing, quantities, location, attributes (product_attribute_ids) and assembled components. query: inventory_item_id, or product_item_id to load the product-item side alone.'],
     ['create_inventory_item', :post, '/wkproductitem/update.json',
-     'Add stock. body {"product_id", "brand_id", "product_model_id", "part_number", "product_attribute_id", "serial_number", "location_id", "project_id", "uom_id", "currency", "cost_price", "selling_price", "over_head_price", "available_quantity", "product_type": "I", "is_loggable"}. available_quantity is required; without it no stock is created and the call still returns 200. total_quantity is optional and defaults to available_quantity. Omit inventory_item_id to create. The response carries no id, so confirm with get_inventory_item.'],
+     'Add stock. body {"product_id", "brand_id", "product_model_id", "part_number", "product_attribute_ids": [ids], "serial_number", "location_id", "project_id", "uom_id", "currency", "cost_price", "selling_price", "over_head_price", "available_quantity", "product_type": "I", "is_loggable"}. product_attribute_ids takes one attribute id per attribute group of the product (the old single product_attribute_id is still accepted). available_quantity is required; without it no stock is created and the call still returns 200. total_quantity is optional and defaults to available_quantity. Omit inventory_item_id to create. The response carries no id, so confirm with get_inventory_item.'],
     ['update_inventory_item', :post, '/wkproductitem/update.json',
      'Update a stock item. body {"inventory_item_id", "product_id", "brand_id", "product_model_id", "available_quantity", ...other fields from create_inventory_item}. Send product_id, brand_id and product_model_id exactly as get_inventory_item returns them, or a duplicate product item is created. Without available_quantity only selling_price and is_loggable are applied. Confirm the result with get_inventory_item.'],
 

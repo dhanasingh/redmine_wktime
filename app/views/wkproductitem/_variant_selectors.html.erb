@@ -1,0 +1,15 @@
+<% product.attribute_groups.order(:name).each do |group| %>
+	<% field_id = "product_attribute_group_#{group.id}" %>
+	<div class="wk-variant-option">
+		<%= label_tag field_id, group.name %>
+		<div class="wk-product-reference-control">
+			<% options = generic_options_for_select(WkProductAttribute, "group_id = #{group.id}", 'name', 'name', 'id', selected_attributes[group.id]&.id, true) %>
+			<% options += options_for_select([[l(:label_new_variant_value, group: group.name), '__quick_reference__']]) if quick_reference %>
+			<%= select_tag("product_attribute_ids[]", options, id: field_id, disabled: disabled) %>
+			<% if quick_reference %>
+				<%= tag.input type: "hidden", id: "variant_group_id_#{group.id}", value: group.id %>
+				<%= render partial: 'wkproduct/quick_reference', locals: {kind: 'attribute', uid: "attribute_#{group.id}", target: field_id, title: l(:label_new_variant_value, group: group.name), param_fields: {product_id: 'product_id', group_id: "variant_group_id_#{group.id}"}} %>
+			<% end %>
+		</div>
+	</div>
+<% end %>

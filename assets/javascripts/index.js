@@ -855,26 +855,11 @@ function updateProductVariantSelectors(productSelect) {
 	var productId = productSelect.value;
 	container.innerHTML = '';
 	if (!productId) return;
-	$.getJSON(container.getAttribute('data-url'), {product_id: productId}, function (groups) {
+	$.get(container.getAttribute('data-url'), {product_id: productId, html: 1, quick: container.getAttribute('data-quick') || ''}, function (html) {
 		if (productSelect.value !== productId || !document.documentElement.contains(container)) return;
-		groups.forEach(function (group) {
-			var field = document.createElement('div');
-			field.className = 'wk-variant-option';
-			var label = document.createElement('label');
-			label.htmlFor = 'product_attribute_group_' + group.id;
-			label.textContent = group.name;
-			var select = document.createElement('select');
-			select.id = label.htmlFor;
-			select.name = 'product_attribute_ids[]';
-			select.appendChild(new Option('', ''));
-			group.attributes.forEach(function (attribute) {
-				select.appendChild(new Option(attribute.name, attribute.id));
-			});
-			field.appendChild(label);
-			field.appendChild(select);
-			container.appendChild(field);
-		});
-	});
+		container.innerHTML = html;
+		if (typeof window.wkInitProductQuickReferences === 'function') window.wkInitProductQuickReferences(container);
+	}, 'html');
 }
 
 function productAssetChanged(curDDId, changeDDId, uid, needBlank) {

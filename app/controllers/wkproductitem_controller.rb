@@ -172,11 +172,15 @@ class WkproductitemController < WkinventoryController
 	def transfer
 		unless params[:inventory_item_id].blank?
 		   @transferItem = WkInventoryItem.find(params[:inventory_item_id])
+		   @productItem = @transferItem.product_item
 		end
 	end
 
 	def variant_options
 		product = WkProduct.find(params[:product_id])
+		if params[:html].present?
+			return render(partial: 'wkproductitem/variant_selectors', locals: {product: product, selected_attributes: {}, disabled: false, quick_reference: params[:quick].present? && validateERPPermission("A_INV_PRVLG")})
+		end
 		groups = product.attribute_groups.order(:name).to_a
 		render json: groups.map { |group|
 			{id: group.id, name: group.name,
@@ -518,7 +522,7 @@ class WkproductitemController < WkinventoryController
 	end
 
 	def getIventoryListHeader
-		headerHash = { 'project_name' => l(:label_project), 'product_name' => l(:label_product), 'brand_name' => l(:label_brand), 'product_model_name' => l(:label_model), 'product_attribute_name' => l(:label_attribute), 'serial_number' => l(:label_serial_number), 'currency' => l(:field_currency), 'selling_price' => l(:label_selling_price), 'total_quantity' => l(:label_total_quantity), 'available_quantity' => l(:label_available_quantity), 'uom_short_desc' => l(:label_uom), 'location_name' => l(:field_location) }
+		headerHash = { 'project_name' => l(:label_project), 'product_name' => l(:label_product), 'brand_name' => l(:label_brand), 'product_model_name' => l(:label_model), 'product_attribute_name' => l(:label_variants), 'serial_number' => l(:label_serial_number), 'currency' => l(:field_currency), 'selling_price' => l(:label_selling_price), 'total_quantity' => l(:label_total_quantity), 'available_quantity' => l(:label_available_quantity), 'uom_short_desc' => l(:label_uom), 'location_name' => l(:field_location) }
 	end
 
 	def showProductItem

@@ -621,7 +621,8 @@ ta-IN:
   label_new_model: புதிய மாதிரி
   label_save_add_item: "Save & Add Item"
   error_product_save_failed: "Could not save the product."
-  label_variant: "மாறுபாடு"
+  label_variants: "மாறுபாடுகள்"
+  label_new_variant_value: "புதிய %{group}"
   error_invalid_variant_attributes: "இந்த தயாரிப்பின் ஒவ்வொரு பண்புக் குழுவிலிருந்தும் அதிகபட்சம் ஒரு மதிப்பைத் தேர்ந்தெடுக்கவும்."
   label_location_type: இட வகை
   label_new_location: புதிய இடம்

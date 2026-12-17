@@ -37,7 +37,7 @@
 				<% if controller.showAssetProperties %>
 					<%= render :partial => 'wkasset/asset_property', locals: {invntItem: @inventoryItem, isTransfer: false}%>
 				<% end %>
-				<%= render :partial => 'wkproductitem/edit_inventory', locals: {invntItem: @inventoryItem, isTransfer: false}%>
+				<%= render :partial => 'wkproductitem/edit_inventory', locals: {invntItem: @inventoryItem, isTransfer: false, quick_reference: !modal || @embedded}%>
 			</div>
 		</fieldset>
 	</div>

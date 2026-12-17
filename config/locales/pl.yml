@@ -698,7 +698,8 @@ pl:
   label_new_model: Nowy model
   label_save_add_item: "Zapisz i dodaj pozycję"
   error_product_save_failed: "Nie udało się zapisać produktu."
-  label_variant: "Wariant"
+  label_variants: "Warianty"
+  label_new_variant_value: "Nowy: %{group}"
   error_invalid_variant_attributes: "Wybierz najwyżej jedną wartość z każdej grupy atrybutów tego produktu."
   label_location_type: Rodzaj lokalizacji
   label_new_location: Nowa lokalizacja

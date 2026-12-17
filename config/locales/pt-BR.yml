@@ -686,7 +686,8 @@ pt-BR:
   label_new_model: Novo modelo
   label_save_add_item: "Salvar e adicionar item"
   error_product_save_failed: "Não foi possível salvar o produto."
-  label_variant: "Variante"
+  label_variants: "Variantes"
+  label_new_variant_value: "Novo %{group}"
   error_invalid_variant_attributes: "Escolha no máximo um valor de cada grupo de atributos deste produto."
   label_location_type: Tipo de localização
   label_new_location: Novo local

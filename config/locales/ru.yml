@@ -697,7 +697,8 @@ ru:
   label_new_model: New Model
   label_save_add_item: "Сохранить и добавить позицию"
   error_product_save_failed: "Не удалось сохранить продукт."
-  label_variant: "Вариант"
+  label_variants: "Варианты"
+  label_new_variant_value: "Новое значение: %{group}"
   error_invalid_variant_attributes: "Выберите не более одного значения из каждой группы атрибутов этого продукта."
   label_location_type: Location Type
   label_new_location: New Location

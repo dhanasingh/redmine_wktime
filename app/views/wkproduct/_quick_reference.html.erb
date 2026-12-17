@@ -1,3 +1,4 @@
+<% uid = local_assigns[:uid] || kind %>
 <div class="wk-product-quick-reference"
      data-kind="<%= kind %>"
      data-target="<%= target %>"
@@ -11,29 +12,29 @@
     <h4 class="wk-product-quick-title"><%= title %></h4>
     <div class="wk-product-quick-body">
       <p>
-        <label for="quick_<%= kind %>_name"><%= l(:field_name) %> <span class="required">*</span></label>
-        <%= text_field_tag "quick_#{kind}_name", nil, id: "quick_#{kind}_name", maxlength: 255, class: 'wk-product-quick-name' %>
+        <label for="quick_<%= uid %>_name"><%= l(:field_name) %> <span class="required">*</span></label>
+        <%= text_field_tag "quick_#{uid}_name", nil, id: "quick_#{uid}_name", maxlength: 255, class: 'wk-product-quick-name' %>
       </p>
       <% case kind %>
       <% when 'category', 'attribute_group', 'brand', 'model' %>
         <p>
-          <label for="quick_<%= kind %>_description"><%= l(:field_description) %></label>
-          <%= text_area_tag "quick_#{kind}_description", nil, id: "quick_#{kind}_description", maxlength: 255, rows: 3, class: 'wk-product-quick-description' %>
+          <label for="quick_<%= uid %>_description"><%= l(:field_description) %></label>
+          <%= text_area_tag "quick_#{uid}_description", nil, id: "quick_#{uid}_description", maxlength: 255, rows: 3, class: 'wk-product-quick-description' %>
         </p>
       <% when 'uom' %>
         <p>
-          <label for="quick_<%= kind %>_short"><%= l(:label_wk_leave_short_name) %> <span class="required">*</span></label>
-          <%= text_field_tag "quick_#{kind}_short", nil, id: "quick_#{kind}_short", maxlength: 255, class: 'wk-product-quick-short' %>
+          <label for="quick_<%= uid %>_short"><%= l(:label_wk_leave_short_name) %> <span class="required">*</span></label>
+          <%= text_field_tag "quick_#{uid}_short", nil, id: "quick_#{uid}_short", maxlength: 255, class: 'wk-product-quick-short' %>
         </p>
       <% when 'ledger' %>
         <p>
-          <label for="quick_<%= kind %>_type"><%= l(:field_type) %> <span class="required">*</span></label>
-          <%= select_tag "quick_#{kind}_type", options_for_select([['', '']] + Object.new.extend(WkaccountingHelper).getLedgerTypeHash.invert.to_a), id: "quick_#{kind}_type", class: 'wk-product-quick-ledger-type' %>
+          <label for="quick_<%= uid %>_type"><%= l(:field_type) %> <span class="required">*</span></label>
+          <%= select_tag "quick_#{uid}_type", options_for_select([['', '']] + Object.new.extend(WkaccountingHelper).getLedgerTypeHash.invert.to_a), id: "quick_#{uid}_type", class: 'wk-product-quick-ledger-type' %>
         </p>
       <% when 'tax' %>
         <p>
-          <label for="quick_<%= kind %>_rate"><%= l(:label_rate) %> (%) <span class="required">*</span></label>
-          <%= number_field_tag "quick_#{kind}_rate", nil, id: "quick_#{kind}_rate", min: 0, step: 'any', class: 'wk-product-quick-rate' %>
+          <label for="quick_<%= uid %>_rate"><%= l(:label_rate) %> (%) <span class="required">*</span></label>
+          <%= number_field_tag "quick_#{uid}_rate", nil, id: "quick_#{uid}_rate", min: 0, step: 'any', class: 'wk-product-quick-rate' %>
         </p>
       <% end %>
       <div class="wk-product-quick-errors" role="alert" hidden></div>

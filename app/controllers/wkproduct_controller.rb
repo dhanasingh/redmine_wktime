@@ -189,6 +189,21 @@ class WkproductController < WkinventoryController
 			end
 			record = WkTax.new(name: name, rate_pct: rate)
 			label = name
+		when 'attribute'
+			product = WkProduct.find_by(id: params[:product_id])
+			group = product&.attribute_groups&.find_by(id: params[:group_id])
+			if group.blank?
+				render json: {errors: [l(:label_variants) + " " + I18n.t("errors.messages.invalid")]}, status: :unprocessable_entity
+				return
+			end
+			# Re-selecting an existing value is harmless; avoid duplicates within a group.
+			record = group.product_attributes.where("LOWER(name) = ?", name.downcase).first
+			if record
+				render json: {id: record.id, label: record.name}
+				return
+			end
+			record = group.product_attributes.build(name: name)
+			label = name
 		when 'brand', 'model'
 			product = WkProduct.find_by(id: params[:product_id])
 			if product.blank?

@@ -57,30 +57,19 @@
 			<%# else %>
 				<%#=  inventoryHook %>
 			<% end %>
-			<% if controller.showProductItem %>
-				<% attributeProduct = productItem&.product || firstProduct %>
-				<% selected_attributes = invntItem&.variant_attributes&.index_by(&:group_id) || {} %>
-				<tr>
-					<th scope="row" style="text-align:left"><%= l(:label_variant) %></th>
-					<td style="text-align:left;padding-left:40px;">
-						<div id="product-variant-selectors" class="wk-variant-panel" data-url="<%= url_for(controller: 'wkproductitem', action: 'variant_options') %>">
-							<% attributeProduct&.attribute_groups&.order(:name)&.each do |group| %>
-								<div class="wk-variant-option">
-									<%= label_tag "product_attribute_group_#{group.id}", group.name %>
-									<%= select_tag("product_attribute_ids[]", generic_options_for_select(WkProductAttribute, "group_id = #{group.id}", 'name', 'name', 'id', selected_attributes[group.id]&.id, true), id: "product_attribute_group_#{group.id}", disabled: isDisable || isTransfer) %>
-								</div>
-							<% end %>
-						</div>
-					</td>
-				</tr>
-			<% else %>
-				<tr>
-					<th style="text-align:left"><%= l(:label_attribute) %></th>
-					<td style="text-align:left;padding-left:40px;">
-						<%=h invntItem&.variant_attributes&.map(&:name)&.join(', ') %>
-					</td>
-				</tr>
-			<% end %>
+			<% attributeProduct = productItem&.product || firstProduct %>
+			<% selected_attributes = invntItem&.variant_attributes&.index_by(&:group_id) || {} %>
+			<% variant_quick = local_assigns[:quick_reference] && !isDisable && !isTransfer && validateERPPermission("A_INV_PRVLG") %>
+			<tr>
+				<th scope="row" style="text-align:left"><%= l(:label_variants) %></th>
+				<td style="text-align:left;padding-left:40px;">
+					<div id="product-variant-selectors" class="wk-variant-panel" data-url="<%= url_for(controller: 'wkproductitem', action: 'variant_options') %>" data-quick="<%= variant_quick ? 1 : '' %>">
+						<% if attributeProduct %>
+							<%= render partial: 'wkproductitem/variant_selectors', locals: {product: attributeProduct, selected_attributes: selected_attributes, disabled: isDisable || isTransfer, quick_reference: variant_quick} %>
+						<% end %>
+					</div>
+				</td>
+			</tr>
 			<% has_parent = @parentEntry.present? || invntItem&.parent_id.present? %>
 			<% if !has_parent && (invntItem.blank? || invntItem.parent_id.blank?) %>
 				<tr>
