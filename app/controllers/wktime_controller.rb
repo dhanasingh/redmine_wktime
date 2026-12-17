@@ -997,6 +997,11 @@ include ActionView::Helpers::TagHelper
 		true
 	end
 
+	# Whether the entry's custom field values are validated on save.
+	def validateCustomFields
+		true
+	end
+
 	def getUnit(entry)
 		nil
 	end
@@ -1833,6 +1838,7 @@ private
 							if(!id.blank? || !hours[j].blank?)
 								teEntry = nil
 								teEntry = getTEEntry(id)
+								teEntry.define_singleton_method(:validate_custom_field_values) {} unless validateCustomFields
 								setSpentForID(entry, spentForIds, k)
 								entry.permit!
 								teEntry.attributes = entry
@@ -1871,6 +1877,7 @@ private
 											Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i == custom_field.id))
 											if use_detail_popup
 												cvs = custom_values[custom_field.id]
+												next if cvs.nil?
 												#custom_value.value = cvs[k].blank? ? nil : (custom_field.multiple? ? cvs[k].split(',') : cvs[k])
 												teEntry.custom_field_values = {custom_field.id => cvs[k].blank? ? nil : (custom_field.multiple? ? cvs[k].split(',') : cvs[k])}
 											end
@@ -1949,6 +1956,7 @@ private
 					id = entry[:id]
 					teEntry = nil
 					teEntry = getTEEntry(id)
+					teEntry.define_singleton_method(:validate_custom_field_values) {} unless validateCustomFields
 					if teEntry.persisted? && (teEntry.user_id != @user.id || teEntry.spent_on < @startday || teEntry.spent_on > @startday + 6)
 						raise l(:error_not_permitted_save)
 					end
