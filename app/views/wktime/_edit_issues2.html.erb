@@ -179,7 +179,9 @@
 			billableProjects = locationBillProject.filter_map { |billProj|
 				parent = billProj.parent_type.constantize.unscoped.find_by(id: billProj.parent_id)
 				next if parent.blank?
-				next if accessible_ids && !accessible_ids.include?(parent.location_id)
+				# WkLead has no location_id; its location is its contact's
+				loc_id = parent.is_a?(WkLead) ? WkCrmContact.unscoped.find_by(id: parent.contact_id)&.location_id : parent.location_id
+				next if accessible_ids && !accessible_ids.include?(loc_id)
 				[parent.name, billProj.parent_type.to_s + '_' + billProj.parent_id.to_s]
 			}.sort_by { |name, key| [name.to_s.downcase, key] }
 		end

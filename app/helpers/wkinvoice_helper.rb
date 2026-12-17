@@ -199,10 +199,10 @@ include WkpayrollHelper
 		itemAmount = 0
 		oldIssueId = 0
 		lasInvItmId = nil # Used to update TimeEntry Billing Indicator CF
+		rowKeys = {} # @invItems key of each billing group's row
 		#@invItems = Hash.new{|hsh,key| hsh[key] = {} }
 		# First check project has any rate if it didn't have rate then go with issue or user rate
 		if rateHash.blank? || rateHash['rate'].blank? || rateHash['rate'] <= 0
-			userIdVal =  Array.new
 			# calculate invoice based on the user rate
 			# Calculate total hours for each issue each user
 			description = ""
@@ -305,15 +305,12 @@ include WkpayrollHelper
 				amount = rateHash['rate'] * quantity
 				invItem = updateInvoiceItem(invItem, accountProject.project_id, description, rateHash['rate'], quantity, rateHash['currency'], 'i', amount, nil, nil, nil) unless isCreate
 
-				if isCreate && ((oldIssueId != 0 && oldIssueId != entry.issue_id) || (timeEntries.order(:issue_id, :user_id, :id).last == entry) || (timeEntries.order(:issue_id, :user_id, :id).length == (index+1))  )
-					keyVal = timeEntries.order(:issue_id, :user_id, :id).first == entry ? @itemCount : @itemCount - 1
-					userIdVal << entry.id if timeEntries.order(:issue_id, :user_id, :id).last == entry || timeEntries.order(:issue_id, :user_id, :id).length == (index+1)
-					@invItems[keyVal].store 'milestone_id', userIdVal
-					userIdVal= []
-				end
-				userIdVal << entry.id
+				# same grouping as the row quantity below
+				rowKey = isUserBilling ? (accountProject.itemized_bill ? ['u', entry.issue_id, entry.user_id] : ['u', entry.user_id]) : ['i', entry.issue_id]
 				if isCreate && ((oldIssueId == 0 || oldIssueId != entry.issue_id) || (isUserBilling && lastUserId != entry.user_id)) && !((invoiced_users.include? entry.user_id) && !accountProject.itemized_bill && isUserBilling)
 					invoiced_users << entry.user_id
+					rowKeys[rowKey] = @itemCount
+					@invItems[@itemCount].store 'milestone_id', []
 					itemAmount = rateHash['rate'] * quantity
 					@invItems[@itemCount].store 'project_id', accountProject.project_id
 					@invItems[@itemCount].store 'item_desc', description
@@ -329,6 +326,7 @@ include WkpayrollHelper
 					totalAmount = (totalAmount + itemAmount).round(2)
 					errorMsg = totalAmount
 				end
+				@invItems[rowKeys[rowKey]]['milestone_id'] << entry.id if isCreate && rowKeys.key?(rowKey)
 				lastUserId = entry.user_id
 				unless isCreate
 					lasInvItmId = invItem.id
@@ -337,7 +335,6 @@ include WkpayrollHelper
 				end
 			end
 		else
-			pjtIdVal = Array.new
 			pjtOldIdArr =  Array.new
 			isContinue = false
 			pjtDescription = ""
@@ -375,14 +372,10 @@ include WkpayrollHelper
 					amount = rateHash['rate'] * pjtQuantity
 					invItem = updateInvoiceItem(invItem, accountProject.project_id, pjtDescription, rateHash['rate'], pjtQuantity, rateHash['currency'], 'i', amount, nil, nil, nil) unless isCreate
 				end
-				if isCreate && ((oldIssueId != 0 && oldIssueId != entry.issue_id) || (timeEntries.order(:issue_id).last == entry) || (timeEntries.order(:issue_id).length == (index+1)  ))
-					keyVal = timeEntries.order(:issue_id).first == entry ? @itemCount : @itemCount - 1
-					pjtIdVal << entry.id if timeEntries.order(:issue_id).last == entry || timeEntries.order(:issue_id).length == (index+1)
-					@invItems[keyVal].store 'milestone_id', pjtIdVal
-					pjtIdVal= []
-				end
-				pjtIdVal << entry.id
+				rowKey = accountProject.itemized_bill ? entry.issue_id : 0
     			if isCreate && (oldIssueId == 0 || (oldIssueId != entry.issue_id && accountProject.itemized_bill)) # need to add accountProject.itemized_billcheck to avoid duplicate entries on preview billing
+					rowKeys[rowKey] = @itemCount
+					@invItems[@itemCount].store 'milestone_id', []
 					itemAmount = itemRateHash['rate'] * pjtQuantity
 					@invItems[@itemCount].store 'project_id', accountProject.project_id
 					@invItems[@itemCount].store 'item_desc', pjtDescription
@@ -400,6 +393,7 @@ include WkpayrollHelper
 					totalAmount = (totalAmount + itemAmount).round(4)
 					errorMsg = totalAmount
 				end
+				@invItems[rowKeys[rowKey]]['milestone_id'] << entry.id if isCreate && rowKeys.key?(rowKey)
 				unless isCreate
 					lasInvItmId = invItem.id
 					updateBilledEntry(entry, lasInvItmId)

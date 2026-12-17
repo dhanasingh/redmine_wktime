@@ -1,7 +1,7 @@
 <%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
 <script type="text/javascript">
 	actRelatedUrl="<%= "#{url_for(:controller => "wkcrm", :action => 'get_act_related_ids', :additionalContactType => controller.additionalContactType, :additionalAccountType => controller.additionalAccountType)}" %>";
-	accountUrl="<%= "#{url_for(:controller => "wkinvoice", :action => 'get_account_proj_ids')}" %>";
+	accountUrl="<%= "#{url_for(:controller => "wkinvoice", :action => 'get_account_proj_ids', :all_projects_label => 1)}" %>";
 	orderItemsUrl="<%= "#{url_for(:controller => controller_name, :action => 'load_order_items')}" %>";
 	orderRequiresProject=<%= controller.showProjectDD %>;
 	orderBlankProject=<%= controller.needBlankProject %>;

@@ -224,7 +224,7 @@ class WkinvoiceController < WkorderentityController
 		accProjId = getProjArrays(params[:parent_id], params[:parent_type] )
 		accPjt = WkAccountProject.where(parent_id: params[:parent_id], parent_type: params[:parent_type])
 		accProjs = ""
-		accProjs << "0" + ',' + " " + "\n" if accPjt.present? && isAccountBilling(accPjt[0])
+		accProjs << "0," + (params[:all_projects_label].present? ? l(:label_all_projects) : " ") + "\n" if accPjt.present? && isAccountBilling(accPjt[0])
 
 		respond_to do |format|
 			format.text{

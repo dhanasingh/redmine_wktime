@@ -2892,6 +2892,7 @@ fieldset.wk-order-card {
     max-width: 100%;
 }
 #invoiceTable .ui.dropdown > .text {
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
