@@ -310,6 +310,7 @@
     </tr>
   </table>
 </div>
+<% item_label = controller.respond_to?(:ItemLabel) ? controller.ItemLabel : l(:label_evaluation) %>
 <script>
   function validationWithEffectiveDate() {
     var isUnAnswered = false;
@@ -342,7 +343,7 @@
     }
 
     // Update the confirmation message to use the current module label.
-    $("#survey-confirm-msg").text(warn_survey_submit.replace(/survey/i, "<%= j(controller.ItemLabel.downcase) %>"));
+    $("#survey-confirm-msg").text(warn_survey_submit.replace(/survey/i, "<%= j(item_label.downcase) %>"));
     var today = new Date().toISOString().split("T")[0];
     $("#effective_date_input").attr("min", today).val("");
     $("#effective-date-dlg").dialog("open");
@@ -353,7 +354,7 @@
       autoOpen: false,
       resizable: false,
       modal: true,
-      title: "Submit <%= j(controller.ItemLabel) %>",
+      title: "Submit <%= j(item_label) %>",
       width: 420,
       buttons: [
         {

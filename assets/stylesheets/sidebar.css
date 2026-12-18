@@ -79,9 +79,11 @@ form#wkshipment_edit div.autoscroll {
   overflow-y: hidden;
 }
 
+/* Keep the horizontal scrollbar while a dropdown is open: extra bottom space lets the menu
+   show inside the container instead of switching overflow to visible (which reset the scroll). */
 form#wkshipment_edit div.autoscroll:has(.ui.dropdown.active),
 form#wkshipment_edit div.autoscroll:has(.ui.dropdown.visible) {
-  overflow: visible;
+  padding-bottom: 280px;
 }
 
 form#wktime_edit .contextual{
