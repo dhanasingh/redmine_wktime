@@ -1,0 +1,34 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'my' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_training_completions) %></h2><div class="rhr-muted rhr-small"><%= @completions.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_training_sessions), { controller: 'wktraining', action: 'sessions' }, icon: :calendar) %>
+    <%= wk_btn(l(:label_wk_training), { controller: 'wktraining', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wktraining', action: 'completions' }, :method => :get) do %>
+    <div class="rhr-filters">
+      <label for="course_id"><%= l(:label_wk_course) %></label>
+      <%= select_tag 'course_id', options_for_select(@courses.map { |c| [c.name, c.id] }, @course_id), :include_blank => true %>
+      <label for="user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => true %>
+      <div class="rhr-actions"><%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %></div>
+    </div>
+  <% end %>
+  <% if @completions.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_completed_on) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_expires_on) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_score) %></th></tr></thead>
+      <tbody>
+        <% @completions.each do |c| %>
+          <tr><td><%= c.user&.name %></td><td><%= c.training&.name %></td><td><%= c.completed_on %></td><td><%= c.expiry_date %></td><td><%= c.score %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

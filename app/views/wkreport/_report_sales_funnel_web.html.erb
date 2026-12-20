@@ -1,0 +1,45 @@
+<%
+  require_relative './report_sales_funnel'
+  @from = session[controller_name].try(:[], :from)
+  @to = session[controller_name].try(:[], :to)
+  group_id = session[controller_name].try(:[], :group_id)
+  user_id = session[controller_name].try(:[], :user_id)
+  projId = session[controller_name].try(:[], :project_id)
+  location_id = session[controller_name].try(:[], :location_id)
+  helperObj = Object.new.extend(ReportSalesFunnel)
+  data = helperObj.calcReportData(user_id, group_id, projId, @from, @to, location_id)
+%>
+<%= stylesheet_link_tag 'application', :media => "all" %>
+<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<div style="float:right"><%= renderReportLogo %></div>
+<div style="clear:both;"></div>
+<div id="attn-rpt-dlg" style="overflow-x:auto;">
+  <table style="width:100%; border-collapse: collapse;">
+    <caption style="text-align:center"><b><%= getMainLocation %><br><%= l(:label_wk_crm_sales_funnel) + " " + l(:label_report) %></b><br>
+      <%= data[:from] + " " + l(:label_date_to) + " " + data[:to] %></caption>
+    <thead style="background-color:#e6e6e6;">
+      <tr>
+        <th scope="col" style="text-align:left;"><%= l(:label_txn_sales_stage) %></th>
+        <th scope="col" style="text-align:center;"><%= l(:label_opportunity_plural) %></th>
+        <th scope="col" style="text-align:right;"><%= l(:field_amount) %></th>
+        <th scope="col" style="text-align:right;"><%= l(:label_wk_crm_weighted_amount) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% data[:rows].each do |row| %>
+        <tr class="<%= cycle("odd", "even") %>">
+          <td><%= row[:name] %></td>
+          <td style="text-align:center;"><%= row[:count] %></td>
+          <td style="text-align:right;"><%= format('%.2f', row[:amount]) %></td>
+          <td style="text-align:right;"><%= format('%.2f', row[:weighted]) %></td>
+        </tr>
+      <% end %>
+      <tr style="font-weight:bold;">
+        <td><%= l(:label_total) %></td>
+        <td style="text-align:center;"><%= data[:total_count] %></td>
+        <td style="text-align:right;"><%= format('%.2f', data[:total_amount]) %></td>
+        <td style="text-align:right;"><%= format('%.2f', data[:total_weighted]) %></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

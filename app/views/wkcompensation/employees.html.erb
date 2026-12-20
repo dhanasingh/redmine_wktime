@@ -1,0 +1,24 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_comp_employees) %></h2><div class="rhr-muted rhr-small"><%= @users.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_comp_basis) %></th><th scope="col" style="width:120px;"><%= l(:field_wk_amount) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_comp_currency) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_comp_effective_from) %></th><th scope="col" class="actions"></th></tr></thead>
+    <tbody>
+      <% @users.each do |u| %>
+        <% rev = @current[u.id] %>
+        <tr>
+          <td><%= link_to u.name, { controller: 'wkcompensation', action: 'employee_revisions', employee_id: u.id } %></td>
+          <td><%= rev&.pay_basis %></td>
+          <td><%= rev&.base_amount %></td>
+          <td><%= rev&.currency %></td>
+          <td><%= rev&.effective_from %></td>
+          <td class="actions"><%= wk_icon_btn(:edit, { controller: 'wkcompensation', action: 'employee_revisions', employee_id: u.id }, title: l(:button_edit)) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

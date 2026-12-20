@@ -14,18 +14,18 @@ label =  getSurveyLabel(params)
 %>
 <table class="<%= style %>">
     <tr>
-        <th>#</th>
+        <th scope="col">#</th>
         <% if ["index", "user_survey"].include? action_name %>
             <%= sort_header_tag('survey', :caption => label["header"] || l(:label_survey), class: "lbl-txt-align") %>
             <%= sort_header_tag('status', :caption => l(:field_status)) %>
         <% else %>
-            <th class="lbl-txt-align"><%= label["header"] || l(:label_survey) %></th>
-            <th><%= l(:field_status) %></th>
+            <th scope="col" class="lbl-txt-align"><%= label["header"] || l(:label_survey) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
         <% end %>
         <% if points[:show_points].present? %>
-            <th><%= l(:label_points) %></th>
+            <th scope="col"><%= l(:label_points) %></th>
         <% end %>
-        <th></th>
+        <th scope="col"></th>
     </tr>
     <% @all_surveys.each_with_index do |entry, index| %>
         <% points =  showSurveyPoints(params,entry.id) %>

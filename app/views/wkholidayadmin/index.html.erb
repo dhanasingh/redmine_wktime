@@ -1,0 +1,46 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_holiday_setup) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_overview) %></div>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+
+  <section class="rhr-card" aria-labelledby="rha-cals">
+    <h2 id="rha-cals" class="rhr-card-title"><%= l(:label_wk_holiday_calendars) %></h2>
+    <% if @calendars.any? %>
+      <div class="rhr-grid">
+        <% @calendars.each do |c| %>
+          <section class="rhr-card">
+            <h3><%= link_to c.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: c.id } %></h3>
+            <div class="rhr-muted rhr-small"><%= c.year %> &middot; <%= l(:label_wk_holiday_count) %></div>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rha-upcoming">
+    <h2 id="rha-upcoming" class="rhr-card-title"><%= l(:label_wk_next_60_days) %></h2>
+    <% if @upcoming.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:150px;"><%= l(:field_location) %></th><th scope="col" style="width:130px;"><%= l(:field_date) %></th></tr></thead>
+          <tbody>
+            <% @upcoming.each do |h| %>
+              <tr>
+                <td><%= h.description %></td>
+                <td><%= h.location&.name %></td>
+                <td><%= h.holiday_date&.strftime('%d/%m/%Y') %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

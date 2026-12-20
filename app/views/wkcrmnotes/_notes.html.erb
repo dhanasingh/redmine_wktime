@@ -1,0 +1,32 @@
+<% crm_admin = validateERPPermission('A_CRM_PRVLG') %>
+<% notes = noteable.crm_notes.visible_to(User.current, crm_admin).recent %>
+<div class="wk-crm-notes" id="crm-notes">
+  <h3 class="wk-card-title"><%= l(:label_wk_crm_notes) %></h3>
+  <% if notes.any? %>
+    <ul class="wk-crm-note-list">
+      <% notes.each do |note| %>
+        <li class="wk-crm-note">
+          <div class="wk-crm-note-meta">
+            <strong><%= note.user&.name %></strong>
+            <span><%= note.created_at.strftime('%Y-%m-%d %H:%M') %></span>
+            <% if note.is_private %><span class="wk-crm-note-private"><%= l(:label_wk_crm_note_private) %></span><% end %>
+            <% if note.user_id == User.current.id || crm_admin %>
+              <%= link_to l(:button_delete), { :controller => 'wkcrmnotes', :action => 'destroy', :id => note.id },
+                          :method => :delete, :data => { :confirm => l(:text_are_you_sure) }, :class => 'wk-crm-note-del' %>
+            <% end %>
+          </div>
+          <div class="wk-crm-note-body"><%= simple_format(h(note.note)) %></div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <%= form_tag({ :controller => 'wkcrmnotes', :action => 'create' }, :method => :post) do %>
+    <%= hidden_field_tag 'noteable_type', noteable.class.name %>
+    <%= hidden_field_tag 'noteable_id', noteable.id %>
+    <p><%= text_area_tag 'note', '', :rows => 2, :cols => 70, :required => true %>
+    <label><%= check_box_tag 'is_private', '1', false %> <%= l(:label_wk_crm_note_private) %></label></p>
+    <p><%= submit_tag l(:button_add), :class => 'wk-btn' %></p>
+  <% end %>
+</div>

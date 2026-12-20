@@ -1,0 +1,11 @@
+<% current = local_assigns[:current].to_s %>
+<nav class="rhr-tabs" aria-label="Payslips">
+  <%= link_to l(:label_wk_payslips), { controller: 'wkpayrolladmin', action: 'payslips' },
+              'aria-current': (current == 'payslips' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_payslip_templates), { controller: 'wkpayrolladmin', action: 'payslip_templates' },
+              'aria-current': (current == 'templates' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_legal_entities), { controller: 'wkpayrolladmin', action: 'entities' },
+              'aria-current': (current == 'entities' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_payslip_countries), { controller: 'wkpayrolladmin', action: 'payslip_countries' },
+              'aria-current': (current == 'countries' ? 'page' : nil) %>
+</nav>

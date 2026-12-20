@@ -72,6 +72,138 @@ class WkleaverequestController < WkbaseController
 		end
   end
 
+  def my_leave
+    @balances = WkUserLeave.leaveCounts.to_a
+    @my_requests = WkLeaveReq.get_all.leaveReqUser.order("wk_leave_reqs.start_date DESC").limit(50).to_a
+    @pending_by_type = Hash.new(0.0)
+    @my_requests.each do |r|
+      next unless r.status.to_s == 'S'
+      days = r.start_date.present? && r.end_date.present? ? (r.end_date - r.start_date).to_i + 1 : 0
+      @pending_by_type[r.leave_type_id.to_i] += days
+    end
+  end
+
+  def calendar
+    @month = params[:month].presence || Date.current.strftime('%Y-%m')
+    parts = @month.to_s.split('-')
+    @year = parts[0].to_i
+    @mon = parts[1].to_i
+    if @year < 1900 || @mon < 1 || @mon > 12
+      @month = Date.current.strftime('%Y-%m')
+      @year = Date.current.year
+      @mon = Date.current.month
+    end
+    @start_date = Date.new(@year, @mon, 1)
+    @end_date = @start_date.end_of_month
+    @days = (@start_date..@end_date).to_a
+
+    @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
+    @department_id = params[:department_id].presence
+
+    employees = User.active.order(:firstname, :lastname)
+    if @department_id.present?
+      employees = employees.where(:id => WkUser.where(:department_id => @department_id).pluck(:user_id))
+    end
+    @employees = employees.to_a
+
+    @leave_map = {}
+    return if @employees.empty?
+
+    requests = WkLeaveReq.get_all
+                        .where(:user_id => @employees.map(&:id))
+                        .where.not(:wk_statuses => { :status => 'C' })
+                        .where('wk_leave_reqs.start_date <= ? AND wk_leave_reqs.end_date >= ?', @end_date, @start_date)
+    requests.each do |r|
+      from = r.start_date.to_date > @start_date ? r.start_date.to_date : @start_date
+      to = r.end_date.to_date < @end_date ? r.end_date.to_date : @end_date
+      (from..to).each { |d| @leave_map[[r.user_id, d]] = r }
+    end
+  end
+
+  def approvals
+    base = WkLeaveReq.get_all.leaveReqStatus('S')
+    @recent_decisions = WkLeaveApprovalDecision.where(:user_id => User.current.id)
+                                               .order(:decided_at => :desc).limit(20).to_a
+    engine_ids = WkLeaveApproval.where(:state => 'pending', :approver_user_id => User.current.id).pluck(:leave_req_id)
+    engine_entries = engine_ids.any? ? base.where(:id => engine_ids).order("wk_leave_reqs.start_date ASC").to_a : []
+
+    if validateERPPermission("A_ATTEND")
+      @approval_entries = base.order("wk_leave_reqs.start_date ASC").to_a
+      return
+    end
+
+    delegations = WkLeaveDelegation.current.where(:deputy_id => User.current.id).to_a
+    if delegations.any? { |d| d.scope == 'all' }
+      @approval_entries = base.order("wk_leave_reqs.start_date ASC").to_a
+      return
+    end
+
+    user_ids = User.where(:parent_id => User.current.id).pluck(:id)
+    delegated_ids = delegations.map(&:approver_id)
+    user_ids += User.where(:parent_id => delegated_ids).pluck(:id) if delegated_ids.any?
+    supervised = base.where(:user_id => user_ids).order("wk_leave_reqs.start_date ASC").to_a
+    @approval_entries = (supervised + engine_entries).uniq { |r| r.id }
+  end
+
+  # Hours already booked for the employee on the days the request covers.
+  def leave_conflict_hours(entry)
+    from = entry.startDate
+    to = entry.endDate
+    return 0.0 if from.nil? || to.nil? || to < from
+    dates = (from..to).to_a
+    list = WkPlannerCapacity.entries(from, to, :user_id => entry.user_id)
+    list.sum { |e| dates.sum { |d| WkPlannerCapacity.hours_on(e, d) } }.round(2)
+  end
+  helper_method :leave_conflict_hours
+
+  def delegations
+    scope = WkLeaveDelegation.includes(:approver, :deputy).order(:starts_on => :desc)
+    scope = scope.where(:approver_id => User.current.id) unless validateERPPermission('A_ATTEND')
+    @delegations = scope.to_a
+    @delegation = WkLeaveDelegation.new
+    @deputies = User.active.where.not(:id => User.current.id).order(:firstname, :lastname).to_a
+    @approvers = validateERPPermission('A_ATTEND') ? User.active.order(:firstname, :lastname).to_a : [User.current]
+  end
+
+  def delegation_save
+    delegation = WkLeaveDelegation.new
+    delegation.approver_id = validateERPPermission('A_ATTEND') ? params[:delegation][:approver_id].presence || User.current.id : User.current.id
+    delegation.deputy_id = params[:delegation][:deputy_id]
+    delegation.starts_on = params[:delegation][:starts_on].presence
+    delegation.ends_on = params[:delegation][:ends_on].presence
+    delegation.scope = params[:delegation][:scope].presence || 'all'
+    delegation.reason = params[:delegation][:reason]
+    delegation.created_by_user_id = User.current.id
+    if delegation.save
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = delegation.errors.full_messages.join("<br>")
+    end
+    redirect_to action: 'delegations'
+  end
+
+  def delegation_destroy
+    delegation = WkLeaveDelegation.find_by(:id => params[:id])
+    if delegation.nil? || (!validateERPPermission('A_ATTEND') && delegation.approver_id != User.current.id)
+      render_403
+      return
+    end
+    delegation.destroy
+    flash[:notice] = l(:notice_successful_delete)
+    redirect_to action: 'delegations'
+  end
+
+  # The scrap's Request Leave page: the edit form with no record loaded.
+  def new
+    @leaveReqEntry = nil
+    @leaveReqStatus = ""
+    @readonly = false
+    respond_to do |format|
+      format.html { render :action => 'edit', :layout => !request.xhr? }
+      format.api { render :action => 'edit' }
+    end
+  end
+
   def edit
     if params[:id].present?
       @leaveReqEntry = WkLeaveReq.getEntry(params[:id])
@@ -89,6 +221,46 @@ class WkleaverequestController < WkbaseController
 		end
   end
 
+  def show
+    @leaveReqEntry = WkLeaveReq.getEntry(params[:id])
+    if @leaveReqEntry.nil?
+      render_404
+      return
+    end
+    unless can_view_leave_req?(@leaveReqEntry)
+      render_403
+      return
+    end
+    @statuses = @leaveReqEntry.wkstatus.order(:status_date => :asc, :id => :asc).to_a
+    @day_rows = leave_day_rows(@leaveReqEntry)
+    @days_count = WkLeaveRule.request_days(@leaveReqEntry)
+  end
+
+  def cancel
+    leave_req = WkLeaveReq.getEntry(params[:id])
+    if leave_req.nil? || leave_req.user_id != User.current.id
+      render_403
+      return
+    end
+
+    approved = leave_req.try(:status) == 'A'
+    if approved && !wk_leave_self_cancel_allowed?(leave_req)
+      flash[:error] = l(:error_wk_leave_cannot_self_cancel)
+      redirect_to action: 'show', id: leave_req.id
+      return
+    end
+
+    leave_req.cancel_reason = params[:cancel_reason]
+    leave_req.wkstatus_attributes = [{ :status_for_type => 'WkLeaveReq', :status => 'C',
+                                       :status_date => Time.now, :status_by_id => User.current.id }]
+    if leave_req.save
+      flash[:notice] = l(:notice_wk_leave_cancelled)
+    else
+      flash[:error] = leave_req.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'show', id: leave_req.id
+  end
+
   def save
     errorMsg = nil
     user = User.current
@@ -99,6 +271,8 @@ class WkleaverequestController < WkbaseController
       leaveReq.start_date = params[:start_date]
       leaveReq.end_date = params[:end_date]
       leaveReq.leave_reasons = params[:leave_reasons]
+      leaveReq.half_day = params[:half_day].presence if leaveReq.respond_to?(:half_day=)
+      leaveReq.end_portion = params[:end_portion].presence if leaveReq.respond_to?(:end_portion=)
     end
     leaveReq.reviewer_comment = params[:reviewer_comment] if leaveReq.wkstatus.present? && leaveReq&.wkstatus&.last&.status == "S"
 
@@ -106,14 +280,63 @@ class WkleaverequestController < WkbaseController
     params.each do |param, val|
       lveReqStatus = param.split("_").last if param.include?("submit_")
     end
+    previous_status = leaveReq.wkstatus.blank? ? nil : leaveReq.wkstatus.last.status
+    if errorMsg.nil? && lveReqStatus == 'S' && (leaveReq.new_record? || ["N", "R"].include?(previous_status))
+      rule_errors = WkLeaveRule.violations(leaveReq)
+      errorMsg = rule_errors.join("<br>") if rule_errors.present?
+    end
+
+    # Approval-flow engine: when a flow matched this request, only its current
+    # step approver may approve/reject, and a non-final step keeps the request
+    # in 'submitted' rather than writing the final status.
+    engine_outcome = nil
+    if errorMsg.nil? && !leaveReq.new_record? && WkLeaveApprovalEngine.active_for?(leaveReq) && %w[A R].include?(lveReqStatus)
+      engine_outcome = WkLeaveApprovalEngine.decide(leaveReq, user, lveReqStatus, params[:reviewer_comment])
+      case engine_outcome
+      when :not_authorized
+        errorMsg = l(:error_wk_leave_not_current_approver)
+      when :self_approval_blocked
+        errorMsg = l(:error_wk_leave_self_approval_blocked)
+      end
+    end
+
+    if engine_outcome == :awaiting_others
+      leaveReq.reviewer_comment = params[:reviewer_comment] if leaveReq.persisted?
+      leaveReq.save
+      respond_to do |format|
+        format.html do
+          flash[:notice] = l(:notice_wk_leave_step_partially_approved)
+          redirect_to action: 'show', id: leaveReq.id
+        end
+        format.api { head :ok }
+      end
+      return
+    end
+
+    if engine_outcome == :next_step
+      leaveReq.save
+      respond_to do |format|
+        format.html do
+          flash[:notice] = l(:notice_wk_leave_step_approved)
+          redirect_to action: 'show', id: leaveReq.id
+        end
+        format.api { head :ok }
+      end
+      return
+    end
+
     wkstatus = [{status_for_type: "WkLeaveReq", status: lveReqStatus, status_date: Time.now, status_by_id: user.id}]
     leaveReq.wkstatus_attributes = wkstatus if leaveReq.wkstatus.blank? || leaveReq.wkstatus.last.status != status
 
-    if leaveReq.valid?
+    if errorMsg.nil? && leaveReq.valid?
 			leaveReq.save
 		else
-			errorMsg = leaveReq.errors.full_messages.join("<br>")
+			errorMsg = leaveReq.errors.full_messages.join("<br>") if errorMsg.nil?
 		end
+
+    if errorMsg.nil? && leaveReq.persisted? && lveReqStatus == 'S'
+      WkLeaveApprovalEngine.start(leaveReq)
+    end
 
     respond_to do |format|
 			format.html {
@@ -264,5 +487,30 @@ class WkleaverequestController < WkbaseController
 		leaveType = []
 		leaveType = leaves.map { |leave| { value: leave[1], label: leave[0] }}
 		render json: leaveType
+  end
+
+  def can_view_leave_req?(entry)
+    return true if entry.user_id == User.current.id
+    return true if validateERPPermission('A_ATTEND')
+    return true if entry.user.parent_id == User.current.id
+    isDelegatedApprover?(entry)
+  end
+
+  def leave_day_rows(entry)
+    start_date = entry.start_date.to_date
+    end_date = entry.end_date.to_date
+    return [] if end_date < start_date
+    half = entry.respond_to?(:half_day) ? entry.half_day.to_s : ''
+    (start_date..end_date).map do |d|
+      working_day = WkLeaveRule.working_date?(entry.user_id, d)
+      days = working_day ? 1 : 0
+      days = 0.5 if half.present? && d == start_date
+      { :date => d, :working => working_day, :days => days, :half => (half.present? && d == start_date) }
+    end
+  end
+
+  def wk_count_calendar_days?(entry)
+    setting = WkLeaveTypeSetting.find_by(:issue_id => entry.leave_type_id)
+    setting.present? && setting.count_non_working_days
   end
 end

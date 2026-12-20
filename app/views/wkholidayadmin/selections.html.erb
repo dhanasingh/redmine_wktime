@@ -1,0 +1,52 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_holiday_selections) %></h2><div class="rhr-muted rhr-small"><%= @year %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_holiday_assignments), { controller: 'wkholidayadmin', action: 'assignments' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_holiday_overrides), { controller: 'wkholidayadmin', action: 'overrides' }, icon: :calendar) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_holiday_selection) %></h3>
+  <% if @optional_holidays.any? %>
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'selection_save' }, :method => :post) do %>
+      <div class="rhr-field"><label for="selection_user_id"><%= l(:label_employee) %></label>
+        <%= select_tag 'selection[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
+      <div class="rhr-field"><label for="selection_holiday_id"><%= l(:label_wk_holiday) %></label>
+        <%= select_tag 'selection[holiday_id]', options_for_select(@optional_holidays.map { |h| ["#{h.holiday_date} - #{h.description}", h.id] }), :required => true %></div>
+      <div class="rhr-field"><label for="selection_state"><%= l(:field_status) %></label>
+        <%= select_tag 'selection[state]', options_for_select(WkHolidaySelection::STATES.map { |s| [l("label_wk_holiday_selection_#{s}"), s] }, 'selected') %></div>
+      <div class="rhr-field"><label for="selection_note"><%= l(:field_wk_description) %></label><%= text_field_tag 'selection[note]', nil %></div>
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+    <% end %>
+  <% else %>
+    <p class="nodata"><%= l(:label_wk_no_optional_holidays) %></p>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @selections.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_holiday) %></th><th scope="col" style="width:130px;"><%= l(:field_status) %></th><th scope="col"><%= l(:field_wk_description) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @selections.each do |s| %>
+          <tr>
+            <td><%= s.user&.name %></td>
+            <td><%= s.holiday ? "#{s.holiday.holiday_date} - #{s.holiday.description}" : '' %></td>
+            <td><%= s.state %></td>
+            <td><%= s.note %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkholidayadmin', action: 'selection_destroy', id: s.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

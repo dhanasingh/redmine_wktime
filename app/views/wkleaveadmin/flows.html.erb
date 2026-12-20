@@ -1,0 +1,33 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_leave_flows) %></h1>
+    <div class="rhr-muted rhr-small"><%= @flows.size %> <%= l(:label_wk_flow_plural) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_flow), { controller: 'wkleaveadmin', action: 'flow_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<% @flows.each do |f| %>
+  <section class="rhr-card">
+    <div class="rhr-card-head">
+      <h2><%= f.name %> <span class="rhr-pill"><%= l("label_wk_flow_status_#{f.status}") %></span></h2>
+      <%= wk_icon_btn(:edit, { controller: 'wkleaveadmin', action: 'flow_edit', id: f.id }, title: l(:button_edit)) %>
+    </div>
+    <p class="rhr-small"><%= l(:field_wk_flow_purpose) %>: <%= f.purpose %> &middot; <%= l(:field_wk_flow_priority) %> <%= f.priority %></p>
+    <ol>
+      <% f.steps.each do |s| %>
+        <li><%= l("label_wk_flow_approver_#{s.approver_kind}") %> &middot; <%= l("label_wk_flow_rule_#{s.decision_rule}") %></li>
+      <% end %>
+    </ol>
+    <%= form_tag({ controller: 'wkleaveadmin', action: 'flow_destroy', id: f.id }, :method => :delete, :style => 'display:inline;') do %>
+      <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><span><%= l(:button_delete) %></span><% end %>
+    <% end %>
+  </section>
+<% end %>
+<% if @flows.empty? %>
+  <p class="nodata"><%= l(:label_wk_no_flows) %></p>
+<% end %>

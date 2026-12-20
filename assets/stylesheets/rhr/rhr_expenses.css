@@ -1,0 +1,27 @@
+/* RedmineKit HR – expense pages. Uses the core tokens (light/dark/system, RTL-safe logical properties). */
+.rhr-app .rhr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--rhr-space-3); margin-block-end: var(--rhr-space-4); }
+.rhr-app .rexp-stat { margin: 0; }
+.rhr-app .rexp-stat .rhr-stat { font-size: var(--rhr-text-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
+.rhr-app .rhr-callout { margin-block-start: var(--rhr-space-3); padding: var(--rhr-space-3); border-radius: var(--rhr-radius-sm);
+  border-inline-start: 4px solid var(--rhr-border-strong); background: var(--rhr-surface-hover); }
+.rhr-app .rhr-callout--warning { border-inline-start-color: var(--rhr-warning-fg); background: var(--rhr-warning-bg); color: var(--rhr-warning-fg); }
+.rhr-app .rhr-callout--danger { border-inline-start-color: var(--rhr-danger-fg); background: var(--rhr-danger-bg); color: var(--rhr-danger-fg); }
+.rhr-app .rexp-msgs { margin: 4px 0 0; padding-inline-start: 1.1em; }
+.rhr-app .rexp-upload { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-block-start: 4px; }
+.rhr-app .rexp-upload input[type="file"] { max-width: 180px; font-size: var(--rhr-text-xs); }
+.rhr-app .rexp-edit-row td { background: var(--rhr-surface-hover); }
+.rhr-app .rexp-edit-row details > summary { cursor: pointer; font-size: var(--rhr-text-sm); color: var(--rhr-primary); }
+.rhr-app .rexp-bars li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 2fr) auto; gap: var(--rhr-space-3); align-items: center; }
+.rhr-app .rexp-bar { display: block; height: 8px; border-radius: 999px; background: var(--rhr-surface-hover); overflow: hidden; }
+.rhr-app .rexp-bar > span { display: block; height: 100%; background: var(--rhr-primary); border-radius: 999px; }
+.rhr-app .rexp-rules input.rexp-num { width: 7em; }
+.rhr-app .rexp-rules select { max-width: 12em; }
+.rhr-app .rhr-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rhr-app [data-rexp-kind][hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .rhr-app .rexp-bars li { grid-template-columns: 1fr auto; }
+  .rhr-app .rexp-bar { display: none; }
+}
+@media print {
+  .rhr-app .rexp-upload, .rhr-app .rexp-edit-row { display: none; }
+}

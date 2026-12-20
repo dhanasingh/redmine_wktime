@@ -1,0 +1,86 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= l(:label_wk_import_holidays) %>
+    </nav>
+    <h1><%= l(:label_wk_import_holidays) %></h1>
+  </div>
+</div>
+
+<div class="rhr-split">
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_upload_a_file) %></h2>
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'import' }, :method => :post, :multipart => true, :class => 'rhr-form') do %>
+      <div class="rhr-field">
+        <label for="rhr-hx-file"><%= l(:label_wk_csv_file) %></label>
+        <%= file_field_tag 'file', :id => 'rhr-hx-file', :accept => '.csv,text/csv', :required => true %>
+        <div class="rhr-hint"><%= l(:label_wk_csv_file_hint) %></div>
+      </div>
+      <div class="rhr-form-actions">
+        <%= button_tag l(:label_wk_upload_and_check), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+      </div>
+    <% end %>
+  </section>
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_how_it_works) %></h2>
+    <ol class="rhr-small">
+      <li><%= l(:label_wk_import_step_1) %></li>
+      <li><%= l(:label_wk_import_step_2) %></li>
+      <li><%= l(:label_wk_import_step_3) %></li>
+    </ol>
+    <p><%= link_to l(:label_wk_download_template), { controller: 'wkhrimport', action: 'template', slug: 'holidays' }, class: 'rhr-btn rhr-btn--sm' %></p>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_import_columns) %>: <code><%= l(:label_wk_holiday_import_columns) %></code></p>
+  </section>
+</div>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_export_holidays) %></h2>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'import' }, :method => :get, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="rhr-hx-cal"><%= l(:label_wk_holiday_calendar) %></label>
+        <%= select_tag 'calendar_id', options_for_select([['all', '']] + @calendars.map { |c| [c.name, c.id] }), :id => 'rhr-hx-cal' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rhr-hx-year"><%= l(:label_wk_year) %></label>
+        <%= number_field_tag 'year', Date.current.year, :id => 'rhr-hx-year', :min => 1900, :max => 2199 %>
+      </div>
+      <div class="rhr-field">
+        <label for="rhr-hx-status"><%= l(:field_status) %></label>
+        <%= select_tag 'status', options_for_select([['all', '']] + WkPublicHoliday::STATUSES.map { |st| [l(:"label_wk_holiday_status_#{st}"), st] }), :id => 'rhr-hx-status' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_export_csv), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_import_history) %></h2>
+  <% if @imports.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_date) %></th>
+          <th scope="col"><%= l(:label_wk_type) %></th>
+          <th scope="col"><%= l(:label_wk_created) %></th>
+        </tr></thead>
+        <tbody>
+          <% @imports.each do |entry| %>
+            <tr>
+              <td><%= entry.created_at.strftime('%d/%m/%Y %H:%M') %></td>
+              <td><%= entry.record_type %></td>
+              <td><%= entry.new_value.to_s[/"created":(\d+)/, 1] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="rhr-empty" role="status"><p><%= l(:label_wk_no_holiday_imports) %></p></div>
+  <% end %>
+</section>

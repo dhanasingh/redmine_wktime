@@ -23,11 +23,11 @@
 	<table style="width:100%;">
 		<thead style="background-color:#e6e6e6;">
 			<tr style="border-bottom: solid thin;border-top: solid thin;">
-				<th style="text-align:center;" ><%= l(:label_project) %></th>
+				<th scope="col" style="text-align:center;" ><%= l(:label_project) %></th>
 				<% projectProf[:periods].each do |monthVal| %>
-					<th style="text-align:center;"><%= monthVal[0]%><br/><%= I18n.t("date.abbr_month_names")[monthVal[1]]%></th>
+					<th scope="col" style="text-align:center;"><%= monthVal[0]%><br/><%= I18n.t("date.abbr_month_names")[monthVal[1]]%></th>
 				<% end %>
-				<th style="text-align:center;" ><%= l(:label_total) %></th>
+				<th scope="col" style="text-align:center;" ><%= l(:label_total) %></th>
 			</tr>
 		</thead>
 

@@ -1,0 +1,16 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_new_holiday_group) %></h1></div>
+  </div>
+  <section class="rhr-card">
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'group_save' }, method: :post) do %>
+      <div class="rhr-field"><label for="group_name"><%= l(:field_name) %></label><%= text_field_tag 'group[name]', '', id: 'group_name', required: true %></div>
+      <div class="rhr-field"><label for="group_code"><%= l(:field_code) %></label><%= text_field_tag 'group[code]', '', id: 'group_code', required: true %>
+        <span class="rhr-muted rhr-small"><%= l(:label_wk_holiday_group_code_hint) %></span></div>
+      <div class="rhr-field"><label for="group_description"><%= l(:field_description) %></label><%= text_area_tag 'group[description]', '', id: 'group_description', rows: 3 %></div>
+      <div class="rhr-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_create) %></button>
+        <%= link_to l(:button_cancel), { controller: 'wkholidayadmin', action: 'groups' }, class: 'rhr-btn rhr-btn--ghost' %>
+      </div>
+    <% end %>
+  </section>

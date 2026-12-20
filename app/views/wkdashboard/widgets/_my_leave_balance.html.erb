@@ -1,0 +1,23 @@
+<% rows = @metrics.my_leave_balances %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_dash_category) %></th>
+        <th scope="col"><%= l(:label_wk_dash_available) %></th>
+        <th scope="col"><%= l(:label_wk_dash_used) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |name, available, used| %>
+          <tr>
+            <th scope="row"><%= name %></th>
+            <td class="rhr-num"><%= available %></td>
+            <td class="rhr-num"><%= used %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

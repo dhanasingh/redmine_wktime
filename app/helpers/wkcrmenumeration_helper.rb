@@ -41,8 +41,8 @@ include WktimeHelper
 		enumhash = call_hook :external_enum_type
 		unless enumhash.blank?
 			mergeHash = enumhash.is_a?(Array) ? enumhash.first : enumhash
-			mergeHash = eval(mergeHash) if mergeHash.is_a?(String)
-			enumerationType = enumerationType.merge(mergeHash)
+			mergeHash = hook_hash(mergeHash)
+			enumerationType = enumerationType.merge(mergeHash) if mergeHash.present?
 		end
 		enumerationType
 	end

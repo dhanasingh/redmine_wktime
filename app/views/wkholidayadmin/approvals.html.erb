@@ -1,0 +1,52 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_holiday_approvals) %></h1></div>
+    <div class="rhr-actions">
+      <% %w[pending approved rejected].each do |st| %>
+        <%= link_to l(:"label_wk_approval_#{st}"), { controller: 'wkholidayadmin', action: 'approvals', status: st },
+                    class: "rhr-btn#{@status == st ? ' rhr-btn--primary' : ''}" %>
+      <% end %>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <% if @approvals.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:field_subject) %></th>
+            <th scope="col"><%= l(:label_wk_holiday_calendars) %></th>
+            <th scope="col" style="width:130px;"><%= l(:field_date) %></th>
+            <th scope="col" style="width:150px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"></th>
+          </tr></thead>
+          <tbody>
+            <% @approvals.each do |a| %>
+              <tr>
+                <td><h2 class="rhr-card-title"><%= a.title %></h2>
+                  <% if a.requested_by %> <div class="rhr-muted rhr-small"><%= l(:label_wk_submitted_by, user: a.requested_by.name, date: a.created_at.strftime('%d/%m/%Y %H:%M')) %></div><% end %>
+                </td>
+                <td><%= a.holiday_calendar&.name %></td>
+                <td><%= a.holiday_date %></td>
+                <td><span class="rhr-pill rhr-pill--<%= a.status == 'pending' ? 'warning' : (a.status == 'approved' ? 'success' : 'danger') %>"><%= l(:"label_wk_approval_#{a.status}") %></span></td>
+                <td class="actions">
+                  <% if a.status == 'pending' %>
+                    <%= form_tag({ controller: 'wkholidayadmin', action: 'approval_decide', id: a.id }, method: :post, style: 'display:inline;') do %>
+                      <label for="approval_comment_<%= a.id %>"><%= l(:label_comment) %></label>
+                      <%= text_field_tag 'comment', '', id: "approval_comment_#{a.id}", class: 'rhr-small' %>
+                      <button type="submit" name="decision" value="approve" class="rhr-btn rhr-btn--primary rhr-btn--sm"><%= l(:button_wk_approve) %></button>
+                      <label for="approval_reason_<%= a.id %>"><%= l(:label_wk_rejection_reason) %></label>
+                      <%= text_field_tag 'reason', '', id: "approval_reason_#{a.id}", class: 'rhr-small' %>
+                      <button type="submit" name="decision" value="reject" class="rhr-btn rhr-btn--ghost rhr-btn--sm"><%= l(:button_wk_reject) %></button>
+                    <% end %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

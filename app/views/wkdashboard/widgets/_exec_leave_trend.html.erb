@@ -1,0 +1,6 @@
+<% rows = @metrics.leave_days_by_month %>
+<% if rows.empty? %>
+  <p class="rhr-muted">Nothing to show for this selection.</p>
+<% else %>
+  <%= rhr_trend_chart('Leave trend', rows.map { |month, days| [month.strftime('%b %Y'), days] }) %>
+<% end %>

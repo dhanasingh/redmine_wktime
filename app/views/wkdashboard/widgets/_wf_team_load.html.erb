@@ -1,0 +1,22 @@
+<% load_rows = @metrics.workforce_team_load %>
+<% if load_rows.any? %>
+  <%= rhr_bar_chart(l(:label_wk_wf_team_load_week), load_rows.map { |row| [row[:name], row[:allocated]] }, l(:label_wk_wf_allocated_h)) %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_wf_allocated_h) %></th><th scope="col"><%= l(:label_wk_wf_over_h) %></th><th scope="col"><%= l(:label_wk_wf_free_h) %></th><th scope="col"><%= l(:label_wk_wf_on_leave_h) %></th></tr></thead>
+      <tbody>
+        <% load_rows.each do |row| %>
+          <tr>
+            <th scope="row"><%= row[:name] %></th>
+            <td class="rhr-num"><%= row[:allocated] %></td>
+            <td class="rhr-num"><%= row[:over] %></td>
+            <td class="rhr-num"><%= row[:free] %></td>
+            <td class="rhr-num"><%= row[:on_leave] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="rhr-muted"><%= l(:label_wk_wf_nothing_to_show) %></p>
+<% end %>

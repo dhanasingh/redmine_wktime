@@ -1,0 +1,13 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'identifiers' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_import_payroll_ids) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'identifier_import_save' }, :method => :post, :multipart => true) do %>
+    <div class="rhr-field"><label for="csv_file"><%= l(:label_wk_csv_file) %></label><%= file_field_tag 'csv_file', :id => 'csv_file', :required => true %></div>
+    <div class="rhr-actions"><%= button_tag(l(:label_wk_import_payroll_ids), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
+  <% end %>
+</div>

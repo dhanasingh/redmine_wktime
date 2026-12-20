@@ -1,0 +1,25 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_holiday_employees) %></h1></div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_mail) %></th><th scope="col" class="actions"></th></tr></thead>
+        <tbody>
+          <% @users.each do |u| %>
+            <tr>
+              <td><%= u.name %></td>
+              <td><%= u.mail %></td>
+              <td class="actions">
+                <%= link_to url_for(controller: 'wkholidayadmin', action: 'employee_settings', user_id: u.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                  <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-calendar" /></svg><%= l(:label_wk_holiday_settings) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>

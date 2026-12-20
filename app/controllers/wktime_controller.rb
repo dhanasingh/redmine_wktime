@@ -41,9 +41,17 @@ include ActionView::Helpers::TagHelper
 		@planner_year  = params[:year].to_i > 0 ? params[:year].to_i : Date.current.year
 		@planner_start = Date.civil(@planner_year, @planner_month, 1)
 		@planner_end   = (@planner_start >> 1) - 1
+		@planner_project_id = params[:project_id].to_i > 0 ? params[:project_id].to_i : nil
+		@planner_projects = Issue.visible(User.current).joins(:project).distinct.order('projects.name').pluck('projects.name', 'projects.id')
 		scope = Issue.visible(User.current).where(:assigned_to_id => User.current.id)
-		scope = scope.where("start_date <= ? AND (due_date >= ? OR due_date IS NULL)", @planner_end, @planner_start)
-		@planner_issues = scope.order(:start_date).to_a
+		scope = scope.where(:project_id => @planner_project_id) if @planner_project_id
+		# An issue belongs to the month when its window overlaps it: a missing
+		# start date counts as "already started" and a missing due date as "open
+		# ended"; an issue with neither date has no window to place it in.
+		scope = scope.where('(start_date IS NULL OR start_date <= ?) AND (due_date IS NULL OR due_date >= ?)',
+		                    @planner_end, @planner_start)
+		scope = scope.where('start_date IS NOT NULL OR due_date IS NOT NULL')
+		@planner_issues = scope.order(:start_date, :id).to_a
 	end
 
 	def update_planner_booking
@@ -54,6 +62,10 @@ include ActionView::Helpers::TagHelper
 		end
 		issue.start_date = params[:start_date].to_date if params[:start_date].present?
 		issue.due_date = params[:due_date].to_date if params[:due_date].present?
+		if issue.start_date.present? && issue.due_date.present? && issue.start_date > issue.due_date
+			render :json => { :status => 'error', :message => l(:error_wk_planner_dates_out_of_order) }, :status => :unprocessable_entity
+			return
+		end
 		if issue.save
 			render :json => { :status => 'ok', :start_date => issue.start_date, :due_date => issue.due_date }
 		else
@@ -526,13 +538,25 @@ include ActionView::Helpers::TagHelper
 
 	def getIssueAssignToUsrCond
 		issueAssignToUsrCond=nil
-		user_id = params[:user_id] || User.current.id
+		user_id = (params[:user_id] || User.current.id).to_i
 		groupIDs = Wktime.getUserGrp(user_id).join(',')
 		if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
 			assignedCnd = groupIDs.present? ? "OR #{Issue.table_name}.assigned_to_id in (#{groupIDs})" : ''
 			issueAssignToUsrCond ="and (#{Issue.table_name}.assigned_to_id=#{user_id} #{assignedCnd} OR #{Issue.table_name}.author_id=#{user_id})"
 		end
 		issueAssignToUsrCond
+	end
+
+	# The project filter of the issue picker, built from integer ids only.
+	def issue_project_condition(projectids)
+		ids = if params[:project_id].present?
+						[params[:project_id].to_i]
+					elsif params[:project_ids].present?
+						Array(params[:project_ids]).map(&:to_i)
+					else
+						Array(projectids).map(&:to_i)
+					end
+		ids.present? ? "AND #{Issue.table_name}.project_id in (#{ids.join(',')})" : ""
 	end
 
 	def getissues
@@ -559,12 +583,10 @@ include ActionView::Helpers::TagHelper
 		end
 		if Setting.plugin_redmine_wktime['wktime_closed_issue_ind'].to_i == 1
 			if !params[:tracker_id].blank? && params[:tracker_id] != ["0"] && params[:term].blank?
-				projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : ''))}"
-				projCond = !projIds.blank? ? "AND #{Issue.table_name}.project_id in (#{projIds})" : ""
+				projCond = issue_project_condition(projectids)
 				issues = Issue.where(["(#{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond}) #{projCond}", params[:tracker_id]]).order('project_id')
 			elsif !params[:term].blank?
-					projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : '') || projectids)}"
-					projCond = !projIds.blank? ? "AND #{Issue.table_name}.project_id in (#{projIds})" : ""
+					projCond = issue_project_condition(projectids)
 					if subjectPart.present?
 						if subjectPart.match(/^\d+$/)
 							cond = ["((LOWER(#{Issue.table_name}.subject) LIKE ? OR #{Issue.table_name}.id=?) #{issueAssignToUsrCond} #{trackerIDCond}) #{projCond}", "%#{subjectPart.downcase}%","#{subjectPart.to_i}"]
@@ -577,8 +599,7 @@ include ActionView::Helpers::TagHelper
 				if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
 					user_id = params[:user_id] || User.current.id
 					groupIDs = Wktime.getUserGrp(user_id).join(',')
-					projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : '') || projectids)}"
-					projCond = !projIds.blank? ? "AND #{Issue.table_name}.project_id in (#{projIds})" : ""
+					projCond = issue_project_condition(projectids)
 					assignedCnd = groupIDs.present? ? "OR #{Issue.table_name}.assigned_to_id in (#{groupIDs})" : ''
 					issues = Issue.where(["((#{Issue.table_name}.assigned_to_id= ? #{assignedCnd} OR #{Issue.table_name}.author_id= ?) #{trackerIDCond}) #{projCond}", params[:user_id], params[:user_id]]).order('project_id')
 				else
@@ -588,8 +609,7 @@ include ActionView::Helpers::TagHelper
 			end
 		else
 			@startday = params[:startday].to_s.to_date
-			projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : '') || projectids)}"
-			projCond = !projIds.blank? ? "AND #{Issue.table_name}.project_id in (#{projIds})" : ""
+			projCond = issue_project_condition(projectids)
 			if !params[:tracker_id].blank? && params[:tracker_id] != ["0"]	&& params[:term].blank?
 				cond = ["((#{IssueStatus.table_name}.is_closed = ? OR #{Issue.table_name}.closed_on >= ?) AND  #{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond}) #{projCond}", false, @startday,params[:tracker_id]]
 			elsif !params[:term].blank?
@@ -1190,11 +1210,11 @@ include ActionView::Helpers::TagHelper
 			user_cf_sql = @query.user_cf_statement('u') if !@query.blank?
 			queryStr = "select distinct u.*, w.id AS wktime_id from users u " +
 						"left outer join #{entityNames[0]} w on u.id = w.user_id "+ get_comp_condition('w') +
-						"and (w.begin_date between '#{params[:from]}' and '#{params[:to]}') " #+
+						"and (w.begin_date between ? and ?) " #+
 						#"where u.id in (#{ids}) and w.status = 's'"
 			queryStr += " #{user_cf_sql} " if !user_cf_sql.blank?
 			queryStr += (!user_cf_sql.blank? ? " AND " : " WHERE ") + " u.id in (#{ids}) and w.status = 's' "
-			users = User.find_by_sql(queryStr)
+			users = User.find_by_sql([queryStr, params[:from].to_date, params[:to].to_date])
 			users.each do |user|
 				mngrArr = getManager(user, true)
 				if !mngrArr.blank?
@@ -2401,7 +2421,8 @@ private
 			allIssues = Array.new
 			trackerids=nil
 			if(!params[:tracker_ids].blank? && params[:tracker_ids] != "0")
-				trackerids = " AND #{Issue.table_name}.tracker_id in(#{params[:tracker_ids]})"
+				tracker_ids = Array(params[:tracker_ids]).flat_map { |value| value.to_s.split(',') }.map(&:strip).reject(&:blank?).map(&:to_i)
+				trackerids = " AND #{Issue.table_name}.tracker_id in(#{tracker_ids.join(',')})" if tracker_ids.present?
 			end
 			if Setting.plugin_redmine_wktime['wktime_closed_issue_ind'].to_i == 1
 				if !Setting.plugin_redmine_wktime[getTFSettingName()].blank? &&  Setting.plugin_redmine_wktime[getTFSettingName()] != ["0"] && params[:tracker_ids].blank?

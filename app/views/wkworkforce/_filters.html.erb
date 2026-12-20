@@ -1,0 +1,47 @@
+<% fields = local_assigns[:fields] || %i[from to organization branch department project manager employee employment_type] %>
+<%= form_tag({ controller: 'wkworkforce', action: local_assigns[:action] }, :method => :get, :class => 'rhr-filters') do %>
+  <% fields.each do |field| %>
+    <% case field %>
+    <% when :from %>
+      <div class="rhr-field"><label for="wf_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'from', @from, :id => 'wf_from' %></div>
+    <% when :to %>
+      <div class="rhr-field"><label for="wf_to"><%= l(:label_wk_to) %></label><%= date_field_tag 'to', @to, :id => 'wf_to' %></div>
+    <% when :period %>
+      <div class="rhr-field"><label for="wf_period"><%= l(:label_wk_view) %></label>
+        <%= select_tag 'period', options_for_select(WkworkforceController::PERIODS.map { |v| [l("label_wk_period_#{v}"), v] }, @period), :id => 'wf_period' %></div>
+    <% when :organization %>
+      <div class="rhr-field"><label for="wf_organization"><%= l(:label_wk_organization) %></label>
+        <%= select_tag 'organization_id', options_for_select([[l(:label_wk_all), '']] + @org_names.map { |n| [n, n] }, params[:organization_id]), :id => 'wf_organization' %></div>
+    <% when :branch %>
+      <div class="rhr-field"><label for="wf_branch"><%= l(:label_wk_branch) %></label>
+        <%= select_tag 'location_id', options_for_select([[l(:label_wk_all), '']] + @branches.map { |n| [n, n] }, params[:location_id]), :id => 'wf_branch' %></div>
+    <% when :department %>
+      <div class="rhr-field"><label for="wf_department"><%= l(:label_wk_department) %></label>
+        <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'wf_department' %></div>
+    <% when :project %>
+      <div class="rhr-field"><label for="wf_project"><%= l(:label_wk_wf_project) %></label>
+        <%= select_tag 'project_id', options_for_select([[l(:label_wk_all), '']] + @projects.map { |x| [x.name, x.id] }, @project_id), :id => 'wf_project' %></div>
+    <% when :manager %>
+      <div class="rhr-field"><label for="wf_manager"><%= l(:label_wk_manager) %></label>
+        <%= select_tag 'manager_id', options_for_select([[l(:label_wk_all), '']] + @managers.map { |u| [u.name, u.id] }, @manager_id), :id => 'wf_manager' %></div>
+    <% when :employee %>
+      <div class="rhr-field"><label for="wf_employee"><%= l(:label_employee) %></label>
+        <%= select_tag 'employee_id', options_for_select([[l(:label_wk_all), '']] + @employees.map { |u| [u.name, u.id] }, @employee_id), :id => 'wf_employee' %></div>
+    <% when :employment_type %>
+      <div class="rhr-field"><label for="wf_employment_type"><%= l(:label_wk_employment_status) %></label>
+        <%= select_tag 'employment_type', options_for_select([[l(:label_wk_all), '']] + WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }, @employment_type), :id => 'wf_employment_type' %></div>
+    <% when :allocation_status %>
+      <div class="rhr-field"><label for="wf_alloc_status"><%= l(:label_wk_allocation_status) %></label>
+        <%= select_tag 'alloc_status', options_for_select([[l(:label_wk_all), '']] + WkWorkforceAllocation::STATUSES.map { |s| [l("label_wk_allocation_status_#{s}"), s] }, @alloc_status), :id => 'wf_alloc_status' %></div>
+    <% when :availability %>
+      <div class="rhr-field"><label for="wf_availability"><%= l(:label_wk_wf_availability) %></label>
+        <%= select_tag 'availability', options_for_select([[l(:label_wk_all), '']] + WkworkforceController::AVAILABILITY.map { |v| [l("label_wk_wf_availability_#{v}"), v] }, @availability), :id => 'wf_availability' %></div>
+    <% when :conflict_status %>
+      <div class="rhr-field"><label for="wf_conflict_status"><%= l(:label_wk_conflict_status) %></label>
+        <%= select_tag 'conflict_status', options_for_select([[l(:label_wk_all), '']] + WkWorkforceConflict::KINDS.map { |s| [l("label_wk_conflict_status_#{s}"), s] }, @conflict_status), :id => 'wf_conflict_status' %></div>
+    <% end %>
+  <% end %>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  </div>
+<% end %>

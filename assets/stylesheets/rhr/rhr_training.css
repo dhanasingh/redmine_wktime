@@ -1,0 +1,51 @@
+/* RedmineKit HR – training module. Uses the design tokens of redmine_hr.css
+   (light, dark and system themes; logical properties for RTL). */
+.rhr-app .rtr-filters { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); align-items: flex-end; }
+.rhr-app .rtr-filters .rhr-field { min-inline-size: 180px; flex: 1 1 180px; margin: 0; }
+.rhr-app .rtr-filters .rhr-form-actions { margin: 0; }
+
+.rhr-app .rtr-courses { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rhr-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.rhr-app .rtr-course { margin: 0; display: flex; flex-direction: column; gap: var(--rhr-space-2); }
+.rhr-app .rtr-course-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--rhr-space-2); }
+.rhr-app .rtr-course-head h2 { font-size: var(--rhr-text-md); margin: 0; }
+.rhr-app .rtr-course p { margin: 0; }
+.rhr-app .rtr-desc { color: var(--rhr-text); overflow-wrap: anywhere; }
+
+.rhr-app .rtr-facts { display: grid; grid-template-columns: fit-content(55%) minmax(0, 1fr); gap: var(--rhr-space-2) var(--rhr-space-4); margin: 0 0 var(--rhr-space-3); }
+.rhr-app .rtr-facts dt { color: var(--rhr-text-muted); font-weight: 600; }
+.rhr-app .rtr-facts dd { margin: 0; overflow-wrap: break-word; min-width: 0; }
+
+.rhr-app .rtr-mine { border-block-start: 1px solid var(--rhr-border); padding-block-start: var(--rhr-space-3); margin-block-start: var(--rhr-space-3); }
+.rhr-app .rtr-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--rhr-space-2); }
+
+.rhr-app .rtr-actions { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); align-items: flex-start; }
+.rhr-app .rtr-inline-form { display: inline-flex; gap: var(--rhr-space-1); align-items: center; }
+.rhr-app .rtr-inline-form select { inline-size: auto; }
+.rhr-app details.rtr-inline { display: inline-block; }
+.rhr-app details.rtr-inline > summary { list-style: none; cursor: pointer; }
+.rhr-app details.rtr-inline > summary::-webkit-details-marker { display: none; }
+.rhr-app details.rtr-inline[open] { display: block; inline-size: 100%; padding: var(--rhr-space-3); margin-block-start: var(--rhr-space-2);
+  border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-sm); background: var(--rhr-surface-2); }
+
+.rhr-app .rtr-stats { display: grid; gap: var(--rhr-space-4); grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-block-end: var(--rhr-space-4); }
+.rhr-app .rtr-stats .rhr-card { margin: 0; }
+.rhr-app .rtr-stat { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.rhr-app .rtr-stat--danger { color: var(--rhr-danger-fg); }
+.rhr-app .rtr-stat-label { color: var(--rhr-text-muted); font-size: var(--rhr-text-sm); }
+
+.rhr-app .rtr-meter { display: inline-block; inline-size: 80px; block-size: 8px; border-radius: 999px; background: var(--rhr-surface-2);
+  border: 1px solid var(--rhr-border); vertical-align: middle; overflow: hidden; }
+.rhr-app .rtr-meter > span { display: block; block-size: 100%; background: var(--rhr-primary); }
+
+.rhr-app .rtr-pending { border-block-end: 1px solid var(--rhr-border); padding-block: var(--rhr-space-3); }
+.rhr-app .rtr-pending:last-of-type { border-block-end: 0; }
+.rhr-app .rtr-pending p { margin: 0 0 var(--rhr-space-2); }
+
+@media (max-width: 640px) {
+  .rhr-app .rtr-facts { grid-template-columns: 1fr; }
+  .rhr-app .rtr-facts dd { margin-block-end: var(--rhr-space-2); }
+}
+@media print {
+  .rhr-app .rtr-actions, .rhr-app .rtr-filters { display: none; }
+}

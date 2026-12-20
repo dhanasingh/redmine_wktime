@@ -93,19 +93,19 @@ class WkorderentityController < WkbillingController
 
 		unless parentId.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-			sqlwhere = sqlwhere + " parent_id = '#{parentId}' "
+			sqlwhere = sqlwhere + " parent_id = #{sql_literal(parentId)} "
 		end
 
 		unless parentType.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-			sqlwhere = sqlwhere + " parent_type = '#{parentType}'  "
+			sqlwhere = sqlwhere + " parent_type = #{sql_literal(parentType)}  "
 		end
 
 		if (!params[:preview_billing].blank? && params[:preview_billing] == "true") ||
 		   (!params[:generate].blank? && params[:generate] == "true")
 			if !projectId.blank? && projectId.to_i != 0
 				sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-				sqlwhere = sqlwhere + " project_id = '#{projectId}' "
+				sqlwhere = sqlwhere + " project_id = #{sql_literal(projectId)} "
 			end
 			if filter_type == '2'  || filter_type == '3'
 				accProjects = WkAccountProject.where(sqlwhere).order(:parent_type, :parent_id)
@@ -1057,6 +1057,13 @@ class WkorderentityController < WkbillingController
 		end
 	end
 
+	# The client record of an order: only the known parent classes are resolved.
+	def order_parent_record(parentId, parentType)
+		type = order_parent_type(parentType)
+		return nil if type.nil? || parentId.blank?
+		type.constantize.find_by(:id => parentId.to_i)
+	end
+
 	def setupNewInvoice(parentId, parentType, start_date, end_date)
 		@issuesDD = Hash.new if @issuesDD.blank?
 		if !params[:project_id].blank? && params[:project_id] != '0'
@@ -1070,8 +1077,8 @@ class WkorderentityController < WkbillingController
 				accountProjects.each{|proj| @issuesDD[proj.project_id.to_i] = get_issue_dd(proj.project_id.to_i)}
 				setTempEntity(start_date, end_date, parentId, parentType, params[:populate_items], params[:project_id])
 			else
-				client = parentType.constantize.find(parentId)
-				flash[:error] = l(:warn_billable_project_not_configured, :name => client.name)
+				client = order_parent_record(parentId, parentType)
+				flash[:error] = client.present? ? l(:warn_billable_project_not_configured, :name => client.name) : l(:warning_select_project)
 				redirect_to :action => 'new'
 			end
 		else

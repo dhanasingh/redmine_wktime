@@ -6,6 +6,6 @@
 %>
 
 <% if reqQuotePoDD %>	
-	<th align="left"><label><%= l(:label_supplier_invoice) %></label></th>
+	<th scope="row" align="left"><label><%= l(:label_supplier_invoice) %></label></th>
 	<td><%=h select_tag('si_id', options_for_select(siArr)) %></td>
 <% end %>

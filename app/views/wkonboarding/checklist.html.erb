@@ -1,0 +1,84 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<% done = @tasks.count { |t| t.status == 'completed' } %>
+<% total = @tasks.size %>
+<% percent = total.zero? ? 0 : (done * 100 / total) %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to @user.name, { controller: 'wkuser', action: 'show', id: @user.id } %> / <%= l(:label_wk_onboarding_checklist) %>
+    </nav>
+    <h1><%= l(:label_wk_onboarding_checklist_for, user: @user.name) %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_onboarding_checklists), { controller: 'wkonboarding', action: 'checklists' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_start_checklist), { controller: 'wkonboarding', action: 'checklist_new' }, icon: :plus) %>
+    <% if @tasks.any? { |t| %w[pending in_progress].include?(t.status) } %>
+      <%= form_tag({ controller: 'wkonboarding', action: 'checklist_cancel', user_id: @user.id }, :method => :post, :class => 'button_to') do %>
+        <button type="submit" class="rhr-btn rhr-btn--danger" data-confirm="<%= l(:text_are_you_sure) %>"><%= l(:button_wk_cancel_checklist) %></button>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <div class="rhr-meta">
+    <span><%= l(:label_wk_checklist_meta_onboarding) %></span>
+    <span><%= l(:label_wk_checklist_reference_date) %>: <%= (@tasks.map(&:due_date).compact.min || Date.current).strftime('%d/%m/%Y') %></span>
+    <span><%= l(:label_wk_tasks_finished, :done => done, :total => total, :percent => percent) %></span>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <% if @tasks.any? %>
+    <ul class="rhr-onb-tasks">
+      <% @tasks.each do |t| %>
+        <% overdue = t.due_date.present? && t.due_date < Date.current && %w[pending in_progress].include?(t.status) %>
+        <li class="rhr-onb-task">
+          <div class="rhr-onb-task-main">
+            <div>
+              <strong><%= t.name %></strong>
+              <% if overdue %>
+                <span class="rhr-pill rhr-pill--danger"><%= l(:label_wk_overdue) %></span>
+              <% else %>
+                <span class="rhr-pill rhr-pill--<%= t.status == 'completed' ? 'success' : (t.status == 'skipped' || t.status == 'cancelled' ? 'neutral' : 'info') %>"><%= t.status %></span>
+              <% end %>
+              <span class="rhr-muted rhr-small">&middot; <%= t.category.presence || l(:label_wk_task) %></span>
+            </div>
+            <div class="rhr-small rhr-muted">
+              <%= l(:label_wk_task_owner) %>: <%= t.owner.presence || l(:label_wk_task_owner_unassigned) %>
+              <% if t.due_date.present? %> &middot; <%= l(:label_wk_due) %> <time datetime="<%= t.due_date.iso8601 %>"><%= t.due_date.strftime('%d/%m/%Y') %></time><% end %>
+              <% if t.comment.present? %> &middot; <%= t.comment %><% end %>
+              <% if t.skip_reason.present? %> &middot; <%= t.skip_reason %><% end %>
+            </div>
+          </div>
+          <% if %w[pending in_progress].include?(t.status) %>
+            <div class="rhr-onb-task-actions">
+              <%= form_tag({ controller: 'wkonboarding', action: 'task_update' }, :method => :post, :class => 'rhr-onb-inline') do %>
+                <%= hidden_field_tag 'user_id', @user.id %>
+                <%= hidden_field_tag 'task_id', t.id %>
+                <%= hidden_field_tag 'commit_action', 'done' %>
+                <label class="rhr-visually-hidden" for="rhr-comment-<%= t.id %>"><%= l(:label_wk_comment) %></label>
+                <%= text_field_tag 'comment', nil, :id => "rhr-comment-#{t.id}", :placeholder => l(:label_wk_comment_optional), :maxlength => 1000 %>
+                <button type="submit" class="rhr-btn rhr-btn--sm rhr-btn--primary"><%= l(:button_wk_done) %></button>
+              <% end %>
+              <details class="rhr-onb-skip">
+                <summary class="rhr-small"><%= l(:button_wk_skip) %></summary>
+                <%= form_tag({ controller: 'wkonboarding', action: 'task_update' }, :method => :post, :class => 'rhr-onb-inline') do %>
+                  <%= hidden_field_tag 'user_id', @user.id %>
+                  <%= hidden_field_tag 'task_id', t.id %>
+                  <%= hidden_field_tag 'commit_action', 'skip' %>
+                  <label class="rhr-visually-hidden" for="rhr-skip-<%= t.id %>"><%= l(:label_wk_skip_reason) %></label>
+                  <%= text_field_tag 'skip_reason', nil, :id => "rhr-skip-#{t.id}", :required => true, :placeholder => l(:label_wk_skip_reason), :maxlength => 1000 %>
+                  <button type="submit" class="rhr-btn rhr-btn--sm"><%= l(:button_wk_skip) %></button>
+                <% end %>
+              </details>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

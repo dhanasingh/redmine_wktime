@@ -1,0 +1,52 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkrecruitment/tabs', locals: { :active => 'stages' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_rec_stages) %></h2><div class="rhr-muted rhr-small"><%= @stages.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_stage) %></h3>
+  <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="stage_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'stage[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="stage_code"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'stage[code]', nil %></div>
+    <div class="rhr-field"><label for="stage_stage_kind"><%= l(:label_wk_rec_kind) %></label>
+      <%= select_tag 'stage[stage_kind]', options_for_select(WkRecruitmentStage::KINDS.map { |k| [l("label_wk_rec_kind_#{k}"), k] }, 'screening') %></div>
+    <div class="rhr-field"><label for="stage_color"><%= l(:field_wk_leave_type_color) %></label><%= text_field_tag 'stage[color]', nil %></div>
+    <div class="rhr-field"><label for="stage_sort_order"><%= l(:label_wk_order) %></label><%= number_field_tag 'stage[sort_order]', 0, :min => 0 %></div>
+    <div class="rhr-field"><label for="stage_status"><%= l(:field_status) %></label>
+      <%= select_tag 'stage[status]', options_for_select(WkRecruitmentStage::STATUSES.map { |s| [l("label_wk_leave_type_status_#{s}"), s] }, 'active') %></div>
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_add) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_pipeline_stages) %></h2>
+  <% if @stages.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_rec_kind) %></th><th scope="col" style="width:100px;"><%= l(:field_wk_leave_type_color) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_order) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_action) %></th></tr></thead>
+      <tbody>
+        <% @stages.each do |s| %>
+          <tr>
+            <td><%= s.name %></td><td><%= s.stage_kind %></td><td><%= s.color %></td><td><%= s.sort_order %></td><td><%= s.status %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save', id: s.id }, :method => :post, :style => 'display:inline;') do %>
+                <%= hidden_field_tag 'stage[name]', s.name %>
+                <%= hidden_field_tag 'stage[code]', s.code %>
+                <%= hidden_field_tag 'stage[stage_kind]', s.stage_kind %>
+                <%= hidden_field_tag 'stage[color]', s.color %>
+                <%= hidden_field_tag 'stage[sort_order]', s.sort_order %>
+                <%= hidden_field_tag 'stage[status]', s.status %>
+                <%= button_tag(:class => 'rhr-btn rhr-btn--ghost rhr-btn--sm', :name => nil) do %><span><%= l(:button_save) %></span><% end %>
+              <% end %>
+              <%= form_tag({ controller: 'wkrecruitment', action: 'stage_destroy', id: s.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

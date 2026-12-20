@@ -1,0 +1,90 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkplanner/section_nav' %>
+<%= render partial: 'wkplanner/capacity_tabs', locals: { active: 'balancing', filters: @link_params,
+      start_date: @from, end_date: @to } %>
+
+<div class="rhr-actions">
+  <%= wk_btn(l(:button_export), { :controller => 'wkplanner', :action => 'balancing', :format => :csv, :start => @from.to_s, :end => @to.to_s }.merge(@link_params), icon: :download) %>
+</div>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_planner_balancing) %></h1>
+    <div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %> &middot; <%= @suggestions.size %> <%= l(:label_wk_planner_suggestions) %></div>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkplanner', action: 'balancing' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="project_id"><%= l(:label_project) %></label>
+    <%= select_tag 'project_id', options_for_select(@projects.map { |p| [p.name, p.id] }, @project_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="group_id"><%= l(:label_group) %></label>
+    <%= select_tag 'group_id', options_for_select(@groups.map { |g| [g.name, g.id] }, @group_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="start"><%= l(:label_wk_planner_start_date) %></label><%= date_field_tag 'start', @from %>
+    <label for="end"><%= l(:label_wk_planner_due_date) %></label><%= date_field_tag 'end', @to %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="wk-planner-note"><%= l(:label_wk_planner_balancing_note) %></div>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <table class="wk-list-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_wk_planner_suggestion) %></th>
+        <th scope="col" style="width:120px;"><%= l(:label_wk_planner_start_date) %></th>
+        <th scope="col" style="width:100px; text-align:right;"><%= l(:label_wk_planner_planned) %></th>
+        <th scope="col" style="width:110px;"></th>
+      </tr>
+    </thead>
+    <% if @suggestions.any? %>
+      <tbody>
+        <% @suggestions.each do |suggestion| %>
+          <tr>
+            <td>
+              <% if suggestion[:kind] == 'reassign' %>
+                <strong><%= @user_names[suggestion[:user_id]] %></strong>
+                &rarr; <strong><%= @user_names[suggestion[:to_user_id]] %></strong>
+                <span class="wk-planner-muted">&mdash; <%= suggestion[:title] %></span>
+              <% else %>
+                <span class="wk-planner-badge"><%= l(:label_wk_planner_delay) %></span>
+                <strong><%= @user_names[suggestion[:user_id]] %></strong>: <%= suggestion[:title] %>
+                <span class="wk-planner-muted">&rarr; <%= suggestion[:to_date] %></span>
+              <% end %>
+            </td>
+            <td><%= suggestion[:date] %></td>
+            <td style="text-align:right;"><%= suggestion[:hours] %> h</td>
+            <td>
+              <% if @can_apply && suggestion[:booking_id].present? %>
+                <%= form_tag({ controller: 'wkplanner', action: 'balancing_apply' }, :method => :post, :class => 'wk-planner-inline-form') do %>
+                  <%= hidden_field_tag 'booking_id', suggestion[:booking_id] %>
+                  <%= hidden_field_tag 'kind', suggestion[:kind] %>
+                  <%= hidden_field_tag 'to_user_id', suggestion[:to_user_id] if suggestion[:kind] == 'reassign' %>
+                  <%= hidden_field_tag 'to_date', suggestion[:to_date] if suggestion[:kind] == 'delay' %>
+                  <%= hidden_field_tag 'date', suggestion[:date] %>
+                  <%= hidden_field_tag 'hours', suggestion[:hours] %>
+                  <%= hidden_field_tag 'start', @from.to_s %>
+                  <%= hidden_field_tag 'end', @to.to_s %>
+                  <%= hidden_field_tag 'project_id', @project_id if @project_id.present? %>
+                  <%= hidden_field_tag 'group_id', @group_id if @group_id.present? %>
+                  <%= hidden_field_tag 'user_id', @user_id if @user_id.present? %>
+                  <%= submit_tag l(:button_apply), :class => 'wk-btn rhr-btn--primary wk-btn-sm' %>
+                <% end %>
+              <% else %>
+                <span class="wk-planner-muted"><%= l(:label_wk_planner_advisory) %></span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% else %>
+      <tbody><tr><td colspan="4" class="wk-planner-empty"><%= l(:label_wk_planner_balancing_empty) %></td></tr></tbody>
+    <% end %>
+  </table>
+</div>

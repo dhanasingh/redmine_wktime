@@ -1,12 +1,52 @@
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'overview' } %>
 <%= title l(:label_wkexpense) %>
 <script type="text/javascript">
    wktimeIndexUrl = '<%=url_for(:controller => "wktime", :tab => "wktime")%>';
    wkexpIndexUrl = '<%=url_for(:controller => "wkexpense", :tab => "wkexpense")%>';
 </script>
 
-<% if showExpense %>
-<%= render_tabs time_expense_tabs %>
+<% if (Setting.plugin_redmine_wktime || {})['wktime_navigation_layout'].to_s == 'top' %>
+<%= render :partial => "wkbase/rhr_tabs" %>
 <% end %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_expenses) %></h1></div>
+</div>
+
+<section class="rhr-card" aria-labelledby="rexp-mine">
+  <h2 id="rexp-mine" class="rhr-card-title"><%= l(:label_wk_my_claims) %></h2>
+  <% if @my_claims.present? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_total) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_outstanding) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_updated) %></th></tr></thead>
+        <tbody>
+          <% @my_claims.each do |c| %>
+            <tr><td><%= c.reference.presence || "##{c.id}" %></td><td><%= c.user&.name %></td><td><%= c.title %></td><td><%= c.total %></td><td><%= c.outstanding %></td><td><%= c.status %></td><td><%= c.updated_at.present? ? c.updated_at.strftime('%d/%m/%Y') : '' %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_wk_no_expense_claims) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rexp-team">
+  <h2 id="rexp-team" class="rhr-card-title"><%= l(:label_wk_team_claims_waiting) %></h2>
+  <% if @team_claims.present? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_total) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_outstanding) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_updated) %></th></tr></thead>
+        <tbody>
+          <% @team_claims.each do |c| %>
+            <tr><td><%= c.reference.presence || "##{c.id}" %></td><td><%= c.user&.name %></td><td><%= c.title %></td><td><%= c.total %></td><td><%= c.outstanding %></td><td><%= c.status %></td><td><%= c.updated_at.present? ? c.updated_at.strftime('%d/%m/%Y') : '' %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
 <%= render :partial => 'wktime/te_index' %>
 
 <% html_title(l(:label_ta)) -%>

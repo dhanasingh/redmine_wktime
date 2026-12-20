@@ -1,0 +1,91 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_announcements) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_records_count, count: @announcements.size) %></div>
+    </div>
+    <div class="rhr-actions">
+      <% if @is_hr_admin %>
+        <%= link_to url_for(controller: 'wkannouncement', action: 'new'), class: 'rhr-btn rhr-btn--primary' do %>
+          <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_new_announcement) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% tabs = [['inbox', l(:label_wk_announcements)]] %>
+  <% tabs += [['manage', l(:label_wk_manage)], ['drafts', l(:label_wk_drafts)]] if @is_hr_admin %>
+  <div class="rhr-actions" role="tablist">
+    <% tabs.each do |k, lbl| %>
+      <%= link_to lbl, { controller: 'wkannouncement', action: 'index', t_tab: k },
+                  class: "rhr-btn#{@tab == k ? ' rhr-btn--primary' : ''}" %>
+    <% end %>
+  </div>
+
+  <% if @pending_ack.any? %>
+    <div class="flash error" style="margin-bottom:12px;"><%= l(:text_wk_announcements_pending_ack, :count => @pending_ack.size) %></div>
+  <% end %>
+
+  <section class="rhr-card" aria-labelledby="ann-mine">
+    <h2 id="ann-mine" class="rhr-card-title"><%= l(:label_wk_announcements_for_me) %></h2>
+    <% if @for_me.any? %>
+      <ul class="rhr-list">
+        <% @for_me.each do |a| %>
+          <li>
+            <%= link_to h(a.title), { controller: 'wkannouncement', action: 'show', id: a.id }, class: 'rhr-person-name' %>
+            <span class="rhr-small rhr-muted"><%= a.publish_at.present? ? a.publish_at.strftime('%d/%m/%Y %I:%M %p') : '' %></span>
+            <% if a.requires_acknowledgement && a.acknowledgement_pending_for?(User.current) %>
+              <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_acknowledgement_needed) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="ann-all">
+    <h2 id="ann-all" class="rhr-card-title"><%= l(:label_wk_all_announcements) %></h2>
+    <% if @announcements.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= l(:field_wk_document_title) %></th>
+              <th scope="col"><%= l(:label_wk_audience) %></th>
+              <th scope="col" style="width:160px;"><%= l(:field_wk_publish_at) %></th>
+              <th scope="col" style="width:110px;"><%= l(:field_status) %></th>
+              <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @announcements.each do |a| %>
+              <tr>
+                <td>
+                  <%= link_to h(a.title), { controller: 'wkannouncement', action: 'show', id: a.id }, class: 'rhr-person-name' %>
+                  <% if a.requires_acknowledgement && a.acknowledgement_pending_for?(User.current) %>
+                    <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_acknowledgement_needed) %></span>
+                  <% end %>
+                </td>
+                <td><%= a.audience_kind == 'all' ? l(:label_wk_audience_all) : a.audiences.map(&:audience_label).uniq.join(', ') %></td>
+                <td><%= a.publish_at.present? ? a.publish_at.strftime('%d/%m/%Y %H:%M') : '' %></td>
+                <td><span class="rhr-pill rhr-pill--info"><%= a.status_label %></span></td>
+                <% if @is_hr_admin && @tab != 'inbox' %>
+                  <td class="actions">
+                    <%= wk_icon_btn(:edit, { controller: 'wkannouncement', action: 'edit', id: a.id }, title: l(:button_edit)) %>
+                    <%= wk_icon_btn(:users, { controller: 'wkannouncement', action: 'acks', id: a.id }, title: l(:label_wk_acknowledgement_status)) %>
+                    <%= form_tag({ controller: 'wkannouncement', action: 'destroy', id: a.id }, :method => :delete, :style => 'display:inline;') do %>
+                      <%= button_tag(:class => 'rhr-btn rhr-btn--ghost', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                    <% end %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

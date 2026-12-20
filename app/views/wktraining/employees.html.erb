@@ -1,0 +1,25 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_training_employees) %></h1></div>
+  </div>
+  <section class="rhr-card">
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_employee) %></th>
+          <th scope="col" style="width:140px;"><%= l(:label_wk_assigned) %></th>
+          <th scope="col" style="width:140px;"><%= l(:label_wk_completed) %></th>
+        </tr></thead>
+        <tbody>
+          <% @users.each do |u| %>
+            <% list = @by_user[u.id] || [] %>
+            <tr>
+              <td><%= u.name %></td>
+              <td><%= list.size %></td>
+              <td><%= list.count { |a| a.status == 'completed' } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>

@@ -20,20 +20,20 @@
 		
 		<thead style="background-color: #e6e6e6">
 			<tr>
-				<th style="text-align: center" rowspan=2 width="25px"><%= l(:label_attn_sl_no) %></th>
-				<th style="text-align: center" rowspan=2><%= l(:label_uan) %></th>
-				<th style="text-align: center" rowspan=2 width="250px"><%= l(:field_name) %></th>
-				<th style="text-align: center" colspan=4><%= l(:label_wages) %></th>
-				<th style="text-align: center" colspan=3><%= l(:label_contribution_remitted) %></th>
+				<th scope="col" style="text-align: center" rowspan=2 width="25px"><%= l(:label_attn_sl_no) %></th>
+				<th scope="col" style="text-align: center" rowspan=2><%= l(:label_uan) %></th>
+				<th scope="col" style="text-align: center" rowspan=2 width="250px"><%= l(:field_name) %></th>
+				<th scope="col" style="text-align: center" colspan=4><%= l(:label_wages) %></th>
+				<th scope="col" style="text-align: center" colspan=3><%= l(:label_contribution_remitted) %></th>
 			</tr>
 			<tr>
-				<th style="text-align: center" width="120px"><%= l(:label_basic) %></th>
-				<th style="text-align: center"><%= l(:label_eps_wages) %></th>
-				<th style="text-align: center"><%= l(:label_epf_wages) %></th>
-				<th style="text-align: center"><%= l(:label_edli_wages) %></th>
-				<th style="text-align: center"><%= l(:label_ee_remitted) %></th>
-				<th style="text-align: center"><%= l(:label_eps_wages) %></th>
-				<th style="text-align: center"><%= l(:label_er_remitted) %></th>
+				<th scope="col" style="text-align: center" width="120px"><%= l(:label_basic) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_eps_wages) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_epf_wages) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_edli_wages) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_ee_remitted) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_eps_wages) %></th>
+				<th scope="col" style="text-align: center"><%= l(:label_er_remitted) %></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -54,7 +54,7 @@
 			<% i += 1%>
 			<% end %>
 			<tr>
-					<th colspan=3><%= l(:label_total) %></th>
+					<th scope="row" colspan=3><%= l(:label_total) %></th>
 					<td width="120px"><%= total[:basicTot] %></td>
 					<td><%= total[:wagesTot] %></td>
 					<td><%= total[:wagesTot] %></td>

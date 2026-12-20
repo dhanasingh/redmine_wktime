@@ -1,0 +1,60 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wkrecruitment/tabs", locals: { active: 'approvals' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_rec_approvals) %></h2><div class="rhr-muted rhr-small"><%= @approvals.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_rec_job_board), { controller: 'wkrecruitment', action: 'board' }, icon: :file) %><%= wk_btn(l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <% if @approvals.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_rec_requisition) %></th><th scope="col"><%= l(:label_wk_approver) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" style="width:140px;"><%= l(:label_date) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @approvals.each do |a| %>
+          <tr>
+            <td><%= link_to a.requisition&.title, { controller: 'wkrecruitment', action: 'requisition', id: a.requisition_id } %></td>
+            <td><%= a.approver&.name %></td>
+            <td><%= a.status %></td>
+            <td><%= a.decided_at.present? ? a.decided_at.strftime('%d/%m/%Y') : '' %></td>
+            <td class="actions">
+              <% if a.status == 'pending' && validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkrecruitment', action: 'approval_decide', id: a.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'approved' %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary wk-btn-icon', :name => nil, :title => l(:button_wk_approve)) do %><%= wk_icon(:check, 16) %><% end %>
+                <% end %>
+                <%= form_tag({ controller: 'wkrecruitment', action: 'approval_decide', id: a.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'rejected' %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_wk_reject)) do %><%= wk_icon(:close, 16) %><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_rec_my_recent_decisions) %></h2>
+  <% mine = @approvals.select { |a| a.approver_id == User.current.id && %w[approved rejected].include?(a.status.to_s) } %>
+  <% if mine.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_rec_requisition) %></th><th scope="col" style="width:120px;"><%= l(:field_status) %></th><th scope="col" style="width:140px;"><%= l(:label_date) %></th></tr></thead>
+        <tbody>
+          <% mine.each do |a| %>
+            <tr>
+              <td><%= link_to a.requisition&.title, { controller: 'wkrecruitment', action: 'requisition', id: a.requisition_id } %></td>
+              <td><%= a.status %></td>
+              <td><%= a.decided_at.present? ? a.decided_at.strftime('%d/%m/%Y') : '' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_rec_no_decisions) %></p>
+  <% end %>
+</div>

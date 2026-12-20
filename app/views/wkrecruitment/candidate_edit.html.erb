@@ -1,0 +1,26 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= @candidate.new_record? ? l(:label_wk_new_candidate) : @candidate.name %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_rec_candidates) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkrecruitment', action: 'candidates' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkrecruitment', action: 'candidate_save', id: @candidate.id }, :method => :post, :multipart => true) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="candidate_first_name"><%= l(:field_wk_first_name) %></label><%= text_field_tag 'candidate[first_name]', @candidate.first_name, :required => true %></div>
+    <div class="rhr-field"><label for="candidate_last_name"><%= l(:field_wk_last_name) %></label><%= text_field_tag 'candidate[last_name]', @candidate.last_name, :required => true %></div>
+    <div class="rhr-field"><label for="candidate_email"><%= l(:label_wk_rec_email) %></label><%= text_field_tag 'candidate[email]', @candidate.email %></div>
+    <div class="rhr-field"><label for="candidate_phone"><%= l(:label_wk_rec_phone) %></label><%= text_field_tag 'candidate[phone]', @candidate.phone %></div>
+    <div class="rhr-field"><label for="candidate_source"><%= l(:label_wk_rec_source) %></label>
+      <%= select_tag 'candidate[source]', options_for_select(WkRecruitmentCandidate::SOURCES.map { |s| [l("label_wk_rec_source_#{s}"), s] }, @candidate.source), :include_blank => true %></div>
+    <div class="rhr-field"><label for="candidate_consent_on"><%= l(:label_wk_rec_consent_on) %></label><%= date_field_tag 'candidate[consent_on]', @candidate.consent_on %></div>
+    <div class="rhr-field"><label for="candidate_notes"><%= l(:label_wk_rec_notes) %></label><%= text_area_tag 'candidate[notes]', @candidate.notes, :rows => 3, :cols => 60 %></div>
+    <div class="rhr-field"><label for="candidate_cv"><%= l(:label_wk_cv) %></label><%= file_field_tag 'candidate[cv]' %></div>
+    <% if @candidate.persisted? && @candidate.cv_attachment_id.present? %>
+      <div class="rhr-field"><label><%= l(:label_wk_cv) %></label><%= link_to l(:label_wk_download_cv), { controller: 'wkrecruitment', action: 'candidate_cv', id: @candidate.id } %></div>
+    <% end %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @candidate.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkrecruitment', action: 'candidates' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

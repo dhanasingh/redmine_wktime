@@ -35,8 +35,8 @@ module WklogmaterialHelper
 					spentTypeHash =  spentTypeHash.merge(hsh)
 				end
 			else
-				mergeHash = eval(additionalProducts)
-				spentTypeHash =  spentTypeHash.merge(mergeHash)
+				mergeHash = hook_hash(additionalProducts)
+				spentTypeHash =  spentTypeHash.merge(mergeHash) if mergeHash.present?
 			end
 		end
 

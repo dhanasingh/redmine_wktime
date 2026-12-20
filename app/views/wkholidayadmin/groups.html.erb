@@ -1,0 +1,45 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_holiday_groups) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_groups_hint) %></div>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkholidayadmin', action: 'group_new'), class: 'rhr-btn rhr-btn--primary' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_new_holiday_group) %>
+      <% end %>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <% if @groups.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:field_name) %></th>
+            <th scope="col"><%= l(:field_code) %></th>
+            <th scope="col"><%= l(:label_wk_members) %></th>
+            <th scope="col" style="width:110px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"></th>
+          </tr></thead>
+          <tbody>
+            <% @groups.each do |g| %>
+              <tr>
+                <td><%= link_to g.name, { controller: 'wkholidayadmin', action: 'group_edit', id: g.id }, class: 'rhr-person-name' %></td>
+                <td><%= g.code %></td>
+                <td><%= l(:label_wk_current_members, count: g.current_members.size) %></td>
+                <td><span class="rhr-pill rhr-pill--<%= g.active? ? 'success' : 'neutral' %>"><%= g.active? ? l(:field_active) : l(:field_inactive) %></span></td>
+                <td class="actions">
+                  <%= link_to url_for(controller: 'wkholidayadmin', action: 'group_edit', id: g.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-edit" /></svg><%= l(:button_edit) %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

@@ -1,0 +1,62 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkholidayadmin/tabs' %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_holiday_calendars) %></h2><div class="rhr-muted rhr-small"><%= @calendars.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_public_holidays), { controller: 'wkpublicholiday', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new) %></h3>
+  <%= form_tag({ controller: 'wkpublicholiday', action: 'calendar_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="calendar_name"><%= l(:field_wk_calendar_name) %></label><%= text_field_tag 'calendar[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="calendar_code"><%= l(:label_wk_code) %></label><%= text_field_tag 'calendar[code]', nil, :id => 'calendar_code' %></div>
+    <div class="rhr-field"><label for="calendar_year"><%= l(:label_year) %></label><%= number_field_tag 'calendar[year]', Date.current.year, :min => 1900, :max => 2200 %></div>
+    <div class="rhr-field"><label for="calendar_country_code"><%= l(:label_wk_country_code) %></label><%= text_field_tag 'calendar[country_code]', nil, :id => 'calendar_country_code' %></div>
+    <div class="rhr-field"><label for="calendar_region_code"><%= l(:label_wk_region_code) %></label><%= text_field_tag 'calendar[region_code]', nil, :id => 'calendar_region_code' %></div>
+    <div class="rhr-field"><label for="calendar_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'calendar[description]', nil, :id => 'calendar_description', :rows => 2, :cols => 50 %></div>
+    <div class="rhr-field"><label for="calendar_location_ids"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'calendar[location_ids][]', options_for_select(@locations.map { |l| [l.name, l.id] }), :multiple => true, :size => 4 %></div>
+    <div class="rhr-field">
+      <label><%= l(:field_wk_calendar_working_days) %></label>
+      <span class="rhr-day-set">
+        <% { 1 => :label_wk_day_mon, 2 => :label_wk_day_tue, 3 => :label_wk_day_wed, 4 => :label_wk_day_thu,
+             5 => :label_wk_day_fri, 6 => :label_wk_day_sat, 7 => :label_wk_day_sun }.each do |num, key| %>
+          <span class="rhr-day"><%= check_box_tag 'calendar[working_days][]', num, [1, 2, 3, 4, 5].include?(num), :id => "cal_wd_#{num}" %><label for="cal_wd_<%= num %>"><%= l(key) %></label></span>
+        <% end %>
+      </span>
+    </div>
+    <div class="rhr-field"><label for="calendar_optional_per_year"><%= l(:label_wk_optional_holidays_per_year) %></label><%= number_field_tag 'calendar[optional_holidays_per_year]', nil, :min => 0, :id => 'calendar_optional_per_year' %></div>
+    <div class="rhr-field"><label for="calendar_selection_deadline"><%= l(:label_wk_selection_deadline) %></label><%= date_field_tag 'calendar[selection_deadline]', nil, :id => 'calendar_selection_deadline' %></div>
+    <div class="rhr-field"><label for="calendar_managed_by"><%= l(:label_wk_managed_by) %></label><%= text_field_tag 'calendar[managed_by]', nil, :id => 'calendar_managed_by' %></div>
+    <div class="rhr-field"><label><%= l(:field_status) %></label><%= check_box_tag 'calendar[active]', '1', true %> <%= l(:label_wk_leave_type_status_active) %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_create) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if true %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_calendar_name) %></th><th scope="col"><%= l(:label_wk_country_region) %></th><th scope="col"><%= l(:label_wk_assigned_to) %></th><th scope="col"><%= l(:label_wk_working_days) %></th><th scope="col"><%= l(:label_wk_holidays) %></th><th scope="col"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_actions) %></th></tr></thead>
+      <tbody>
+        <% @rows.each do |row| %>
+          <% c = row[:calendar] %>
+          <tr>
+            <td><%= link_to c.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: c.id } %></td>
+            <td><%= row[:country_region] %></td>
+            <td><%= row[:assigned_to] %></td>
+            <td><%= row[:working_days] %></td>
+            <td><%= row[:holidays] %></td>
+            <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkpublicholiday', action: 'calendar_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @rows.empty? %>
+          <tr><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

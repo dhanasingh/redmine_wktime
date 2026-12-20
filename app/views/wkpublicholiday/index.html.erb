@@ -1,36 +1,197 @@
-<%= title l(:label_public_holiday) %>
-<div class="contextual">
-	<%= render :partial => 'wkattendance/sidebar' %>
-</div>
+<% html_title l(:label_public_holiday) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 
-<%= form_tag({:controller => controller_name, :action => 'index'},  :method => :get, :id => 'query_form') do %>
-	<%=h hidden_field_tag('tab', "#{controller_name}") %>
-	<%= hidden_field_tag "searchlist", "#{controller_name}" %>
-	<% locId = controller.getSession(:location_id).blank? ? @locationId : controller.getSession(:location_id) %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_holidays_of, :name => User.current.name) %></h1>
+    </div>
+    <div class="rhr-actions">
+      <%= render :partial => 'wkattendance/sidebar' %>
+      <%= link_to url_for(controller: 'wkpublicholiday', action: 'calendars'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-calendar" /></svg><%= l(:label_wk_holiday_calendars) %>
+      <% end %>
+      <%= link_to url_for(controller: 'wkpublicholiday', action: 'categories'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-file" /></svg><%= l(:label_wk_holiday_categories) %>
+      <% end %>
+    </div>
+  </div>
 
-	<fieldset>
-		<legend><%= l(:label_filter_plural) %></legend>
-		<%= render partial: "wklocation/multi_lvl_loc_dropdown",
-			locals: { layout: "horizontal", field_name: "location_id",
-				selected_value: locId, form_id: "query_form" } %>&nbsp;
-		<%= label_tag('month', l(:label_month)) %>&nbsp;
-		<%= select_month(controller.getSession(:month).to_i, :prefix => "month", :include_blank => true, :discard_type => true ) %>&nbsp;
-		<%= label_tag('year', l(:label_year)) %>&nbsp;
-		<%= select_year(controller.getSession(:year).to_i, :prefix => "year", :discard_type => true ) %>&nbsp;
-		<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', class: 'icon icon-checked' %>&nbsp;
-		<%= link_to sprite_icon('reload', l(:button_clear)), { project_id: @project, set_filter: 1, clear: true }, class: 'icon icon-reload' %>
-		<% if @month > 0 %>
-			<div style="float:right">
-				<%= link_to_previous_month(@year, @month, :accesskey => accesskey(:previous)) %> | <%= link_to_next_month(@year, @month,
-					:accesskey => accesskey(:next)) %>
-			</div>
-		<% end %>
-	</fieldset>
+<%= form_tag({:controller => controller_name, :action => 'index'}, :method => :get, :id => 'query_form', :class => 'rhr-filters') do %>
+  <%=h hidden_field_tag('tab', "#{controller_name}") %>
+  <%= hidden_field_tag "searchlist", "#{controller_name}" %>
+  <% locId = controller.getSession(:location_id).blank? ? @locationId : controller.getSession(:location_id) %>
+  <div class="rhr-field">
+    <label for="hol_location"><%= l(:field_location) %></label>
+    <%= render partial: "wklocation/multi_lvl_loc_dropdown",
+      locals: { layout: "horizontal", field_name: "location_id", show_label: false,
+        selected_value: locId } %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_month"><%= l(:label_month) %></label>
+    <%= select_month(@month.to_i, :prefix => 'month', :include_blank => true, :discard_type => true, :id => 'hol_month') %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_year"><%= l(:label_year) %></label>
+    <%= select_year(@year.to_i, :prefix => 'year', :discard_type => true, :id => 'hol_year') %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_calendar"><%= l(:label_wk_calendar) %></label>
+    <%= select_tag 'calendar_id', options_for_select([[l(:label_wk_all), '']] + WkHolidayCalendar.order(:year, :name).pluck(:name, :id), params[:calendar_id]), :id => 'hol_calendar' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_category"><%= l(:label_wk_category) %></label>
+    <%= select_tag 'category', options_for_select([[l(:label_wk_all), ''], [l(:label_wk_public_holiday_kind), 'public'], [l(:label_wk_optional_holiday), 'optional']], @category), :id => 'hol_category' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_country"><%= l(:label_wk_country_code) %></label>
+    <%= select_tag 'country_code', options_for_select([[l(:label_wk_all), '']] + @country_codes.map { |c| [c, c] }, @country_code), :id => 'hol_country' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_region"><%= l(:label_wk_region_code_short) %></label>
+    <%= select_tag 'region_code', options_for_select([[l(:label_wk_all), '']] + @region_codes.map { |r| [r, r] }, @region_code), :id => 'hol_region' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_department"><%= l(:field_department) %></label>
+    <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id), @department_id), :id => 'hol_department' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_employee"><%= l(:label_employee) %></label>
+    <%= select_tag 'employee_id', options_for_select([[l(:label_wk_all), '']] + User.active.order(:firstname, :lastname).limit(200).pluck(:firstname, :id), @employee_id), :id => 'hol_employee' %>
+  </div>
+  <div class="rhr-field">
+    <label for="hol_q"><%= l(:label_wk_search) %></label>
+    <%= search_field_tag 'q', @q, :id => 'hol_q' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    <%= link_to url_for(controller: controller_name, action: 'index', set_filter: 1, clear: true), class: 'rhr-btn rhr-btn--ghost' do %>
+      <%= wk_icon(:refresh) %><span><%= l(:button_clear) %></span>
+    <% end %>
+  </div>
 <% end %>
+
+<% month_start = Date.new(@year.to_i, @month.to_i, 1) %>
+<% month_end = month_start.end_of_month %>
+<% by_day = Array(@phEntry).group_by { |h| h.holiday_date.present? ? h.holiday_date.to_date : nil } %>
+<section class="rhr-card">
+  <div class="rhr-card-head">
+    <h2 class="rhr-card-title"><%= l(:label_wk_holidays_this_month, :name => User.current.name) %></h2>
+    <% if @month.to_i > 0 %>
+      <div class="rhr-actions">
+        <%= link_to_previous_month(@year, @month, :accesskey => accesskey(:previous)) %>
+        <%= link_to_next_month(@year, @month, :accesskey => accesskey(:next)) %>
+      </div>
+    <% end %>
+  </div>
+  <ul class="rhr-hv-legend">
+    <li><span class="rhr-hv-cat rhr-hv-color--blue"><%= l(:label_wk_public_holiday_kind) %></span></li>
+    <li><span class="rhr-hv-cat rhr-hv-color--orange"><%= l(:label_wk_optional_holiday) %></span></li>
+    <li><span class="rhr-hv-cat rhr-hv-color--slate"><%= l(:label_wk_holiday_calendar) %></span></li>
+    <li><span class="rhr-hv-cat rhr-hv-free"><%= l(:label_wk_non_working_day) %></span></li>
+  </ul>
+  <div class="rhr-hv-month-wrap">
+    <table class="rhr-hv-month">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_month_of, :month => month_start.strftime('%B %Y')) %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_mon) %></th>
+          <th scope="col"><%= l(:label_wk_tue) %></th>
+          <th scope="col"><%= l(:label_wk_wed) %></th>
+          <th scope="col"><%= l(:label_wk_thu) %></th>
+          <th scope="col"><%= l(:label_wk_fri) %></th>
+          <th scope="col"><%= l(:label_wk_sat) %></th>
+          <th scope="col"><%= l(:label_wk_sun) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (month_start.beginning_of_week..month_end.end_of_week).to_a.each_slice(7) do |week| %>
+          <tr>
+            <% week.each do |day| %>
+              <% out = day.month != month_start.month %>
+              <% free = day.saturday? || day.sunday? %>
+              <td class="rhr-hv-day<%= ' rhr-hv-day--out' if out %><%= ' rhr-hv-day--free' if free %><%= ' rhr-hv-day--holiday' if Array(by_day[day]).any? %>">
+                <div class="rhr-hv-daynum"><time datetime="<%= day.strftime('%Y-%m-%d') %>"><%= day.day %></time></div>
+                <% Array(by_day[day]).each do |h| %>
+                  <a class="rhr-hv-chip <%= h.is_optional ? 'rhr-hv-color--orange' : 'rhr-hv-color--blue' %>"
+                     href="#" data-rhr-holiday="<%= h.id %>"
+                     data-hv-title="<%= h.description %>"
+                     data-hv-date="<%= h.holiday_date.strftime('%d/%m/%Y') %>"
+                     data-hv-cat="<%= h.is_optional ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday_kind) %>"
+                     data-hv-cal="<%= h.location&.name %>"><%= h.description %></a>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_holidays_this_month, :name => User.current.name) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_dates) %></th>
+          <th scope="col"><%= l(:field_name) %></th>
+          <th scope="col"><%= l(:label_wk_category) %></th>
+          <th scope="col"><%= l(:label_wk_calendar) %></th>
+          <th scope="col"><%= l(:label_wk_days) %></th>
+          <th scope="col"><%= l(:label_wk_notes) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Array(@phEntry).each do |h| %>
+          <tr>
+            <td><%= h.holiday_date.present? ? h.holiday_date.strftime('%d/%m/%Y') : '' %></td>
+            <td><%= h.description %></td>
+            <td><%= h.is_optional ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday_kind) %></td>
+            <td><%= h.location&.name %></td>
+            <td>1</td>
+            <td></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
 
 <%= render :partial => 'wkpublicholiday/ph_index'%>
 <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <% other_formats_links do |f| %>
 	<%= f.link_to_with_query_parameters 'CSV', {} %>
 <% end %>
+
+<dialog class="rhr-hv-dialog" id="rhr-hv-dialog" aria-labelledby="rhr-hv-dialog-title">
+  <div class="rhr-hv-dialog-body" data-rhr-hv-dialog-body></div>
+  <form method="dialog" class="rhr-form-actions">
+    <button type="submit" class="rhr-btn" data-rhr-hv-close><%= l(:button_close) %></button>
+  </form>
+</dialog>
+<script>
+  (function () {
+    var dialog = document.getElementById('rhr-hv-dialog');
+    if (!dialog) { return; }
+    var body = dialog.querySelector('[data-rhr-hv-dialog-body]');
+    document.addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('[data-rhr-holiday]') : null;
+      if (!chip) { return; }
+      e.preventDefault();
+      var rows = [
+        ['<%= escape_javascript(l(:label_date)) %>', chip.getAttribute('data-hv-date')],
+        ['<%= escape_javascript(l(:field_name)) %>', chip.getAttribute('data-hv-title')],
+        ['<%= escape_javascript(l(:label_wk_category)) %>', chip.getAttribute('data-hv-cat')],
+        ['<%= escape_javascript(l(:label_wk_calendar)) %>', chip.getAttribute('data-hv-cal')]
+      ];
+      var html = '<h3 id="rhr-hv-dialog-title">' + chip.getAttribute('data-hv-title') + '</h3><dl class="rhr-dl">';
+      rows.forEach(function (r) {
+        html += '<dt>' + r[0] + '</dt><dd>' + (r[1] || '<span class="rhr-muted">&mdash;</span>') + '</dd>';
+      });
+      html += '</dl>';
+      body.innerHTML = html;
+      if (typeof dialog.showModal === 'function') { dialog.showModal(); } else { dialog.setAttribute('open', 'open'); }
+    });
+  })();
+</script>

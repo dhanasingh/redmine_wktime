@@ -1,0 +1,43 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_public_holiday) %> <%= @year %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_calendars) %>: <%= @calendars.map(&:name).join(', ') %></div>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to l(:label_wk_holiday_calendars), { controller: 'wkpublicholiday', action: 'calendars' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <% if @holidays.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:field_date) %></th>
+            <th scope="col"><%= l(:field_description) %></th>
+            <th scope="col"><%= l(:field_location) %></th>
+            <th scope="col" style="width:120px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"></th>
+          </tr></thead>
+          <tbody>
+            <% @holidays.each do |h| %>
+              <tr>
+                <td><%= h.holiday_date %></td>
+                <td><%= link_to h.description, { controller: 'wkholidayadmin', action: 'holiday_detail', id: h.id }, class: 'rhr-person-name' %></td>
+                <td><%= h.location_id.present? ? WkLocation.find_by(:id => h.location_id)&.name : l(:label_wk_everyone) %></td>
+                <td><span class="rhr-pill rhr-pill--<%= h.is_optional? ? 'info' : 'success' %>"><%= h.is_optional? ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday) %></span></td>
+                <td class="actions">
+                  <%= link_to url_for(controller: 'wkholidayadmin', action: 'holiday_detail', id: h.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-arrow-right" /></svg><%= l(:label_wk_open) %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

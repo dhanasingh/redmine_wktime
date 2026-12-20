@@ -67,29 +67,33 @@
 <table>
 <tr>
 	<% if isAll %>
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '1', allSelection, :onclick => " $('#contact_id').attr('disabled', true);$('#account_id').attr('disabled', true);$('#lead_id').attr('disabled', true);", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %>
+	<th scope="row" align="left"><%= radio_button_tag 'polymorphic_filter', '1', allSelection, :data => { :wk_action => 'billing-filter-radio', :wk_mode => '1', :wk_pjt => pjtChanged, :wk_load_si => loadSIDD } %>
 	<%= l(:label_all).capitalize %></th>
 	<td><td>
 	<% end %>
 
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '2', contactSelection, :onclick => " $('#account_id').attr('disabled', true);$('#contact_id').removeAttr('disabled');$('#lead_id').attr('disabled', true);if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');}", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %>
+	<th scope="col" align="left"><%= radio_button_tag 'polymorphic_filter', '2', contactSelection, :data => { :wk_action => 'billing-filter-radio', :wk_mode => '2', :wk_pjt => pjtChanged, :wk_load_si => loadSIDD,
+                :wk_load_po => controller.loadPurchaseDD, :wk_user => User.current.id } %>
 	<%= l(:label_contact) %></th>
 	<td><%=h select_tag('contact_id', options_for_select(contactArr, :selected => contact_id.blank? ? contactArr : contact_id  ),
-	:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); } if(#{loadSIDD}) { getSupplierInvoice(#{User.current.id}, 'si_id'); } if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');} ") %>
+	:data => { :wk_action => 'billing-select-changed', :wk_pjt => pjtChanged, :wk_blank => blankOptionForPjt,
+		          :wk_load_si => loadSIDD, :wk_load_po => controller.loadPurchaseDD, :wk_user => User.current.id }) %>
 	</td>
 
-	<th align="left"><%= radio_button_tag 'polymorphic_filter', '3', accountSelection, :onclick => " $('#account_id').removeAttr('disabled');$('#contact_id').attr('disabled', true);$('#lead_id').attr('disabled', true);if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');}", :onchange => " getprojects(this, #{pjtChanged}, #{loadSIDD})" %><%= controller.getAccountDDLbl %></th>
+	<th scope="col" align="left"><%= radio_button_tag 'polymorphic_filter', '3', accountSelection, :data => { :wk_action => 'billing-filter-radio', :wk_mode => '3', :wk_pjt => pjtChanged, :wk_load_si => loadSIDD,
+                :wk_load_po => controller.loadPurchaseDD, :wk_user => User.current.id } %><%= controller.getAccountDDLbl %></th>
 	<td><%=h select_tag('account_id', options_for_select(accountArr, :selected => account_id.blank? ? accountArr : account_id ),
-	:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); } if(#{loadSIDD}) { getSupplierInvoice(#{User.current.id}, 'si_id'); } if(#{controller.loadPurchaseDD}) { rfqTOQuoteChanged(#{User.current.id}, 'po_id');} ") %></td>
+	:data => { :wk_action => 'billing-select-changed', :wk_pjt => pjtChanged, :wk_blank => blankOptionForPjt,
+		          :wk_load_si => loadSIDD, :wk_load_po => controller.loadPurchaseDD, :wk_user => User.current.id }) %></td>
 
 	<% if controller.addLeadDD %>
-		<th align="left"><%= radio_button_tag 'polymorphic_filter', '4', leadSelection, onclick: " $('#lead_id').removeAttr('disabled');$('#contact_id').attr('disabled', true);$('#account_id').attr('disabled', true);", onchange: " getprojects(this, #{pjtChanged}, #{loadSIDD})"%><%= l(:label_lead) %></th>
+		<th scope="col" align="left"><%= radio_button_tag 'polymorphic_filter', '4', leadSelection, data: { wk_action: 'billing-filter-radio', wk_mode: '4', wk_pjt: pjtChanged, wk_load_si: loadSIDD }%><%= l(:label_lead) %></th>
 		<td><%= select_tag('lead_id', options_for_select(leads, selected: lead_id.blank? ? leads : lead_id ),
-		:onchange => " if(#{pjtChanged}) { accProjChanged('', this.id, false, #{blankOptionForPjt}); }") %></td>
+		:data => { :wk_action => 'billing-select-changed', :wk_pjt => pjtChanged, :wk_blank => blankOptionForPjt }) %></td>
 	<% end %>
 
 	<% if isproject %>
-		<th align="left" style="padding-left: 10px;"><label><%= l(:label_project) %></label></th>
+		<th scope="col" align="left" style="padding-left: 10px;"><label><%= l(:label_project) %></label></th>
 		<td><%=h select_tag('project_id', options_for_select(projArr, :selected => project_id.nil? ? projArr : project_id)) %></td>
 	<% end  %>
 

@@ -1,0 +1,33 @@
+<% fields = local_assigns[:fields] || %i[period from to department location] %>
+<%= form_tag({ controller: 'wkdashboard', action: local_assigns[:action] || @dashboard }, :method => :get, :class => 'rhr-filters') do %>
+  <% if fields.include?(:period) %>
+    <div class="rhr-field"><label for="dash_period"><%= l(:label_wk_period) %></label>
+      <%= select_tag 'period', options_for_select([[l(:label_wk_today), 'today'], [l(:label_wk_this_week), 'week'], [l(:label_wk_this_month), 'month'],
+        [l(:label_wk_this_quarter), 'quarter'], [l(:label_wk_this_year), 'year'], [l(:label_wk_last_30_days), 'last30'],
+        [l(:label_wk_last_12_months), 'last12'], [l(:label_wk_custom), 'custom']], params[:period]), :id => 'dash_period' %></div>
+  <% end %>
+  <% if fields.include?(:from) %>
+    <div class="rhr-field"><label for="dash_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'from', params[:from], :id => 'dash_from' %></div>
+  <% end %>
+  <% if fields.include?(:to) %>
+    <div class="rhr-field"><label for="dash_to"><%= l(:label_wk_to) %></label><%= date_field_tag 'to', params[:to], :id => 'dash_to' %></div>
+  <% end %>
+  <% if fields.include?(:department) %>
+    <div class="rhr-field"><label for="dash_department"><%= l(:label_wk_department) %></label>
+      <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).map { |d| [d.name, d.id] }, params[:department_id]), :id => 'dash_department' %></div>
+  <% end %>
+  <% if fields.include?(:location) %>
+    <div class="rhr-field"><label for="dash_location"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'location_id', options_for_select([[l(:label_wk_all), '']] + WkLocation.order(:name).map { |x| [x.name, x.id] }, params[:location_id]), :id => 'dash_location' %></div>
+  <% end %>
+  <% if fields.include?(:designation) %>
+    <div class="rhr-field"><label for="dash_designation"><%= l(:label_wk_designation) %></label>
+      <%= select_tag 'designation_id', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'PS').order(:name).map { |x| [x.name, x.id] }, params[:designation_id]), :id => 'dash_designation' %></div>
+  <% end %>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    <%= link_to l(:label_wk_save_as_my_filters), { controller: 'wkdashboard', action: local_assigns[:action] || @dashboard,
+          saved: 1, period: params[:period], from: params[:from], to: params[:to],
+          department_id: params[:department_id], location_id: params[:location_id] }, :class => 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

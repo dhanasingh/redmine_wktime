@@ -1,0 +1,159 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_perf_cycles), { controller: 'wkperformance', action: 'cycles' } %> /
+      <%= @cycle.new_record? ? l(:label_wk_new) : @cycle.name %>
+    </nav>
+    <h1><%= @cycle.new_record? ? l(:label_wk_new_cycle) : "#{l(:label_wk_edit)}: #{@cycle.name}" %></h1>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkperformance', action: 'cycle_save', id: @cycle.persisted? ? @cycle.id : nil },
+             :method => @cycle.persisted? ? :patch : :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_review_cycle) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field rhr-field--wide">
+        <label for="cyc-name"><%= l(:label_wk_name) %></label>
+        <%= text_field_tag 'cycle[name]', @cycle.name, :id => 'cyc-name', :required => true, :maxlength => 100 %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="cyc-desc"><%= l(:label_wk_perf_description) %></label>
+        <%= text_area_tag 'cycle[description]', @cycle.description, :id => 'cyc-desc', :rows => 3 %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-template"><%= l(:label_wk_perf_template) %></label>
+        <%= select_tag 'cycle[template_id]', options_for_select(@templates.map { |t| [t.name, t.id] }, @cycle.template_id), :include_blank => true, :id => 'cyc-template' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-kind"><%= l(:label_wk_perf_cycle_type) %></label>
+        <%= select_tag 'cycle[kind]', options_for_select(WkPerformanceCycle::KINDS.map { |k| [l(:"label_wk_cycle_kind_#{k}"), k] }, @cycle.kind), :id => 'cyc-kind' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-start"><%= l(:label_wk_perf_start) %></label>
+        <%= date_field_tag 'cycle[period_start]', @cycle.starts_on&.iso8601, :id => 'cyc-start', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-end"><%= l(:label_wk_perf_end) %></label>
+        <%= date_field_tag 'cycle[period_end]', @cycle.ends_on&.iso8601, :id => 'cyc-end', :required => true %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_deadlines) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cyc-self"><%= l(:label_wk_perf_self_due) %></label>
+        <%= date_field_tag 'cycle[self_due_on]', @cycle.self_due_on&.iso8601, :id => 'cyc-self' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-mgr"><%= l(:label_wk_perf_manager_due) %></label>
+        <%= date_field_tag 'cycle[manager_due_on]', @cycle.manager_due_on&.iso8601, :id => 'cyc-mgr' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-dh"><%= l(:label_wk_perf_dept_head_due) %></label>
+        <%= date_field_tag 'cycle[dept_head_due_on]', @cycle.dept_head_due_on&.iso8601, :id => 'cyc-dh' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-cal"><%= l(:label_wk_perf_calibration_due) %></label>
+        <%= date_field_tag 'cycle[calibration_due_on]', @cycle.calibration_due_on&.iso8601, :id => 'cyc-cal' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-final"><%= l(:label_wk_perf_final_due) %></label>
+        <%= date_field_tag 'cycle[final_due_on]', @cycle.final_due_on&.iso8601, :id => 'cyc-final' %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_workflow) %></legend>
+    <label class="rhr-check" for="cyc-dhr">
+      <%= hidden_field_tag 'cycle[dept_head_review]', '0', :id => nil %>
+      <%= check_box_tag 'cycle[dept_head_review]', '1', @cycle.dept_head_review, :id => 'cyc-dhr' %>
+      <%= l(:label_wk_perf_dept_head_review) %>
+    </label>
+    <label class="rhr-check" for="cyc-fa">
+      <%= hidden_field_tag 'cycle[require_final_approval]', '0', :id => nil %>
+      <%= check_box_tag 'cycle[require_final_approval]', '1', @cycle.require_final_approval, :id => 'cyc-fa' %>
+      <%= l(:label_wk_perf_require_final_approval) %>
+    </label>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_scoring) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cyc-kpiw"><%= l(:label_wk_perf_kpi_weight) %></label>
+        <%= number_field_tag 'cycle[kpi_weight]', @cycle.kpi_weight, :id => 'cyc-kpiw', :min => 0, :max => 100, :step => 'any' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-compw"><%= l(:label_wk_perf_competency_weight) %></label>
+        <%= number_field_tag 'cycle[competency_weight]', @cycle.competency_weight, :id => 'cyc-compw', :min => 0, :max => 100, :step => 'any' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-cap"><%= l(:label_wk_perf_score_cap) %></label>
+        <%= number_field_tag 'cycle[score_cap]', @cycle.score_cap, :id => 'cyc-cap', :min => 1, :max => 5, :step => 'any' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-round"><%= l(:label_wk_perf_score_rounding) %></label>
+        <%= select_tag 'cycle[score_rounding]', options_for_select(WkPerformanceCycle::ROUNDINGS.map { |r| [l(:"label_wk_rounding_#{r}"), r] }, @cycle.score_rounding), :id => 'cyc-round' %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_feedback_section) %></legend>
+    <%= hidden_field_tag 'cycle[feedback_relations][]', '', :id => nil %>
+    <% WkPerformanceCycle::FEEDBACK_RELATIONS.each do |relation| %>
+      <label class="rhr-check" for="cyc-rel-<%= relation %>">
+        <%= check_box_tag 'cycle[feedback_relations][]', relation, @cycle.relation_list.include?(relation), :id => "cyc-rel-#{relation}" %>
+        <%= l(:"label_wk_perf_relation_#{relation}") %>
+      </label>
+    <% end %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cyc-anon"><%= l(:label_wk_perf_anonymity) %></label>
+        <%= select_tag 'cycle[feedback_anonymity]', options_for_select(WkPerformanceCycle::ANONYMITY.map { |a| [l(:"label_wk_anonymity_#{a}"), a] }, @cycle.feedback_anonymity), :id => 'cyc-anon' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-min"><%= l(:label_wk_perf_feedback_min) %></label>
+        <%= number_field_tag 'cycle[feedback_min_responses]', @cycle.feedback_min_responses, :id => 'cyc-min', :min => 1, :max => 20 %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_participants) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cyc-dept"><%= l(:label_wk_perf_departments) %></label>
+        <%= select_tag 'cycle[department_ids][]', options_for_select(@departments.map { |d| [d.name, d.id] }, @cycle.department_id_list), :multiple => true, :size => 6, :id => 'cyc-dept' %>
+        <label class="rhr-check" for="cyc-sub">
+          <%= hidden_field_tag 'cycle[include_subdepartments]', '0', :id => nil %>
+          <%= check_box_tag 'cycle[include_subdepartments]', '1', @cycle.include_subdepartments, :id => 'cyc-sub' %>
+          <%= l(:label_wk_perf_include_subdepartments) %>
+        </label>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-loc"><%= l(:label_wk_perf_location) %></label>
+        <%= select_tag 'cycle[location_id]', options_for_select(@locations.map { |loc| [loc.name, loc.id] }, @cycle.location_id), :include_blank => true, :id => 'cyc-loc' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-type"><%= l(:label_wk_perf_employment_type) %></label>
+        <%= select_tag 'cycle[employment_type]', options_for_select(@employment_types.map { |t| [l(:"label_wk_employment_type_#{t}"), t] }, @cycle.employment_type), :include_blank => true, :id => 'cyc-type' %>
+      </div>
+      <div class="rhr-field">
+        <label for="cyc-hired"><%= l(:label_wk_perf_hired_before) %></label>
+        <%= date_field_tag 'cycle[hired_before]', @cycle.hired_before&.iso8601, :id => 'cyc-hired' %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <%= button_tag @cycle.new_record? ? l(:label_wk_create) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkperformance', action: 'cycles' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

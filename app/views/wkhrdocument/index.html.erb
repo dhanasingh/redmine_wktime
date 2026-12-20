@@ -1,0 +1,54 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+      <div><h1><%= l(:label_wk_documents) %></h1></div>
+  <div><h2><%= l(:label_wk_hr_documents) %></h2><div class="rhr-muted rhr-small"><%= @documents.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_document_categories), { controller: 'wkhrdocument', action: 'categories' }, icon: :file) %>
+    <%= wk_btn(l(:label_wk_new_document), { controller: 'wkhrdocument', action: 'new' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkhrdocument', action: 'index' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field">
+    <label for="doc_employee"><%= l(:label_employee) %></label>
+    <%= select_tag 'employee_id', options_for_select([[l(:label_wk_all), '']] + @users.map { |u| [u.name, u.id] }, @employee_id), :id => 'doc_employee' %>
+  </div>
+  <div class="rhr-field">
+    <label for="doc_category"><%= l(:label_wk_category) %></label>
+    <%= select_tag 'category_id', options_for_select([[l(:label_wk_all), '']] + @categories.map { |c| [c.name, c.id] }, @category_id), :id => 'doc_category' %>
+  </div>
+  <div class="rhr-field">
+    <label for="doc_status"><%= l(:field_status) %></label>
+    <%= select_tag 'status', options_for_select([[l(:label_wk_all), '']] + [['Valid', 'valid'], ['Expiring soon', 'expiring'], ['Expired', 'expired']], @status), :id => 'doc_status' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  </div>
+<% end %>
+
+<div class="rhr-card">
+  <% if @documents.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_expires_on) %></th><th scope="col" style="width:120px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @documents.each do |d| %>
+          <tr>
+            <td><%= d.user&.name %></td>
+            <td><%= d.category&.name %></td>
+            <td><%= d.title %><% if d.attachment_id.present? %> &middot; <%= link_to(d.file_name.to_s, { controller: 'wkhrdocument', action: 'download', id: d.id }) %><% end %></td>
+            <td><%= d.expires_on %></td>
+            <td><%= d.status_label %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkhrdocument', action: 'edit', id: d.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkhrdocument', action: 'destroy', id: d.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

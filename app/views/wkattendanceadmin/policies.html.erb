@@ -1,0 +1,101 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_attendance_policies) %></h2>
+    <div class="rhr-muted rhr-small"><%= @policies.size %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_attendance_admin), { controller: 'wkattendanceadmin', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkattendanceadmin', action: 'policy_save', :id => @policy.id }, :method => :post, :class => 'rhr-form') do %>
+    <fieldset class="rhr-fieldset">
+      <legend><%= l(:label_wk_policy) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="pol_name" class="rhr-required"><%= l(:field_wk_policy_name) %></label>
+          <%= text_field_tag 'policy[name]', @policy.name, :id => 'pol_name', :required => true, :maxlength => 100 %></div>
+        <div class="rhr-field"><label for="pol_code" class="rhr-required"><%= l(:label_wk_code) %></label>
+          <%= text_field_tag 'policy[code]', @policy.code, :id => 'pol_code', :required => true, :maxlength => 30 %></div>
+        <div class="rhr-field"><label for="pol_period"><%= l(:label_wk_timesheet_period) %></label>
+          <%= select_tag 'policy[timesheet_period]', options_for_select([
+                [l(:label_wk_period_weekly), 'weekly'],
+                [l(:label_wk_period_semi_monthly), 'semi_monthly'],
+                [l(:label_wk_period_monthly), 'monthly']], @policy.timesheet_period.presence || 'monthly'), :id => 'pol_period' %></div>
+        <div class="rhr-field"><label for="pol_round"><%= l(:label_wk_round_clock_times) %></label>
+          <%= select_tag 'policy[round_to_minutes]', options_for_select([
+                [l(:label_wk_round_none), 0], [l(:label_wk_round_5), 5], [l(:label_wk_round_10), 10],
+                [l(:label_wk_round_15), 15], [l(:label_wk_round_30), 30]], @policy.round_to_minutes || 0), :id => 'pol_round' %></div>
+        <div class="rhr-field"><label for="pol_ot"><%= l(:label_wk_overtime_after) %></label>
+          <%= text_field_tag 'policy[overtime_after_hours]', @policy.overtime_after_hours, :id => 'pol_ot', :size => 6 %>
+          <div class="rhr-hint"><%= l(:label_wk_overtime_after_hint) %></div></div>
+        <div class="rhr-field"><label for="pol_grace"><%= l(:field_wk_grace_minutes) %></label>
+          <%= number_field_tag 'policy[grace_minutes]', @policy.grace_minutes || 0, :id => 'pol_grace', :min => 0, :max => 240 %></div>
+        <div class="rhr-field"><label for="pol_autoclose"><%= l(:field_wk_auto_close_hours) %></label>
+          <%= number_field_tag 'policy[auto_close_hours]', @policy.auto_close_hours, :id => 'pol_autoclose', :min => 0, :max => 48 %></div>
+        <div class="rhr-field"><label for="pol_break_after"><%= l(:label_wk_automatic_break_after) %></label>
+          <%= text_field_tag 'policy[break_after_hours]', @policy.break_after_hours, :id => 'pol_break_after', :size => 6 %></div>
+        <div class="rhr-field"><label for="pol_break"><%= l(:label_wk_break_length) %></label>
+          <%= number_field_tag 'policy[break_minutes]', @policy.break_minutes || 0, :id => 'pol_break', :min => 0, :max => 240 %>
+          <div class="rhr-hint"><%= l(:label_wk_break_length_hint) %></div></div>
+        <div class="rhr-field"><label for="pol_te"><%= l(:label_wk_redmine_time_entries) %></label>
+          <%= select_tag 'policy[time_entries_mode]', options_for_select([
+                [l(:label_wk_time_entries_off), 'off'],
+                [l(:label_wk_time_entries_show), 'show'],
+                [l(:label_wk_time_entries_evidence), 'evidence']], @policy.redmine_time_entries? ? 'show' : 'off'), :id => 'pol_te' %></div>
+        <div class="rhr-field"><label for="pol_web">
+          <%= hidden_field_tag 'policy[web_clock]', '0' %>
+          <%= check_box_tag 'policy[web_clock]', '1', @policy.new_record? ? true : @policy.web_clock?, :id => 'pol_web' %>
+          <%= l(:label_wk_browser_clock_in) %></label></div>
+        <div class="rhr-field"><label for="pol_appr">
+          <%= hidden_field_tag 'policy[period_approval]', '0' %>
+          <%= check_box_tag 'policy[period_approval]', '1', @policy.new_record? ? true : @policy.period_approval?, :id => 'pol_appr' %>
+          <%= l(:label_wk_timesheets_need_approval) %></label></div>
+        <div class="rhr-field rhr-field--wide"><label for="pol_desc"><%= l(:label_wk_description) %></label>
+          <%= text_area_tag 'policy[description]', @policy.description, :id => 'pol_desc', :rows => 2, :maxlength => 2000 %></div>
+      </div>
+    </fieldset>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= @policy.persisted? ? l(:button_save) : l(:label_wk_create) %></button>
+      <%= link_to l(:button_cancel), { controller: 'wkattendanceadmin', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @policies.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:field_wk_policy_name) %></th>
+          <th scope="col" style="width:130px;"><%= l(:field_wk_grace_minutes) %></th>
+          <th scope="col" style="width:140px;"><%= l(:field_wk_auto_close_hours) %></th>
+          <th scope="col"><%= l(:label_wk_location) %></th>
+          <th scope="col" style="width:90px;"><%= l(:field_status) %></th>
+          <th scope="col" class="actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @policies.each do |p| %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><%= p.grace_minutes %></td>
+            <td><%= p.auto_close_hours %></td>
+            <td><%= WkLocation.where(:id => p.location_id_list).pluck(:name).join(', ') %></td>
+            <td><%= p.status %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkattendanceadmin', action: 'policy_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

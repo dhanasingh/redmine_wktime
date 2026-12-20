@@ -1,0 +1,13 @@
+<% current = local_assigns[:current].to_s %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_training) %>">
+  <%= link_to l(:label_wk_training_tab_my), { controller: 'wktraining', action: 'index' },
+              'aria-current': (current == 'my' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_training_tab_catalog), { controller: 'wktraining', action: 'catalog' },
+              'aria-current': (current == 'catalog' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_training_tab_team), { controller: 'wktraining', action: 'team' },
+              'aria-current': (current == 'team' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_training_tab_compliance), { controller: 'wktraining', action: 'index', t_tab: 'admin' },
+              'aria-current': (current == 'compliance' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_training_tab_mandatory), { controller: 'wktraining', action: 'requirements' },
+              'aria-current': (current == 'mandatory' ? 'page' : nil) %>
+</nav>

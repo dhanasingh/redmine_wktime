@@ -17,10 +17,10 @@
 		</tr>
 			<tr>
 					<%= sort_header_tag('trans_date', :caption => l(:label_date_range), class: "lbl-txt-align", title: "") %>
-					<th class="lbl-txt-align"><%= l(:label_debit) %></th>
-					<th class="lbl-txt-align"><%= l(:label_credit) %></th>
-					<th class="lbl-txt-align"><%= l(:label_closing_balance) %></th>
-					<th></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_debit) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_credit) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_closing_balance) %></th>
+					<th scope="col"></th>
 			</tr>
 	</thead>
 	<tbody>
@@ -37,11 +37,11 @@
 	</tbody>
 	<% unless @summaryHash.blank? %>
 		<tr>
-			<th class="lbl-txt-align"><%=  l(:label_total) %></th>
-			<th class="lbl-txt-align"><%= "%.2f" % @debitTotal %></th>
-			<th class="lbl-txt-align"><%= "%.2f" % @creditTotal %></th>
-			<th class="lbl-txt-align"><%= "%.2f" % @closeBal.abs %></th>
-			<th></th>
+			<th scope="row" class="lbl-txt-align"><%=  l(:label_total) %></th>
+			<th scope="col" class="lbl-txt-align"><%= "%.2f" % @debitTotal %></th>
+			<th scope="col" class="lbl-txt-align"><%= "%.2f" % @creditTotal %></th>
+			<th scope="col" class="lbl-txt-align"><%= "%.2f" % @closeBal.abs %></th>
+			<th scope="col"></th>
 		</tr>
 	<% end %>
 <% end %>

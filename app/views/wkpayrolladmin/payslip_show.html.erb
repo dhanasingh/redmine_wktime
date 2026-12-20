@@ -1,0 +1,49 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'payslips' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payslip) %> &middot; <%= @payslip.period_name %></h1>
+    <div class="rhr-muted rhr-small"><%= @payslip.user&.name %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_payslip_pdf), { controller: 'wkpayrolladmin', action: 'payslip_pdf', id: @payslip.id }, icon: :download) %>
+    <%= wk_btn(l(:label_wk_payslips), { controller: 'wkpayrolladmin', action: 'payslips' }, icon: :chevron) %>
+  </div>
+</div>
+<section class="rhr-card" aria-labelledby="ps-details">
+  <h2 id="ps-details" class="rhr-card-title"><%= l(:label_wk_payslip_details) %></h2>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_reference) %></dt><dd><%= @payslip.reference %></dd>
+    <dt><%= l(:label_employee) %></dt><dd><%= @payslip.user&.name %></dd>
+    <dt><%= l(:label_wk_company) %></dt><dd><%= @payslip.company %></dd>
+    <dt><%= l(:label_wk_pay_period) %></dt><dd><%= @payslip.period_name %></dd>
+    <dt><%= l(:label_wk_payment_date) %></dt><dd><%= @payslip.payment_date %></dd>
+    <dt><%= l(:label_wk_revision) %></dt><dd><%= @payslip.revision %></dd>
+    <dt><%= l(:label_wk_pages) %></dt><dd><%= @payslip.pages %></dd>
+    <dt><%= l(:label_wk_generated) %></dt><dd><%= @payslip.created_at %></dd>
+  </dl>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_line_code) %></th><th scope="col"><%= l(:label_wk_line_name) %></th><th scope="col"><%= l(:label_wk_type) %></th><th scope="col"><%= l(:label_wk_basis) %></th><th scope="col"><%= l(:field_wk_amount) %></th></tr></thead>
+    <tbody>
+      <% @lines.each do |line| %>
+        <tr><td><%= line.code %></td><td><%= line.name %></td><td><%= line.kind %></td><td><%= line.basis %></td><td><%= line.amount %></td></tr>
+      <% end %>
+      <% if @lines.empty? %>
+        <tr><td colspan="5" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+      <tr><td></td><td><strong><%= l(:label_wk_gross) %></strong></td><td></td><td></td><td><strong><%= @payslip.gross %></strong></td></tr>
+      <tr><td></td><td><strong><%= l(:label_wk_deductions) %></strong></td><td></td><td></td><td><strong><%= @payslip.deductions %></strong></td></tr>
+      <tr><td></td><td><strong><%= l(:label_wk_net) %></strong></td><td></td><td></td><td><strong><%= @payslip.net %></strong></td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="ps-revisions">
+  <h2 id="ps-revisions" class="rhr-card-title"><%= l(:label_wk_revisions) %></h2>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_reissue', id: @payslip.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="reissue_reason"><%= l(:label_wk_reason) %></label><%= text_field_tag 'reason', nil, :id => 'reissue_reason' %></div>
+    <div class="rhr-actions"><%= button_tag(l(:label_wk_reissue), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
+  <% end %>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_withdraw', id: @payslip.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="withdraw_reason"><%= l(:label_wk_reason) %></label><%= text_field_tag 'reason', nil, :id => 'withdraw_reason' %></div>
+    <div class="rhr-actions"><%= button_tag(l(:label_wk_withdraw), :type => 'submit', :class => 'rhr-btn') %></div>
+  <% end %>
+</section>

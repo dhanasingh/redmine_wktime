@@ -16,12 +16,30 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 class WkOpportunity < ApplicationRecord
+  include WkCrmSearchable
+  include WkCrmTaggable
 
   acts_as_customizable
+
+  acts_as_event :title => :name,
+                :description => :description,
+                :url => Proc.new { |o| { :controller => 'wkopportunity', :action => 'edit', :id => o.id } },
+                :datetime => :updated_at,
+                :type => 'quote-filled'
+
+  acts_as_searchable :columns => ['wk_opportunities.name', 'wk_opportunities.description',
+                                  'wk_opportunities.next_step'],
+                     :date_column => 'wk_opportunities.updated_at',
+                     :project_key => 'NULL'
+
+  acts_as_activity_provider :type => 'wk_opportunities',
+                            :timestamp => 'wk_opportunities.updated_at',
+                            :author_key => :updated_by_user_id
 
   belongs_to :parent, :polymorphic => true
   belongs_to :assigned_user, :class_name => 'User'
   has_many :activities, as: :parent, class_name: 'WkCrmActivity', :dependent => :destroy
+  has_many :crm_notes, as: :noteable, class_name: 'WkCrmNote', :dependent => :destroy
   validates_presence_of :name, :amount
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
   has_many :wkstatus, -> { where(status_for_type: 'WkOpportunity')}, foreign_key: "status_for_id", class_name: "WkStatus", :dependent => :destroy

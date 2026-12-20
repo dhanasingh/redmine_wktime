@@ -1,0 +1,19 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'templates' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_new_template) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payslip_templates), { controller: 'wkpayrolladmin', action: 'payslip_templates' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_template_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="template_name"><%= l(:label_wk_pg_name) %></label><%= text_field_tag 'template[name]', nil, :id => 'template_name', :required => true %></div>
+    <div class="rhr-field"><label for="template_country"><%= l(:label_wk_country) %></label>
+      <%= select_tag 'template[country_code]', options_for_select([[l(:label_wk_all), '']] + @countries.map { |c| [c.country, c.code] }), :id => 'template_country' %></div>
+    <div class="rhr-field"><label for="template_company"><%= l(:label_wk_company) %></label>
+      <%= select_tag 'template[entity_id]', options_for_select([[l(:label_wk_all), '']] + @entities.map { |e| [e.name, e.id] }), :id => 'template_company' %></div>
+    <div class="rhr-field"><label for="template_start_from"><%= l(:label_wk_start_from) %></label>
+      <%= select_tag 'template[start_from]', options_for_select([[l(:label_wk_blank), '']] + @templates.map { |t| [t.name, t.id] }), :id => 'template_start_from' %></div>
+    <div class="rhr-actions"><%= button_tag(l(:label_wk_create), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
+  <% end %>
+</div>

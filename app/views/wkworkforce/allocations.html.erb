@@ -1,0 +1,50 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'allocations' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_wf_allocations) %></h2><div class="rhr-muted rhr-small"><%= @allocations.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_allocation), { controller: 'wkworkforce', action: 'allocation_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'allocations',
+      fields: %i[from to organization branch department project manager employee employment_type allocation_status] } %>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_employee) %></th>
+        <th scope="col"><%= l(:label_wk_wf_project) %></th>
+        <th scope="col"><%= l(:label_wk_role_in_project) %></th>
+        <th scope="col"><%= l(:label_wk_planned_period) %></th>
+        <th scope="col"><%= l(:label_wk_allocation) %></th>
+        <th scope="col"><%= l(:label_wk_planned_in_period_h) %></th>
+        <th scope="col"><%= l(:label_wk_allocation_status) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @allocations.each do |a| %>
+        <tr>
+          <td><%= link_to a.employee&.name, { controller: 'wkworkforce', action: 'allocation_show', id: a.id } %></td>
+          <td><%= a.project&.name %></td>
+          <td><%= a.role_name %></td>
+          <td><%= a.start_on %> &ndash; <%= a.end_on %></td>
+          <td><%= a.allocation_percent %>%</td>
+          <td><%= a.allocated_hours %></td>
+          <td><%= a.status %></td>
+          <td class="actions">
+            <%= wk_icon_btn(:edit, { controller: 'wkworkforce', action: 'allocation_edit', id: a.id }, title: l(:button_edit)) %>
+            <%= form_tag({ controller: 'wkworkforce', action: 'allocation_destroy', id: a.id }, :method => :delete, :style => 'display:inline;') do %>
+              <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:label_wk_remove)) do %><%= wk_icon(:trash, 16) %><span class="rhr-visually-hidden"><%= l(:label_wk_remove) %> · <%= a.project&.name %> · <%= a.employee&.name %></span><% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @allocations.empty? %>
+        <tr><td colspan="8" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

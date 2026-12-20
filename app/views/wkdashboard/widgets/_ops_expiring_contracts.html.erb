@@ -1,0 +1,15 @@
+<% rows = @metrics.expiring_contract_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_expiring_contracts) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_contract_end_date) %></th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td class="rhr-num"><%= row[:date] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

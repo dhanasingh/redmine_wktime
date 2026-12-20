@@ -1,0 +1,37 @@
+<%# Design hub page: rhr-topbar + one rhr-card holding a section/count/open table.
+    locals: title, subtitle, rows => [[label, count, path_or_nil], ...] %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= title %></h1>
+      <% if subtitle.present? %><div class="rhr-muted rhr-small"><%= subtitle %></div><% end %>
+    </div>
+  </div>
+
+  <section class="rhr-card">
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_wk_leave_admin_section) %></th>
+            <th scope="col" style="width:120px;"><%= l(:label_wk_count) %></th>
+            <th scope="col" style="width:120px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |label, count, path| %>
+            <tr>
+              <td><%= label %></td>
+              <td><%= count %></td>
+              <td style="text-align:right;">
+                <% if path.present? %>
+                  <%= link_to url_for(path), class: 'rhr-btn rhr-btn--ghost' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-arrow-right" /></svg><%= l(:label_wk_open) %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>

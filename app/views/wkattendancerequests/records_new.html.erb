@@ -1,0 +1,36 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+        <%= link_to @employee.name, { controller: 'wkmyattendance', action: 'index' } %> / <%= l(:label_wk_add_attendance) %>
+      </nav>
+      <h1><%= l(:label_wk_add_attendance) %></h1>
+    </div>
+  </div>
+  <section class="rhr-card">
+    <%= form_tag({ controller: 'wkattendancerequests', action: 'record_create', :employee_id => @employee.id },
+                 :method => :post, :class => 'rhr-form') do %>
+      <fieldset class="rhr-fieldset">
+        <legend><%= @employee.name %></legend>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="rec_day" class="rhr-required"><%= l(:label_wk_date) %></label>
+            <%= date_field_tag 'record[work_on]', @work_on, id: 'rec_day', required: true %></div>
+          <div class="rhr-field"><label for="rec_start"><%= l(:label_wk_start) %></label>
+            <%= time_field_tag 'record[start]', nil, id: 'rec_start', step: 60 %></div>
+          <div class="rhr-field"><label for="rec_end"><%= l(:label_wk_end) %></label>
+            <%= time_field_tag 'record[end]', nil, id: 'rec_end', step: 60 %>
+            <div class="rhr-hint"><%= l(:label_wk_night_shift_hint_full) %></div></div>
+          <div class="rhr-field"><label for="rec_hours"><%= l(:label_wk_or_hours) %></label>
+            <%= text_field_tag 'record[hours]', nil, id: 'rec_hours', inputmode: 'decimal', size: 6 %>
+            <div class="rhr-hint"><%= l(:label_wk_or_hours_hint_full) %></div></div>
+          <div class="rhr-field rhr-field--wide"><label for="rec_note"><%= l(:label_wk_note) %></label>
+            <%= text_field_tag 'record[note]', nil, id: 'rec_note', maxlength: 255 %></div>
+        </div>
+        <p class="rhr-small rhr-muted"><%= l(:label_wk_time_zone_hint, :zone => User.current.time_zone.try(:name) || 'UTC') %></p>
+      </fieldset>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button>
+        <%= link_to 'Cancel', { controller: 'wkmyattendance', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+      </div>
+    <% end %>
+  </section>

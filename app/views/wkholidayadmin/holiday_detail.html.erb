@@ -1,0 +1,143 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_calendars), { controller: 'wkpublicholiday', action: 'calendars' } %> /
+      <% if @holiday.calendar.present? %><%= link_to @holiday.calendar.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: @holiday.calendar.id } %> / <% end %>
+      <%= @holiday.description %>
+    </nav>
+    <h1><%= @holiday.description %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_edit), { controller: 'wkholidayadmin', action: 'holiday_edit', id: @holiday.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<div class="rha-headline">
+  <span class="rhr-pill rhr-pill--success"><%= l(:label_wk_published) %></span>
+  <span class="rha-swatch rha-swatch--<%= @holiday.category&.color.presence || 'blue' %>"><%= @holiday.category&.name %></span>
+  <span class="rhr-small rhr-muted"><%= l(:label_wk_revision) %> <%= @holiday.revision %></span>
+</div>
+
+<div class="rhr-split">
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_holiday_details) %></h2>
+    <dl class="rhr-dl">
+      <dt><%= l(:label_wk_holiday_calendar) %></dt>
+      <dd><% if @holiday.calendar.present? %><%= link_to @holiday.calendar.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: @holiday.calendar.id } %><% end %></dd>
+      <dt><%= l(:label_wk_repeats) %></dt><dd><%= holiday_repeats_label(@holiday) %></dd>
+      <dt><%= l(:label_wk_number_of_days) %></dt><dd><%= @holiday.days.presence || 1 %></dd>
+      <dt><%= l(:label_wk_if_date_missing) %></dt><dd><%= holiday_invalid_date_label(@holiday) %></dd>
+      <dt><%= l(:label_wk_length) %></dt><dd><%= @holiday.length.to_s == 'half' ? l(:label_wk_half_day) : l(:label_wk_full_day) %></dd>
+      <dt><%= l(:label_wk_free_day_rule) %></dt><dd><%= holiday_free_day_label(@holiday) %></dd>
+      <dt><%= l(:label_wk_who_gets_this) %></dt><dd><%= @holiday.applies_to_everyone? ? l(:label_wk_everyone_using_calendar) : l(:label_wk_only_selected_people) %></dd>
+      <dt><%= l(:label_wk_published_at) %></dt><dd><%= @holiday.published_at.present? ? @holiday.published_at.strftime('%d/%m/%Y %I:%M %p') : '' %></dd>
+      <dt><%= l(:label_wk_created_by) %></dt><dd><%= user_stamp(@holiday.created_by_user_id, @holiday.created_at) %></dd>
+      <dt><%= l(:label_wk_last_changed_by) %></dt><dd><%= user_stamp(@holiday.updated_by_user_id, @holiday.updated_at) %></dd>
+    </dl>
+  </section>
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_next_dates) %></h2>
+    <ul class="rhr-list">
+      <% @next_dates.each do |row| %>
+        <% next if row[:date].nil? %>
+        <li><span><%= row[:date].strftime('%d/%m/%Y') %></span><span class="rhr-small rhr-muted"><%= row[:date].strftime('%A') %></span></li>
+      <% end %>
+    </ul>
+  </section>
+</div>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_actions_section) %></h2>
+  <div class="rha-actions">
+    <%= button_to l(:label_wk_deactivate), { controller: 'wkholidayadmin', action: 'holiday_deactivate', id: @holiday.id }, class: 'rhr-btn' %>
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'holiday_duplicate', id: @holiday.id }, class: 'rhr-form rha-inline-form') do %>
+      <div class="rhr-field">
+        <label for="rha-dup-cal"><%= l(:label_wk_copy_to_calendar) %></label>
+        <%= select_tag 'calendar_id', options_for_select(@calendars.map { |c| [c.name, c.id] }, @holiday.calendar_id), :id => 'rha-dup-cal' %>
+      </div>
+      <%= button_tag l(:label_wk_duplicate), :class => 'rhr-btn', :name => nil %>
+    <% end %>
+    <%= button_to l(:label_wk_archive), { controller: 'wkholidayadmin', action: 'holiday_archive', id: @holiday.id }, class: 'rhr-btn rhr-btn--danger' %>
+  </div>
+</section>
+
+<section class="rhr-card" id="rha-years">
+  <h2><%= l(:label_wk_dates_per_year) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_year) %></th>
+        <th scope="col"><%= l(:label_wk_dates) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><%= l(:label_wk_change_this_year) %></th>
+      </tr></thead>
+      <tbody>
+        <% @year_rows.each do |occurrence| %>
+          <tr>
+            <th scope="row"><%= occurrence.year %></th>
+            <td><%= occurrence.start_on.present? ? occurrence.start_on.strftime('%d/%m/%Y') : '' %><% if occurrence.end_on.present? && occurrence.end_on != occurrence.start_on %> – <%= occurrence.end_on.strftime('%d/%m/%Y') %><% end %></td>
+            <td><span class="rhr-pill rhr-pill--<%= occurrence.status == 'cancelled' ? 'warning' : 'success' %>"><%= occurrence.status == 'cancelled' ? l(:label_wk_cancelled) : l(:label_wk_leave_type_status_active) %></span></td>
+            <td>
+              <details class="rha-details">
+                <summary><%= l(:label_wk_edit) %></summary>
+                <%= form_tag({ controller: 'wkholidayadmin', action: 'occurrence_update', id: occurrence.id }, :method => :patch, class: 'rhr-form') do %>
+                  <div class="rhr-fields">
+                    <div class="rhr-field">
+                      <label for="occ-s-<%= occurrence.id %>"><%= l(:label_wk_start_date) %></label>
+                      <%= date_field_tag 'occurrence[start_on]', occurrence.start_on&.iso8601, :id => "occ-s-#{occurrence.id}" %>
+                    </div>
+                    <div class="rhr-field">
+                      <label for="occ-e-<%= occurrence.id %>"><%= l(:label_wk_end_date) %></label>
+                      <%= date_field_tag 'occurrence[end_on]', occurrence.end_on&.iso8601, :id => "occ-e-#{occurrence.id}" %>
+                    </div>
+                    <div class="rhr-field">
+                      <label for="occ-n-<%= occurrence.id %>"><%= l(:label_wk_name_this_year) %></label>
+                      <%= text_field_tag 'occurrence[name]', occurrence.name, :id => "occ-n-#{occurrence.id}", :maxlength => 100 %>
+                    </div>
+                  </div>
+                  <%= button_tag l(:button_save), :class => 'rhr-btn rhr-btn--sm rhr-btn--primary', :name => nil %>
+                <% end %>
+              </details>
+              <%= button_to l(:label_wk_cancel_this_year), { controller: 'wkholidayadmin', action: 'occurrence_cancel', id: occurrence.id }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_add_dates_for_year) %></h3>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'occurrence_create', id: @holiday.id }, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="occ-new-s"><%= l(:label_wk_start_date) %></label>
+        <%= date_field_tag 'occurrence[start_on]', nil, :id => 'occ-new-s' %>
+      </div>
+      <div class="rhr-field">
+        <label for="occ-new-e"><%= l(:label_wk_end_date) %></label>
+        <%= date_field_tag 'occurrence[end_on]', nil, :id => 'occ-new-e' %>
+      </div>
+      <div class="rhr-field">
+        <label for="occ-new-n"><%= l(:label_wk_name_this_year) %></label>
+        <%= text_field_tag 'occurrence[name]', nil, :id => 'occ-new-n', :maxlength => 100 %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_add_dates), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_change_history) %></h2>
+  <ol class="rhr-timeline">
+    <% holiday_history(@holiday).each do |entry| %>
+      <li><strong><%= entry[:title] %></strong> · <%= entry[:user] %>
+        <br><time datetime="<%= entry[:time].iso8601 %>"><%= entry[:time].strftime('%d/%m/%Y %I:%M %p') %></time>
+      </li>
+    <% end %>
+  </ol>
+</section>

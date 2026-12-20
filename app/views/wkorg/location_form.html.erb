@@ -1,0 +1,42 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_organization) %></h1></div>
+  <div class="rhr-actions"><%= link_to l(:button_cancel), { controller: 'wkorg', action: 'locations' }, class: 'rhr-btn rhr-btn--ghost' %></div>
+</div>
+<%= render partial: 'wkorg/tabs' %>
+<%= form_tag({ controller: 'wkorg', action: 'location_save', id: @location.persisted? ? @location.id : nil }, :method => :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_locations) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="item_name"><%= l(:label_wk_name) %></label>
+        <%= text_field_tag 'item[name]', @location.name, :id => 'item_name', :required => true, :maxlength => 150 %>
+      </div>
+      <div class="rhr-field">
+        <label for="item_code"><%= l(:label_wk_code) %></label>
+        <%= text_field_tag 'item[code]', @location.code, :id => 'item_code', :required => true, :maxlength => 30 %>
+      </div>
+      <div class="rhr-field">
+        <label for="item_country_code"><%= l(:label_wk_country_code_field) %></label>
+        <%= text_field_tag 'item[country_code]', @location.country_code, :id => 'item_country_code', :maxlength => 2 %>
+      </div>
+      <div class="rhr-field">
+        <label for="item_time_zone"><%= l(:label_wk_time_zone) %></label>
+        <%= select_tag 'item[time_zone]', options_for_select(@time_zones, @location.time_zone), :include_blank => true, :id => 'item_time_zone' %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="item_address"><%= l(:label_wk_address) %></label>
+        <%= text_area_tag 'item[address]', @location.address, :id => 'item_address', :rows => 2 %>
+      </div>
+      <div class="rhr-field">
+        <label for="item_status"><%= l(:field_status) %></label>
+        <%= select_tag 'item[active]', options_for_select([[l(:label_wk_leave_type_status_active), '1'], [l(:label_wk_leave_type_status_inactive), '0']], @location.active == false ? '0' : '1'), :id => 'item_status' %>
+      </div>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <%= button_tag @location.persisted? ? l(:button_save) : l(:label_wk_create), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkorg', action: 'locations' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

@@ -1,0 +1,50 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wkcompensation/tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_comp_revisions) %></h2><div class="rhr-muted rhr-small"><%= @revisions.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkcompensation', action: 'revisions' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="status"><%= l(:field_status) %></label>
+    <%= select_tag 'status', options_for_select(WkCompensationRevision::STATUSES, @status), :include_blank => true %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+<div class="rhr-card">
+  <% if @revisions.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_comp_effective_from) %></th><th scope="col" style="width:110px;"><%= l(:field_wk_amount) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_comp_currency) %></th><th scope="col"><%= l(:label_wk_comp_structures) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @revisions.each do |r| %>
+          <tr>
+            <td><%= r.employee&.name %></td><td><%= r.effective_from %></td><td><%= r.base_amount %></td>
+            <td><%= r.currency %></td><td><%= r.structure&.name %></td><td><%= r.status %></td>
+            <td class="actions">
+              <% if r.status == 'draft' && validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkcompensation', action: 'revision_decide', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'submitted' %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary wk-btn-icon', :name => nil, :title => l(:button_submit)) do %><%= wk_icon(:check, 16) %><% end %>
+                <% end %>
+              <% elsif r.status == 'submitted' && validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkcompensation', action: 'revision_decide', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'approved' %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary wk-btn-icon', :name => nil, :title => l(:button_wk_approve)) do %><%= wk_icon(:check, 16) %><% end %>
+                <% end %>
+              <% elsif r.status == 'approved' && validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkcompensation', action: 'revision_apply', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check, 16) %><span><%= l(:label_wk_comp_apply) %></span><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

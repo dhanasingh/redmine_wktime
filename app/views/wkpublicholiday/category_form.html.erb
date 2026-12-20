@@ -1,0 +1,78 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_categories), { controller: 'wkpublicholiday', action: 'categories' } %> /
+      <%= @category.new_record? ? l(:label_wk_new) : "#{l(:label_wk_edit)}: #{@category.name}" %>
+    </nav>
+    <h1><%= @category.new_record? ? l(:label_wk_new_category) : "#{l(:label_wk_edit)}: #{@category.name}" %></h1>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkpublicholiday', action: 'category_save', id: @category.persisted? ? @category.id : nil },
+             :method => @category.persisted? ? :patch : :post, :class => 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_holiday_category) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="hc-name"><%= l(:field_wk_policy_name) %></label>
+        <%= text_field_tag 'category[name]', @category.name, :id => 'hc-name', :required => true, :maxlength => 100 %>
+      </div>
+      <div class="rhr-field">
+        <label for="hc-code"><%= l(:field_wk_leave_type_code) %></label>
+        <%= text_field_tag 'category[code]', @category.code, :id => 'hc-code', :required => true, :maxlength => 30 %>
+      </div>
+      <div class="rhr-field">
+        <label for="hc-color"><%= l(:label_wk_colour) %></label>
+        <%= select_tag 'category[color]', options_for_select(%w[blue green teal amber orange red violet slate].map { |c| [c.capitalize, c] }, @category.color.presence || 'blue'), :id => 'hc-color' %>
+      </div>
+      <div class="rhr-field">
+        <label for="hc-aud"><%= l(:label_wk_default_audience_new) %></label>
+        <%= select_tag 'category[audience]', options_for_select([[l(:label_wk_everyone_using_calendar), 'all'],
+          [l(:label_wk_only_selected_people), 'selected']], @category.default_audience.presence || 'all'), :id => 'hc-aud' %>
+      </div>
+      <div class="rhr-field">
+        <label for="hc-sort"><%= l(:label_wk_sort_order) %></label>
+        <%= number_field_tag 'category[sort_order]', @category.sort_order.presence || 0, :id => 'hc-sort' %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="hc-desc"><%= l(:label_wk_description) %></label>
+        <%= text_area_tag 'category[description]', @category.description, :id => 'hc-desc', :rows => 2 %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_behaviour) %></legend>
+    <div class="rhr-fields">
+      <label class="rhr-check" for="hc-non_working">
+        <%= check_box_tag 'category[non_working]', '1', @category.day_off, :id => 'hc-non_working' %>
+        <span><%= l(:label_wk_cat_day_off_label) %></span>
+      </label>
+      <label class="rhr-check" for="hc-affects_leave">
+        <%= check_box_tag 'category[affects_leave]', '1', @category.not_counted_as_leave, :id => 'hc-affects_leave' %>
+        <span><%= l(:label_wk_cat_not_counted_label) %></span>
+      </label>
+      <label class="rhr-check" for="hc-requires_selection">
+        <%= check_box_tag 'category[requires_selection]', '1', @category.chosen_by_employees, :id => 'hc-requires_selection' %>
+        <span><%= l(:label_wk_cat_chosen_label) %></span>
+      </label>
+      <label class="rhr-check" for="hc-requires_approval">
+        <%= check_box_tag 'category[requires_approval]', '1', @category.needs_approval, :id => 'hc-requires_approval' %>
+        <span><%= l(:label_wk_cat_needs_approval_label) %></span>
+      </label>
+      <label class="rhr-check" for="hc-working_day">
+        <%= check_box_tag 'category[working_day]', '1', @category.compensatory, :id => 'hc-working_day' %>
+        <span><%= l(:label_wk_cat_compensatory_label) %></span>
+      </label>
+    </div>
+  </fieldset>
+  <%= hidden_field_tag 'category[active]', '1' %>
+
+  <div class="rhr-form-actions">
+    <%= button_tag @category.new_record? ? l(:label_wk_create) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkpublicholiday', action: 'categories' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

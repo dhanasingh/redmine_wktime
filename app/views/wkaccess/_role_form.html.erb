@@ -1,0 +1,27 @@
+<%= form_tag({ controller: 'wkaccess', action: 'role_save', id: @role.id }, method: :post) do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_role) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="role_name"><%= l(:field_name) %></label>
+        <%= text_field_tag 'role[name]', @role.name, id: 'role_name', required: true, maxlength: 100 %></div>
+      <div class="rhr-field rhr-field--wide"><label for="role_description"><%= l(:field_description) %></label>
+        <%= text_area_tag 'role[description]', @role.description, id: 'role_description', rows: 2 %></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_permissions) %></legend>
+    <%= hidden_field_tag 'permissions[]', '', id: nil %>
+    <div class="rhr-fields">
+      <% @permission_labels.each do |perm| %>
+        <label class="rhr-check" for="perm_<%= perm.parameterize.underscore %>">
+          <%= check_box_tag 'permissions[]', perm, @role.grants?(perm), id: "perm_#{perm.parameterize.underscore}" %>
+          <span><%= perm %><% if org_only_permission?(perm) %><br><span class="rhr-small rhr-muted"><%= l(:label_wk_org_only_hint) %></span><% end %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <%= button_tag @role.persisted? ? l(:button_save) : l(:label_wk_create), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkaccess', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

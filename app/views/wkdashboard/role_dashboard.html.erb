@@ -1,0 +1,260 @@
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<%
+  titles = {
+    'executive' => 'Executive',
+    'finance' => 'Finance and payroll',
+    'hr_admin' => 'HR admin',
+    'hr_operations' => 'HR operations',
+    'manager' => 'My team',
+    'employee' => 'My dashboard',
+    'workforce' => 'Project & Workforce',
+    'performance' => 'Performance',
+    'recruitment' => 'Recruitment'
+  }
+  periods = [
+    ['Today', 'today'], ['This week', 'week'], ['This month', 'month'], ['This quarter', 'quarter'],
+    ['This year', 'year'], ['Last 30 days', 'last30'], ['Last 12 months', 'last12'], ['Custom', 'custom']
+  ]
+%>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= titles[@dashboard] %></h1>
+      <% if @role %>
+        <p class="rhr-small rhr-muted"><%= l(:label_wk_default_layout_of, :name => @role.name) %></p>
+      <% end %>
+    </div>
+    <div class="rhr-actions">
+      <nav class="rhr-dash-switcher" aria-label="Dashboards">
+        <% role_dashboard_kinds.each do |kind| %>
+          <%= link_to WkDashboardLayout::DASHBOARD_LABELS[kind], { controller: 'wkdashboard', action: role_dashboard_action(kind) },
+                      class: 'rhr-chip', 'aria-current': (@dashboard == kind ? 'true' : nil) %>
+        <% end %>
+      </nav>
+      <%= link_to url_for(controller: 'wkdashboard', action: @dashboard == 'employee' ? 'my_dashboard' : @dashboard, format: :csv, period: params[:period], from: params[:from], to: params[:to], department_id: params[:department_id], location_id: params[:location_id]),
+                  class: 'rhr-btn', title: 'Export CSV' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-download" /></svg><%= l(:label_wk_export_csv) %>
+      <% end %>
+      <% if @edit %>
+        <%= link_to l(:label_wk_dashboard_done), url_for(controller: 'wkdashboard', action: @dashboard_action, role: @role&.id), class: 'rhr-btn rhr-btn--primary' %>
+        <%= button_to l(:label_wk_dashboard_reset_layout), { controller: 'wkdashboard', action: 'layout_reset', dashboard: @dashboard, role_id: @role&.id },
+                      class: 'rhr-btn', form: { style: 'display:inline' } %>
+      <% else %>
+        <%= link_to url_for(controller: 'wkdashboard', action: @dashboard_action, role: @role&.id, edit: '1'),
+                    class: 'rhr-btn', title: l(:label_wk_dashboard_customize) do %>
+          <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-edit" /></svg><%= l(:label_wk_dashboard_customize) %>
+        <% end %>
+      <% end %>
+      <%= link_to l(:label_wk_dashboard_all), { controller: 'wkdashboard', action: 'hr_hub' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+  <% if @edit %>
+    <p class="rhr-small rhr-muted"><%= l(:text_wk_dashboard_edit_layout) %></p>
+    <% hidden = rhr_hidden_cards(@dashboard) %>
+    <section class="rhr-card rhr-dash-edit rhr-dash-library">
+      <h2 class="rhr-card-title"><%= l(:label_wk_dashboard_library) %></h2>
+      <% if hidden.empty? %>
+        <p class="rhr-muted"><%= l(:label_wk_dashboard_library_empty) %></p>
+      <% else %>
+        <div class="rhr-actions">
+          <% hidden.each do |key| %>
+            <%= button_to WkDashboardWidgets.title(key),
+                          { controller: 'wkdashboard', action: 'layout_toggle', dashboard: @dashboard, widget: key,
+                            add: '1', role_id: @role&.id },
+                          class: 'rhr-btn rhr-btn--ghost rhr-btn--sm', form: { style: 'display:inline' } %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if %w[executive finance hr_admin hr_operations workforce manager performance recruitment].include?(@dashboard) %>
+    <section class="rhr-card rhr-dash-filters">
+      <%= form_tag({ controller: 'wkdashboard', action: @dashboard == 'employee' ? 'my_dashboard' : @dashboard },
+                   :method => :get, :class => 'rhr-filters') do %>
+        <div class="rhr-field"><label for="dash_period"><%= l(:label_wk_period) %></label>
+          <%= select_tag 'period', options_for_select(periods, params[:period].to_s.presence || 'last12'), id: 'dash_period' %></div>
+        <div class="rhr-field"><label for="dash_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'from', @from, id: 'dash_from' %></div>
+        <div class="rhr-field"><label for="dash_to"><%= l(:label_wk_to) %></label><%= date_field_tag 'to', @to, id: 'dash_to' %></div>
+        <div class="rhr-field"><label for="dash_dept"><%= l(:label_wk_department) %></label>
+          <%= select_tag 'department_id', options_for_select([['All', '']] + @departments.map { |d| [d.name, d.id] }, @department_id), id: 'dash_dept' %></div>
+        <div class="rhr-field"><label for="dash_loc"><%= l(:label_wk_location) %></label>
+          <%= select_tag 'location_id', options_for_select([['All', '']] + @locations.map { |l| [l.name, l.id] }, @location_id), id: 'dash_loc' %></div>
+        <% if @dashboard == 'hr_admin' %>
+          <div class="rhr-field"><label for="dash_status"><%= l(:label_wk_employment_status) %></label>
+            <%= select_tag 'employment_status', options_for_select([['All', ''], ['Active', 'active'], ['Exited in period', 'exited']], @employment_status), id: 'dash_status' %></div>
+          <div class="rhr-field"><label for="dash_employment_type"><%= l(:label_wk_employment_type) %></label>
+            <%= select_tag 'employment_type', options_for_select([['All', '']] + (@employment_types || []).map { |t| [l("label_wk_employment_type_#{t}"), t] }, @employment_type), id: 'dash_employment_type' %></div>
+          <div class="rhr-field"><label for="dash_position"><%= l(:label_wk_designation) %></label>
+            <%= select_tag 'position_id', options_for_select([['All', '']] + (@positions || []).map { |p| [p.name, p.id] }, @position_id), id: 'dash_position' %></div>
+        <% end %>
+        <% if %w[hr_admin hr_operations finance].include?(@dashboard) %>
+          <div class="rhr-field"><label for="dash_legal_entity"><%= l(:label_wk_legal_entity) %></label>
+            <%= select_tag 'legal_entity_id', options_for_select([['All', '']] + (@legal_entities || []).map { |e| [e.name, e.id] }, @legal_entity_id), id: 'dash_legal_entity' %></div>
+        <% end %>
+        <% if @dashboard == 'hr_operations' %>
+          <div class="rhr-field"><label for="dash_ops_type"><%= l(:label_wk_employment_type) %></label>
+            <%= select_tag 'employment_type', options_for_select([['All', '']] + (@employment_types || []).map { |t| [l("label_wk_employment_type_#{t}"), t] }, @employment_type), id: 'dash_ops_type' %></div>
+        <% end %>
+        <% if @dashboard == 'finance' %>
+          <div class="rhr-field"><label for="dash_period_name"><%= l(:label_wk_payroll_period) %></label>
+            <%= select_tag 'payroll_period_id', options_for_select([['All', '']] + (@payroll_periods || []).map { |p| [p.name, p.id] }, @payroll_period_id), id: 'dash_period_name' %></div>
+        <% end %>
+        <% if %w[finance executive].include?(@dashboard) %>
+          <div class="rhr-field"><label for="dash_currency"><%= l(:label_wk_currency) %></label>
+            <%= select_tag 'currency', options_for_select([['All', '']] + (@currencies || []), @currency), id: 'dash_currency' %></div>
+        <% end %>
+        <div class="rhr-actions">
+          <button type="submit" class="rhr-btn"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-filter" /></svg><%= l(:button_apply) %></button>
+          <%= link_to l(:button_wk_clear), { controller: 'wkdashboard', action: @dashboard }, class: 'rhr-btn rhr-btn--ghost' %>
+          <%= hidden_field_tag 'authenticity_token', form_authenticity_token %>
+          <%= button_tag(l(:label_wk_save_as_my_filters), :type => 'submit', :class => 'rhr-btn rhr-btn--ghost',
+                         :formaction => url_for(:controller => 'wkdashboard', :action => 'filters_save', :dashboard => @dashboard),
+                         :formmethod => 'post') %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <div class="rhr-dash" data-rhr-dashboard="<%= @dashboard %>"
+       data-layout-url="<%= url_for(controller: 'wkdashboard', action: 'layout_save', dashboard: @dashboard, role_id: @role&.id, period: params[:period].presence, from: params[:from].presence, to: params[:to].presence, department_id: params[:department_id].presence, location_id: params[:location_id].presence, employment_status: params[:employment_status].presence, currency: params[:currency].presence, payroll_period_id: params[:payroll_period_id].presence, position_id: params[:position_id].presence, employment_type: params[:employment_type].presence, legal_entity_id: params[:legal_entity_id].presence) %>"
+       data-edit="<%= @edit ? '1' : '0' %>">
+    <div class="rhr-visually-hidden" aria-live="polite" data-rhr-dash-live></div>
+  <% if @dashboard == 'executive' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_workforce_total', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_turnover', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_retention', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_payroll_cost', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_headcount_trend', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_by_department', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_org_growth', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_salary_trend', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_recruitment', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_performance', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_rating_distribution', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_expense_trend', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'exec_leave_trend', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'finance' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_total', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_gross', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_net', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_deductions', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_employer', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'reimbursement_pending', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_status', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_pending_approvals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payslip_status', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_trend', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_department_cost', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'expenses_overview', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'payroll_exceptions', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'salary_revisions', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'hr_admin' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_total', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_new_joiners', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_exits', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'leave_today', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_by_department', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_by_status', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'leave_overview', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'pending_approvals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'onboarding_status', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'document_expiry', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'recruitment_summary', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_recruitment_open_requisitions', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'appraisal_progress', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'work_anniversaries', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'upcoming_birthdays', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'workforce_gender', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'hr_activity', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'hr_operations' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_pending_tasks', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_alerts', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_onboarding', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_offboarding', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_document_completion', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'document_expiry', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_expiring_contracts', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_data_completion', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_holiday_overview', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'ops_policy_acknowledgement', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'workforce' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'wf_utilization', dashboard: @dashboard, title: l(:label_wk_wf_utilization_week) } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'wf_open_conflicts', dashboard: @dashboard, title: l(:label_wk_wf_open_leave_conflicts) } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'wf_team_load', dashboard: @dashboard, title: l(:label_wk_wf_team_load_week) } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'wf_overallocated', dashboard: @dashboard, title: l(:label_wk_wf_overallocated_4w) } %>
+    </div>
+  <% elsif @dashboard == 'performance' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_active_cycles', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_pending_reviews', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_kpi_achievement', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'appraisal_progress', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_self_assessment', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_manager_review', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_goal_completion', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_rating_distribution', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_department_comparison', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_overdue', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_improvement_plans', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'perf_salary_recommendations', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'recruitment' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_open_positions', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_total_applicants', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_offers_released', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_offers_accepted', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_pipeline', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_time_to_hire', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_interviews', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_tasks', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_hiring_trend', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_sources', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'rec_rejected', dashboard: @dashboard } %>
+    </div>
+  <% elsif @dashboard == 'manager' %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_count', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_availability', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_leave_approvals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_expense_approvals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_appraisal_tasks', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_leave_calendar', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_attendance', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_performance', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_goal_progress', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_onboarding', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_birthdays', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_anniversaries', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'team_activity', dashboard: @dashboard } %>
+    </div>
+  <% else %>
+    <div class="rhr-dash-grid" data-rhr-dash-grid>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_my_profile', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_leave_balance', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_leave_approvals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'apply_leave', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_attendance', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_notifications', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'upcoming_events', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_holidays_upcoming', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'leave_history', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_payslips', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_expenses', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_appraisal', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_goals', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'my_documents', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_training_due', dashboard: @dashboard } %>
+      <%= render partial: 'wkdashboard/dash_card', locals: { key: 'legacy_announcements', dashboard: @dashboard } %>
+    </div>
+  <% end %>
+  </div>

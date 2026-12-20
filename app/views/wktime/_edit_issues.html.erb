@@ -15,7 +15,7 @@
 
 <div class="wk-contextual">
 	<% if @editable %>
-		<%= link_to sprite_icon('time-add', l(:button_add_row)), "#", { :onclick => "javascript:addRow();projectChanged(document.getElementsByName('time_entry[][project_id]'),0);", :class => 'icon icon-time-add' }%>
+		<%= link_to sprite_icon('time-add', l(:button_add_row)), "#", { :data => { :wk_action => 'add-row-project-changed' }, :class => 'icon icon-time-add' }%>
 	<% end %>
 </div>
 
@@ -123,7 +123,10 @@
 				<%= submit_tag l(:button_save_continue), :id => 'wktime_save_continue', :name => 'wktime_save_continue' , :disabled => !(@row > 0)%>
 			<% if controller.hasApprovalSystem && !@renderer.showSpentOnInRow %>
 				<% defaultHours = !Setting.plugin_redmine_wktime['wktime_default_work_time'].blank? ? Setting.plugin_redmine_wktime['wktime_default_work_time'].to_i : 8 %>
-					<%= submit_tag l(:button_submit),:id => 'wktime_submit', :name => 'wktime_submit', :onclick => "return validateMinhour('#{controller.maxHour}','#{controller.minHour}','#{getNonWorkingDayColumn(params[:startday])}','#{controller.minHourPerWeek}', '#{controller.maxHourPerWeek}', '#{defaultHours}');" , :disabled => !(@row > 0)%>
+					<%= submit_tag l(:button_submit),:id => 'wktime_submit', :name => 'wktime_submit', :data => { :wk_action => 'validate-min-hour', :wk_max => controller.maxHour, :wk_min => controller.minHour,
+                              :wk_nonworking => getNonWorkingDayColumn(params[:startday]),
+                              :wk_min_week => controller.minHourPerWeek, :wk_max_week => controller.maxHourPerWeek,
+                              :wk_default => defaultHours } , :disabled => !(@row > 0)%>
 			<% end %>
 		<% end %>
 
@@ -141,7 +144,7 @@
 					<% # the jquery dialog box doesn't port the reject button value%>
 					<%=h hidden_field_tag('hidden_wk_reject', "") %>
 					<%= submit_tag l(:button_wk_reject), :name => 'wktime_reject', :disabled => !(@row > 0),
-						:onclick => "return showNotes('#{l(:button_wk_reject)}');" %>
+						:data => { :wk_action => 'show-notes', :wk_msg => l(:button_wk_reject) } %>
 				<% end %>
 			<% end %>
 			<% if !@wktime.nil? && approvedEntries.length > 0 %>
@@ -155,7 +158,7 @@
 
 <div class="contextual">
 	<% if @editable %>
-		<%= link_to sprite_icon('time-add', l(:button_add_row)), "#", { :onclick => "javascript:addRow();projectChanged(document.getElementsByName('time_entry[][project_id]'),0);", :class => 'icon icon-time-add' } %>
+		<%= link_to sprite_icon('time-add', l(:button_add_row)), "#", { :data => { :wk_action => 'add-row-project-changed' }, :class => 'icon icon-time-add' } %>
 	<% end %>
 </div>
 

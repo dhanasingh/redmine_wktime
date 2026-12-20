@@ -59,7 +59,7 @@
 			<%= hidden_field_tag "load_payment", true %>
 			<tr>
 			<%= render partial: "wkpaymententity/payment_filter", locals: { projectId: projectId, parentType: parentType, parentId: parentId, needBlankAcc: false, showProject: false, isDisable: isDisable }%>
-			<th align="left"><%= l(:label_total) %></th>
+			<th scope="row" align="left"><%= l(:label_total) %></th>
 			<td align="left" style="padding-left:40px;"> <%= orgCurrency.to_s + " " + paytotalAmount.to_s %> </td>
 			</tr>
 
@@ -67,18 +67,18 @@
 	<%= form_tag({:controller => controller_name, :action => 'update'}, :method => :post, :id => 'query_form') do %>
 
 			<tr>
-				<th align="left"><%= l(:label_payment_date) %></th>
+				<th scope="row" align="left"><%= l(:label_payment_date) %></th>
 				<td align="left" style="padding-left:40px;"><%=h date_field_tag('payment_date',@payment.blank? ? Date.today : @payment.payment_date, :size => 10, :required => true) %> <%= calendar_for('payment_date') %></td>
-				<th align="left"><%= l(:label_payment_type) %></th>
+				<th scope="col" align="left"><%= l(:label_payment_type) %></th>
 				<td align="left" style="padding-left:40px;">
-					<%=h select_tag('payment_type_id', options_for_select(options_for_enum_select('PT', selectedPTId, false)),:required => true, onchange: "$('#hidden_pay_type_id').val(this.value)") %>
+					<%=h select_tag('payment_type_id', options_for_select(options_for_enum_select('PT', selectedPTId, false)),:required => true, data: { wk_action: 'set-value', wk_target: 'hidden_pay_type_id' }) %>
 					<%= hidden_field_tag "payment_type_id", selectedPTId, id: "hidden_pay_type_id" %>
 				</td>
-				<th align="left"><%= l(:label_reference_number) %></th>
+				<th scope="col" align="left"><%= l(:label_reference_number) %></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("reference_number",@payment.blank? ? '' : @payment.reference_number, :maxlength => 255) %> </td>
 			</tr>
 			<tr>
-				<th align="left"><%= l(:field_description) %></th>
+				<th scope="row" align="left"><%= l(:field_description) %></th>
 				<td colspan=4 align="left" style="padding-left:40px;"><%=h text_area_tag("description",@payment.blank? ? '' : @payment.description, :maxlength => 255, :style => "width:600px; height:60px;") %> </td>
 			</tr>
 		</table>

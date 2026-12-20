@@ -1,0 +1,35 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= @goal.new_record? ? l(:label_wk_new_goal) : @goal.title %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_perf_goals) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkperformance', action: 'goals' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkperformance', action: 'goal_save', id: @goal.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="goal_employee_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'goal[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @goal.employee_id), :required => true %></div>
+    <div class="rhr-field"><label for="goal_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'goal[title]', @goal.title, :required => true %></div>
+    <div class="rhr-field"><label for="goal_description"><%= l(:field_wk_description) %></label><%= text_area_tag 'goal[description]', @goal.description, :rows => 3, :cols => 60 %></div>
+    <div class="rhr-field"><label for="goal_goal_scope"><%= l(:label_wk_perf_type) %></label>
+      <%= select_tag 'goal[goal_scope]', options_for_select(WkPerformanceGoal.scope_options, @goal.goal_scope) %></div>
+    <div class="rhr-field"><label for="goal_department_id"><%= l(:label_wk_perf_department_goals) %></label>
+      <%= select_tag 'goal[department_id]', options_for_select(@departments.map { |d| [d.name, d.id] }, @goal.department_id), :include_blank => true %></div>
+    <div class="rhr-field"><label for="goal_cycle_id"><%= l(:label_wk_perf_cycle) %></label>
+      <%= select_tag 'goal[cycle_id]', options_for_select(@cycles.map { |c| [c.name, c.id] }, @goal.cycle_id), :include_blank => true %></div>
+    <div class="rhr-field"><label for="goal_parent_goal_id"><%= l(:label_wk_perf_aligned_to) %></label>
+      <%= select_tag 'goal[parent_goal_id]', options_for_select(@parent_goals.map { |g| [g.title, g.id] }, @goal.parent_goal_id), :include_blank => true %></div>
+    <div class="rhr-field"><label for="goal_target"><%= l(:label_wk_perf_target) %></label><%= text_field_tag 'goal[target]', @goal.target %></div>
+    <div class="rhr-field"><label for="goal_measurement_method"><%= l(:label_wk_perf_measured_by) %></label><%= select_tag 'goal[measurement_method]', options_for_select(WkPerformanceGoal.measurement_options, @goal.measurement_method.presence || 'progress') %></div>
+    <div class="rhr-field"><label for="goal_target_value"><%= l(:label_wk_perf_target_value) %></label><%= number_field_tag 'goal[target_value]', @goal.target_value, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="goal_actual_value"><%= l(:label_wk_perf_actual_value) %></label><%= number_field_tag 'goal[actual_value]', @goal.actual_value, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="goal_unit"><%= l(:label_wk_perf_unit) %></label><%= text_field_tag 'goal[unit]', @goal.unit %></div>
+    <div class="rhr-field"><label for="goal_weightage"><%= l(:label_wk_perf_weightage) %></label><%= number_field_tag 'goal[weightage]', @goal.weightage, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="goal_period_start"><%= l(:label_wk_perf_start) %></label><%= date_field_tag 'goal[period_start]', @goal.period_start %></div>
+    <div class="rhr-field"><label for="goal_period_end"><%= l(:label_wk_perf_end) %></label><%= date_field_tag 'goal[period_end]', @goal.period_end %></div>
+    <div class="rhr-field"><label for="goal_manager_feedback"><%= l(:label_wk_perf_manager_feedback) %></label><%= text_area_tag 'goal[manager_feedback]', @goal.manager_feedback, :rows => 3, :cols => 60 %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @goal.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkperformance', action: 'goals' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

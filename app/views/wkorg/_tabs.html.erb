@@ -1,0 +1,10 @@
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_organization) %>">
+  <% [['departments', :label_wk_departments, { controller: 'wkorg', action: 'index', type: 'DP' }],
+      ['positions', :label_wk_positions, { controller: 'wkorg', action: 'index', type: 'PS' }],
+      ['locations', :label_wk_locations, { controller: 'wkorg', action: 'locations' }],
+      ['job_grades', :label_wk_job_grades, { controller: 'wkorg', action: 'index', type: 'JG' }],
+      ['cost_centers', :label_wk_cost_centers, { controller: 'wkorg', action: 'index', type: 'CC' }],
+      ['skills', :label_wk_skills, { controller: 'wkorg', action: 'skills' }]].each do |tab, label, url| %>
+    <%= link_to l(label), url, 'aria-current': (@org_tab == tab ? 'page' : nil) %>
+  <% end %>
+</nav>

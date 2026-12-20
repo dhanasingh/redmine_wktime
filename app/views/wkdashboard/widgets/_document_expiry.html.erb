@@ -1,0 +1,15 @@
+<% rows = @metrics.expiring_document_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No document expires in the next 30 days.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Document</th><th scope="col">Expires</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:title] %></td><td class="rhr-num"><%= row[:expires_on] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

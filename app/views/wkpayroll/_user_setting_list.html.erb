@@ -45,14 +45,14 @@
       <%= select_tag 'status',
             users_status_options_for_select(@status),
             :class => "small",
-            :onchange => "this.form.submit(); return false;" %>
+            :data => { :wk_action => 'submit-form' } %>
 
       <% if @groups.present? %>
         <b><label for='group_id' style="padding-left: 10px;"><%= l(:label_group) %>:</label></b>
         <%= select_tag 'group_id',
               content_tag('option') +
               options_from_collection_for_select(@groups, :id, :name, !groupid.nil? ? groupid.to_i : 0),
-              :onchange => "this.form.submit(); return false;" %>
+              :data => { :wk_action => 'submit-form' } %>
       <% end %>
 
       <b><label for='name' style="padding-left: 10px;"><%= l(:label_user) %>:</label></b>
@@ -66,36 +66,36 @@
 &nbsp;
 
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
-<table class="wk-list-table" id="userpayroll">
+<table class="rhr-table" id="userpayroll">
   <thead>
     <tr>
-      <th class="sticky-col"><%= l(:field_user) %></th>
+      <th scope="col" class="sticky-col"><%= l(:field_user) %></th>
       <% @salary_components.each do |compoment| %>
-        <th style="text-align: center;">
+        <th scope="col" style="text-align: center;">
           <label style="padding-right: 10px;"><%= compoment.name %></label>
           <% if validateERPPermission('A_PAYRL') %>
-            <%= link_to_function sprite_icon('edit'),
-                  "bulk_edit(#{compoment.id})",
+            <%= link_to sprite_icon('edit'), '#',
+                  data: { wk_action: 'call-args', wk_fn: 'bulk_edit', wk_args: [compoment.id] },
                   class: "icon icon-edit",
                   id: compoment.id,
                   style: "cursor: pointer;",
                   action: 'Edit' %>
-            <%= link_to_function sprite_icon('save'),
-                  "bulk_edit(#{compoment.id})",
+            <%= link_to sprite_icon('save'), '#',
+                  data: { wk_action: 'call-args', wk_fn: 'bulk_edit', wk_args: [compoment.id] },
                   class: "icon icon-save",
                   id: "saveIcon_"+compoment.id.to_s,
                   style: "cursor: pointer;display: none;" %>
           <% end %>
         </th>
       <% end %>
-      <th></th>
+      <th scope="col"></th>
     </tr>
   </thead>
 
   <tbody>
     <% @payroll_entries.each do |entry| -%>
       <tr class="time-entry <%= cycle("odd", "even") %> <%= entry.status == 3 ? "user locked" : "" %>">
-        <th class="sticky-col" id="rowheader_<%= entry.user_id %>">
+        <th scope="row" class="sticky-col" id="rowheader_<%= entry.user_id %>">
           <%= link_to entry&.user&.name,
                 { :controller => controller.controller_name,
                   :action => 'user_salary_settings',

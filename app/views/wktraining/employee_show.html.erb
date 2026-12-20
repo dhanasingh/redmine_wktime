@@ -1,0 +1,74 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'team' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @employee.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_training_team), { controller: 'wktraining', action: 'team' }, icon: :chevron) %></div>
+</div>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_mandatory_training) %></h2>
+  <% if @mandatory.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_course) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col"><%= l(:label_wk_due) %></th>
+        </tr></thead>
+        <tbody>
+          <% @mandatory.each do |a| %>
+            <tr><td><%= a.training&.name %></td><td><%= a.status %></td><td><%= a.due_date %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_upcoming_sessions) %></h2>
+  <% if @upcoming.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_course) %></th>
+          <th scope="col"><%= l(:label_wk_starts) %></th>
+          <th scope="col"><%= l(:label_wk_location) %></th>
+        </tr></thead>
+        <tbody>
+          <% @upcoming.each do |s| %>
+            <tr>
+              <td><%= link_to s.training&.name, { controller: 'wktraining', action: 'session_show', id: s.id } %></td>
+              <td><%= s.starts_at %></td>
+              <td><%= s.location %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_training_completions) %></h2>
+  <% if @completed.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_course) %></th>
+          <th scope="col"><%= l(:label_wk_completed_on) %></th>
+          <th scope="col"><%= l(:label_wk_expires_on) %></th>
+        </tr></thead>
+        <tbody>
+          <% @completed.each do |a| %>
+            <tr><td><%= a.training&.name %></td><td><%= a.completed_on %></td><td><%= a.expiry_date %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

@@ -32,5 +32,17 @@
 	<div>
 		<%= render partial: "wkcrm/accordion_section", locals: { currentObj: @conEditEntry }%>
 	</div>
+	<div>
+		<%= render partial: "wkcrmnotes/notes", locals: { noteable: @conEditEntry }%>
+	</div>
+	<div>
+		<%= render partial: "wkcrmcontactissues/issues", locals: { contact: @conEditEntry }%>
+	</div>
+	<div>
+		<%= render partial: "wkcrmphotos/photo", locals: { contact: @conEditEntry }%>
+	</div>
+	<div>
+		<%= render partial: "wkcrmtags/tags", locals: { taggable: @conEditEntry }%>
+	</div>
 <% end %>
 </div>

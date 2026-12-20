@@ -1,0 +1,75 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_webhooks) %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkwebhooks', action: 'new'), class: 'rhr-btn rhr-btn--primary' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_new_webhook) %>
+      <% end %>
+    </div>
+  </div>
+  <% unless @enabled %>
+    <div class="rhr-alert rhr-alert--warning" role="status"><%= l(:label_wk_webhooks_off) %></div>
+  <% end %>
+  <div class="rhr-alert rhr-alert--info"><%= l(:label_wk_webhooks_signature_hint) %></div>
+  <% if @webhooks.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:field_name) %></th>
+          <th scope="col"><%= l(:label_wk_url) %></th>
+          <th scope="col"><%= l(:label_wk_events) %></th>
+          <th scope="col"><%= l(:field_active) %></th>
+          <th scope="col" class="actions"></th>
+        </tr></thead>
+        <tbody>
+          <% @webhooks.each do |w| %>
+            <tr>
+              <td><%= link_to w.name, { controller: 'wkwebhooks', action: 'edit', id: w.id }, class: 'rhr-person-name' %></td>
+              <td><%= w.url %></td>
+              <td><%= w.event_list.join(', ') %></td>
+              <td><%= w.active? ? l(:general_text_Yes) : l(:general_text_No) %></td>
+              <td class="actions">
+                <%= link_to l(:button_delete), { controller: 'wkwebhooks', action: 'destroy', id: w.id },
+                            method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="rhr-empty" role="status">
+      <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-list" /></svg>
+      <p><%= l(:label_wk_no_webhooks) %></p>
+      <%= link_to l(:label_wk_new_webhook), { controller: 'wkwebhooks', action: 'new' }, class: 'rhr-btn rhr-btn--primary' %>
+    </div>
+  <% end %>
+  <section class="rhr-card" aria-labelledby="rhr-deliveries" style="margin-top:16px">
+    <h2 id="rhr-deliveries"><%= l(:label_wk_recent_deliveries) %></h2>
+    <% if @deliveries.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_wk_event) %></th>
+            <th scope="col"><%= l(:field_webhook) %></th>
+            <th scope="col"><%= l(:field_employee_number) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+            <th scope="col"><%= l(:field_date) %></th>
+          </tr></thead>
+          <tbody>
+            <% @deliveries.each do |d| %>
+              <tr>
+                <td><%= d.event %></td>
+                <td><%= d.webhook&.name %></td>
+                <td><%= d.employee_number %></td>
+                <td><%= d.success? ? l(:label_wk_delivered) : (d.response_code.present? ? "HTTP #{d.response_code}" : l(:label_wk_pending)) %></td>
+                <td><%= d.delivered_at || d.created_at %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="rhr-muted"><%= l(:label_wk_no_entries) %></p>
+    <% end %>
+  </section>

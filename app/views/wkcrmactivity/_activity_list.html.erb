@@ -15,20 +15,20 @@
 						<%= sort_header_tag("end_date", :caption => l(:label_end_date_time), class: "lbl-txt-align") if !controller.is_referral && !show_on_map %>
 						<%= sort_header_tag("assigned_user_id", :caption => l(:field_assigned_to), class: "lbl-txt-align") %>
 						<%= sort_header_tag("updated_at", :caption => l(:field_updated_on), class: "lbl-txt-align") if !show_on_map %>
-						<th></th>
+						<th scope="col"></th>
 					</tr>
 				<% else %>
 					<tr>
-						<% unless controller.is_referral %><th class="lbl-txt-align"><%= l(:label_activity_type) %></th><% end %>
-						<% if controller.is_referral %><th class="lbl-txt-align"><%= l(:field_type) %></th><% end %>
-						<th class="lbl-txt-align"><%= l(:field_subject) %></th>
-						<th class="lbl-txt-align"><%= l(:field_status) %></th>
-						<th class="lbl-txt-align"><%= l(controller.is_referral ? :label_rating : :label_relates_to) %></th>
-						<th class="lbl-txt-align"><%= l(:label_start_date_time) %></th>
-						<% unless controller.is_referral %><th class="lbl-txt-align"><%= l(:label_end_date_time) %></th><% end %>
-						<th class="lbl-txt-align"><%=  controller.is_referral ? l(:label_interviewer) : l(:field_assigned_to) %></th>
-						<th class="lbl-txt-align"><%= l(:field_updated_on) %></th>
-						<th></th>
+						<% unless controller.is_referral %><th scope="col" class="lbl-txt-align"><%= l(:label_activity_type) %></th><% end %>
+						<% if controller.is_referral %><th scope="col" class="lbl-txt-align"><%= l(:field_type) %></th><% end %>
+						<th scope="col" class="lbl-txt-align"><%= l(:field_subject) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:field_status) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(controller.is_referral ? :label_rating : :label_relates_to) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:label_start_date_time) %></th>
+						<% unless controller.is_referral %><th scope="col" class="lbl-txt-align"><%= l(:label_end_date_time) %></th><% end %>
+						<th scope="col" class="lbl-txt-align"><%=  controller.is_referral ? l(:label_interviewer) : l(:field_assigned_to) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:field_updated_on) %></th>
+						<th scope="col"></th>
 					</tr>
 				<% end %>
 			</thead>

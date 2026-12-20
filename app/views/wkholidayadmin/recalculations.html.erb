@@ -1,0 +1,54 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_holiday_recalculations) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_recalculations_hint) %></div>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <% if @pending.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_user) %></th>
+            <th scope="col"><%= l(:field_date) %></th>
+            <th scope="col" class="actions"></th>
+          </tr></thead>
+          <tbody>
+            <% @pending.each do |r| %>
+              <tr>
+                <td><%= r.user&.name %></td>
+                <td><%= r.holiday_date %></td>
+                <td class="actions">
+                  <%= form_tag({ controller: 'wkholidayadmin', action: 'recalculation_decide', id: r.id }, method: :post, style: 'display:inline;') do %>
+                    <button type="submit" name="decision" value="apply" class="rhr-btn rhr-btn--primary rhr-btn--sm"><%= l(:button_wk_apply) %></button>
+                    <button type="submit" name="decision" value="dismiss" class="rhr-btn rhr-btn--ghost rhr-btn--sm"><%= l(:button_wk_dismiss) %></button>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_wk_no_recalculations) %></p>
+    <% end %>
+  </section>
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_recent_decisions) %></h2>
+    <% if @decided.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr><th scope="col"><%= l(:label_user) %></th><th scope="col"><%= l(:field_date) %></th><th scope="col"><%= l(:field_status) %></th></tr></thead>
+          <tbody>
+            <% @decided.each do |r| %>
+              <tr><td><%= r.user&.name %></td><td><%= r.holiday_date %></td><td><%= r.status %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

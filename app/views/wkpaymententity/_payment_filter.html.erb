@@ -17,16 +17,16 @@
 		actRelatedUrl="<%= "#{url_for(:controller => "wkcrm", :action => 'get_act_related_ids', :additionalContactType => controller.additionalContactType, :additionalAccountType => controller.additionalAccountType)}" %>";
 		paymentUrl="<%= "#{url_for(:controller => "wkpaymententity", :action => 'get_billable_proj_ids')}" %>";
 	</script>
-			<th align="left"><label><%= l(:field_type) %></label></th>
+			<th scope="row" align="left"><label><%= l(:field_type) %></label></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag('related_to', options_for_parent_select(parentType), :onchange => "actRelatedDd(#{User.current.id}, false, false, '#{controller.getOrderAccountType}', '#{controller.getOrderContactType}', true );", :disabled => isDisable) %>
+				<%=h select_tag('related_to', options_for_parent_select(parentType), :data => { :wk_action => 'act-related-dd', :wk_user => User.current.id, :wk_parent_project => false, :wk_blank_type => false, :wk_account => controller.getOrderAccountType, :wk_contact => controller.getOrderContactType, :wk_flag => true }, :disabled => isDisable) %>
 			</td>
-			<th align="left"><label><%= l(:field_name) %></label></th>
+			<th scope="col" align="left"><label><%= l(:field_name) %></label></th>
 			<td align="left" style="padding-left:40px;">
-				<%=h select_tag('related_parent', options_for_select(accArr, :selected => parentId.nil? ? accArr : parentId), :onchange => "parentChanged(#{User.current.id});submitFiletrForm();", :disabled => isDisable) %>
+				<%=h select_tag('related_parent', options_for_select(accArr, :selected => parentId.nil? ? accArr : parentId), :data => { :wk_action => 'parent-changed-submit', :wk_user => User.current.id }, :disabled => isDisable) %>
 			</td>
 			<% if showProject %>
-				<th align="left"><label><%= l(:label_project) %></label></th>
+				<th scope="col" align="left"><label><%= l(:label_project) %></label></th>
 				<td align="left" style="padding-left:40px;">
 					<%=h select_tag('project_id', options_for_select([["",""]] + (@projects.blank? ? [] : @projects), :selected => projectId.nil? ? projArr : projectId), :disabled => isDisable) %>		
 				</td>

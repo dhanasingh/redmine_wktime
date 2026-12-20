@@ -1,0 +1,151 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_attendance_of, :name => User.current.name) %></h1>
+      <div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %> &middot; <%= @hours %> h</div>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkmyattendance', action: 'corrections'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-check" /></svg><%= l(:label_wk_attendance_corrections) %>
+      <% end %>
+    </div>
+  </div>
+
+  <section class="rhr-card" aria-labelledby="rhr-att-today">
+    <h2 id="rhr-att-today" class="rhr-card-title"><%= l(:label_wk_today_dot, :date => Date.current.strftime('%d/%m/%Y')) %></h2>
+    <% if @today_punches.any? %>
+      <ul class="rhr-list">
+        <% @today_punches.each do |p| %>
+          <li><span><%= p.start_time.present? ? p.start_time.strftime('%H:%M') : '' %> &ndash; <%= p.end_time.present? ? p.end_time.strftime('%H:%M') : '' %></span><span><%= p.hours %> h</span></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="nodata"><%= l(:label_wk_not_clocked_in) %></p>
+    <% end %>
+    <dl class="rhr-att-kv">
+      <div><dt><%= l(:label_wk_expected) %></dt><dd><%= @today_expected %></dd></div>
+      <div><dt><%= l(:label_wk_worked) %></dt><dd><%= @today_worked %></dd></div>
+      <div><dt><%= l(:label_wk_logged_redmine) %></dt><dd><%= @today_logged %></dd></div>
+    </dl>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rhr-att-prev">
+    <h2 id="rhr-att-prev" class="rhr-card-title"><%= l(:label_wk_previous_timesheet) %></h2>
+    <% if @previous_timesheet.present? %>
+      <p>
+        <%= @previous_timesheet.from_date.strftime('%d/%m/%Y') %> &ndash; <%= @previous_timesheet.to_date.strftime('%d/%m/%Y') %>
+        <span class="rhr-pill rhr-pill--info"><%= @previous_timesheet.state %></span>
+      </p>
+    <% else %>
+      <p class="muted"><%= @previous_from.strftime('%d/%m/%Y') %> &ndash; <%= @previous_to.strftime('%d/%m/%Y') %></p>
+    <% end %>
+    <% if @previous_timesheet.blank? %>
+      <%= form_tag({ controller: 'wkattendancerequests', action: 'period_submit' }, :method => :post, :class => 'rhr-inline-form') do %>
+        <%= hidden_field_tag 'from', @previous_from.to_s %>
+        <%= hidden_field_tag 'to', @previous_to.to_s %>
+        <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_submit_timesheet) %></span><% end %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rhr-att-cur">
+    <h2 id="rhr-att-cur" class="rhr-card-title"><%= l(:label_wk_current_timesheet) %></h2>
+    <p>
+      <%= @current_from.strftime('%d/%m/%Y') %> &ndash; <%= @current_to.strftime('%d/%m/%Y') %>
+      <% if @current_timesheet.present? %>
+        <span class="rhr-pill rhr-pill--info"><%= @current_timesheet.state %></span>
+      <% else %>
+        <span class="rhr-pill rhr-pill--neutral"><%= l(:label_wk_timesheet_open) %></span>
+      <% end %>
+    </p>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rhr-att-month">
+    <h2 id="rhr-att-month" class="rhr-card-title"><%= @from.strftime('%B %Y') %></h2>
+    <%= form_tag({ controller: 'wkmyattendance', action: 'index' }, :method => :get, class: 'rhr-filters') do %>
+      <div class="rhr-field">
+        <label for="from"><%= l(:label_wk_starts_on) %></label>
+        <%= date_field_tag 'from', @from, id: 'from' %>
+      </div>
+      <div class="rhr-field">
+        <label for="to"><%= l(:label_wk_ends_on) %></label>
+        <%= date_field_tag 'to', @to, id: 'to' %>
+      </div>
+      <div class="rhr-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary" name="">
+          <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-filter" /></svg><%= l(:button_apply) %>
+        </button>
+      </div>
+    <% end %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead>
+          <tr>
+            <th scope="col" style="width:150px;"><%= l(:field_date) %></th>
+            <th scope="col"><%= l(:label_attendance) %></th>
+            <th scope="col" style="width:110px;"><%= l(:label_wk_expected) %></th>
+            <th scope="col" style="width:110px;"><%= l(:label_wk_worked) %></th>
+            <th scope="col" style="width:110px;"><%= l(:label_wk_overtime) %></th>
+            <th scope="col" style="width:150px;"><%= l(:label_wk_logged_redmine) %></th>
+            <th scope="col" style="width:110px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @days.each do |d| %>
+            <tr>
+              <th scope="row"><%= d[:date].strftime('%a %d/%m/%Y') %></th>
+              <td><%= d[:punches].map { |p| p.start_time&.strftime('%H:%M') }.compact.join(', ') %></td>
+              <td><%= d[:expected] %></td>
+              <td><%= d[:worked] %></td>
+              <td><%= d[:overtime] %></td>
+              <td><%= d[:logged] %></td>
+              <td><%= d[:status] %></td>
+              <td class="actions"><%= link_to l(:button_wk_fix), url_for(controller: 'wkmyattendance', action: 'corrections', work_on: d[:date]), class: 'rhr-btn rhr-btn--sm' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if @punches.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width:200px;"><%= l(:label_wk_start_time) %></th>
+              <th scope="col" style="width:200px;"><%= l(:label_wk_end_time) %></th>
+              <th scope="col" style="width:100px;"><%= l(:label_wk_hours) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @punches.each do |p| %>
+              <tr><td><%= p.start_time %></td><td><%= p.end_time %></td><td><%= p.hours %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>
+
+  <section class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_new_punch) %></h3>
+    <%= form_tag({ controller: 'wkmyattendance', action: 'punch_create' }, :method => :post) do %>
+      <div class="rhr-field">
+        <label for="punch_start_time"><%= l(:label_wk_start_time) %></label>
+        <%= datetime_field_tag 'punch[start_time]', nil, :required => true, id: 'punch_start_time' %>
+      </div>
+      <div class="rhr-field">
+        <label for="punch_end_time"><%= l(:label_wk_end_time) %></label>
+        <%= datetime_field_tag 'punch[end_time]', nil, :required => true, id: 'punch_end_time' %>
+      </div>
+      <div class="rhr-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary" name="">
+          <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-check" /></svg><%= l(:button_save) %>
+        </button>
+      </div>
+    <% end %>
+  </section>

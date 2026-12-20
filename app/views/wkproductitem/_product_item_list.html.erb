@@ -15,10 +15,10 @@
 					<% elsif action_name == 'index' && !show_on_map %>
 						<%= sort_header_tag(key, :caption => header, class: "lbl-txt-align") %>
 					<% elsif action_name != 'index'  %>
-						<th class="lbl-txt-align"><%= header %></th>
+						<th scope="col" class="lbl-txt-align"><%= header %></th>
 					<%end%>
 				<%end%>
-				<th></th>
+				<th scope="col"></th>
 			</tr>
 		</thead>
 		<tbody>

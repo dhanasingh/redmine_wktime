@@ -1,0 +1,20 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_import_attendance) %></h1>
+    <div class="rhr-muted rhr-small"><%= @import.present? ? @import.title : '' %></div>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkhrimport', action: 'upload', slug: 'attendance' }, :method => :post, :multipart => true, :class => 'rhr-form') do %>
+    <div class="rhr-field"><label for="att_file" class="rhr-required"><%= l(:label_wk_csv_file) %></label>
+      <%= file_field_tag 'file', :id => 'att_file', :accept => '.csv,text/csv,text/plain', :required => true %>
+      <div class="rhr-hint"><%= l(:label_wk_import_file_hint) %></div></div>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= wk_icon(:upload) %><%= l(:label_wk_check_file) %></button>
+    </div>
+  <% end %>
+</div>

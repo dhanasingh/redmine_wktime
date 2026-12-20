@@ -15,6 +15,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+require 'csv'
 class WkuserController < WkbaseController
   
   menu_item :wkattendance
@@ -22,8 +23,8 @@ class WkuserController < WkbaseController
 	include WktimeHelper
 
 	before_action :require_login
-  before_action :check_perm_and_redirect, :only => [:edit, :save]
-  before_action :check_save_perm, :only => [:save]
+  before_action :check_perm_and_redirect, :only => [:edit, :save, :show, :employment, :employment_save, :termination_new, :terminate, :export, :rehire, :rehire_save]
+  before_action :check_save_perm, :only => [:employment_save, :terminate, :rehire_save]
   before_action :check_hr_admin_perm, :only => [:directory, :org_chart, :organization, :org_enum_save, :org_enum_destroy]
 
   accept_api_auth :index, :edit
@@ -61,7 +62,7 @@ class WkuserController < WkbaseController
         format.html do
           @user_count = entries.length
           @user_pages = Paginator.new @user_count, per_page_option, params["page"]
-          @userEntries = entries.limit(@user_pages.per_page).offset(@user_pages.offset).to_a
+          @userEntries = entries.preload(:wk_user => [:position, :department, :location]).limit(@user_pages.per_page).offset(@user_pages.offset).to_a
           render :layout => !request.xhr?
         end
         format.api do
@@ -70,8 +71,15 @@ class WkuserController < WkbaseController
           @userEntries = entries.limit(@limit).offset(@offset).to_a
         end
         format.csv do
-          headers = {user: l(:field_user), email: l(:field_mail), role: l(:field_role), joindate: l(:field_join_date) }
-          data = entries.map{|e| {user: e.name, email: e.mail, role: e&.erpmineuser&.role, joindate: e&.erpmineuser&.join_date }}
+          headers = { user: l(:field_user), employee_id: l(:label_employee_id), position: l(:label_position),
+                      department: l(:label_wk_department), manager: l(:label_wk_manager),
+                      location: l(:label_wk_location), status: l(:field_status) }
+          data = entries.preload(:wk_user => [:position, :department, :location]).map do |e|
+            wk_user = e.wk_user
+            { user: e.name, employee_id: wk_user&.employee_id, position: wk_user&.position&.name,
+              department: wk_user&.department&.name, manager: e.supervisor&.name,
+              location: wk_user&.location&.name, status: e.status }
+          end
           send_data(csv_export(headers: headers, data: data), type: "text/csv; header=present", filename: "employee.csv")
         end
       end
@@ -84,14 +92,32 @@ class WkuserController < WkbaseController
   end
 
   def edit
-    # html swaps in the self-service profile for one's own record; the API always
-    # gets the employee representation. Still gated on A_EMP by the before_action.
-    if params[:id].to_i == User.current.id.to_i && !api_request?
-      profile
-    else
-      @user = User.where("id =?", params[:id]).first
-      @wkuser = @user&.erpmineuser
+    @user = User.where("id =?", params[:id]).first
+    @wkuser = @user&.erpmineuser
+    load_employee_edit_options
+  end
+
+  # My profile is the scraped employee page (the same page as wkuser#show) for
+  # the signed in user; ?user_id= opens a colleague when the viewer may see one.
+  # Removes an employee record created by mistake: the wk_users row, and the
+  # Redmine login too when it has never been used. Refuses for the signed-in
+  # user and for Redmine administrators.
+  def destroy
+    unless validateERPPermission('A_EMP')
+      render_403
+      return
     end
+    user = User.find_by(:id => params[:id])
+    if user.nil? || user.admin? || user.id == User.current.id
+      flash[:error] = l(:notice_not_authorized)
+      redirect_to action: 'directory'
+      return
+    end
+    WkUser.where(:user_id => user.id).delete_all
+    user.destroy if user.last_login_on.nil?
+    WkHrAuditLog.record!('employee.deleted', nil, { :employee => user.name })
+    flash[:notice] = l(:notice_successful_delete)
+    redirect_to action: 'directory'
   end
 
   def profile
@@ -101,51 +127,427 @@ class WkuserController < WkbaseController
       render_403
       return
     end
-    @user = User.find_by(id: target_id) || User.current
+    @user = profile_user(target_id) || User.current
     @wkuser = @user.erpmineuser
-    render :profile
+    load_employee_profile
+    render :action => 'show'
   end
 
-  def save
-      errors = []
-      wk_user = @user.erpmineuser
-    # User.transaction do
-      params[:erpmineuser][:address_id] = updateAddress
-      
-      # Update User model (parent_id)
-      if @user.update(user_params)
-        # Update WkUser model  
-        wk_user.assign_attributes(wkUser_params(params[:erpmineuser]))
-        if wk_user.save
-          errors += handle_attachment_ids if params[:attachment_ids].present?
-          errors += handle_attachments if params[:attachments].present?
-        else
-          errors = wk_user.errors.full_messages
-        end
-      else
-        errors = @user.errors.full_messages
-      end
-    # rescue => e
-    #   errors << e.message
-    # end
-    
-    if errors.present?
-      flash[:error] = errors.join("<br>")
-      redirect_to action: "edit", tab: "wkuser", id: @user.id
-    else
+  def show
+    @user = profile_user(params[:id])
+    if @user.nil?
+      render_403
+      return
+    end
+    @wkuser = @user.erpmineuser
+    load_employee_profile
+  end
+
+  # The employee profile page (wkuser#show, also rendered by wkuser#profile).
+  # Everything the page shows is preloaded: the page used to run ~65 queries.
+  def profile_user(id)
+    User.includes(:supervisor,
+                  :wk_user => [:position, :department, :location, :job_grade, :cost_center, :role,
+                               :marital, :emerg_type, :dept_section, :shift, :permitted_location, :address])
+        .find_by(:id => id)
+  end
+
+  def load_employee_profile
+    @direct_reports = User.where(parent_id: @user.id).includes(:wk_user => :position)
+                          .order(:firstname, :lastname).to_a
+    name = @user.name.to_s
+    parts = name.split(' ').reject(&:blank?)
+    @initials = parts.first(2).map { |part| part[0].to_s.upcase }.join
+    @employment_active = @wkuser&.termination_date.blank? || @wkuser.termination_date >= Date.current
+  end
+
+  def employment
+    @user = User.find_by(id: params[:id])
+    if @user.nil?
+      render_403
+      return
+    end
+    @wkuser = @user.erpmineuser
+    load_employment_options
+  end
+
+  def termination_new
+    @user = User.find_by(:id => params[:id])
+    if @user.nil?
+      render_403
+      return
+    end
+    @wkuser = @user.erpmineuser
+    render :action => 'termination'
+  end
+
+  # One employment change: the new values are applied and every field that
+  # actually changed is written to the employment history.
+  def employment_save
+    wk_user = @user.erpmineuser
+    attrs = params[:change] || params[:employment] || {}
+    before = {
+      'department' => wk_user.department_id, 'position' => wk_user.position_id,
+      'job_grade' => wk_user.job_grade_id, 'cost_center' => wk_user.cost_center_id,
+      'location' => wk_user.location_id, 'employment_type' => wk_user.employment_type,
+      'employment_status' => wk_user.employment_status.presence || 'active',
+      'fte' => wk_user.fte, 'manager' => @user.parent_id
+    }
+    wk_user.department_id = attrs[:department_id] if attrs.key?(:department_id)
+    wk_user.position_id = attrs[:position_id] if attrs.key?(:position_id)
+    wk_user.job_grade_id = attrs[:job_grade_id] if attrs.key?(:job_grade_id)
+    wk_user.cost_center_id = attrs[:cost_center_id] if attrs.key?(:cost_center_id)
+    wk_user.location_id = attrs[:location_id] if attrs.key?(:location_id)
+    wk_user.employment_type = attrs[:employment_type] if attrs[:employment_type].present?
+    wk_user.employment_status = attrs[:employment_status] if attrs[:employment_status].present?
+    wk_user.fte = attrs[:fte] if attrs.key?(:fte)
+    wk_user.join_date = attrs[:join_date].presence if attrs[:join_date].present?
+    wk_user.probation_end_date = attrs[:probation_end_date].presence if attrs[:probation_end_date].present?
+    wk_user.contract_end_date = attrs[:contract_end_date].presence if attrs[:contract_end_date].present?
+    wk_user.updated_by_user_id = User.current.id
+    @user.parent_id = attrs[:manager_id].presence if attrs.key?(:manager_id)
+    after = {
+      'department' => wk_user.department_id, 'position' => wk_user.position_id,
+      'job_grade' => wk_user.job_grade_id, 'cost_center' => wk_user.cost_center_id,
+      'location' => wk_user.location_id, 'employment_type' => wk_user.employment_type,
+      'employment_status' => wk_user.employment_status.presence || 'active',
+      'fte' => wk_user.fte, 'manager' => @user.parent_id
+    }
+    if wk_user.save
+      @user.save(:validate => false)
+      WkEmploymentChange.record(@user.id, attrs[:effective_from].presence, attrs[:change_reason], attrs[:note],
+                                before, after, User.current.id)
+      WkHrAuditLog.record!('employee.employment_changed', @user, { :reason => attrs[:change_reason] })
       flash[:notice] = l(:notice_successful_update)
-      redirect_to action: "index", tab: "wkuser"
+      redirect_to action: 'show', id: @user.id
+    else
+      flash[:error] = wk_user.errors.full_messages.join("<br>")
+      redirect_to action: 'employment', id: @user.id
     end
   end
 
-  private
+  def terminate
+    wk_user = @user.erpmineuser
+    attrs = params[:termination].is_a?(ActionController::Parameters) ? params[:termination] : ActionController::Parameters.new
+    date = attrs[:termination_date].presence
+    if date.blank?
+      flash[:error] = l(:error_wk_termination_date_required)
+      redirect_to action: 'show', id: @user.id
+      return
+    end
+    wk_user.termination_date = date
+    if attrs.key?(:termination_reason_code)
+      wk_user.termination_reason_code = attrs[:termination_reason_code].presence
+    end
+    wk_user.termination_note = attrs[:note] if attrs.key?(:note)
+    wk_user.updated_by_user_id = User.current.id
+    if wk_user.save
+      flash[:notice] = l(:notice_wk_employee_terminated)
+    else
+      flash[:error] = wk_user.errors.full_messages.join("<br>")
+    end
+    redirect_to action: 'show', id: @user.id
+  end
 
-  def wkUser_params(wkParams)
-    wkParams.permit(:user_id, :role_id, :id1, :id2, :id3, :join_date, :birth_date, :termination_date, :gender, :bank_name,
-      :bank_code, :loan_acc_number, :custom_number1, :custom_number2, :custom_date1, :custom_date2, :is_schedulable,
-      :billing_rate, :billing_currency, :location_id, :perm_location, :department_id, :address_id, :shift_id, :created_by_user_id, :updated_by_user_id,
-      :source_id, :source_type, :retirement_account, :marital_id, :state_insurance,:employee_id, :emerg_type_id, :emergency_contact,
-      :dept_section_id, :notes, :auto_approve_device, :allow_multi_device, :position_id, :job_grade_id, :cost_center_id)
+  # Rehire a terminated employee: the termination record is cleared and a new
+  # join date recorded.
+  def rehire
+    @user = User.find_by(:id => params[:id])
+    if @user.nil?
+      render_403
+      return
+    end
+    @wkuser = @user.erpmineuser
+    load_employment_options
+  end
+
+  def rehire_save
+    wk_user = @user.erpmineuser
+    attrs = params[:rehire] || {}
+    join_date = attrs[:effective_from].presence || attrs[:join_date].presence
+    wk_user.termination_date = nil
+    wk_user.termination_reason_code = nil
+    wk_user.termination_note = nil
+    wk_user.employment_status = 'active'
+    wk_user.join_date = join_date if join_date.present?
+    wk_user.department_id = attrs[:department_id] if attrs.key?(:department_id)
+    wk_user.position_id = attrs[:position_id] if attrs.key?(:position_id)
+    wk_user.location_id = attrs[:location_id] if attrs.key?(:location_id)
+    wk_user.employment_type = attrs[:employment_type] if attrs[:employment_type].present?
+    wk_user.fte = attrs[:fte] if attrs.key?(:fte)
+    wk_user.job_grade_id = attrs[:job_grade_id] if attrs.key?(:job_grade_id)
+    wk_user.cost_center_id = attrs[:cost_center_id] if attrs.key?(:cost_center_id)
+    @user.parent_id = attrs[:manager_id].presence if attrs.key?(:manager_id)
+    wk_user.updated_by_user_id = User.current.id
+    if wk_user.save
+      WkHrAuditLog.record!('employee.rehired', @user, { :join_date => join_date })
+      flash[:notice] = l(:notice_wk_employee_rehired)
+    else
+      flash[:error] = wk_user.errors.full_messages.join("<br>")
+    end
+    redirect_to action: 'show', id: @user.id
+  end
+
+  def export
+    wk_user = @user&.erpmineuser
+    data = {
+      name: @user.name,
+      login: @user.login,
+      mail: @user.mail,
+      employee_id: wk_user&.employee_id,
+      position: wk_user&.position&.name,
+      department: wk_user&.department&.name,
+      location: wk_user&.location&.name,
+      manager: @user.supervisor&.name,
+      join_date: wk_user&.join_date,
+      termination_date: wk_user&.termination_date,
+      employment_type: wk_user&.employment_type,
+      fte: wk_user&.fte,
+      probation_end_date: wk_user&.probation_end_date,
+      contract_end_date: wk_user&.contract_end_date,
+      job_grade: wk_user&.job_grade&.name,
+      cost_center: wk_user&.cost_center&.name,
+      work_phone: wk_user&.address&.work_phone,
+      personal_email: wk_user&.address&.email,
+      personal_phone: wk_user&.address&.home_phone,
+      home_address: wk_user&.address&.fullAddress,
+      emergency_contact: wk_user&.emergency_contact
+    }
+    send_data(data.to_json, type: 'application/json', filename: "employee-#{@user.id}.json")
+  end
+
+  def save
+    employee_update
+  end
+
+  # Saves the HR employee edit page (Identity / Key dates / Personal details).
+  def employee_update
+    attrs = params[:employee] || {}
+    wk_user = @user.erpmineuser
+    errors = []
+    @user.firstname = attrs[:first_name].to_s.strip if attrs.key?(:first_name)
+    @user.lastname = attrs[:last_name].to_s.strip if attrs.key?(:last_name)
+    @user.mail = attrs[:work_email].to_s.strip if attrs[:work_email].present?
+    if attrs[:login].present? && attrs[:login].to_s.strip != @user.login
+      taken = User.where(:login => attrs[:login].to_s.strip).where.not(:id => @user.id).exists?
+      if taken
+        errors << l(:error_wk_login_taken, :login => attrs[:login].to_s.strip)
+      else
+        @user.login = attrs[:login].to_s.strip
+      end
+    end
+    unless @user.save
+      errors += @user.errors.full_messages
+    end
+    number = attrs[:employee_number].to_s.strip
+    if number.present? && WkUser.where(:employee_id => number).where.not(:user_id => @user.id).exists?
+      errors << l(:error_wk_employee_number_taken, :number => number)
+    elsif attrs.key?(:employee_number)
+      wk_user.employee_id = number.presence
+    end
+    wk_user.preferred_name = attrs[:preferred_name].to_s.strip.presence if attrs.key?(:preferred_name)
+    wk_user.join_date = parse_employee_date(attrs[:hire_date]) if attrs.key?(:hire_date)
+    wk_user.probation_end_date = parse_employee_date(attrs[:probation_end_date]) if attrs.key?(:probation_end_date)
+    wk_user.contract_end_date = parse_employee_date(attrs[:contract_end_date]) if attrs.key?(:contract_end_date)
+    wk_user.emergency_contact = attrs[:emergency_contact].to_s.strip.presence if attrs.key?(:emergency_contact)
+    apply_employee_legacy_fields(wk_user, attrs)
+    wk_user.updated_by_user_id = User.current.id
+    if wk_user.save
+      address = wk_user.address || WkAddress.new
+      address.work_phone = attrs[:work_phone] if attrs.key?(:work_phone)
+      address.email = attrs[:personal_email] if attrs.key?(:personal_email)
+      address.home_phone = attrs[:personal_phone] if attrs.key?(:personal_phone)
+      address.address1 = attrs[:home_address].to_s if attrs.key?(:home_address)
+      apply_employee_address_fields(address, attrs)
+      wk_user.update_column(:address_id, address.id) if address.save && wk_user.address_id != address.id
+      errors += handle_attachments if params[:attachments].present?
+      WkHrAuditLog.record!('employee.updated', @user, { :source => 'edit' })
+    else
+      errors += wk_user.errors.full_messages
+    end
+    if errors.present?
+      flash[:error] = errors.join('<br>')
+      redirect_to action: 'edit', id: @user.id
+    else
+      flash[:notice] = l(:notice_successful_update)
+      redirect_to action: 'show', id: @user.id
+    end
+  end
+
+  # New employee page. An employee is a Redmine user with a wk_users row; the
+  # login may be an existing Redmine user (picked from the list) or a new
+  # account created from the work e-mail.
+  def employee_new
+    unless validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    @employee = {}
+    load_employee_form_options
+  end
+
+  def employee_create
+    unless validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    attrs = params[:employee] || {}
+    number = attrs[:employee_number].to_s.strip
+    first_name = attrs[:first_name].to_s.strip
+    last_name = attrs[:last_name].to_s.strip
+    mail = attrs[:work_email].to_s.strip
+    errors = []
+    errors << "#{l(:field_employee_number)} #{l(:label_wk_is_required)}" if number.empty?
+    errors << "#{l(:field_firstname)} #{l(:label_wk_is_required)}" if first_name.empty?
+    errors << "#{l(:field_lastname)} #{l(:label_wk_is_required)}" if last_name.empty?
+    errors << "#{l(:field_mail)} #{l(:label_wk_is_required)}" if mail.empty?
+    if number.present? && WkUser.where(:employee_id => number).exists?
+      errors << l(:error_wk_employee_number_taken, :number => number)
+    end
+    if errors.any?
+      flash.now[:error] = errors.join('<br>')
+      @employee = attrs.to_unsafe_h
+      load_employee_form_options
+      render :action => 'employee_new'
+      return
+    end
+    user = attrs[:user_id].present? ? User.find_by(:id => attrs[:user_id]) : nil
+    if user.present? && WkUser.where(:user_id => user.id).exists?
+      flash.now[:error] = l(:error_wk_login_already_employee, :login => user.login)
+      @employee = attrs.to_unsafe_h
+      load_employee_form_options
+      render :action => 'employee_new'
+      return
+    end
+    if user.nil?
+      user = User.new
+      user.login = mail.split('@').first.to_s.gsub('+', '.').gsub(' ', '.')
+      user.login = "employee#{WkUser.count + 1}" if user.login.blank?
+      user.mail = mail
+      user.status = User::STATUS_ACTIVE
+      user.language = Setting.default_language
+    end
+    user.firstname = first_name
+    user.lastname = last_name
+    user.mail = mail if user.new_record?
+    if user.save(:validate => false)
+      wk = WkUser.find_or_initialize_by(:user_id => user.id)
+      wk.employee_id = number
+      wk.preferred_name = attrs[:preferred_name].to_s.strip.presence
+      wk.join_date = parse_employee_date(attrs[:hire_date])
+      wk.department_id = attrs[:department_id].presence
+      wk.position_id = attrs[:position_id].presence
+      wk.location_id = attrs[:location_id].presence
+      wk.employment_type = attrs[:employment_type].presence
+      wk.fte = attrs[:fte].presence || 1.0
+      wk.job_grade_id = attrs[:job_grade_id].presence
+      wk.cost_center_id = attrs[:cost_center_id].presence
+      wk.legal_entity_id = attrs[:legal_entity_id].presence
+      wk.probation_end_date = parse_employee_date(attrs[:probation_end_date])
+      wk.contract_end_date = parse_employee_date(attrs[:contract_end_date])
+      wk.emergency_contact = attrs[:emergency_contact].to_s.strip.presence
+      wk.created_by_user_id = User.current.id
+      if wk.save
+        wk.save_address
+        address = wk.address
+        if address.present?
+          address.work_phone = attrs[:work_phone].to_s.strip.presence
+          address.home_phone = attrs[:personal_phone].to_s.strip.presence
+          address.email = attrs[:personal_email].to_s.strip.presence
+          address.address1 = attrs[:home_address].to_s.strip.presence
+          address.save(:validate => false)
+        end
+        if attrs[:manager_id].present?
+          user.update_column(:parent_id, attrs[:manager_id].to_i)
+        end
+        WkHrAuditLog.record!('employee.created', wk, { :employee_number => number })
+        flash[:notice] = l(:notice_successful_create)
+        redirect_to controller: 'wkuser', action: 'profile', user_id: user.id
+        return
+      end
+      flash.now[:error] = wk.errors.full_messages.join('<br>')
+    else
+      flash.now[:error] = user.errors.full_messages.join('<br>')
+    end
+    @employee = attrs.to_unsafe_h
+    load_employee_form_options
+    render :action => 'employee_new'
+  end
+
+  def directory_scope
+    @q = params[:q].to_s.strip
+    @department_id = params[:department_id].presence
+    @location_id = params[:location_id].presence
+    @employment_type = params[:employment_type].presence
+    @directory_status = params[:status].presence
+    scope = User.active.order(:firstname, :lastname)
+    if @q.present?
+      like = Redmine::Database.postgresql? ? 'ILIKE' : 'LIKE'
+      scope = scope.where("firstname #{like} ? OR lastname #{like} ? OR login #{like} ?", "%#{@q}%", "%#{@q}%", "%#{@q}%")
+    end
+    if @department_id.present?
+      scope = scope.where(:id => WkUser.where(:department_id => @department_id).pluck(:user_id))
+    end
+    if @location_id.present?
+      scope = scope.where(:id => WkUser.where(:location_id => @location_id).pluck(:user_id))
+    end
+    if @employment_type.present?
+      scope = scope.where(:id => WkUser.where(:employment_type => @employment_type).pluck(:user_id))
+    end
+    if @directory_status.present?
+      status_code = { 'current' => 1, 'locked' => 3 }.fetch(@directory_status.to_s, nil)
+      scope = status_code.present? ? scope.where(:status => status_code) : scope
+    end
+    @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
+    @locations = WkLocation.order(:name).to_a
+    scope
+  end
+
+  # One row per employee: number, name, login, e-mail, department, location.
+  def directory_csv(scope)
+    lines = []
+    lines << ['employee_number', 'first_name', 'last_name', 'login', 'work_email', 'department', 'location'].to_csv
+    scope.each do |user|
+      wk = WkUser.where(:user_id => user.id).first
+      department = wk&.department_id.present? ? WkCrmEnumeration.where(:id => wk.department_id).pluck(:name).first : nil
+      location = wk&.location_id.present? ? WkLocation.where(:id => wk.location_id).pluck(:name).first : nil
+      lines << [wk&.employee_id, user.firstname, user.lastname, user.login, user.mail, department, location].to_csv
+    end
+    lines.join
+  end
+
+  private
+  def load_employee_form_options
+    @departments = WkCrmEnumeration.where(:enum_type => 'DEPARTMENT', :active => true).order(:position, :name).to_a
+    @positions = WkCrmEnumeration.where(:enum_type => 'PS', :active => true).order(:position, :name).to_a
+    @locations = WkLocation.order(:name).to_a
+    @managers = User.active.order(:firstname, :lastname).limit(300).to_a
+    @logins = User.active.order(:login).limit(300).to_a
+    @employment_types = WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }
+    @job_grades = WkCrmEnumeration.where(:enum_type => 'JG', :active => true).order(:position, :name).pluck(:name, :id)
+    @cost_centers = WkCrmEnumeration.where(:enum_type => 'CC', :active => true).order(:position, :name).pluck(:name, :id)
+    @legal_entities = WkCrmEnumeration.where(:enum_type => 'LE', :active => true).order(:position, :name).pluck(:name, :id)
+  end
+
+  def parse_employee_date(value)
+    return nil if value.blank?
+    Date.parse(value.to_s)
+  rescue ArgumentError
+    nil
+  end
+
+
+
+  def load_employment_options
+    @employment_types = WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }
+    @job_grades = WkCrmEnumeration.where(enum_type: 'JG', active: true).order(:position, :name).pluck(:name, :id)
+    @cost_centers = WkCrmEnumeration.where(enum_type: 'CC', active: true).order(:position, :name).pluck(:name, :id)
+    @legal_entities = WkCrmEnumeration.where(enum_type: 'LE', active: true).order(:position, :name).pluck(:name, :id)
+    @departments = WkCrmEnumeration.where(enum_type: 'DP', active: true).order(:position, :name).pluck(:name, :id)
+    @positions = WkCrmEnumeration.where(enum_type: 'PS', active: true).order(:position, :name).pluck(:name, :id)
+    @locations = WkLocation.order(:name).pluck(:name, :id)
+    @managers = User.active.order(:firstname, :lastname).limit(500).pluck(:firstname, :lastname, :id)
+                    .map { |f, l, i| ["#{f} #{l}".strip, i] }
   end
 
 	def set_filter_session
@@ -158,7 +560,8 @@ class WkuserController < WkbaseController
   end
 
 	def check_perm_and_redirect
-		unless validateERPPermission('A_EMP') && User.exists?(params[:id] || "")
+		@user = User.find_by(id: params[:id] || "")
+		unless validateERPPermission('A_EMP') && @user.present?
 			render_403
 			return
 		end
@@ -179,26 +582,71 @@ class WkuserController < WkbaseController
     end
   end
 
-  def user_params
-    params.permit(:parent_id)
+
+  # Options for the ERPmine fieldset of the employee edit form.
+  def load_employee_edit_options
+    @marital_types = WkCrmEnumeration.where(:enum_type => 'MS', :active => true).order(:position, :name).pluck(:name, :id)
+    @emergency_types = WkCrmEnumeration.where(:enum_type => 'EC', :active => true).order(:position, :name).pluck(:name, :id)
+    @dept_sections = WkCrmEnumeration.where(:enum_type => 'DS', :active => true).order(:position, :name).pluck(:name, :id)
+    @legal_entities = WkCrmEnumeration.where(:enum_type => 'LE', :active => true).order(:position, :name).pluck(:name, :id)
+    @permitted_locations = WkLocation.order(:name).pluck(:name, :id)
+    @shifts = WkShift.order(:name).pluck(:name, :id)
+    @roles = Role.order(:position, :name).pluck(:name, :id)
+    @currencies = employee_currency_list
   end
 
-  def handle_attachment_ids
-    errors = []
-    attachments = Attachment.where(id: params[:attachment_ids].split(","))
-    
-    attachments.each do |attachment|
-      new_attrs = attachment.attributes.merge(
-        id: nil, 
-        container_id: @user.id, 
-        container_type: "Principal"
-      )
-      new_attachment = Attachment.new(new_attrs)
-      errors += new_attachment.errors.full_messages unless new_attachment.save
-    end
-    
-    errors
+  def employee_currency_list
+    default_currencies = '$, €, £, ₹, ¥, 円, ₩, CHF, DKK, Ft, Rp, kr, R$, руб., Kč, kn, zł, RM, ฿, A$, C$, SGD'
+    saved_currencies = Setting.plugin_redmine_wktime['wktime_custom_currencies'].to_s
+    (default_currencies + ',' + saved_currencies).split(',').map(&:strip).reject(&:empty?).uniq
   end
+
+  # The ERPmine employee record keeps fields the scraped form does not show; the
+  # edit form carries them in its own fieldset. account_number / tax_id / ss_id
+  # are encrypted, so they are only replaced when a new value is typed in.
+  def apply_employee_legacy_fields(wk_user, attrs)
+    wk_user.bank_name = attrs[:bank_name].to_s.strip.presence if attrs.key?(:bank_name)
+    wk_user.bank_code = attrs[:bank_code].to_s.strip.presence if attrs.key?(:bank_code)
+    wk_user.account_number = attrs[:account_number].to_s.strip if attrs[:account_number].present?
+    wk_user.tax_id = attrs[:tax_id].to_s.strip if attrs[:tax_id].present?
+    wk_user.ss_id = attrs[:ss_id].to_s.strip if attrs[:ss_id].present?
+    wk_user.retirement_account = attrs[:retirement_account].to_s.strip.presence if attrs.key?(:retirement_account)
+    wk_user.state_insurance = attrs[:state_insurance].to_s.strip.presence if attrs.key?(:state_insurance)
+    wk_user.birth_date = parse_employee_date(attrs[:birth_date]) if attrs.key?(:birth_date)
+    wk_user.gender = attrs[:gender].presence if attrs.key?(:gender)
+    wk_user.marital_id = attrs[:marital_id].presence if attrs.key?(:marital_id)
+    wk_user.emerg_type_id = attrs[:emerg_type_id].presence if attrs.key?(:emerg_type_id)
+    wk_user.dept_section_id = attrs[:dept_section_id].presence if attrs.key?(:dept_section_id)
+    wk_user.perm_location = attrs[:perm_location].presence if attrs.key?(:perm_location)
+    wk_user.role_id = attrs[:role_id].presence if attrs.key?(:role_id)
+    wk_user.shift_id = attrs[:shift_id].presence if attrs.key?(:shift_id)
+    wk_user.is_schedulable = to_boolean(attrs[:is_schedulable]) if attrs.key?(:is_schedulable)
+    wk_user.auto_approve_device = to_boolean(attrs[:auto_approve_device]) if attrs.key?(:auto_approve_device)
+    wk_user.allow_multi_device = to_boolean(attrs[:allow_multi_device]) if attrs.key?(:allow_multi_device)
+    wk_user.id1 = attrs[:id1].to_s.strip.presence if attrs.key?(:id1)
+    wk_user.id2 = attrs[:id2].to_s.strip.presence if attrs.key?(:id2)
+    wk_user.id3 = attrs[:id3].to_s.strip.presence if attrs.key?(:id3)
+    wk_user.custom_number1 = attrs[:custom_number1].presence if attrs.key?(:custom_number1)
+    wk_user.custom_number2 = attrs[:custom_number2].presence if attrs.key?(:custom_number2)
+    wk_user.custom_date1 = parse_employee_date(attrs[:custom_date1]) if attrs.key?(:custom_date1)
+    wk_user.custom_date2 = parse_employee_date(attrs[:custom_date2]) if attrs.key?(:custom_date2)
+    wk_user.notes = attrs[:notes].to_s.presence if attrs.key?(:notes)
+    wk_user.legal_entity_id = attrs[:legal_entity_id].presence if attrs.key?(:legal_entity_id)
+    wk_user.billing_rate = attrs[:billing_rate].presence if attrs.key?(:billing_rate)
+    wk_user.billing_currency = attrs[:billing_currency].presence if attrs.key?(:billing_currency)
+  end
+
+  def apply_employee_address_fields(address, attrs)
+    address.mobile = attrs[:mobile] if attrs.key?(:mobile)
+    address.fax = attrs[:fax] if attrs.key?(:fax)
+    address.website = attrs[:website] if attrs.key?(:website)
+    address.address2 = attrs[:address2] if attrs.key?(:address2)
+    address.city = attrs[:city] if attrs.key?(:city)
+    address.state = attrs[:state] if attrs.key?(:state)
+    address.country = attrs[:country] if attrs.key?(:country)
+    address.pin = attrs[:pin] if attrs.key?(:pin)
+  end
+
 
   def handle_attachments
     result = save_attachments(@user.id, params[:attachments], params[:container_type])
@@ -208,15 +656,33 @@ class WkuserController < WkbaseController
   public
 
   def directory
-    @q = params[:q].to_s.strip
-    scope = User.active.order(:firstname, :lastname)
-    if @q.present?
-      like = Redmine::Database.postgresql? ? 'ILIKE' : 'LIKE'
-      scope = scope.where("firstname #{like} ? OR lastname #{like} ? OR login #{like} ?", "%#{@q}%", "%#{@q}%", "%#{@q}%")
+    scope = directory_scope
+    if request.format.csv?
+      send_data directory_csv(scope), :type => 'text/csv', :filename => 'directory.csv'
+      return
     end
+    @q = params[:q].to_s.strip
     @employee_count = scope.count
     @employee_pages = Paginator.new @employee_count, per_page_option, params["page"]
     @employees = scope.limit(@employee_pages.per_page).offset(@employee_pages.offset).to_a
+  end
+
+  # Saves the directory filters as a named view.
+  def directory_view_save
+    view = WkSavedView.new(:user_id => User.current.id, :view_key => 'directory')
+    view.name = params[:view].to_h['name'].to_s.strip
+    view.shared = params[:view].to_h['shared'].to_s == '1'
+    view.params_json = { :q => params[:q], :department_id => params[:department_id],
+                         :location_id => params[:location_id], :status => params[:status],
+                         :employment_type => params[:employment_type] }.to_json
+    if view.name.blank?
+      flash[:error] = l(:error_wk_view_name_required)
+    elsif view.save
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = view.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'directory'
   end
 
   def org_chart

@@ -1,0 +1,25 @@
+<% open_punch = WkAttendance.where(:user_id => User.current.id, :end_time => nil).order(:start_time => :desc).first %>
+<aside class="rhr-dock rhr-dock--off<%= open_punch.present? ? ' rhr-dock--working' : '' %>" data-rhr-dock aria-label="<%= l(:label_wk_attendance_clock) %>">
+  <button type="button" class="rhr-dock-toggle" data-rhr-dock-toggle aria-expanded="false" aria-controls="rhr-dock-body">
+    <span class="rhr-dock-dot" aria-hidden="true"></span><%= wk_icon(:clock) %>
+    <span class="rhr-dock-short"><%= open_punch.present? ? l(:label_wk_clocked_in) : l(:label_wk_not_clocked_in) %></span>
+    <span class="rhr-visually-hidden"><%= l(:label_wk_attendance_clock) %></span>
+  </button>
+  <div class="rhr-dock-body" id="rhr-dock-body">
+    <p class="rhr-att-clock-state"><%= open_punch.present? ? l(:label_wk_clocked_in_since, :time => open_punch.start_time.strftime('%H:%M')) : l(:label_wk_not_clocked_in) %></p>
+    <div class="rhr-att-clock-actions rhr-att-clock-actions--compact">
+      <% if open_punch.present? %>
+        <%= form_tag({ :controller => 'wkmyattendance', :action => 'clock_out' }, :method => :post, :class => 'button_to') do %>
+          <%= hidden_field_tag 'back_url', request.fullpath %>
+          <%= button_tag(:type => 'submit', :class => 'rhr-btn rhr-btn--primary rhr-att-clock-btn rhr-btn--sm') { wk_icon(:clock) + l(:label_wk_clock_out) } %>
+        <% end %>
+      <% else %>
+        <%= form_tag({ :controller => 'wkmyattendance', :action => 'clock_in' }, :method => :post, :class => 'button_to') do %>
+          <%= hidden_field_tag 'back_url', request.fullpath %>
+          <%= button_tag(:type => 'submit', :class => 'rhr-btn rhr-btn--primary rhr-att-clock-btn rhr-btn--sm') { wk_icon(:clock) + l(:label_wk_clock_in) } %>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="rhr-small"><%= link_to l(:label_wk_my_attendance), { :controller => 'wkmyattendance', :action => 'index' } %></p>
+  </div>
+</aside>

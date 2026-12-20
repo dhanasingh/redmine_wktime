@@ -1,0 +1,42 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'rule_packs' } %>
+<div class="rhr-topbar">
+  <div><h2><%= @pack.new_record? ? l(:label_wk_new_rule_pack) : @pack.name %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_payroll_rule_packs) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkpayrolladmin', action: 'rule_packs' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkpayrolladmin', action: 'rule_pack_save', id: @pack.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="pack_code"><%= l(:label_wk_pg_code) %></label><%= text_field_tag 'pack[code]', @pack.code, :id => 'pack_code' %></div>
+    <div class="rhr-field"><label for="pack_name"><%= l(:label_wk_pg_name) %></label><%= text_field_tag 'pack[name]', @pack.name, :required => true %></div>
+    <div class="rhr-field"><label for="pack_payroll_group_id"><%= l(:label_wk_payroll_groups) %></label>
+      <%= select_tag 'pack[payroll_group_id]', options_for_select(@groups.map { |g| [g.name, g.id] }, @pack.payroll_group_id), :include_blank => true %></div>
+    <div class="rhr-field"><label for="pack_country_code"><%= l(:label_wk_country) %></label>
+      <%= select_tag 'pack[country_code]', options_for_select(@countries.map { |c| ["#{c.country} (#{c.code})", c.code] }, @pack.country_code), :include_blank => true %></div>
+    <div class="rhr-field"><label for="pack_currency"><%= l(:field_currency) %></label><%= text_field_tag 'pack[currency]', @pack.currency, :size => 8 %></div>
+    <div class="rhr-field"><label for="pack_effective_from"><%= l(:label_wk_effective_from) %></label><%= date_field_tag 'pack[effective_from]', @pack.effective_from %></div>
+    <div class="rhr-field"><label for="pack_effective_to"><%= l(:label_wk_effective_to) %></label><%= date_field_tag 'pack[effective_to]', @pack.effective_to %></div>
+    <div class="rhr-field"><label for="pack_priority"><%= l(:field_wk_policy_priority) %></label><%= number_field_tag 'pack[priority]', @pack.priority || 0, :min => 0 %></div>
+    <div class="rhr-field"><label for="pack_active"><%= l(:field_status) %></label>
+      <%= select_tag 'pack[active]', options_for_select([[l(:general_text_Yes), '1'], [l(:general_text_No), '0']], @pack.active ? '1' : '0') %></div>
+    <div class="rhr-field"><label for="pack_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'pack[description]', @pack.description, :rows => 2, :cols => 50 %></div>
+  </div>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_components) %></h3>
+    <% rows = @lines.presence || [WkPayrollRuleLine.new] %>
+    <% rows.each_with_index do |line, idx| %>
+      <div style="border-top:1px solid #eef1f5; padding-top:8px; margin-top:8px;">
+        <div class="rhr-field"><label><%= l(:label_wk_component) %></label>
+          <%= select_tag "lines[#{idx}][component_id]", options_for_select(@components.map { |c| ["#{c.code} - #{c.name} (#{c.kind})", c.id] }, line.component_id), :include_blank => true %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_use) %></label>
+          <%= select_tag "lines[#{idx}][use]", options_for_select(WkPayrollRulePack::USES, line.use) %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_percent_override) %></label><%= number_field_tag "lines[#{idx}][override_percent]", line.override_percent, :step => '0.01' %></div>
+        <div class="rhr-field"><label><%= l(:field_wk_leave_type_sort_order) %></label><%= number_field_tag "lines[#{idx}][sort_order]", line.sort_order, :min => 0 %></div>
+      </div>
+    <% end %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkpayrolladmin', action: 'rule_packs' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

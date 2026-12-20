@@ -1,0 +1,9 @@
+<div class="wk-planner-cap-tabs">
+  <% { 'capacity' => :label_wk_planner_capacity, 'forecast' => :label_wk_planner_forecast,
+       'balancing' => :label_wk_planner_balancing }.each do |action, label| %>
+    <% params = filters.merge(:controller => 'wkplanner', :action => action) %>
+    <% params = params.merge(:start => start_date.to_s, :end => end_date.to_s) if start_date && end_date %>
+    <%= link_to l(label), params, :class => "wk-planner-cap-tab #{'is-active' if active == action}",
+                :'aria-current' => (active == action ? 'page' : nil) %>
+  <% end %>
+</div>

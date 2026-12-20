@@ -14,9 +14,9 @@
 		<%= hidden_field_tag 'searchlist', "wkrfq" %>
 		<table>
 			<tr>
-				<th><label for='name'><%= l(:field_name) %></label></th>
+				<th scope="row"><label for='name'><%= l(:field_name) %></label></th>
 				<td><%= text_field_tag 'rfq_name', rfq_name, :size => 30 %></td>
-				<th><label style="padding-left: 10px;"><%= l(:label_date) %></label></th>
+				<th scope="col"><label style="padding-left: 10px;"><%= l(:label_date) %></label></th>
 				<td><%= date_field_tag('rfq_date', rfq_date, :size => 10) %> <%= calendar_for('rfq_date') %></td>
 				<td><%= submit_tag l(:button_apply), :class => "small", :name => nil %></td>
 				<td><%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, :class => 'icon icon-reload' %></td>

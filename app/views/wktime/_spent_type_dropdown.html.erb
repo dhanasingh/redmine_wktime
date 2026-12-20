@@ -14,7 +14,7 @@
         <%= select_tag 'spent_type',
                        options_for_select(spent_type_hash.invert, current_spent_type),
                        id: 'spent_type',
-                       onchange: "document.getElementById('query_form').submit();" %>
+                       data: { wk_action: 'submit-form-id', wk_form: 'query_form' } %>
       </td>
     </tr>
   </table>

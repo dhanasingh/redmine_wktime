@@ -1,0 +1,36 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_perf_templates) %></h2><div class="rhr-muted rhr-small"><%= @templates.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_template), { controller: 'wkperformance', action: 'template_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkperformance', action: 'template_standard' }, :method => :post, :style => 'display:inline;') do %>
+    <%= button_tag l(:label_wk_perf_add_standard_form), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+  <% end %>
+  <% if @templates.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_perf_scale) %></th><th scope="col" style="width:100px;"><%= l(:label_wk_perf_questions) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_perf_participants) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_perf_actions) %></th></tr></thead>
+      <tbody>
+        <% @templates.each do |t| %>
+          <tr>
+            <td><%= t.name %></td><td><%= t.max_rating %></td><td><%= t.questions.size %></td>
+            <td><%= [('self' if t.include_self), ('manager' if t.include_manager), ('peers' if t.include_peers)].compact.join(', ') %></td>
+            <td><%= t.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkperformance', action: 'template_edit', id: t.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkperformance', action: 'template_destroy', id: t.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

@@ -8,24 +8,24 @@
 		<% end %>
 		<table>
 			<tr>
-				<th>
+				<th scope="row">
 					<%= l(:label_survey_name) %>
 					<%=h text_field_tag("survey_name", params[:survey_name], :size => "20px", :maxlength => 100) %>
 				</th>
-				<th style="padding-left: 10px;">
+				<th scope="col" style="padding-left: 10px;">
 					<%= l(:field_status) %>
 					<%=h select_tag('status', options_for_select(getSurveyStatus, :selected => params[:status])) %>
 				</th>
 				<% if params[:project_id].blank? && @survey_perm %>
-					<th style="padding-left: 10px;">
+					<th scope="col" style="padding-left: 10px;">
 						<%= controller.surveyForLabel %>
-						<%=h select_tag("survey_for", options_for_select(@survey_options, :selected => params[:survey_for].blank? ? params[:surveyForType] : params[:survey_for]), :onchange => '$("#filter_form").submit()') %>
+						<%=h select_tag("survey_for", options_for_select(@survey_options, :selected => params[:survey_for].blank? ? params[:surveyForType] : params[:survey_for]), :data => { :wk_action => 'submit-form-id', :wk_form => 'filter_form' }) %>
 					</th>
 				<% end %>
 			</tr>
 		</table>
 		<p style="padding-left:15px;">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#filter_form").submit()', class: 'icon icon-checked' %>
+			<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'filter_form' }, class: 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, :class => 'icon icon-reload' %>
 		</p>
 	</fieldset>

@@ -29,7 +29,7 @@
 		<div style="clear:both;"></div>
 		<fieldset id="date-range" class="collapsible">
 			<% expand_additional = @inventoryItem.present? || @parentEntry.present? %>
-			<legend onclick="toggleFieldset(this); resizeAjaxModal();" class="icon icon-<%= expand_additional ? "expanded" : "collapsed" %>"><%= l(:label_additional_info) %></legend>
+			<legend data-wk-action="toggle-fieldset-resize" class="icon icon-<%= expand_additional ? "expanded" : "collapsed" %>"><%= l(:label_additional_info) %></legend>
 			<div class="splitcontent" style="display:<%= expand_additional ? 'flex' : 'none' %>;">
 				<% if controller.showAssetProperties %>
 					<%= render :partial => 'wkasset/asset_property', locals: {invntItem: @inventoryItem, isTransfer: false}%>
@@ -42,10 +42,10 @@
 	<div align='center' style="position: sticky; bottom: 0; background: #fff; padding: 8px 0 4px; border-top: 1px solid #e0e0e0; margin-top: 8px; z-index: 10;">
 		<%= submit_tag l(:button_save) ,:id => 'wkproductitem_save' %>
 		<% if controller.getItemType == "A" && @inventoryItem && !@inventoryItem.asset_property.is_disposed %>
-			<%= button_tag(l(:label_dispose_asset), type: "button", onclick: "window.location.href='#{url_for(controller: "wkasset", action: "dispose_asset", inventory_item_id: params[:inventory_item_id])}'") %>
+			<%= button_tag(l(:label_dispose_asset), type: "button", data: { wk_action: 'href-url', wk_url: url_for(controller: "wkasset", action: "dispose_asset", inventory_item_id: params[:inventory_item_id]) }) %>
 		<% end %>
 		<% if modal %>
-			<%= link_to_function l(:button_cancel), "hideModal(this);" %>
+			<%= link_to l(:button_cancel), '#', data: { wk_action: 'call', wk_fn: 'hideModal', wk_arg: 'self' } %>
 		<% end %>
 	</div>
 <% end %>

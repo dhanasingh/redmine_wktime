@@ -55,20 +55,20 @@
             <table class="pp-inv-table">
               <thead>
                 <tr>
-                  <th style="width:36px;"><%= check_box_tag 'check_all', '', false, onclick: "toggleCheckboxes(this)" %></th>
-                  <th>
+                  <th scope="col" style="width:36px;"><%= check_box_tag 'check_all', '', false, data: { wk_action: 'call', wk_fn: 'toggleCheckboxes', wk_arg: 'self' } %></th>
+                  <th scope="col">
                     <%= l(:label_invoice_number) %>
                   </th>
-                  <th>
+                  <th scope="col">
                     <%= l(:label_invoice_date) %>
                   </th>
-                  <th>
+                  <th scope="col">
                     <%= l(:label_project_name) %>
                   </th>
-                  <th>
+                  <th scope="col">
                     <%= l(:field_amount) %>
                   </th>
-                  <th>
+                  <th scope="col">
                     <%= l(:field_end_date) %>
                   </th>
                 </tr>
@@ -89,7 +89,7 @@
           </div>
 
           <div style="text-align: center;">
-            <button type="button" class="pp-btn-pay" onclick="paySelectedInvoices()">
+            <button type="button" class="pp-btn-pay" data-wk-action="pay-invoices">
               <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
               <%= l(:label_pay_selected) %>
             </button>

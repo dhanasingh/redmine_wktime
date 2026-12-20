@@ -62,19 +62,19 @@ include WkcrmHelper
 		if filter_type == '2' || (filter_type.blank? && !contact_id.blank?)
 			sqlwhere += " and "  unless sqlwhere.blank?
 			sqlwhere += " wk_account_projects.parent_type = 'WkCrmContact' "
-			sqlwhere += " and wk_account_projects.parent_id = '#{contact_id}' " unless contact_id.blank?
+			sqlwhere += " and wk_account_projects.parent_id = #{sql_literal(contact_id)} " unless contact_id.blank?
 		end
 
 		if filter_type == '3' || (filter_type.blank? && !account_id.blank?)
 			sqlwhere += " and "  unless sqlwhere.blank?
 			sqlwhere += " wk_account_projects.parent_type = 'WkAccount' "
-			sqlwhere += " and wk_account_projects.parent_id = '#{account_id}' " unless account_id.blank?
+			sqlwhere += " and wk_account_projects.parent_id = #{sql_literal(account_id)} " unless account_id.blank?
 		end
 
 		if filter_type == '4' || (filter_type.blank? && lead_id.present?)
 			sqlwhere += " and "  unless sqlwhere.blank?
 			sqlwhere += " wk_account_projects.parent_type = 'WkLead' "
-			sqlwhere += " and wk_account_projects.parent_id = '#{lead_id}' " if lead_id.present?
+			sqlwhere += " and wk_account_projects.parent_id = #{sql_literal(lead_id)} " if lead_id.present?
 		end
 		entries = WkAccountProject.joins(:project)
 		entries = entries.where(sqlwhere) unless sqlwhere.blank?

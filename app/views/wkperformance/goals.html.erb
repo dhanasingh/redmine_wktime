@@ -1,0 +1,40 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_perf_goals) %></h2><div class="rhr-muted rhr-small"><%= @goals.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_goal), { controller: 'wkperformance', action: 'goal_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <% if @goals.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:190px;"><%= l(:label_period) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_perf_progress) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @goals.each do |g| %>
+          <tr>
+            <td><%= g.employee&.name %></td>
+            <td><%= link_to g.title, { controller: 'wkperformance', action: 'goal', id: g.id } %></td>
+            <td><%= g.period_start %> &ndash; <%= g.period_end %></td>
+            <td><%= g.progress %>%</td>
+            <td><%= g.status %></td>
+            <td class="actions"><%= wk_icon_btn(:edit, { controller: 'wkperformance', action: 'goal_edit', id: g.id }, title: l(:button_edit)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+<% if @team.any? %>
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_perf_team_goals) %></h2>
+    <ul class="rhr-list">
+      <% @team.each do |member| %>
+        <li><span><%= link_to member.name, { controller: 'wkperformance', action: 'goals', employee_id: member.id } %></span></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

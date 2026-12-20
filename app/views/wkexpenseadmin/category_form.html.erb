@@ -1,0 +1,23 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'setup' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @category.new_record? ? l(:label_wk_new_expense_category) : @category.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_expense_admin), { controller: 'wkexpenseadmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkexpenseadmin', action: 'category_save', id: @category.id }, :method => :post) do %>
+  <%= hidden_field_tag 'id', @category.id %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="category_code"><%= l(:label_wk_code) %></label><%= text_field_tag 'category[code]', @category.code, :id => 'category_code' %></div>
+    <div class="rhr-field"><label for="category_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'category[name]', @category.name, :id => 'category_name', :required => true %></div>
+    <div class="rhr-field"><label for="category_kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'category[kind]', options_for_select(WkExpenseCategory::KINDS.map { |k| [l("label_wk_expense_category_kind_#{k}"), k] }, @category.kind), :id => 'category_kind' %></div>
+    <div class="rhr-field"><label for="category_gl_code"><%= l(:field_wk_ledger_account) %></label><%= text_field_tag 'category[gl_code]', @category.gl_code, :id => 'category_gl_code' %></div>
+    <div class="rhr-field"><label for="category_receipt_above"><%= l(:label_wk_receipt_required_above) %></label><%= number_field_tag 'category[receipt_above]', @category.receipt_above, :step => '0.01', :min => 0, :id => 'category_receipt_above' %></div>
+    <div class="rhr-field"><label for="category_sort_order"><%= l(:label_wk_order) %></label><%= number_field_tag 'category[sort_order]', @category.sort_order, :id => 'category_sort_order' %></div>
+    <div class="rhr-field"><label for="category_status"><%= l(:field_status) %></label>
+      <%= select_tag 'category[status]', options_for_select(WkExpenseCategory::STATUSES.map { |s| [l("label_wk_expense_status_#{s}"), s] }, @category.status), :id => 'category_status' %></div>
+    <div class="rhr-field"><label for="category_description"><%= l(:field_wk_description) %></label><%= text_field_tag 'category[description]', @category.description, :size => 50, :id => 'category_description' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

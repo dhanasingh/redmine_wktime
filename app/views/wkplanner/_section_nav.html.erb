@@ -1,0 +1,16 @@
+<%
+  here = request.path.to_s.chomp('/')
+  sections = [
+    ['/wkplanner', :label_wk_resource_planner],
+    ['/wkplanner/capacity', :label_wk_planner_capacity],
+    ['/wkleaverequest/my_leave', :label_wk_planner_leave],
+    ['/wkplanner/dashboard', :label_wk_planner_dashboard]
+  ]
+%>
+<nav class="wk-planner-section-nav" aria-label="Resource Planner">
+  <% sections.each do |path, label| %>
+    <% active = here == path %>
+    <%= link_to l(label), path, :class => "wk-planner-section-link #{'is-active' if active}",
+                :'aria-current' => (active ? 'page' : nil) %>
+  <% end %>
+</nav>

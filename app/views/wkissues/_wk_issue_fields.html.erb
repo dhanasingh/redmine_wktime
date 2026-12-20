@@ -52,7 +52,7 @@
 	<% end %>	
 		<table style="padding-left:35px;">
 		<tr>
-				<th align="left" ><%= l(:label_additional_assignee) %></th>
+				<th scope="row" align="left" ><%= l(:label_additional_assignee) %></th>
 				<td align="left">
 					<%=h select_tag('wk_issue_assignee', options_for_select((memberArr.blank? ? [] : memberArr), :selected => @issue.assignees.map { |a| a.user_id }), :size => 5, :multiple=> true) %>
 				</td>

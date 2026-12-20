@@ -1,0 +1,52 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_attendance_corrections) %></h2><div class="rhr-muted rhr-small"><%= @corrections.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_my_attendance), { controller: 'wkmyattendance', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_correction_request) %></h3>
+  <%= form_tag({ controller: 'wkmyattendance', action: 'correction_create' }, :method => :post, :class => 'rhr-form') do %>
+    <fieldset class="rhr-fieldset">
+      <legend><%= l(:label_wk_requested_change) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="att_kind" class="rhr-required"><%= l(:label_wk_change) %></label>
+          <%= select_tag 'correction[correction_kind]', options_for_select([[l(:label_wk_add_missing_time), 'add']], 'add'), :id => 'att_kind' %></div>
+        <div class="rhr-field"><label for="att_day" class="rhr-required"><%= l(:label_date) %></label>
+          <%= date_field_tag 'correction[work_on]', @work_on || Date.current, :id => 'att_day', :required => true, :max => Date.current.to_s %></div>
+        <div class="rhr-field"><label for="att_start"><%= l(:label_wk_start) %></label>
+          <%= time_field_tag 'correction[start]', nil, :id => 'att_start', :step => 60 %></div>
+        <div class="rhr-field"><label for="att_end"><%= l(:label_wk_end) %></label>
+          <%= time_field_tag 'correction[end]', nil, :id => 'att_end', :step => 60 %>
+          <div class="rhr-hint"><%= l(:label_wk_night_shift_hint) %></div></div>
+        <div class="rhr-field"><label for="att_hours"><%= l(:label_wk_or_hours) %></label>
+          <%= text_field_tag 'correction[hours]', nil, :id => 'att_hours', :size => 6 %>
+          <div class="rhr-hint"><%= l(:label_wk_or_hours_hint) %></div></div>
+        <div class="rhr-field rhr-field--wide"><label for="att_reason" class="rhr-required"><%= l(:label_wk_reason) %></label>
+          <%= text_area_tag 'correction[reason]', nil, :id => 'att_reason', :rows => 3, :required => true, :maxlength => 2000 %></div>
+      </div>
+    </fieldset>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= l(:label_wk_send_request) %></button>
+      <%= link_to l(:button_cancel), { controller: 'wkmyattendance', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @corrections.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:120px;"><%= l(:label_date) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_start_time) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_end_time) %></th><th scope="col"><%= l(:label_wk_reason) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
+      <tbody>
+        <% @corrections.each do |c| %>
+          <tr><td><%= c.work_on %></td><td><%= c.clock_in %></td><td><%= c.clock_out %></td><td><%= c.reason %></td><td><%= c.state %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

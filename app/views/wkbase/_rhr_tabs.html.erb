@@ -1,0 +1,7 @@
+<div class="tabs" id="rhr-hr-tabs">
+  <ul>
+    <% WktimeHrNav.items.each do |item| %>
+      <li><%= link_to item[:label], item[:path], :class => (request.path == item[:path] ? 'selected' : nil) %></li>
+    <% end %>
+  </ul>
+</div>

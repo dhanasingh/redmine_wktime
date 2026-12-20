@@ -1,6 +1,6 @@
 <div class="autoscroll">
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
-	<table class="wk-list-table">
+	<table class="rhr-table">
 		<thead>
 			<tr>
 			<%= sort_header_tag('name', :caption => l(:field_user), class: "lbl-txt-align") %>
@@ -14,13 +14,13 @@
 					wktime_leave.each_with_index do |element,index|
 						if index < 5
 							listboxArr = element.split('|')
-							header += "<th class='lbl-num-align'>#{Issue.where(id: listboxArr[0]).first&.subject}</th>"
+							header += "<th scope='col' class='lbl-num-align'>#{Issue.where(id: listboxArr[0]).first&.subject}</th>"
 						end
 					end
 				end
 			%>
 			<%= header.html_safe %>
-			<th></th>
+			<th scope="col"></th>
 			</tr>
 		</thead>
 		<tbody>

@@ -1,0 +1,32 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'allocations' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_team_of, :project => @project.name) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_wf_project), { controller: 'wkworkforce', action: 'projects' }, icon: :chevron) %></div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'project_show', id: @project.id, fields: %i[from to] } %>
+<section class="rhr-card" aria-labelledby="wf-proj-team">
+  <h2 id="wf-proj-team" class="rhr-card-title"><%= l(:label_wk_project_team) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_project_roles) %></th><th scope="col"><%= l(:label_wk_allocations) %></th>
+          <th scope="col"><%= l(:label_wk_planned_in_period_h) %></th><th scope="col"><%= l(:label_wk_utilization_all_projects) %></th><th scope="col"><%= l(:label_wk_leave_days) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @team.each do |t| %>
+          <tr>
+            <th scope="row"><%= t[:employee]&.name %></th><td><%= t[:roles] %></td><td><%= t[:allocations] %></td>
+            <td><%= t[:planned] %></td><td><%= t[:utilization] %>%</td><td><%= t[:leave_days] %></td>
+          </tr>
+        <% end %>
+        <% if @team.empty? %>
+          <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

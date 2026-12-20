@@ -1,14 +1,19 @@
 # frozen_string_literal: true
 
-# Universal AI bridge for redmine_wktime.
-# Supports an explicit provider choice (Settings -> AI Integration) and falls
-# back to auto-detection. Never has a hard dependency on any AI plugin.
+require_relative 'wktime_ai_mcp_client'
+require_relative 'wktime_ai_local_client'
+
+# The plugin's single door to AI.
+#
+# Two ways in, neither of which names an AI plugin:
+#   * :global - the shared AI of the installation, an MCP endpoint whose
+#     `ai_chat` tool is called (WktimeAiMcpClient);
+#   * :local  - ERPmine's own OpenAI-compatible endpoint, model and key
+#     (WktimeAiLocalClient), for installations with no shared AI.
+# Settings -> AI Integration picks between them (auto, global, local, disabled).
 module WktimeAiBridge
-  PROVIDERS = {
-    'redmine_sensei'       => 'Redmine Sensei',
-    'redmine_ai_assistant' => 'Redmine AI Assistant',
-    'redmine_ai_helper'    => 'Redmine AI Helper'
-  }.freeze
+  PROVIDER_GLOBAL = :global
+  PROVIDER_LOCAL = :local
 
   module_function
 
@@ -18,70 +23,46 @@ module WktimeAiBridge
     nil
   end
 
-  # One row per known provider describing whether it is installed, enabled in
-  # its own settings, and has working credentials.
+  # One row per way in, in the order they are tried.
   def statuses
-    [sensei_status, assistant_status, helper_status]
+    [global_status, local_status]
   end
 
-  def sensei_status
-    installed = defined?(RedmineSensei::LlmClient)
-    enabled = begin
-      installed && RedmineSensei.enabled?
-    rescue StandardError
-      false
-    end
-    client = begin
-      RedmineSensei::LlmClient.new if installed
-    rescue StandardError
-      nil
-    end
-    configured = begin
-      client ? client.configured? : false
-    rescue StandardError
-      false
-    end
-    model = begin
-      client&.model
-    rescue StandardError
-      nil
-    end
-    { :key => 'redmine_sensei', :name => PROVIDERS['redmine_sensei'],
-      :installed => !!installed, :enabled => !!enabled, :configured => !!configured,
-      :model => model, :usable => !!(installed && enabled && configured) }
+  def global_status
+    address = WktimeAiMcpClient.url.present?
+    secret = WktimeAiMcpClient.token.present? || WktimeAiMcpClient.oauth?
+    { :key => PROVIDER_GLOBAL.to_s, :name => provider_name(PROVIDER_GLOBAL),
+      :address_set => address, :token_set => secret,
+      :configured => (address && secret), :model => nil,
+      :usable => (address && secret) }
   end
 
-  def assistant_status
-    installed = defined?(AiAssistant)
-    chat = installed && AiAssistant.respond_to?(:chat)
-    { :key => 'redmine_ai_assistant', :name => PROVIDERS['redmine_ai_assistant'],
-      :installed => !!installed, :enabled => !!chat, :configured => !!chat,
-      :model => nil, :usable => !!(installed && chat) }
-  end
-
-  def helper_status
-    installed = defined?(RedmineAiHelper)
-    { :key => 'redmine_ai_helper', :name => PROVIDERS['redmine_ai_helper'],
-      :installed => !!installed, :enabled => !!installed, :configured => !!installed,
-      :model => nil, :usable => !!installed }
+  def local_status
+    address = WktimeAiLocalClient.url.present?
+    model = WktimeAiLocalClient.model.present?
+    { :key => PROVIDER_LOCAL.to_s, :name => provider_name(PROVIDER_LOCAL),
+      :address_set => address, :token_set => WktimeAiLocalClient.api_key.present?,
+      :configured => (address && model), :model => (address && model ? WktimeAiLocalClient.model : nil),
+      :usable => (address && model) }
   end
 
   def selected_setting
-    setting('wktime_ai_provider').to_s
+    value = setting('wktime_ai_provider').to_s
+    value.presence || 'auto'
   end
 
-  # :disabled means "never call AI", :auto means "first usable provider".
+  # disabled never calls AI; global and local name one way in; auto takes the
+  # shared AI when it is configured and falls back to ERPmine's own endpoint.
   def provider
-    selected = selected_setting
-    return nil if selected == 'disabled'
+    case selected_setting
+    when 'disabled' then nil
+    when 'global' then global_status[:usable] ? PROVIDER_GLOBAL : nil
+    when 'local' then local_status[:usable] ? PROVIDER_LOCAL : nil
+    else
+      return PROVIDER_GLOBAL if global_status[:usable]
 
-    if selected.present? && selected != 'auto'
-      row = statuses.find { |s| s[:key] == selected }
-      return (row && row[:usable]) ? selected.to_sym : nil
+      local_status[:usable] ? PROVIDER_LOCAL : nil
     end
-
-    row = statuses.find { |s| s[:usable] }
-    row ? row[:key].to_sym : nil
   end
 
   def available?
@@ -89,40 +70,35 @@ module WktimeAiBridge
   end
 
   def provider_name(key = provider)
-    return nil unless key
-
-    PROVIDERS[key.to_s] || key.to_s
+    case key.to_s
+    when 'global' then I18n.t(:label_ai_global, :default => 'Global AI (MCP endpoint)')
+    when 'local' then I18n.t(:label_ai_local, :default => 'Local AI (OpenAI-compatible)')
+    end
   end
 
-  def provider_model(key = provider)
-    row = statuses.find { |s| s[:key] == key.to_s }
-    row ? row[:model] : nil
+  # The endpoint answers its model with each reply (see #ask_raw); nothing else
+  # in the plugin knows it. nil when the last call reported none.
+  def provider_model(_key = provider)
+    @last_model.to_s.presence
   end
 
   # Performs the real call. Raises on failure so callers can report the reason.
   def ask_raw(prompt, system: 'You are an ERPmine/Redmine assistant.')
     key = provider
-    raise 'No usable AI provider is configured' unless key
+    raise 'No AI endpoint is configured' unless key
 
+    reply = chat(key, prompt, system)
+    @last_model = reply[:model]
+    reply[:text]
+  end
+
+  # One hand-over point, so both ways in answer the same shape.
+  def chat(key, prompt, system, timeout = nil)
     case key
-    when :redmine_sensei
-      client = RedmineSensei::LlmClient.new
-      raise 'Redmine Sensei is not configured' unless client.configured?
-
-      res = client.chat([
-        { :role => 'system', :content => system },
-        { :role => 'user', :content => prompt }
-      ])
-      raise 'Redmine Sensei returned an empty response' if res.nil? || res.content.blank?
-
-      res.content
-    when :redmine_ai_assistant
-      out = AiAssistant.chat(prompt, :system => system)
-      raise 'Redmine AI Assistant returned an empty response' if out.blank?
-
-      out
-    when :redmine_ai_helper
-      raise 'Redmine AI Helper has no supported chat entry point'
+    when PROVIDER_GLOBAL
+      timeout ? WktimeAiMcpClient.chat(prompt, :system => system, :timeout => timeout) : WktimeAiMcpClient.chat(prompt, :system => system)
+    when PROVIDER_LOCAL
+      timeout ? WktimeAiLocalClient.chat(prompt, :system => system, :timeout => timeout) : WktimeAiLocalClient.chat(prompt, :system => system)
     else
       raise "Unknown AI provider: #{key}"
     end
@@ -141,7 +117,7 @@ module WktimeAiBridge
     key = provider
     unless key
       return { :ok => false, :provider => selected_setting.presence || 'auto',
-               :error => 'No usable AI provider. Check that the plugin is installed, enabled and configured.' }
+               :error => 'No AI endpoint is configured. Set the global MCP endpoint or the local endpoint first.' }
     end
 
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -149,23 +125,24 @@ module WktimeAiBridge
     error = nil
     thread = Thread.new do
       begin
-        reply = ask_raw(prompt, :system => 'You are a connectivity test. Reply briefly.')
+        reply = WktimeAiBridge.chat(key, prompt, 'You are a connectivity test. Reply briefly.', timeout)
       rescue StandardError => e
         error = "#{e.class}: #{e.message}"
       end
     end
     unless thread.join(timeout)
       thread.kill
-      return { :ok => false, :provider => key.to_s, :model => provider_model(key),
+      return { :ok => false, :provider => provider_name(key), :model => provider_model(key),
                :error => "Timed out after #{timeout}s" }
     end
 
     latency = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
     if error
-      { :ok => false, :provider => key.to_s, :model => provider_model(key), :latency_ms => latency, :error => error }
+      { :ok => false, :provider => provider_name(key), :model => provider_model(key), :latency_ms => latency, :error => error }
     else
-      { :ok => true, :provider => key.to_s, :model => provider_model(key), :latency_ms => latency,
-        :reply => reply.to_s.strip.truncate(200) }
+      @last_model = reply[:model]
+      { :ok => true, :provider => provider_name(key), :model => reply[:model], :latency_ms => latency,
+        :reply => reply[:text].to_s.strip.truncate(200) }
     end
   end
 
@@ -185,10 +162,18 @@ module WktimeAiBridge
   end
 end
 
-if defined?(RedmineSensei) && RedmineSensei.respond_to?(:register_context_provider)
-  RedmineSensei.register_context_provider(:wktime) do |issue, _rule|
-    entries = TimeEntry.where(:issue_id => issue.id).sum(:hours)
-    entries.positive? ? "Logged ERPmine/TimeEntry hours on issue: #{entries.round(2)}h" : ''
+# Serves ERPmine's own numbers as context to whichever AI plugin publishes the
+# :ai_context hook. The reverse of the MCP direction: the AI asks, the plugin
+# answers, and no plugin is named here.
+class WktimeAiContextHook < Redmine::Hook::Listener
+  def ai_context(context)
+    issue = context[:issue]
+    return '' if issue.nil?
+
+    hours = TimeEntry.where(:issue_id => issue.id).sum(:hours).to_f
+    hours.positive? ? "Logged ERPmine/TimeEntry hours on issue: #{hours.round(2)}h" : ''
+  rescue StandardError
+    ''
   end
 end
 

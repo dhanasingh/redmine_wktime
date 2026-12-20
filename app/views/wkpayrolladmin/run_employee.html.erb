@@ -1,0 +1,33 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'groups' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @user.name %> &middot; <%= @run.period&.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_back), { controller: 'wkpayrolladmin', action: 'run_show', id: @run.id }, icon: :chevron) %></div>
+</div>
+<section class="rhr-card" aria-labelledby="re-lines">
+  <h2 id="re-lines" class="rhr-card-title"><%= l(:label_wk_calculation_lines) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_employee_code) %></th><th scope="col"><%= l(:label_wk_name) %></th><th scope="col"><%= l(:label_wk_payroll_type) %></th><th scope="col"><%= l(:label_wk_quantity) %></th><th scope="col"><%= l(:label_wk_amount) %></th><th scope="col"><%= l(:label_wk_source) %></th></tr></thead>
+    <tbody>
+      <% @lines.each do |line| %>
+        <tr><td><%= line.code %></td><td><%= line.name %></td><td><%= line.kind %></td><td>1</td><td><%= line.amount %></td><td><%= line.source %></td></tr>
+      <% end %>
+      <% if @lines.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="re-basis">
+  <h2 id="re-basis" class="rhr-card-title"><%= l(:label_wk_calculation_basis) %></h2>
+  <dl class="rhr-dl">
+    <% %w[days_in_period payable_days unpaid_leave_days paid_leave_days holiday_days overtime_hours hourly_rate daily_rate base_pay].each do |key| %>
+      <dt><%= l("label_wk_calc_#{key}") %></dt><dd><%= @basis[key.to_sym] %></dd>
+    <% end %>
+  </dl>
+</section>
+<section class="rhr-card" aria-labelledby="re-payments">
+  <h2 id="re-payments" class="rhr-card-title"><%= l(:label_wk_payments) %></h2>
+  <p class="rhr-muted rhr-small"><%= l(:label_wk_payments_hint) %></p>
+</section>

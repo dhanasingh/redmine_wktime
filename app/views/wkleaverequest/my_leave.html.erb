@@ -1,0 +1,88 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_my_leave) %></h1>
+      <div class="rhr-muted rhr-small"><%= User.current.name %></div>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkleaverequest', action: 'index'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-file" /></svg><%= l(:label_leave_request) %>
+      <% end %>
+      <%= link_to url_for(controller: 'wkleaverequest', action: 'new'), class: 'rhr-btn rhr-btn--primary' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_new_leave_request) %>
+      <% end %>
+    </div>
+  </div>
+
+  <nav class="wk-planner-section-nav" aria-label="Leave">
+    <%= link_to l(:label_wk_my_leave), { controller: 'wkleaverequest', action: 'my_leave' }, :class => 'wk-planner-section-link is-active', :'aria-current' => 'page' %>
+    <%= link_to l(:label_wk_leave_approvals), { controller: 'wkleaverequest', action: 'approvals' }, :class => 'wk-planner-section-link' %>
+    <%= link_to l(:label_new_leave_request), { controller: 'wkleaverequest', action: 'new' }, :class => 'wk-planner-section-link' %>
+  </nav>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_leave_balances) %></h2>
+    <% if @balances.present? %>
+      <div class="rhr-balances">
+        <% @balances.each do |b| %>
+          <% pending = @pending_by_type[b.issue_id.to_i].to_f %>
+          <div class="rhr-balance">
+            <div><span class="rhr-leave-type"><%= b.subject %></span></div>
+            <div class="rhr-stat"><%= (b.leave_count.to_f - pending).round(1) %></div>
+            <div class="rhr-stat-label"><%= l(:label_wk_days_available) %></div>
+            <dl class="rhr-dl rhr-small">
+              <dt><%= l(:label_wk_entitled) %></dt><dd><%= b.entitled.to_f.round(1) %></dd>
+              <dt><%= l(:label_wk_used) %></dt><dd>-<%= b.used.to_f.round(1) %></dd>
+              <dt><%= l(:label_wk_pending) %></dt><dd><%= pending.round(1) %></dd>
+            </dl>
+          </div>
+        <% end %>
+      </div>
+      <details class="rhr-small">
+        <summary><%= l(:label_wk_how_balances_calculated) %></summary>
+        <ul>
+          <li><%= l(:label_wk_balance_entitled_help) %></li>
+          <li><%= l(:label_wk_balance_used_help) %></li>
+          <li><%= l(:label_wk_balance_pending_help) %></li>
+          <li><%= l(:label_wk_balance_available_help) %></li>
+        </ul>
+      </details>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_leave_requests) %></h2>
+    <% if @my_requests.present? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= l(:label_period) %></th>
+              <th scope="col"><%= l(:label_leave_type) %></th>
+              <th scope="col" style="width:80px;"><%= l(:label_wk_days) %></th>
+              <th scope="col" style="width:120px;"><%= l(:field_status) %></th>
+              <th scope="col" class="actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @my_requests.each do |r| %>
+              <tr>
+                <td><%= r.startDate %> &ndash; <%= r.endDate %></td>
+                <td><%= r.leave_type&.subject %></td>
+                <td><%= WkLeaveRule.request_days(r) %></td>
+                <td><span class="rhr-pill rhr-pill--info"><%= getLeaveStatus[r.try(:status)] %></span></td>
+                <td class="actions">
+                  <%= wk_icon_btn(:edit, { controller: 'wkleaverequest', action: 'edit', id: r.id }, title: l(:button_edit)) %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

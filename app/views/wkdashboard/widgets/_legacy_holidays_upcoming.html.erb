@@ -1,0 +1,15 @@
+<% rows = @metrics.upcoming_holidays %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No upcoming holiday.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Holiday</th><th scope="col">Date</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row.description %></td><td class="rhr-num"><%= row.holiday_date %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

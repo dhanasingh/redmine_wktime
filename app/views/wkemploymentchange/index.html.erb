@@ -1,0 +1,50 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_employment_changes) %></h2><div class="rhr-muted rhr-small"><%= @changes.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_qualifications), { controller: 'wkqualification', action: 'index' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_employment_change) %></h3>
+  <%= form_tag({ controller: 'wkemploymentchange', action: 'save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="change_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'change[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @user&.id), :required => true %></div>
+    <div class="rhr-field"><label for="change_effective_from"><%= l(:label_wk_effective_from) %></label><%= date_field_tag 'change[effective_from]', Date.current %></div>
+    <div class="rhr-field"><label for="change_field_name"><%= l(:label_wk_change_field) %></label>
+      <%= select_tag 'change[field_name]', options_for_select(@field_options, 'department') %></div>
+    <div class="rhr-field"><label for="change_old_value"><%= l(:label_wk_old_value) %></label><%= text_field_tag 'change[old_value]', nil %></div>
+    <div class="rhr-field"><label for="change_new_value"><%= l(:label_wk_new_value) %></label><%= text_field_tag 'change[new_value]', nil %></div>
+    <div class="rhr-field"><label for="change_reason"><%= l(:label_wk_reason) %></label><%= text_field_tag 'change[reason]', nil %></div>
+    <div class="rhr-field"><label for="change_note"><%= l(:field_wk_description) %></label><%= text_area_tag 'change[note]', nil, :rows => 2, :cols => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @changes.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:110px;"><%= l(:label_wk_effective_from) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_change_field) %></th><th scope="col"><%= l(:label_wk_old_value) %></th><th scope="col"><%= l(:label_wk_new_value) %></th><th scope="col"><%= l(:label_wk_reason) %></th><th scope="col"><%= l(:field_wk_description) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @changes.each do |ch| %>
+          <tr>
+            <td><%= ch.effective_from %></td>
+            <td><%= ch.user&.name %></td>
+            <td><%= ch.field_name %></td>
+            <td><%= ch.old_value %></td>
+            <td><%= ch.new_value %></td>
+            <td><%= ch.reason %></td>
+            <td><%= ch.note %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkemploymentchange', action: 'destroy', id: ch.id, user_id: ch.user_id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

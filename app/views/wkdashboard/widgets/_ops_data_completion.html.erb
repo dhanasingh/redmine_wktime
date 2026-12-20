@@ -1,0 +1,23 @@
+<% rows = @metrics.incomplete_profile_rows(20) %>
+<% total = @metrics.employee_scope.distinct.count(:user_id) %>
+<p class="rhr-small rhr-muted"><%= l(:label_wk_dash_complete, :percent => total.zero? ? 100.0 : ((total - @metrics.incomplete_profiles_count).to_f / total * 100).round(1)) %></p>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_dash_employee) %></th>
+        <th scope="col"><%= l(:label_wk_dash_missing_information) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= link_to row[:employee], { controller: 'wkuser', action: 'edit', id: row[:user_id] } %></td>
+            <td><%= row[:missing] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,0 +1,15 @@
+<% rows = @metrics.open_conflicts_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No open conflict.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Kind</th><th scope="col">Severity</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:kind] %></td><td><%= row[:severity] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

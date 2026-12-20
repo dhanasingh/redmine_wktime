@@ -142,6 +142,11 @@ class WkcrmactivityController < WkcrmController
       crmActivity.longitude = params[:longitude]
     end
     crmActivity.device_id = params[:device_id] if params[:device_id].present?
+    if params.key?(:activity_reminder_on)
+      reminder = params[:activity_reminder_on].presence
+      crmActivity.reminder_on = reminder
+      crmActivity.reminder_done = false if reminder.present? && crmActivity.reminder_on_changed?
+    end
     unless crmActivity.valid?
     @tempCrmActivity << crmActivity
       $tempActivity = @tempCrmActivity

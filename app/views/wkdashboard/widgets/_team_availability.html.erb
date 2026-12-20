@@ -1,0 +1,7 @@
+<% rows = @metrics.team_clockin_counts %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <%= rhr_bar_chart(l(:label_wk_dash_team_availability), rows, l(:label_wk_dash_value)) %>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_dash_today) %></p>
+<% end %>

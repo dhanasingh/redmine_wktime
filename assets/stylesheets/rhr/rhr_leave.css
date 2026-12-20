@@ -1,0 +1,25 @@
+/* RedmineKit HR - leave module styles (original work). Scoped to .rhr-app. */
+.rhr-app .rhr-leave-type { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.rhr-app .rhr-leave-type::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--rhr-leave-color, #64748b); }
+.rhr-app .rhr-leave-type--blue { --rhr-leave-color: #2f6fd6; }
+.rhr-app .rhr-leave-type--green { --rhr-leave-color: #23884a; }
+.rhr-app .rhr-leave-type--teal { --rhr-leave-color: #0f8a86; }
+.rhr-app .rhr-leave-type--amber { --rhr-leave-color: #b7791f; }
+.rhr-app .rhr-leave-type--orange { --rhr-leave-color: #c2551b; }
+.rhr-app .rhr-leave-type--red { --rhr-leave-color: #c23a3a; }
+.rhr-app .rhr-leave-type--violet { --rhr-leave-color: #7a4cc2; }
+.rhr-app .rhr-leave-type--slate { --rhr-leave-color: #64748b; }
+.rhr-app .rhr-balances { display: grid; gap: var(--rhr-space-3); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.rhr-app .rhr-balance { border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); padding: var(--rhr-space-3) var(--rhr-space-4); background: var(--rhr-surface); }
+.rhr-app .rhr-balance .rhr-stat { font-size: 26px; }
+.rhr-app .rhr-cal-wrap { overflow-x: auto; border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); background: var(--rhr-surface); }
+.rhr-app table.rhr-cal { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: var(--rhr-text-xs); }
+.rhr-app .rhr-cal th, .rhr-app .rhr-cal td { border-bottom: 1px solid var(--rhr-border); border-inline-end: 1px solid var(--rhr-border); padding: 4px; text-align: center; min-width: 26px; }
+.rhr-app .rhr-cal th.rhr-cal-name, .rhr-app .rhr-cal td.rhr-cal-name { text-align: start; position: sticky; inset-inline-start: 0; background: var(--rhr-surface); min-width: 180px; z-index: 1; }
+.rhr-app .rhr-cal .rhr-cal-weekend { background: var(--rhr-surface-2); }
+.rhr-app .rhr-cal .rhr-cal-today { outline: 2px solid var(--rhr-primary); outline-offset: -2px; }
+.rhr-app .rhr-cal-cell { display: block; border-radius: 4px; padding: 2px 0; font-weight: 700; color: #fff; background: var(--rhr-leave-color, #64748b); }
+.rhr-app .rhr-cal-cell--pending { background: repeating-linear-gradient(45deg, var(--rhr-leave-color, #64748b), var(--rhr-leave-color, #64748b) 4px, transparent 4px, transparent 8px); color: var(--rhr-text); }
+.rhr-app .rhr-cal-legend { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); margin: var(--rhr-space-3) 0; font-size: var(--rhr-text-sm); }
+.rhr-app .rhr-step { border: 1px dashed var(--rhr-border-strong); border-radius: var(--rhr-radius-sm); padding: var(--rhr-space-3); margin-bottom: var(--rhr-space-3); }
+.rhr-app .rhr-preview { border-inline-start: 4px solid var(--rhr-primary); }

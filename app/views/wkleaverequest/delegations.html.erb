@@ -1,0 +1,130 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_leave_delegations) %></h2>
+    <div class="rhr-muted rhr-small"><%= @delegations.size %> <%= l(:label_wk_delegation_plural) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_approvals), { controller: 'wkleaverequest', action: 'approvals' }, icon: :check) %>
+  </div>
+</div>
+
+<div class="rhr-alert rhr-alert--info"><%= l(:label_wk_delegation_hint) %></div>
+<%= form_tag({ controller: 'wkleaverequest', action: 'delegation_save' }, :method => :post) do %>
+  <div class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_delegate_my_approvals) %></h2>
+
+    <div class="rhr-field">
+      <label for="delegation_approver_id"><%= l(:label_wk_approver) %></label>
+      <%= select_tag 'delegation[approver_id]',
+            options_for_select(@approvers.map { |u| [u.name, u.id] }, User.current.id) %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="delegation_deputy_id"><%= l(:label_wk_deputy) %></label>
+      <%= select_tag 'delegation[deputy_id]',
+            options_for_select(@deputies.map { |u| [u.name, u.id] }, nil), :include_blank => true, :required => true %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="delegation_starts_on"><%= l(:label_wk_starts_on) %></label>
+      <%= date_field_tag 'delegation[starts_on]', Date.current, :required => true %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="delegation_ends_on"><%= l(:label_wk_ends_on) %></label>
+      <%= date_field_tag 'delegation[ends_on]', Date.current, :required => true %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="delegation_scope"><%= l(:label_wk_scope) %></label>
+      <%= select_tag 'delegation[scope]',
+            options_for_select(WkLeaveDelegation::SCOPES.map { |s| [l("label_wk_delegation_scope_#{s}"), s] }, 'all') %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="delegation_reason"><%= l(:label_wk_reason) %></label>
+      <%= text_area_tag 'delegation[reason]', nil, :rows => 3, :cols => 50 %>
+    </div>
+  </div>
+
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %>
+      <%= wk_icon(:check) %><span><%= l(:label_wk_create) %></span>
+    <% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaverequest', action: 'approvals' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>
+
+<% given = @delegations.select { |d| d.approver_id.to_i == User.current.id } %>
+<% received = @delegations.select { |d| d.deputy_id.to_i == User.current.id } %>
+<div class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_delegated_by_me) %></h2>
+  <% if given.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_approver) %></th>
+          <th scope="col"><%= l(:label_wk_deputy) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_starts_on) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_ends_on) %></th>
+          <th scope="col"><%= l(:label_wk_scope) %></th>
+          <th scope="col"><%= l(:label_wk_reason) %></th>
+          <th scope="col" class="actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% given.each do |d| %>
+          <tr>
+            <td><%= d.approver&.name %></td>
+            <td><%= d.deputy&.name %></td>
+            <td><%= d.starts_on %></td>
+            <td><%= d.ends_on %></td>
+            <td><%= l("label_wk_delegation_scope_#{d.scope}") %></td>
+            <td><%= d.reason %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkleaverequest', action: 'delegation_destroy', id: d.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete), 'aria-label' => l(:button_delete)) do %>
+                  <%= wk_icon(:trash, 16) %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_delegated_to_me) %></h2>
+  <% if received.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_approver) %></th>
+          <th scope="col"><%= l(:label_wk_deputy) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_starts_on) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_ends_on) %></th>
+          <th scope="col"><%= l(:label_wk_scope) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% received.each do |d| %>
+          <tr>
+            <td><%= d.approver&.name %></td>
+            <td><%= d.deputy&.name %></td>
+            <td><%= d.starts_on %></td>
+            <td><%= d.ends_on %></td>
+            <td><%= l("label_wk_delegation_scope_#{d.scope}") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

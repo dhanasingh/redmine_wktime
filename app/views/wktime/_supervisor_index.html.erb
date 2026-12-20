@@ -35,42 +35,41 @@
 	<% if isSupervisor() || validateERPPermission('A_TE_PRVLG') %>
 		<% if isSupervisor() %>
 		<tr>
-			<th><%= radio_button_tag 'filter_type', '6', check, 
-			:onclick => '$("#group_id").attr("disabled", true);$("#project_id").attr("disabled", true);$("#user_id").attr("disabled", true);
-		$(".reportersDD").attr("disabled", false);' %>
+			<th scope="row"><%= radio_button_tag 'filter_type', '6', check, 
+			:data => { :wk_action => 'set-disabled', :wk_disable => 'group_id,project_id,user_id', :wk_enable => '.reportersDD' } %>
 			<%=l(:label_reporters)%></th>
 			<td>
-				<%= select_tag('filter_type', options_for_select(supervisorReporters, :selected => filter_type), :onchange => "reportersChanged(this)", class: "reportersDD" ) %>
+				<%= select_tag('filter_type', options_for_select(supervisorReporters, :selected => filter_type), :data => { :wk_action => 'call', :wk_fn => 'reportersChanged', :wk_arg => 'self' }, class: "reportersDD" ) %>
 			</td>
 		<% end %>
 	<% if !@manage_view_spenttime_projects.blank? %>
-			<th><%= radio_button_tag 'filter_type', '1', opt_proj,
-			 :onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").attr("disabled", true);$("#project_id").removeAttr("disabled");$(".reportersDD").attr("disabled", true);' %>
+			<th scope="col"><%= radio_button_tag 'filter_type', '1', opt_proj,
+			 :data => { :wk_action => 'progrp-project-mode', :wk_user => User.current.id, :wk_reporters => true } %>
 			<%=l(:field_project)%></th>
 			<td class="project" align="left"><%=h select_tag('project_id', 
 				options_for_select(options_for_wktime_project(@manage_view_spenttime_projects),
 				:selected => !projectid.nil? ? projectid.to_i: @selected_project.id),:disabled => @use_group,
-				:onchange => "projChanged(this, #{User.current.id}, true);") %></td>
+				:data => { :wk_action => 'proj-changed', :wk_user => User.current.id }) %></td>
 
 	<% end %>
 	<% if !@groups.blank? %>
-			<th><%= radio_button_tag 'filter_type', '2', opt_grp, 
-			:onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").removeAttr("disabled");$("#project_id").attr("disabled", true);$(".reportersDD").attr("disabled", true);' %>
+			<th scope="col"><%= radio_button_tag 'filter_type', '2', opt_grp, 
+			:data => { :wk_action => 'progrp-group-mode', :wk_user => User.current.id, :wk_reporters => true } %>
 			<%=l(:label_group_plural)%></th>
 			<td>
 				<%=h select_tag('group_id',
 				options_for_select( @groups.collect {|p| [p.name, p.id ]},
 				:selected => (groupid.nil? ? 0 : groupid)),:disabled => !@use_group,
-				:onchange => "grpChanged(this, #{User.current.id}, true);") %>
+				:data => { :wk_action => 'grp-changed', :wk_user => User.current.id }) %>
 			</td>
 	<% end %>
-		<th><%=l(:label_member)%></th>
+		<th scope="col"><%=l(:label_member)%></th>
 		<td>
 		<%# show the blank value if more than one user is in the list %>
 		<%=h select_tag('user_id',
 			options_for_select( [[l(:all_users_for_select),"0"]] + (@members.blank? ? [] : @members),
 				:selected => userid.nil? ? (@user.nil? ? User.current.id : @user.id) : userid),
-			:onchange => 'this.form.submit();') %></td>
+			:data => { :wk_action => 'submit-form' }) %></td>
 	</tr>
 
 </table>

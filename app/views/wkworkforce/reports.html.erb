@@ -1,0 +1,13 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'reports' } %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_workforce_reports) %></h1></div>
+  <div class="rhr-actions"><%= link_to l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, class: 'rhr-btn' %></div>
+</div>
+<% @reports.each do |report| %>
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= link_to report.title, { controller: 'wkhrreport', action: 'show', slug: report.slug } %></h2>
+    <p class="rhr-muted rhr-small"><%= report.category %></p>
+  </section>
+<% end %>

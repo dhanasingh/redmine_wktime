@@ -1,41 +1,49 @@
-<%= title l(:label_scheduling) %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<% html_title l(:label_scheduling) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <script>
   var apply_warn = '<%=l(:warning_schedule_shifts) %>';
 </script>
 
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_scheduling) %></h1>
+    <div class="rhr-muted rhr-small"><%= month_name(@month) %> <%= @year %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to_previous_month(@year, @month, :accesskey => accesskey(:previous)) %> |
+    <%= link_to_next_month(@year, @month, :accesskey => accesskey(:next)) %>
+    <% if validateERPPermission("S_SHIFT") && validateERPPermission("E_SHIFT") %>
+      <%= wk_btn(l(:field_shift), url_for(:controller => "wkshift", :tab => "wkscheduling"), icon: :clock) %>
+    <% end %>
+  </div>
+</div>
+
+<div class="rhr-card">
 <%= form_tag({:controller => controller_name, :action => 'index', :project_id => @project},  :method => :get, :id => 'schedule_form') do %>
   <%=h hidden_field_tag('tab', "#{controller_name}") %>
   <%= hidden_field_tag 'set_filter', '1' %>
   <%= hidden_field_tag('searchlist', controller_name) %>
   <%=h hidden_field_tag('generate', false) %>
-  <fieldset class="box">
-    <legend><%= l(:label_filter_plural) %></legend>
-    <div style="float:right">
-      <%= link_to_previous_month(@year, @month, :accesskey => accesskey(:previous)) %> | <%= link_to_next_month(@year, @month, :accesskey => accesskey(:next)) %>&nbsp;
-      <% if validateERPPermission("S_SHIFT") && validateERPPermission("E_SHIFT") %>
-        <%= actions_dropdown do %>
-          <%= link_to l(:field_shift), url_for(:controller => "wkshift", :tab => "wkscheduling") %>
-        <% end %>
+  <div class="rhr-filters">
+    <% if @schedulesShift %>
+      <%= render :partial => 'wkscheduling/scheduling_filter', :locals => {:isApply => false} %>
+    <% end %>
+    <label for="month"><%= l(:label_month) %></label>
+    <%= select_month(@month, :prefix => "month", :discard_type => true) %>
+    <label for="year"><%= l(:label_year) %></label>
+    <%= select_year(@year, :prefix => "year", :discard_type => true) %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+      <%= wk_btn(l(:button_clear), {project_id: @project, set_filter: 1, clear: true }, icon: :refresh, variant: 'ghost') %>
+      <% if @schedulesShift %>
+        <%= wk_btn(l(:label_schedule_shifts), 'javascript:scheduleFormSubmission();', icon: :calendar) %>
       <% end %>
     </div>
-    <div>
-      <% if @schedulesShift %>
-        <%= render :partial => 'wkscheduling/scheduling_filter', :locals => {:isApply => false} %>
-      <% end %>
-      <%= label_tag('month', l(:label_month)) %>&nbsp;
-      <%= select_month(@month, :prefix => "month", :discard_type => true) %>&nbsp;
-      <%= label_tag('year', l(:label_year)) %>&nbsp;
-      <%= select_year(@year, :prefix => "year", :discard_type => true) %>&nbsp;
-    </div>
-    <p>
-      <%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', class: 'icon icon-checked' %>&nbsp;
-      <%= link_to sprite_icon('reload', l(:button_clear)), {project_id: @project, set_filter: 1, clear: true }, class: 'icon icon-reload' %>&nbsp;
-      <% if @schedulesShift %>
-        <%= link_to sprite_icon('document', l(:label_schedule_shifts)), 'javascript:scheduleFormSubmission();', :name => 'generate', :class => 'icon' %>
-      <% end %>
-    </p>
-  </fieldset>
+  </div>
 <% end %>
-<%= render :partial => 'wkscheduling/wk_calendar', :locals => {:calendar => @calendar} %>
-<div id="ajax-indicator" style="display:none;"><span><%= l(:label_loading) %></span></div>
+</div>
+
+<div class="rhr-card rhr-calendar-card">
+  <%= render :partial => 'wkscheduling/wk_calendar', :locals => {:calendar => @calendar} %>
+</div>

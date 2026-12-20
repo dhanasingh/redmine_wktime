@@ -26,6 +26,14 @@ class WkCrmActivity < ApplicationRecord
   after_save :activity_notification
   belongs_to :interview_type, class_name: "WkCrmEnumeration"
 
+  # Reminders: an activity with reminder_on set and reminder_done false is due.
+  scope :reminders_due, ->(on_date) { where('reminder_on IS NOT NULL AND reminder_on <= ? AND reminder_done = ?', on_date, false) }
+  scope :reminders_upcoming, ->(from_date, to_date) { where(:reminder_on => from_date..to_date, :reminder_done => false) }
+
+  def reminder_due?(on_date = Date.current)
+    reminder_on.present? && !reminder_done && reminder_on <= on_date
+  end
+
   acts_as_attachable :view_permission => :view_files,
                     :edit_permission => :manage_files,
                     :delete_permission => :manage_files

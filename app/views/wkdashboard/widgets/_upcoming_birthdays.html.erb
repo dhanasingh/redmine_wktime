@@ -1,0 +1,15 @@
+<% rows = @metrics.anniversary_rows(:birth) %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No birthday this month.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Birthday</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:date] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

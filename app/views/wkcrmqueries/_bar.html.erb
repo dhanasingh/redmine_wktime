@@ -1,0 +1,24 @@
+<% queries = WkCrmQuery.for_target(target).visible_to(User.current).order(:name).to_a %>
+<div class="wk-crm-queries" id="wk-crm-queries">
+  <% if queries.any? %>
+    <div class="wk-crm-queries-list">
+      <strong><%= l(:label_wk_crm_saved_filters) %>:</strong>
+      <% queries.each do |query| %>
+        <span class="wk-crm-query">
+          <%= link_to query.name, { :controller => 'wkcrmqueries', :action => 'apply', :id => query.id } %>
+          <% if query.is_shared %><span class="wk-crm-query-shared"><%= l(:label_wk_crm_filter_shared) %></span><% end %>
+          <% if query.user_id == User.current.id || validateERPPermission('A_CRM_PRVLG') %>
+            <%= link_to '&#10005;'.html_safe, { :controller => 'wkcrmqueries', :action => 'destroy', :id => query.id },
+                        :method => :delete, :data => { :confirm => l(:text_are_you_sure) }, :title => l(:button_delete) %>
+          <% end %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_tag({ :controller => 'wkcrmqueries', :action => 'create' }, :method => :post, :class => 'wk-crm-query-form') do %>
+    <%= hidden_field_tag 'target', target %>
+    <%= text_field_tag 'name', '', :size => 24, :placeholder => l(:label_wk_crm_filter_name), :required => true %>
+    <label><%= check_box_tag 'is_shared', '1', false %> <%= l(:label_wk_crm_filter_shared) %></label>
+    <%= submit_tag l(:button_save), :class => 'wk-btn wk-btn-sm' %>
+  <% end %>
+</div>

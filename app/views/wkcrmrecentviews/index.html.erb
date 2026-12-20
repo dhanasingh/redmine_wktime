@@ -1,0 +1,28 @@
+<%= title l(:label_wk_crm_recent_views) %>
+<%= render partial: "wkcrm/render_crm_tabs" %>
+
+<div class="wk-crm-recent" id="wk-crm-recent-views">
+  <h3><%= l(:label_wk_crm_recent_views) %></h3>
+  <% if @views.any? %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:field_name) %></th>
+          <th scope="col"><%= l(:label_wk_crm_record_type) %></th>
+          <th scope="col"><%= l(:label_wk_crm_viewed_at) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @views.each do |view| %>
+          <tr class="<%= cycle('odd', 'even') %>">
+            <td><%= link_to view.viewable.name, crm_record_edit_path(view.viewable) %></td>
+            <td><%= l(:"label_wk_crm_record_type_#{view.viewable_type.underscore}") %></td>
+            <td><%= view.viewed_at.strftime('%Y-%m-%d %H:%M') %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

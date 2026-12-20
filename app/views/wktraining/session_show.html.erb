@@ -1,0 +1,68 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @session_row.training&.name %></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wktraining', action: 'session_edit', id: @session_row.id }, icon: :edit) if validateERPPermission('A_EMP') %>
+    <%= wk_btn(l(:label_wk_course), { controller: 'wktraining', action: 'course_show', id: @session_row.training_id }, icon: :chevron) %>
+  </div>
+</div>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= @session_row.starts_at.present? ? @session_row.starts_at.strftime('%d/%m/%Y %H:%M') : '' %> &ndash; <%= @session_row.ends_at.present? ? @session_row.ends_at.strftime('%H:%M') : '' %></h2>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_starts) %></dt><dd><%= @session_row.starts_at %></dd>
+    <dt><%= l(:label_wk_location) %></dt><dd><%= @session_row.location %></dd>
+    <dt><%= l(:label_wk_seats) %></dt><dd><%= @session_row.capacity %></dd>
+    <dt><%= l(:field_status) %></dt><dd><%= @session_row.status %></dd>
+  </dl>
+  <% if validateERPPermission('A_EMP') %>
+    <div class="rhr-actions">
+      <%= form_tag({ controller: 'wktraining', action: 'session_status', id: @session_row.id, status: 'cancelled' }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(l(:label_wk_cancel_session), :class => 'rhr-btn', :name => nil) %>
+      <% end %>
+      <%= form_tag({ controller: 'wktraining', action: 'session_status', id: @session_row.id, status: 'completed' }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(l(:label_wk_mark_session_held), :class => 'rhr-btn', :name => nil) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_participants) %> (<%= @attendees.size %>)</h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_employee) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><%= l(:label_wk_attendance) %></th>
+        <th scope="col"><%= l(:label_wk_result) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr></thead>
+      <tbody>
+        <% @attendees.each do |a| %>
+          <tr>
+            <td><%= a.user&.name %></td>
+            <td><%= a.status %></td>
+            <td><%= a.attendance %></td>
+            <td><%= a.result %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wktraining', action: 'attendee_save', id: a.id }, :method => :post) do %>
+                <label for="attendee_attendance_<%= a.id %>"><%= l(:label_wk_attendance) %></label>
+                <%= select_tag 'attendance', options_for_select([[l(:label_wk_all), '']] + WkTrainingSessionAttendee::ATTENDANCE.map { |s| [s, s] }, a.attendance), :id => "attendee_attendance_#{a.id}" %>
+                <label for="attendee_result_<%= a.id %>"><%= l(:label_wk_result) %></label>
+                <%= select_tag 'result', options_for_select([[l(:label_wk_all), '']] + WkTrainingSessionAttendee::RESULTS.map { |s| [s, s] }, a.result), :id => "attendee_result_#{a.id}" %>
+                <label for="attendee_score_<%= a.id %>"><%= l(:label_wk_score) %></label>
+                <%= text_field_tag 'score', a.score, :id => "attendee_score_#{a.id}", :size => 4 %>
+                <label for="attendee_completed_<%= a.id %>"><%= l(:label_wk_completed_on) %></label>
+                <%= date_field_tag 'completed_on', a.completed_on, :id => "attendee_completed_#{a.id}" %>
+                <label for="attendee_certificate_<%= a.id %>"><%= l(:label_wk_certificate) %></label>
+                <%= text_field_tag 'certificate', a.certificate, :id => "attendee_certificate_#{a.id}" %>
+                <%= button_tag(l(:button_save), :class => 'rhr-btn', :name => nil) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

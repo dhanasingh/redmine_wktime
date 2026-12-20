@@ -1,5 +1,7 @@
 <%= title l(:label_opportunity_plural) %>
 <%= render partial: "wkcrm/render_crm_tabs" %>
+<%= render partial: "wkcrmqueries/bar", locals: { target: "wkopportunity" } %>
+<%= render partial: "wkcrmbulk/bar", locals: { kind: "opportunity", statuses: [] } %>
 
 <%= form_tag({:controller => "wkopportunity", :action => 'index', :tab => "wkopportunity"}, :method => :get, :id => 'query_form') do %>
 	<%=h hidden_field_tag('tab', "wkopportunity") %>
@@ -34,7 +36,7 @@
 			<%= render :partial => 'wktime/date_range' %>
 		</div>
 		<p class="buttons">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
+			<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, :class => 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 
 		</p>

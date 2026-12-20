@@ -1,0 +1,34 @@
+<%= form_tag({ controller: 'wkwebhooks', action: 'save', id: @webhook.id }, method: :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_webhooks) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="webhook_name" class="rhr-required"><%= l(:field_name) %></label>
+        <%= text_field_tag 'webhook[name]', @webhook.name, id: 'webhook_name', required: true, maxlength: 100 %></div>
+      <div class="rhr-field rhr-field--wide"><label for="webhook_url" class="rhr-required"><%= l(:label_wk_address_url) %></label>
+        <%= url_field_tag 'webhook[url]', @webhook.url.presence || 'https://', id: 'webhook_url', required: true, maxlength: 500 %>
+        <div class="rhr-hint"><%= l(:label_wk_webhook_url_hint) %></div></div>
+      <div class="rhr-field rhr-field--wide"><label for="webhook_secret" class="rhr-required"><%= l(:label_wk_signing_secret) %></label>
+        <%= password_field_tag 'webhook[secret]', nil, id: 'webhook_secret', autocomplete: 'new-password', maxlength: 200, required: @webhook.new_record? %>
+        <div class="rhr-hint"><%= l(:label_wk_secret_hint) %></div></div>
+      <div class="rhr-field"><span class="rhr-label">&nbsp;</span>
+        <label class="rhr-check"><%= hidden_field_tag 'webhook[active]', '0', id: nil %>
+          <%= check_box_tag 'webhook[active]', '1', @webhook.active?, id: 'webhook_active' %> <%= l(:field_active) %></label></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_events) %></legend>
+    <%= hidden_field_tag 'webhook[events][]', '', id: nil %>
+    <div class="rhr-fields">
+      <% WkHrWebhook::EVENTS.each do |name, description| %>
+        <label class="rhr-check">
+          <%= check_box_tag 'webhook[events][]', name, @webhook.subscribes_to?(name), id: "webhook_ev_#{name.tr('.', '_')}" %>
+          <span><%= name %><br><span class="rhr-small rhr-muted"><%= description %></span></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <button type="submit" class="rhr-btn rhr-btn--primary"><%= @webhook.new_record? ? l(:label_wk_create) : l(:button_save) %></button>
+    <%= link_to l(:button_cancel), { controller: 'wkwebhooks', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

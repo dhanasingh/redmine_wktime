@@ -1,0 +1,16 @@
+<% rows = @metrics.recruitment_pipeline %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No recruitment stages.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Stage</th><th scope="col">Applications</th><th scope="col">From previous</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:count] %></td>
+              <td class="rhr-num"><%= row[:percent].nil? ? '—' : "#{row[:percent]}%" %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

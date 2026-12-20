@@ -1,0 +1,13 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_new_announcement) %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_announcements) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkannouncement', action: 'index' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkannouncement', action: 'create' }, :method => :post) do %>
+  <%= render partial: 'form' %>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_create) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkannouncement', action: 'index' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

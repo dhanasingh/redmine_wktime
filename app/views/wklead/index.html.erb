@@ -1,4 +1,6 @@
 <%= title l(:label_lead_plural) %>
 <%= render partial: "wkcrm/render_crm_tabs" %>
+<%= render partial: "wkcrmqueries/bar", locals: { target: "wklead" } %>
+<%= render partial: "wkcrmbulk/bar", locals: { kind: "lead", statuses: getLeadStatusHash.map { |k, v| [v, k] } } %>
 
 <%= render :partial => 'lead_index'%>

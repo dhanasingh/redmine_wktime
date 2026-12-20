@@ -1,0 +1,155 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' } %> / <%= link_to @user.name, { controller: 'wkuser', action: 'show', id: @user.id } %>
+    </nav>
+    <h1><%= @user.name %> &ndash; <%= l(:label_wk_compensation) %></h1>
+  </div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_comp_employees), { controller: 'wkcompensation', action: 'employees' }, icon: :chevron) %></div>
+</div>
+<p class="rhr-small"><%= link_to l(:label_wk_open_employee_profile), { controller: 'wkuser', action: 'show', id: @user.id } %></p>
+
+<section class="rhr-card" aria-labelledby="rcomp-history">
+  <h2 id="rcomp-history"><%= l(:label_wk_comp_history) %></h2>
+  <% applied = @revisions.select { |r| r.status == 'applied' } %>
+  <% if applied.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_comp_effective_from) %></th>
+          <th scope="col" style="width:110px;"><%= l(:field_wk_amount) %></th>
+          <th scope="col" style="width:90px;"><%= l(:label_wk_comp_currency) %></th>
+          <th scope="col"><%= l(:label_wk_comp_structures) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_reason) %></th>
+        </tr></thead>
+        <tbody>
+          <% applied.each do |r| %>
+            <tr>
+              <td><%= r.effective_from %></td>
+              <td><%= r.base_amount %></td>
+              <td><%= r.currency %></td>
+              <td><%= r.structure&.name %></td>
+              <td><%= r.reason_code %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="rhr-empty" role="status"><p><%= l(:label_wk_comp_no_history) %></p></div>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rcomp-revisions">
+  <h2 id="rcomp-revisions"><%= l(:label_wk_comp_salary_revisions) %></h2>
+  <% if @revisions.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_comp_effective_from) %></th>
+          <th scope="col" style="width:100px;"><%= l(:label_wk_comp_basis) %></th>
+          <th scope="col" style="width:110px;"><%= l(:field_wk_amount) %></th>
+          <th scope="col" style="width:80px;"><%= l(:label_wk_comp_currency) %></th>
+          <th scope="col"><%= l(:label_wk_salary_structure) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_reason) %></th>
+          <th scope="col" style="width:100px;"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @revisions.each do |r| %>
+            <tr>
+              <td><%= r.effective_from %></td>
+              <td><%= r.pay_basis %></td>
+              <td><%= r.base_amount %></td>
+              <td><%= r.currency %></td>
+              <td><%= r.structure&.name %></td>
+              <td><%= r.reason_code %></td>
+              <td><%= r.status %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_comp_no_revisions) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rcomp-new">
+  <h2 id="rcomp-new"><%= l(:label_wk_comp_new_revision) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_comp_new_revision_hint) %></p>
+  <%= form_tag({ controller: 'wkcompensation', action: 'revision_save', employee_id: @user.id }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="rev_from" class="rhr-required"><%= l(:label_wk_comp_effective_from) %></label>
+        <%= date_field_tag 'revision[effective_from]', Date.current, :id => 'rev_from', :required => true %></div>
+      <div class="rhr-field"><label for="rev_basis"><%= l(:label_wk_comp_basis) %></label>
+        <%= select_tag 'revision[pay_basis]', options_for_select([[l(:label_wk_comp_basis_period), 'monthly'], [l(:label_wk_comp_basis_daily), 'daily'], [l(:label_wk_comp_basis_hourly), 'hourly']], 'monthly'), :id => 'rev_basis' %></div>
+      <div class="rhr-field"><label for="rev_amount" class="rhr-required"><%= l(:label_wk_comp_base_amount) %></label>
+        <%= text_field_tag 'revision[base_amount]', nil, :id => 'rev_amount', :required => true, :inputmode => 'decimal' %></div>
+      <div class="rhr-field"><label for="rev_currency" class="rhr-required"><%= l(:label_wk_comp_currency) %></label>
+        <%= text_field_tag 'revision[currency]', 'EUR', :id => 'rev_currency', :required => true, :maxlength => 3 %></div>
+      <div class="rhr-field"><label for="rev_hours"><%= l(:label_wk_comp_hours) %></label>
+        <%= text_field_tag 'revision[hours_per_period]', nil, :id => 'rev_hours', :inputmode => 'decimal' %></div>
+      <div class="rhr-field"><label for="rev_structure"><%= l(:label_wk_salary_structure) %></label>
+        <%= select_tag 'revision[structure_id]', options_for_select([['&mdash;'.html_safe, '']] + @structures.map { |s| ["#{s.name} (#{s.currency})", s.id] }), :id => 'rev_structure' %></div>
+      <div class="rhr-field"><label for="rev_group"><%= l(:label_wk_payroll_group) %></label>
+        <%= select_tag 'revision[group_id]', options_for_select([['&mdash;'.html_safe, '']] + @groups.map { |g| [g.name, g.id] }), :id => 'rev_group' %></div>
+      <div class="rhr-field"><label for="rev_reason"><%= l(:label_wk_reason) %></label>
+        <%= select_tag 'revision[reason_code]', options_for_select(WkCompensationRevision::REASONS.map { |r| [l("label_wk_comp_reason_#{r}"), r] }, 'initial'), :id => 'rev_reason' %></div>
+      <div class="rhr-field rhr-field--wide"><label for="rev_just"><%= l(:label_wk_comp_justification) %></label>
+        <%= text_area_tag 'revision[justification]', nil, :id => 'rev_just', :rows => 2, :maxlength => 2000 %></div>
+    </div>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= l(:label_wk_comp_create_draft_revision) %></button>
+    </div>
+  <% end %>
+</section>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_revision) %></h3>
+  <%= form_tag({ controller: 'wkcompensation', action: 'revision_save', employee_id: @user.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="revision_effective_from"><%= l(:label_wk_comp_effective_from) %></label><%= date_field_tag 'revision[effective_from]', Date.current %></div>
+    <div class="rhr-field"><label for="revision_pay_basis"><%= l(:label_wk_comp_basis) %></label>
+      <%= select_tag 'revision[pay_basis]', options_for_select(WkCompensationRevision::PAY_BASIS, 'monthly') %></div>
+    <div class="rhr-field"><label for="revision_base_amount"><%= l(:label_wk_comp_base_amount) %></label><%= number_field_tag 'revision[base_amount]', nil, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="revision_currency"><%= l(:label_wk_comp_currency) %></label><%= text_field_tag 'revision[currency]', 'EUR' %></div>
+    <div class="rhr-field"><label for="revision_hours_per_period"><%= l(:label_wk_comp_hours) %></label><%= number_field_tag 'revision[hours_per_period]', nil, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="revision_structure_id"><%= l(:label_wk_comp_structures) %></label>
+      <%= select_tag 'revision[structure_id]', options_for_select(@structures.map { |s| [s.name, s.id] }), :include_blank => true %></div>
+    <div class="rhr-field"><label for="revision_group_id"><%= l(:label_wk_payroll_groups) %></label>
+      <%= select_tag 'revision[group_id]', options_for_select(@groups.map { |g| [g.name, g.id] }), :include_blank => true %></div>
+    <div class="rhr-field"><label for="revision_reason_code"><%= l(:label_wk_reason) %></label><%= text_field_tag 'revision[reason_code]', nil %></div>
+    <div class="rhr-field"><label for="revision_justification"><%= l(:label_wk_comp_justification) %></label><%= text_area_tag 'revision[justification]', nil, :rows => 2, :cols => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<% if @preview.present? && @preview[:rows].any? %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_comp_pay_preview) %> &middot; <%= @preview[:revision].structure&.name %></h3>
+    <p style="font-size:12px; color:#64748b;"><%= l(:label_wk_comp_base_amount) %> <%= @preview[:revision].base_amount %> <%= @preview[:revision].currency %> &middot; <%= l(:field_wk_fte) %> <%= @preview[:fte] %></p>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:120px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_type) %></th><th scope="col" style="width:120px;"><%= l(:field_wk_amount) %></th></tr></thead>
+      <tbody>
+        <% @preview[:rows].each do |code, name, kind, amount| %>
+          <tr><td><%= code %></td><td><%= name %></td><td><%= kind %></td><td><%= amount %></td></tr>
+        <% end %>
+        <tr><td></td><td><strong><%= l(:label_wk_gross) %></strong></td><td></td><td><strong><%= @preview[:gross].round(2) %></strong></td></tr>
+        <tr><td></td><td><strong><%= l(:label_wk_net) %></strong></td><td></td><td><strong><%= @preview[:net].round(2) %></strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+<div class="rhr-card">
+  <% if @revisions.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:120px;"><%= l(:label_wk_comp_effective_from) %></th><th scope="col" style="width:100px;"><%= l(:label_wk_comp_basis) %></th><th scope="col" style="width:110px;"><%= l(:field_wk_amount) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_comp_currency) %></th><th scope="col"><%= l(:label_wk_comp_structures) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_reason) %></th><th scope="col"><%= l(:label_wk_comp_justification) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th></tr></thead>
+      <tbody>
+        <% @revisions.each do |r| %>
+          <tr><td><%= r.effective_from %></td><td><%= r.pay_basis %></td><td><%= r.base_amount %></td><td><%= r.currency %></td><td><%= r.structure&.name %></td><td><%= r.reason_code %></td><td><%= r.justification %></td><td><%= r.status %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

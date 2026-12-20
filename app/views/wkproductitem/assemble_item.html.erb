@@ -14,7 +14,7 @@
 		<%= render :partial => 'wkproductitem/edit_product_item', locals: {invntItem: @inventoryItem} %>
 		<div style="clear:both;"></div>
 		<fieldset id="date-range" class="collapsible">
-			<legend onclick="toggleFieldset(this);" class="icon icon-expanded"><%= l(:label_additional_info) %></legend>
+			<legend class="icon icon-expanded" data-wk-action="toggle-fieldset"><%= l(:label_additional_info) %></legend>
 			<div class="splitcontent">
 				<%= render :partial => 'wkproductitem/edit_inventory', locals: {invntItem: @inventoryItem, isTransfer: false}%>
 			</div>
@@ -40,23 +40,23 @@
     <%= hidden_field_tag 'item_avail_quantity'%>
     <table style="width: 100%;">
       <tr>
-        <th><%= l(:field_location) %></th>
-        <td><%= select_tag('location_id', options_for_select(locationArr), style: "width:200px;", onchange: "productChanged('product', 'product_item', #{User.current.id}, true, false, null, 'location_id'); ") %></td>
+        <th scope="row"><%= l(:field_location) %></th>
+        <td><%= select_tag('location_id', options_for_select(locationArr), style: "width:200px;", data: { wk_action: 'call-args', wk_fn: 'productChanged', wk_args: ['product', 'product_item', User.current.id, true, false, nil, 'location_id'] }) %></td>
       </tr>
       <tr>
-        <th><%= l(:label_product) %></th>
-        <td><%= select_tag('product', options_for_select(productArr), style: "width:200px;", onchange: "productChanged(this.id, 'product_item', #{User.current.id}, true, false, null, 'location_id'); ") %></td>
+        <th scope="row"><%= l(:label_product) %></th>
+        <td><%= select_tag('product', options_for_select(productArr), style: "width:200px;", data: { wk_action: 'product-changed-item', wk_user: User.current.id }) %></td>
       </tr>
       <tr>
-        <th><%= l(:label_item) %></th>
-        <td><%= select_tag('product_item', options_for_select(itemArr), onchange: "itemChanged(this.value);", style: "width:200px;") %></td>
+        <th scope="row"><%= l(:label_item) %></th>
+        <td><%= select_tag('product_item', options_for_select(itemArr), data: { wk_action: 'product-item-changed' }, style: "width:200px;") %></td>
       </tr>
       <tr>
-        <th><%= l(:field_quantity) %></th>
+        <th scope="row"><%= l(:field_quantity) %></th>
         <td><%= text_field_tag('quantity')%> <%= l(:label_available_quantity)%>: <span id="avail_quantity"></span> </td>
       </tr>
       <tr>
-        <th><%= l(:label_serial_number) %></th>
+        <th scope="row"><%= l(:label_serial_number) %></th>
         <td><%= text_area_tag('serial_no','', class: 'itemSN')%><div><%= l(:label_serial_number_note) %></div>
         <span class="icon icon-warning warning" id="warn_serial_number" style="background-color: unset; border: 0;display:none;"><%= l(:warn_sn_range) %></span></td>
         </td>

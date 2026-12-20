@@ -1,0 +1,93 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'setup' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_expense_admin) %></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_expense_category), { controller: 'wkexpenseadmin', action: 'category_new' }, icon: :plus) %>
+    <%= wk_btn(l(:label_wk_new_policy), { controller: 'wkexpenseadmin', action: 'policy_new' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<section class="rhr-card" id="rexp-categories" aria-labelledby="rexp-cat-h">
+  <h2 id="rexp-cat-h" class="rhr-card-title"><%= l(:label_wk_categories) %></h2>
+  <% if @categories.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_code) %></th>
+          <th scope="col"><%= l(:field_wk_policy_name) %></th>
+          <th scope="col"><%= l(:label_wk_type) %></th>
+          <th scope="col"><%= l(:field_wk_ledger_account) %></th>
+          <th scope="col" class="rhr-num"><%= l(:label_wk_receipt_required_above) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @categories.each do |c| %>
+            <tr>
+              <td><%= link_to c.code, { controller: 'wkexpenseadmin', action: 'category_edit', id: c.id } %></td>
+              <td><%= c.name %></td>
+              <td><%= l("label_wk_expense_category_kind_#{c.kind}") %></td>
+              <td><%= c.gl_code %></td>
+              <td class="rhr-num"><%= c.receipt_above.presence || '–' %></td>
+              <td><span class="rhr-pill rhr-pill--<%= c.status == 'active' ? 'success' : 'neutral' %>"><%= l("label_wk_expense_status_#{c.status}") %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+<section class="rhr-card" id="rexp-policies" aria-labelledby="rexp-pol-h">
+  <h2 id="rexp-pol-h" class="rhr-card-title"><%= l(:label_wk_policies) %></h2>
+  <% if @policies.any? %>
+    <ul class="rhr-list">
+      <% @policies.each do |p| %>
+        <li>
+          <span><%= link_to p.name, { controller: 'wkexpenseadmin', action: 'policy_edit', id: p.id } %>
+            &middot; <%= l("label_wk_expense_scope_#{p.scope_kind}") %>
+            &middot; <%= p.effective_from %>&ndash;<%= p.effective_to %>
+            &middot; <%= l(:label_wk_expense_policy_rule_count, :count => p.rules.size) %></span>
+          <span class="rhr-pill rhr-pill--<%= p.status == 'active' ? 'success' : 'neutral' %>"><%= l("label_wk_expense_status_#{p.status}") %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+<section class="rhr-card" id="rexp-rates" aria-labelledby="rexp-rates-h">
+  <h2 id="rexp-rates-h" class="rhr-card-title"><%= l(:label_wk_exchange_rates_to_eur) %></h2>
+  <%= form_tag({ controller: 'wkexpenseadmin', action: 'rate_save' }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="rexp-rc"><%= l(:label_wk_currency) %></label><%= text_field_tag 'rate[currency]', nil, :id => 'rexp-rc', :required => true, :maxlength => 3 %></div>
+      <div class="rhr-field"><label for="rexp-rr"><%= l(:label_wk_exchange_rate) %></label><%= number_field_tag 'rate[rate]', nil, :id => 'rexp-rr', :required => true, :step => '0.000001', :min => 0.000001 %></div>
+      <div class="rhr-field"><label for="rexp-rd"><%= l(:label_wk_valid_from) %></label><%= date_field_tag 'rate[effective_on]', Date.current, :id => 'rexp-rd', :required => true %></div>
+      <div class="rhr-field"><label for="rexp-rs"><%= l(:label_wk_source) %></label><%= text_field_tag 'rate[source]', nil, :id => 'rexp-rs', :maxlength => 100 %></div>
+    </div>
+    <div class="rhr-hint"><%= l(:label_wk_expense_setup_rates_hint) %></div>
+    <div class="rhr-form-actions"><%= button_tag(l(:button_add), :class => 'rhr-btn', :name => nil) %></div>
+  <% end %>
+  <% if @rates.any? %>
+    <ul class="rhr-list">
+      <% @rates.each do |r| %>
+        <li>
+          <span><%= r.currency %> &rarr; <%= l(:label_wk_eur) %> &middot; <%= r.rate %> &middot; <%= r.effective_on %> &middot; <%= r.source %></span>
+          <%= form_tag({ controller: 'wkexpenseadmin', action: 'rate_destroy', id: r.id }, :method => :delete, :style => 'display:inline;', :data => { :confirm => l(:text_are_you_sure) }) do %>
+            <%= button_tag(:class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :name => nil, :title => l(:button_delete)) { wk_icon(:trash, 14) } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+<section class="rhr-card" aria-labelledby="rexp-chain-h">
+  <h2 id="rexp-chain-h" class="rhr-card-title"><%= l(:label_wk_approval_chain) %></h2>
+  <ol class="rhr-small">
+    <% @approval_chain.each do |step| %>
+      <li><%= l(:label_wk_expense_chain_step, :amount => step[:amount], :steps => step[:steps].join(' → ')) %></li>
+    <% end %>
+  </ol>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_expense_chain_hint) %></p>
+</section>

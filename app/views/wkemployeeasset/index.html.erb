@@ -1,0 +1,53 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="wk-page-head">
+  <div><h2><%= l(:label_wk_employee_assets) %></h2><div class="wk-page-sub"><%= @assets.size %></div></div>
+  <div class="wk-toolbar"><%= wk_btn(l(:label_wk_qualifications), { controller: 'wkqualification', action: 'index' }, icon: :chevron) %></div>
+</div>
+
+<div class="wk-settings-card">
+  <h3 class="wk-card-title"><%= l(:label_wk_new_employee_asset) %></h3>
+  <%= form_tag({ controller: 'wkemployeeasset', action: 'save' }, :method => :post) do %>
+    <div class="wk-edit-row"><label for="asset_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'asset[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @user&.id), :required => true %></div>
+    <div class="wk-edit-row"><label for="asset_name"><%= l(:field_wk_asset) %></label><%= text_field_tag 'asset[name]', nil, :required => true %></div>
+    <div class="wk-edit-row"><label for="asset_kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'asset[kind]', options_for_select(WkEmployeeAsset::KINDS.map { |k| [l("label_wk_asset_kind_#{k}"), k] }), :include_blank => true %></div>
+    <div class="wk-edit-row"><label for="asset_serial_number"><%= l(:label_wk_serial_number) %></label><%= text_field_tag 'asset[serial_number]', nil %></div>
+    <div class="wk-edit-row"><label for="asset_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'asset[issued_on]', Date.current %></div>
+    <div class="wk-edit-row"><label for="asset_returned_on"><%= l(:label_wk_returned_on) %></label><%= date_field_tag 'asset[returned_on]', nil %></div>
+    <div class="wk-edit-row"><label for="asset_value"><%= l(:field_wk_value) %></label><%= text_field_tag 'asset[value]', nil %></div>
+    <div class="wk-edit-row"><label for="asset_currency"><%= l(:field_currency) %></label><%= text_field_tag 'asset[currency]', nil, :size => 8 %></div>
+    <div class="wk-edit-row"><label for="asset_notes"><%= l(:field_wk_description) %></label><%= text_area_tag 'asset[notes]', nil, :rows => 2, :cols => 50 %></div>
+    <%= button_tag(:class => 'wk-btn wk-btn-primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="wk-settings-card">
+  <% if @assets.any? %>
+    <table class="wk-list-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_asset) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_type) %></th><th scope="col"><%= l(:label_wk_serial_number) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_issued_on) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_returned_on) %></th><th scope="col" style="width:120px;"><%= l(:field_wk_value) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @assets.each do |a| %>
+          <tr>
+            <td><%= a.user&.name %></td>
+            <td><%= a.name %></td>
+            <td><%= a.kind %></td>
+            <td><%= a.serial_number %></td>
+            <td><%= a.issued_on %></td>
+            <td><%= a.returned_on %></td>
+            <td><%= a.value %> <%= a.currency %></td>
+            <td><%= a.status_label %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkemployeeasset', action: 'destroy', id: a.id, user_id: a.user_id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

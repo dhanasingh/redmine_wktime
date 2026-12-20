@@ -12,5 +12,5 @@
     prevTab = 'tab-<%= "#{controller_name}" %>';
 </script>
 
-<%= render_tabs time_expense_tabs %>
+<%= render_tabs time_expense_tabs if WktimeHrNav.top_layout? %>
 <%= hidden_field_tag 'back_url', url_for(controller: params[:controller], action: params[:action]) %>

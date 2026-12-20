@@ -1,0 +1,50 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_rec_candidates), { controller: 'wkrecruitment', action: 'candidates' } %> / <%= @candidate.name %>
+    </nav>
+    <h1><%= @candidate.name %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wkrecruitment', action: 'candidate_edit', id: @candidate.id }, icon: :edit) %>
+  </div>
+</div>
+
+<div class="rhr-split">
+  <section class="rhr-card" aria-labelledby="rrec-cand">
+    <h2 id="rrec-cand"><%= l(:label_wk_rec_candidate_section) %></h2>
+    <dl class="rhr-dl">
+      <dt><%= l(:label_wk_rec_source) %></dt><dd><%= @candidate.source.present? ? l("label_wk_rec_source_#{@candidate.source}") : '—' %></dd>
+      <dt><%= l(:label_wk_rec_email) %></dt><dd><%= @candidate.email.presence || '—' %></dd>
+      <dt><%= l(:label_wk_rec_phone) %></dt><dd><%= @candidate.phone.presence || '—' %></dd>
+      <dt><%= l(:label_wk_rec_consent_on) %></dt><dd><%= @candidate.consent_on.presence || '—' %></dd>
+      <dt><%= l(:label_wk_cv) %></dt>
+      <dd><% if @candidate.cv_attachment_id.present? %><%= link_to l(:label_wk_download_cv), { controller: 'wkrecruitment', action: 'candidate_cv', id: @candidate.id } %><% else %>—<% end %></dd>
+      <dt><%= l(:label_wk_rec_added) %></dt><dd><%= @candidate.created_at.present? ? @candidate.created_at.strftime('%d/%m/%Y') : '—' %></dd>
+    </dl>
+    <%= form_tag({ controller: 'wkrecruitment', action: 'candidate_anonymize', id: @candidate.id }, :method => :post, :class => 'button_to') do %>
+      <button type="submit" class="rhr-btn rhr-btn--sm rhr-btn--danger"
+              data-confirm="<%= l(:label_wk_rec_anonymize_confirm) %>"><%= l(:label_wk_rec_anonymize) %></button>
+    <% end %>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rrec-apps">
+    <h2 id="rrec-apps"><%= l(:label_wk_rec_applications) %></h2>
+    <% if @applications.any? %>
+      <ul class="rhr-list">
+        <% @applications.each do |a| %>
+          <li>
+            <span><%= link_to a.requisition&.title, { controller: 'wkrecruitment', action: 'application_show', id: a.id } %>
+              <span class="rhr-small rhr-muted"><%= a.requisition&.reference %></span><br>
+              <span class="rhr-small rhr-muted"><%= a.stage&.name %></span></span>
+            <span class="rhr-pill rhr-pill--info"><%= a.status %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="rhr-muted"><%= l(:label_wk_rec_no_applications) %></p>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,74 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'setup' } %>
+<% rule = @policy.rules.first %>
+<div class="rhr-topbar">
+  <div><h1><%= @policy.new_record? ? l(:label_wk_new_policy) : @policy.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_expense_admin), { controller: 'wkexpenseadmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkexpenseadmin', action: 'policy_save', id: @policy.id }, :method => :post) do %>
+  <%= hidden_field_tag 'id', @policy.id %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_policy) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="rexpp-name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'policy[name]', @policy.name, :id => 'rexpp-name', :required => true, :maxlength => 100 %></div>
+      <div class="rhr-field"><label for="rexpp-scope"><%= l(:label_wk_show) %></label>
+        <%= select_tag 'policy[scope_kind]', options_for_select(WkExpensePolicy::SCOPE_KINDS.map { |k| [l("label_wk_expense_scope_#{k}"), k] }, @policy.scope_kind), :id => 'rexpp-scope' %></div>
+      <div class="rhr-field"><label for="rexpp-scope-id"><%= l(:label_wk_scope_target_field) %></label>
+        <%= select_tag 'policy[scope_id]', grouped_options_for_select({
+              l(:label_wk_department) => (@scope_options['department'] || []),
+              l(:label_wk_location) => (@scope_options['location'] || []),
+              l(:label_wk_expense_scope_job_grade) => (@scope_options['job_grade'] || [])
+            }, @policy.scope_id), :id => 'rexpp-scope-id', :include_blank => true %></div>
+      <div class="rhr-field"><label for="rexpp-emp"><%= l(:label_wk_employee_record_id) %></label><%= number_field_tag 'policy[scope_employee]', (@policy.scope_kind == 'employee' ? @policy.scope_id : nil), :id => 'rexpp-emp', :min => 1 %></div>
+      <div class="rhr-field"><label for="rexpp-sub"><%= check_box_tag 'policy[include_subdepartments]', '1', @policy.include_subdepartments, :id => 'rexpp-sub' %> <%= l(:label_wk_include_subdepartments) %></label></div>
+      <div class="rhr-field"><label for="rexpp-prio"><%= l(:label_wk_priority) %></label><%= number_field_tag 'policy[priority]', @policy.priority, :id => 'rexpp-prio' %></div>
+      <div class="rhr-field"><label for="rexpp-from"><%= l(:label_wk_valid_from) %></label><%= date_field_tag 'policy[effective_from]', @policy.effective_from, :id => 'rexpp-from', :required => true %></div>
+      <div class="rhr-field"><label for="rexpp-to"><%= l(:label_wk_valid_until) %></label><%= date_field_tag 'policy[effective_to]', @policy.effective_to, :id => 'rexpp-to' %></div>
+      <div class="rhr-field"><label for="rexpp-cur"><%= l(:label_wk_allowed_currencies) %></label><%= text_field_tag 'policy[allowed_currencies]', @policy.allowed_currencies, :id => 'rexpp-cur', :placeholder => 'EUR USD GBP' %></div>
+      <div class="rhr-field"><label for="rexpp-mile"><%= l(:label_wk_mileage_rate) %></label><%= number_field_tag 'policy[mileage_rate]', @policy.mileage_rate, :id => 'rexpp-mile', :step => '0.000001', :min => 0 %></div>
+      <div class="rhr-field"><label for="rexpp-unit"><%= l(:label_wk_distance_unit) %></label>
+        <%= select_tag 'policy[mileage_unit]', options_for_select([[l(:label_wk_kilometres), 'km'], [l(:label_wk_miles), 'mile']], @policy.mileage_unit.presence || 'km'), :id => 'rexpp-unit' %></div>
+      <div class="rhr-field"><label for="rexpp-dup"><%= check_box_tag 'policy[block_duplicates]', '1', @policy.block_duplicates, :id => 'rexpp-dup' %> <%= l(:label_wk_block_duplicate_claims) %></label></div>
+      <div class="rhr-field"><label for="rexpp-status"><%= l(:field_status) %></label>
+        <%= select_tag 'policy[status]', options_for_select([[l(:label_wk_expense_status_active), 'active'], [l(:label_wk_expense_status_inactive), 'inactive']], @policy.status), :id => 'rexpp-status' %></div>
+      <div class="rhr-field rhr-field--wide"><label for="rexpp-desc"><%= l(:label_wk_description) %></label><%= text_area_tag 'policy[description]', @policy.description, :rows => 2, :id => 'rexpp-desc' %></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_limits_and_rates) %></legend>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_limits_hint) %></p>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_category) %></th>
+          <th scope="col"><%= l(:label_wk_per_item) %></th>
+          <th scope="col"><%= l(:label_wk_per_day) %></th>
+          <th scope="col"><%= l(:label_wk_per_month) %></th>
+          <th scope="col"><%= l(:label_wk_receipt_required_above) %></th>
+          <th scope="col"><%= l(:label_wk_per_diem_rate) %></th>
+          <th scope="col"><%= l(:label_wk_per_diem_country) %></th>
+          <th scope="col"><%= l(:label_wk_if_exceeded) %></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><label class="rhr-visually-hidden" for="rr-0-c"><%= l(:label_wk_category) %></label>
+              <%= select_tag 'rules[0][category_id]', options_for_select([[l(:label_wk_all_categories), '']] + @categories.map { |c| [c.name, c.id] }, rule&.category_id), :id => 'rr-0-c' %></td>
+            <% [['per_item_limit', :label_wk_rule_per_item_limit], ['per_day_limit', :label_wk_rule_per_day_limit],
+                ['per_month_limit', :label_wk_rule_per_month_limit], ['receipt_above', :label_wk_rule_receipt_above],
+                ['per_diem_rate', :label_wk_rule_per_diem_rate]].each do |field, key| %>
+              <td><label class="rhr-visually-hidden" for="rr-0-<%= field %>"><%= l(key) %></label>
+                <%= number_field_tag "rules[0][#{field}]", rule&.public_send(field), :id => "rr-0-#{field}", :step => '0.01', :min => 0, :class => 'rexp-num' %></td>
+            <% end %>
+            <td><label class="rhr-visually-hidden" for="rr-0-pc"><%= l(:label_wk_per_diem_country) %></label>
+              <%= text_field_tag 'rules[0][per_diem_country]', rule&.per_diem_country, :id => 'rr-0-pc', :maxlength => 2, :size => 3 %></td>
+            <td><label class="rhr-visually-hidden" for="rr-0-e"><%= l(:label_wk_if_exceeded) %></label>
+              <%= select_tag 'rules[0][enforcement]', options_for_select([[l(:label_wk_warn_approver), 'warn'], [l(:label_wk_block_submission), 'block']], rule&.enforcement.presence || 'warn'), :id => 'rr-0-e' %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_limits_save_hint) %></p>
+  </fieldset>
+  <div class="rhr-form-actions"><%= button_tag(l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

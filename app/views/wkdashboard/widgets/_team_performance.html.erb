@@ -1,0 +1,6 @@
+<% rows = @metrics.team_review_stage_counts %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <%= rhr_bar_chart(l(:label_wk_dash_team_reviews), rows, l(:label_wk_dash_reviews)) %>
+<% end %>

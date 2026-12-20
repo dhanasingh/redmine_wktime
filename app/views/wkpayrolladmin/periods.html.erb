@@ -1,0 +1,39 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'overview' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_payroll_periods) %></h2><div class="rhr-muted rhr-small"><%= @periods.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_period) %></h3>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="period_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'period[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="period_starts_on"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'period[starts_on]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="period_ends_on"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'period[ends_on]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="period_status"><%= l(:field_status) %></label>
+      <%= select_tag 'period[status]', options_for_select(WkPayrollPeriod::STATUSES.map { |s| [l("label_wk_period_#{s}"), s] }, 'open') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @periods.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_starts_on) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_ends_on) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @periods.each do |p| %>
+          <tr>
+            <td><%= p.name %></td><td><%= p.starts_on %></td><td><%= p.ends_on %></td><td><%= p.status %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

@@ -179,10 +179,9 @@ var label_no_data = "<%= l(:label_no_data) %>";
 					<% notifyTime = notification_helper.getnotifyDate(notification.created_at)
 						seenClass = notification.seen ? "seen" : "unseen"
 						notifyVal = notification_helper.formNotificationText(notification)
-						isURLreturn = notifyVal['url'].present? ? "return true;" : "return false;"
 					%>
 					<div class="drdn-items">
-						<a class='<%=seenClass%>' onclick='<%=isURLreturn%>' data-id='<%=notification.id%>' href=<%= url_for(notifyVal['url']) %> style="text-decoration: none;">
+						<a class='<%=seenClass%>' data-id='<%=notification.id%>' <% if notifyVal['url'].present? %>href="<%= url_for(notifyVal['url']) %>"<% else %>href="#" data-wk-action="prevent-default"<% end %> style="text-decoration: none;">
 						<div>
 							<div style="width: 20%; float:left; padding-top: 7px;">
 									<i class='<%=notifyVal['icon'] %>'></i>
@@ -224,7 +223,7 @@ var label_no_data = "<%= l(:label_no_data) %>";
 	<% show_on_map = session[:timelog] && session[:timelog][:show_on_map] %>
 	<div id="show_map_filter" >
 		<label style="padding-left:5px">
-			<%= check_box_tag('show_on_map', true, show_on_map, onclick: '$("#query_form").submit(); return false;') %><%= l(:label_show_on_map) %>
+			<%= check_box_tag('show_on_map', true, show_on_map, data: { wk_action: 'submit-form-id', wk_form: 'query_form' }) %><%= l(:label_show_on_map) %>
 		</label>
 	</div>
 	<script>

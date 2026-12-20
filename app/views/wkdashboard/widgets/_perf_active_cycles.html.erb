@@ -1,0 +1,5 @@
+<% cycles = @metrics.performance_active_cycles %>
+<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
+  <div class="rhr-dash-kpi-value"><%= cycles.size %></div>
+  <div class="rhr-dash-kpi-delta"><%= cycles.map(&:name).join(', ') %></div>
+</div>

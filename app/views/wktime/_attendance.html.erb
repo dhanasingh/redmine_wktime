@@ -32,9 +32,9 @@
 	<% if (@startday + (i-1)) < Date.today || (@startday + (i-1)) == Date.today  %>
 		<fieldset>				
 			<table >
-				<tr> <th  style="width: 80px;"><label><%= l(:label_clock_in) %></label></th> 
-				 <th style="width: 80px;"><label><%= l(:label_clock_out) %></label></th>
-				 <th style="width: 80px;"> <label><%= l(:label_difference) %></label></th></tr>
+				<tr> <th scope="row"  style="width: 80px;"><label><%= l(:label_clock_in) %></label></th> 
+				 <th scope="col" style="width: 80px;"><label><%= l(:label_clock_out) %></label></th>
+				 <th scope="col" style="width: 80px;"> <label><%= l(:label_difference) %></label></th></tr>
 				<tbody></tbody>
 			</table>			
 			<% j = 0  %>
@@ -57,10 +57,12 @@
 									<%=h hidden_field_tag("attnEntriesId#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? attnEntriesId[j] : $entryId[(@startday + (i-1)).wday] )  %>
 								</td>
 								<td style="width: 80px; padding-left: 5px;">
-									<%= text_field_tag "attnstarttime#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? attnstarttime[j] : $entryStartTime[(@startday + (i-1)).wday] , :size => 4, :disabled => disable,  :onchange => "validateHr(this,#{(i-1)}, ['attnstarttime#{i}_#{j}', 'attnendtime#{i}_#{j}', 'hoursdiff#{i}_#{j}']);" %>
+									<%= text_field_tag "attnstarttime#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? attnstarttime[j] : $entryStartTime[(@startday + (i-1)).wday] , :size => 4, :disabled => disable,  :data => { :wk_action => 'validate-hr', :wk_idx => (i-1),
+              :wk_ids => ["attnstarttime#{i}_#{j}", "attnendtime#{i}_#{j}", "hoursdiff#{i}_#{j}"].to_json } %>
 								</td>
 								<td style="width: 80px;">
-									<%= text_field_tag "attnendtime#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? attnendtime[j] : $entryEndTime[(@startday + (i-1)).wday] , :size => 4, :disabled => disable,  :onchange => "validateHr(this,#{(i-1)}, ['attnstarttime#{i}_#{j}', 'attnendtime#{i}_#{j}', 'hoursdiff#{i}_#{j}']);"  %>
+									<%= text_field_tag "attnendtime#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? attnendtime[j] : $entryEndTime[(@startday + (i-1)).wday] , :size => 4, :disabled => disable,  :data => { :wk_action => 'validate-hr', :wk_idx => (i-1),
+              :wk_ids => ["attnstarttime#{i}_#{j}", "attnendtime#{i}_#{j}", "hoursdiff#{i}_#{j}"].to_json }  %>
 								</td>
 								<td style="width: 80px; ">
 									<%= text_field_tag "hoursdiff#{i}_#{j}",  entrydate.count((@startday + (i-1)).wday) != 0 ? hoursdiff[j] : $entryHours[(@startday + (i-1)).wday] , :size => 4, :disabled => disable %>

@@ -28,6 +28,49 @@ module WkleaverequestHelper
 		leaveType
 	end
 	
+	def wk_leave_type_setting(issue_id)
+		@wk_leave_type_settings ||= {}
+		@wk_leave_type_settings[issue_id.to_i] ||= WkLeaveTypeSetting.find_by(:issue_id => issue_id.to_i)
+	end
+
+	def wk_leave_type_visible?(entry)
+		setting = wk_leave_type_setting(entry.leave_type_id)
+		return true if setting.nil? || !setting.sensitive
+		entry.user_id == User.current.id || isLeaveReqAdmin
+	end
+
+	def wk_leave_type_label(entry)
+		wk_leave_type_visible?(entry) ? entry.leave_type&.subject : l(:label_wk_absence)
+	end
+
+	def wk_leave_self_cancel_allowed?(entry)
+		return false if entry.blank?
+		return false unless entry.user_id == User.current.id
+		setting = wk_leave_type_setting(entry.leave_type_id)
+		setting.present? && setting.allow_self_cancel_approved
+	end
+
+	def wk_leave_current_approver?(entry)
+		WkLeaveApprovalEngine.can_decide?(entry, User.current)
+	end
+
+	def wk_leave_reason_visible?(entry)
+		return true if entry.blank?
+		setting = wk_leave_type_setting(entry.leave_type_id)
+		return true if setting.nil? || !setting.sensitive
+		entry.user_id == User.current.id || isLeaveReqAdmin
+	end
+
+	def wk_leave_reason_text(entry)
+		return '' if entry.blank?
+		wk_leave_reason_visible?(entry) ? entry.leave_reasons.to_s : l(:label_wk_absence)
+	end
+
+	def wk_leave_approval_rows(entry)
+		return [] if entry.blank? || entry.id.blank?
+		WkLeaveApproval.where(:leave_req_id => entry.id).order(:position => :asc).to_a
+	end
+
 	def getLeaveStatus
 		{
 			'N' => l(:label_new),
@@ -39,15 +82,31 @@ module WkleaverequestHelper
 	end
 
 	def isLeaveReqAdmin
-		validateERPPermission("A_ATTEND") || isSupervisor
+		validateERPPermission("A_ATTEND") || isSupervisor || isDelegatedApprover?(@leaveReqEntry)
+	end
+
+	def isDelegatedApprover?(entry)
+		return false if entry.blank?
+		WkLeaveDelegation.current.where(:deputy_id => User.current.id).any? do |d|
+			d.scope == 'all' || entry.user.parent_id == d.approver_id
+		end
 	end
 
 	def getButtonLabels
 		buttonLabel = Hash.new
 		isUser = @leaveReqEntry.try(:user_id) == User.current.id
+		engine_active = @leaveReqEntry.present? && WkLeaveApprovalEngine.active_for?(@leaveReqEntry)
 		case(@leaveReqStatus)
 			when 'S'
-				if (isLeaveReqAdmin && !isUser)
+				if engine_active
+					if wk_leave_current_approver?(@leaveReqEntry)
+						buttonLabel['A'] = 'button_wk_approve'
+						buttonLabel['R'] = 'button_wk_reject'
+					elsif isUser
+						buttonLabel['N'] = 'button_wk_unsubmit'
+						buttonLabel['C'] = 'button_cancel_leave'
+					end
+				elsif (isLeaveReqAdmin && !isUser)
 					buttonLabel['A'] = 'button_wk_approve'
 					buttonLabel['R'] = 'button_wk_reject'
 				else
@@ -56,6 +115,7 @@ module WkleaverequestHelper
 				end
 			when 'A'
 				buttonLabel['S'] = 'button_wk_unapprove' if (isLeaveReqAdmin && !isUser)
+				buttonLabel['C'] = 'button_cancel_leave' if (isUser && wk_leave_self_cancel_allowed?(@leaveReqEntry))
 			when 'N'
 				if isUser
 					buttonLabel['S'] = 'button_submit'
@@ -67,7 +127,7 @@ module WkleaverequestHelper
 					buttonLabel['C'] = 'button_cancel_leave'
 				end
 			when ''
-				buttonLabel['S'] = 'button_submit'
+				buttonLabel['S'] = 'label_wk_submit_request'
 		end
 		buttonLabel
 	end

@@ -16,6 +16,21 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 module WkcrmHelper
+
+	# Every CRM edit action reads its own parameter name; controllers and views
+	# that have to link back to a record's edit page share this.
+	def crm_record_edit_path(record)
+		case record.class.name
+		when 'WkCrmContact'
+			{ :controller => 'wkcrmcontact', :action => 'edit', :contact_id => record.id }
+		when 'WkAccount'
+			{ :controller => 'wkcrmaccount', :action => 'edit', :account_id => record.id }
+		when 'WkLead'
+			{ :controller => 'wklead', :action => 'edit', :lead_id => record.id }
+		else
+			{ :controller => 'wkopportunity', :action => 'edit', :opp_id => record.id }
+		end
+	end
 include WkinvoiceHelper
 include WkcrmenumerationHelper
 include WkdocumentHelper
@@ -166,29 +181,31 @@ include WkdocumentHelper
 		salType
 	end
 
+	OPPORTUNITY_OPTION_LIMIT = 200
+
 	def relatedValues(relatedType, parentId, type, needBlank, isContactType, isAccountType, activity_type=nil)
 		relatedArr = Array.new
 		relatedId = nil
 		if relatedType == "WkOpportunity"
-			relatedId = WkOpportunity.all.order(:name)
+			relatedId = WkOpportunity.select(:id, :name).order(:updated_at => :desc).limit(OPPORTUNITY_OPTION_LIMIT)
 		elsif relatedType == "WkLead"
-			condStr = activity_type == "I" ? "=" : "!="
+			contactCond = activity_type == "I" ? "wk_crm_contacts.contact_type = ?" : "wk_crm_contacts.contact_type != ?"
 			relatedId = WkLead.includes(:contact)
-			.where("(wk_leads.status != ? OR wk_leads.id = ?) AND wk_crm_contacts.contact_type" +condStr+ "'IC'","C", parentId)
+			.where("(wk_leads.status != ? OR wk_leads.id = ?) AND #{contactCond}", "C", parentId, "IC")
 			.order("wk_crm_contacts.first_name, wk_crm_contacts.last_name")
 		elsif relatedType == "WkCrmContact"
 			hookType = call_hook(:additional_type)
 			if hookType.blank? || !isContactType
 				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ["C", nil] }).where(:contact_type => type).order(:first_name, :last_name)
 			else
-				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ["C", nil] }).where("wk_crm_contacts.contact_type = '#{type}' or wk_crm_contacts.contact_type = '#{hookType}'").order(:first_name, :last_name)
+				relatedId = WkCrmContact.includes(:lead).where(:account_id => nil, :contact_id => nil).where(wk_leads: { status: ["C", nil] }).where("wk_crm_contacts.contact_type = :type OR wk_crm_contacts.contact_type = :hook", :type => type, :hook => hookType).order(:first_name, :last_name)
 			end
 		else
 			hookType = call_hook(:additional_type)
 			if hookType.blank? || !isAccountType
 				relatedId = WkAccount.where(:account_type => type).order(:name)
 			else
-				relatedId = WkAccount.where("wk_accounts.account_type = '#{type}' or wk_accounts.account_type = '#{hookType}'").order(:name)
+				relatedId = WkAccount.where("wk_accounts.account_type = :type OR wk_accounts.account_type = :hook", :type => type, :hook => hookType).order(:name)
 			end
 		end
 		if !relatedId.blank?

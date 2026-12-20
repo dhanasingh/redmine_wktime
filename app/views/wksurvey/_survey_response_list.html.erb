@@ -11,8 +11,8 @@
         <p>
             <b><%= l(:label_clos_responses) %></b>&nbsp;
             <%= select_tag('groupName', options_for_select(response_grp,
-                selected: params[:groupName].present? ? params[:groupName] : response_grp[0]), onchange: '$("#response_form").submit()') %>
-            <%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', class: 'icon icon-checked' %>
+                selected: params[:groupName].present? ? params[:groupName] : response_grp[0]), data: { wk_action: 'submit-form-id', wk_form: 'response_form' }) %>
+            <%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, class: 'icon icon-checked' %>
         </p>
     <% end %>
     </div>
@@ -21,15 +21,15 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <table class="wk-list-table">
     <tr>
-        <th>#</th>
+        <th scope="col">#</th>
         <%= call_hook(:survey_response_list_header, survey: @survey, show_survey_result: survey_helper.showSurveyResult(params), position: :start) %>
-        <th class="lbl-txt-align"><%= controller.ItemLabel %></th>
+        <th scope="col" class="lbl-txt-align"><%= controller.ItemLabel %></th>
         <%= sort_header_tag('Response_status', :caption => l(:label_response_status)) %>
         <%= sort_header_tag('Response_By', :caption => l(:label_response_by)) %>
         <%= sort_header_tag('Response_date', :caption => l(:label_response_date)) %>
         <%= sort_header_tag('Cls_Resp_date', :caption => l(:label_clos_responses)) %>
         <% if @survey.use_points %>
-          <th class="lbl-txt-align"><%= l(:label_points) %></th>
+          <th scope="col" class="lbl-txt-align"><%= l(:label_points) %></th>
         <% end %>
         <%= call_hook(:survey_response_list_header, survey: @survey, show_survey_result: survey_helper.showSurveyResult(params), position: :end) %>
     </tr>
@@ -55,7 +55,7 @@
             <% end %>
             <%= call_hook(:survey_response_list_row, survey: @survey, entry: entry, show_survey_result: survey_helper.showSurveyResult(params), position: :end) %>
             <% if !survey_helper.showSurveyResult(params) %>
-              <th>
+              <th scope="row">
                 <%= link_to sprite_icon('download', l(:button_pdf)), url_for(controller: controller_name, action: "export", survey_id: entry.survey_id, surveyForType: entry.survey_for_type, surveyForID: entry.survey_for_id, response_id: entry.id, format: 'pdf'),
                         class: 'icon-only icon-download', title: l(:button_pdf) %>
               </th>

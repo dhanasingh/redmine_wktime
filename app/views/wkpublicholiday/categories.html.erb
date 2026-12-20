@@ -1,0 +1,48 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkholidayadmin/tabs' %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_holiday_categories) %></h2><div class="rhr-muted rhr-small"><%= @categories.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_public_holidays), { controller: 'wkpublicholiday', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_category) %></h3>
+  <%= form_tag({ controller: 'wkpublicholiday', action: 'category_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="category_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'category[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="category_code"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'category[code]', nil %></div>
+    <div class="rhr-field"><label for="category_color"><%= l(:label_wk_colour) %></label><%= text_field_tag 'category[color]', nil, :id => 'category_color' %></div>
+    <div class="rhr-field"><label for="category_audience"><%= l(:label_wk_default_audience_new) %></label><%= select_tag 'category[default_audience]', options_for_select(WkAnnouncement::AUDIENCE_KINDS.map { |k| [l("label_wk_audience_#{k}"), k] }), :include_blank => true, :id => 'category_audience' %></div>
+    <div class="rhr-field"><label for="category_sort_order"><%= l(:label_wk_sort_order) %></label><%= number_field_tag 'category[sort_order]', nil, :id => 'category_sort_order' %></div>
+    <div class="rhr-field"><label for="category_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'category[description]', nil, :id => 'category_description', :rows => 2, :cols => 50 %></div>
+    <div class="rhr-field"><label><%= check_box_tag 'category[day_off]', '1', false %> <%= l(:label_wk_cat_day_off_label) %></label></div>
+    <div class="rhr-field"><label><%= check_box_tag 'category[not_counted_as_leave]', '1', false %> <%= l(:label_wk_cat_not_counted_label) %></label></div>
+    <div class="rhr-field"><label><%= check_box_tag 'category[chosen_by_employees]', '1', false %> <%= l(:label_wk_cat_chosen_label) %></label></div>
+    <div class="rhr-field"><label><%= l(:field_status) %></label><%= check_box_tag 'category[active]', '1', true %> <%= l(:label_wk_leave_type_status_active) %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if true %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col"><%= l(:label_wk_behaviour) %></th><th scope="col"><%= l(:label_wk_holidays) %></th><th scope="col"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_actions) %></th></tr></thead>
+      <tbody>
+        <% @categories.each do |c| %>
+          <tr>
+            <td><%= c.name %></td>
+            <td><%= [c.day_off ? l(:label_wk_day_off_short) : nil, c.not_counted_as_leave ? l(:label_wk_not_counted_as_leave_short) : nil, c.chosen_by_employees ? l(:label_wk_chosen_by_employees_short) : nil].compact.join(', ') %></td>
+            <td><%= @category_holidays[c.id].to_i %></td>
+            <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkpublicholiday', action: 'category_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @categories.empty? %>
+          <tr><td colspan="5" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

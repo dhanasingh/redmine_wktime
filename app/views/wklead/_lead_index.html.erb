@@ -10,11 +10,11 @@
 		<table>
 			<tr>
 				<%=h hidden_field_tag('tab', "wklead") %>
-				<th><label for='name'><%= l(:label_lead) %></label></th>
+				<th scope="row"><label for='name'><%= l(:label_lead) %></label></th>
 				<td><%= text_field_tag 'lead_name', session[controller_name].try(:[], :lead_name), :size => 30 %></td>
-				<th><label style="padding-left: 10px;"><%= l(:field_status) %></label></th>
+				<th scope="col"><label style="padding-left: 10px;"><%= l(:field_status) %></label></th>
 				<td><%=h select_tag('status', options_for_select(getLeadStatusArr.except!("C").invert, :selected => session[controller_name].try(:[], :status))) %></td>
-				<th><label for='location' style="padding-left: 10px;"><%= l(:field_location) %></label></th>
+				<th scope="col"><label for='location' style="padding-left: 10px;"><%= l(:field_location) %></label></th>
 				<td><%= render :partial => "wklocation/multi_lvl_loc_dropdown",
 						:locals => {
 							:layout       => "horizontal",

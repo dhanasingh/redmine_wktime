@@ -1,0 +1,46 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_perf_recommendations) %></h2><div class="rhr-muted rhr-small"><%= @recommendations.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
+</div>
+<% if validateERPPermission('A_EMP') %>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_recommendation) %></h3>
+  <%= form_tag({ controller: 'wkperformance', action: 'recommendation_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="recommendation_employee_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'recommendation[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="recommendation_cycle_id"><%= l(:label_wk_perf_cycle) %></label>
+      <%= select_tag 'recommendation[cycle_id]', options_for_select(@cycles.map { |c| [c.name, c.id] }), :include_blank => true %></div>
+    <div class="rhr-field"><label for="recommendation_outcome"><%= l(:label_wk_perf_outcome) %></label>
+      <%= select_tag 'recommendation[outcome]', options_for_select(WkPerformanceRecommendation::OUTCOMES, 'none') %></div>
+    <div class="rhr-field"><label for="recommendation_status"><%= l(:field_status) %></label>
+      <%= select_tag 'recommendation[status]', options_for_select(WkPerformanceRecommendation::STATUSES, 'draft') %></div>
+    <div class="rhr-field"><label for="recommendation_notes"><%= l(:label_wk_note) %></label><%= text_area_tag 'recommendation[notes]', nil, :rows => 2, :cols => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<% end %>
+<div class="rhr-card">
+  <% if @recommendations.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_perf_cycle) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_perf_outcome) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col"><%= l(:label_wk_note) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @recommendations.each do |r| %>
+          <tr>
+            <td><%= r.employee&.name %></td><td><%= r.cycle&.name %></td><td><%= r.outcome %></td><td><%= r.status %></td><td><%= r.notes %></td>
+            <td class="actions">
+              <% if validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkperformance', action: 'recommendation_destroy', id: r.id }, :method => :delete, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

@@ -109,9 +109,9 @@ include WkinventoryHelper
 			@shipment.parent_id = params[:related_parent]
 			@shipment.shipment_date = params[:shipment_date]
 			@shipment.serial_number = params[:serial_number]
-			ids = params[:si_id]
-			@populateItems =  WkInvoiceItem.where(" invoice_id in (#{ids}) and item_type = 'i'")
-			otherCharges =  WkInvoiceItem.where(" invoice_id in (#{ids}) and item_type <> 'i'").sum('amount')
+			ids = params[:si_id].to_s.split(',').map(&:strip).reject(&:blank?).map(&:to_i)
+			@populateItems =  WkInvoiceItem.where(:invoice_id => ids, :item_type => 'i')
+			otherCharges =  WkInvoiceItem.where(:invoice_id => ids).where.not(:item_type => 'i').sum('amount')
 			itemCount = @populateItems.sum('quantity')
 			overHeadPrice = otherCharges.to_f/itemCount.to_f
 			shipment_item = Array.new

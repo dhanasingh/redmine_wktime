@@ -1,5 +1,18 @@
 <%= javascript_include_tag 'attendance', :plugin => "redmine_wktime" %>
-
-<%= title l(:label_attendance) %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<% html_title l(:label_attendance) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_attendance) %></h1>
+    <div class="rhr-muted rhr-small"><%= @entry_count.to_i %></div>
+  </div>
+  <div class="rhr-actions">
+    <% if validateERPPermission('A_ATTEND') %>
+      <%= wk_btn(l(:"label_import_attendance"), url_for(:controller => "wkimportattendance", :action => 'new', :tab => controller.controller_name), icon: :upload) %>
+    <% end %>
+  </div>
+</div>
+
 <%= render :partial => 'wkattendance/clk_index'%>

@@ -1,5 +1,5 @@
 <%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
-<div>
+<div class="rhr-filters wk-date-range">
   <% 
     if params[:control].present? && 
       (params[:control] == 'reportdetail' || params[:control] == 'report') && 
@@ -20,26 +20,22 @@
   <!-- hidden period_type field -->
   <%= hidden_field_tag 'period_type', default_period_type, id: 'period_type' %>
 
-  <div class="div-left">
-    <% unless local_assigns[:hide_label] %><label><strong><%= l(:label_date_range) %></strong></label><% end %>
+  <div class="rhr-field">
+    <% unless local_assigns[:hide_label] %><label for="period"><%= l(:label_date_range) %></label><% end %>
     <%= select_tag 'period',
       options_for_period_select(period),
-      onchange: 'handlePeriodChange(this.value, this.form)',
+      data: { wk_action: 'period-change' },
       disabled: false %>
   </div>
   
-  <div class="div-right" id="date_range_wrapper" style="<%= period.to_s == 'custom' ? '' : 'display:none;' %>">
-    <span>
-      <%= l(:label_date_from_to,
-             start: (date_field_tag('from', @from, id: 'from', size: 10, disabled: (period != 'custom')) +
-                     calendar_for('from')),
-             end:   (date_field_tag('to',   @to,   id: 'to',   size: 10, disabled: (period != 'custom')) +
-                     calendar_for('to'))
-           ).html_safe %>
-    </span>
+  <div class="rhr-field" id="date_range_wrapper" style="<%= period.to_s == 'custom' ? '' : 'display:none;' %>">
+    <%= l(:label_date_from_to,
+           start: (date_field_tag('from', @from, id: 'from', size: 10, disabled: (period != 'custom')) +
+                   calendar_for('from')),
+           end:   (date_field_tag('to',   @to,   id: 'to',   size: 10, disabled: (period != 'custom')) +
+                   calendar_for('to'))
+         ).html_safe %>
   </div>
-
-  <div style="clear:both"></div>
 
   <% if action_name =='reportdetail' || action_name =='report' %>
     <%= hidden_field_tag('control', "#{action_name}") %>
@@ -47,8 +43,8 @@
 </div>
 
 <% if !@query.blank? %>
-  <fieldset id="filters" class="collapsible <%= @query.new_record? ? "" : "collapsed" %>">
-    <legend onclick="toggleFieldset(this);" class="icon icon-expanded"><%= l(:label_user_filters) %></legend>
+  <fieldset id="filters" class="collapsible rhr-fieldset <%= @query.new_record? ? "" : "collapsed" %>">
+    <legend class="icon icon-expanded" data-wk-action="toggle-fieldset"><%= l(:label_user_filters) %></legend>
     <div style="<%= @query.new_record? ? "" : "display: none;" %>">
       <%= render :partial => 'queries/filters', :locals => {:query => @query} %>
     </div>

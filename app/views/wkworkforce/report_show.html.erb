@@ -1,0 +1,6 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'reports' } %>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'report_show', slug: @report.slug.split('wf_').last,
+      fields: %i[organization branch project manager employee employment_type] } %>
+<%= render partial: 'wkhrreport/report' %>

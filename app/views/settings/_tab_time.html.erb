@@ -37,17 +37,17 @@
 		<label><%= l(:label_wk_default_work_time) %></label><%= text_field_tag 'settings[wktime_default_work_time]', @settings['wktime_default_work_time'], :size => 3 %>
 	</p>
 	<p>
-		<label><%= l(:label_wk_max_hour_day) %></label><%= text_field_tag 'settings[wktime_max_hour_day]', @settings['wktime_max_hour_day'], :size => 3, :onchange => "ValidateMinMaxHours(this.id, '#{l(:label_max_min_hours_day_msg)}');" %>
+		<label><%= l(:label_wk_max_hour_day) %></label><%= text_field_tag 'settings[wktime_max_hour_day]', @settings['wktime_max_hour_day'], :size => 3, :data => { :wk_action => 'validate-min-max-hours', :wk_msg => l(:label_max_min_hours_day_msg) } %>
 	</p>
 	<p>
-		<label><%= l(:label_wk_min_hour_day) %></label><%= text_field_tag 'settings[wktime_min_hour_day]', @settings['wktime_min_hour_day'], :size => 3, :onchange => "ValidateMinMaxHours(this.id, '#{l(:label_max_min_hours_day_msg)}');" %>
+		<label><%= l(:label_wk_min_hour_day) %></label><%= text_field_tag 'settings[wktime_min_hour_day]', @settings['wktime_min_hour_day'], :size => 3, :data => { :wk_action => 'validate-min-max-hours', :wk_msg => l(:label_max_min_hours_day_msg) } %>
 	</p>
 	<p>
-		<label><%= l(:label_wk_max_hour_week) %></label><%= text_field_tag 'settings[wktime_max_hour_week]', @settings['wktime_max_hour_week'], :size => 3, :onchange => "ValidateMinMaxHours(this.id, '#{l(:label_max_min_hours_day_msg)}');" %>
+		<label><%= l(:label_wk_max_hour_week) %></label><%= text_field_tag 'settings[wktime_max_hour_week]', @settings['wktime_max_hour_week'], :size => 3, :data => { :wk_action => 'validate-min-max-hours', :wk_msg => l(:label_max_min_hours_day_msg) } %>
 	</p>
 	
 	<p>
-		<label><%= l(:label_wk_min_hour_week) %></label><%= text_field_tag 'settings[wktime_min_hour_week]', @settings['wktime_min_hour_week'], :size => 3, :onchange => "ValidateMinMaxHours(this.id, '#{l(:label_max_min_hours_day_msg)}');" %>
+		<label><%= l(:label_wk_min_hour_week) %></label><%= text_field_tag 'settings[wktime_min_hour_week]', @settings['wktime_min_hour_week'], :size => 3, :data => { :wk_action => 'validate-min-max-hours', :wk_msg => l(:label_max_min_hours_day_msg) } %>
 	</p>
 	
 	<%
@@ -60,12 +60,12 @@
 	 <p>
 		<label><%= l(:label_wk_enter_cf_in_row) + "[1]" %> </label><%=h select_tag('settings[wktime_enter_cf_in_row1]', 
 			options_for_select(cfs, :selected =>  @settings['wktime_enter_cf_in_row1']),
-			:onchange => "updateCustFldDD(this,'settings_wktime_enter_cf_in_row2');") %>
+			:data => { :wk_action => 'update-cust-fld-dd', :wk_target => 'settings_wktime_enter_cf_in_row2' }) %>
 	</p>
 	 <p>	 
 		<label><%= l(:label_wk_enter_cf_in_row) + "[2]" %> </label><%=h select_tag('settings[wktime_enter_cf_in_row2]', 
 			options_for_select(cfs, :selected =>  @settings['wktime_enter_cf_in_row2']),
-			:onchange => "updateCustFldDD(this,'settings_wktime_enter_cf_in_row1');")%>
+			:data => { :wk_action => 'update-cust-fld-dd', :wk_target => 'settings_wktime_enter_cf_in_row1' })%>
 	</p>
 	<% end %>
 	<%

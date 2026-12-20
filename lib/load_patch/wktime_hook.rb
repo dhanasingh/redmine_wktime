@@ -34,9 +34,24 @@ module LoadPatch
 			end
 		end
 		# A hook name may only appear in one render_on call per class (define_method overwrites) — add further partials as extra args here, not a new render_on line.
-		render_on :view_layouts_base_content,
-			{:partial => 'wktime/attendance_widget'},
-			{:partial => 'wktime/spent_type_dropdown'}
+		# The attendance clock is a global setting (UI preferences): with the modern-only
+		# clock the HR shell renders its own dock, so the legacy header clock is left out there.
+		def view_layouts_base_content(context = {})
+			controller = context[:controller]
+			in_shell = controller.is_a?(ActionController::Base) &&
+								 WktimeHrNav.shell_controller?(controller.params[:controller].to_s) &&
+								 !WktimeHrNav.top_layout?
+			partials = ['wktime/attendance_widget', 'wktime/spent_type_dropdown']
+			partials = ['wktime/spent_type_dropdown'] if in_shell && !WktimeHrNav.legacy_clock?
+			partials.map do |partial|
+				options = { :partial => partial, :locals => context }
+				if context[:hook_caller].respond_to?(:render)
+					context[:hook_caller].send(:render, options)
+				else
+					context[:controller].send(:render_to_string, options)
+				end
+			end
+		end
 		render_on :view_timelog_edit_form_bottom, :partial => 'wklogmaterial/log_material'
 		render_on :view_issues_form_details_bottom, :partial => 'wkissues/wk_issue_fields'
 
@@ -74,6 +89,7 @@ module LoadPatch
 
 		render_on :view_issues_show_description_bottom, :partial => 'wkissues/show_wk_issues'
 		render_on :view_layouts_base_html_head, :partial => 'wkbase/base_header'
+		render_on :view_layouts_base_body_top, :partial => 'wkbase/rhr_shell'
 		render_on :view_projects_form, :partial => 'wkproject/project_settings'
 		render_on :view_users_form, :partial => 'wkuser/user_form_details'
 

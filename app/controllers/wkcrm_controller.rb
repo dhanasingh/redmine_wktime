@@ -314,14 +314,19 @@ class WkcrmController < WkbaseController
 		emails = Array(params[:emails]).map(&:to_s).reject(&:empty?).uniq
 		subj = params[:subject].to_s
 		body = params[:body].to_s
+		sent = deliver_crm_bulk_email(emails, subj, body)
+		render json: { status: 'ok', sent: sent }
+	rescue StandardError => e
+		render json: { status: 'error', message: e.message }, status: :unprocessable_entity
+	end
+
+	def deliver_crm_bulk_email(emails, subj, body)
 		sent = 0
 		emails.each do |addr|
 			WkCrmMailer.contact_email(addr, subj, body).deliver_now
 			sent += 1
 		end
 		WkWebhook.dispatch('crm.bulk_email', { count: sent, subject: subj })
-		render json: { status: 'ok', sent: sent }
-	rescue StandardError => e
-		render json: { status: 'error', message: e.message }, status: :unprocessable_entity
+		sent
 	end
 end

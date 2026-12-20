@@ -1,0 +1,151 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'departments' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_wf_tab_departments) %></h1><div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'departments',
+      fields: %i[from to organization branch department project manager employee employment_type] } %>
+
+<section class="rhr-card" aria-labelledby="wf-dep-metrics">
+  <h2 id="wf-dep-metrics" class="rhr-card-title"><%= l(:label_wk_department_metrics) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_department) %></th><th scope="col"><%= l(:label_wk_employees) %></th><th scope="col"><%= l(:label_wk_wf_available) %></th>
+          <th scope="col"><%= l(:label_wk_on_leave) %></th><th scope="col"><%= l(:label_wk_capacity_after_leave_h) %></th><th scope="col"><%= l(:label_wk_allocated_h) %></th>
+          <th scope="col"><%= l(:label_wk_logged_h) %></th><th scope="col"><%= l(:label_wk_available_capacity_h) %></th><th scope="col"><%= l(:label_wk_average_utilization) %></th>
+          <th scope="col"><%= l(:label_wk_wf_overallocated) %></th><th scope="col"><%= l(:label_wk_wf_underutilized) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @metrics.each do |m| %>
+          <tr>
+            <th scope="row"><%= m[:department].name %></th><td><%= m[:employees] %></td><td><%= m[:available] %></td>
+            <td><%= m[:on_leave] %></td><td><%= m[:capacity] %></td><td><%= m[:allocated] %></td>
+            <td><%= m[:logged] %></td><td><%= m[:available_capacity] %></td><td><%= m[:average_utilization] %>%</td>
+            <td><%= m[:overallocated] %></td><td><%= m[:underutilized] %></td>
+          </tr>
+        <% end %>
+        <% if @metrics.empty? %>
+          <tr><td colspan="11" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-dep-compare">
+  <h2 id="wf-dep-compare" class="rhr-card-title"><%= l(:label_wk_department_comparison) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:label_wk_capacity_after_leave_h) %></th>
+          <th scope="col"><%= l(:label_wk_allocated_h) %></th><th scope="col"><%= l(:label_wk_logged_h) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @metrics.each do |m| %>
+          <tr>
+            <th scope="row"><%= m[:department].name %></th>
+            <td><%= m[:capacity] %></td><td><%= m[:allocated] %></td><td><%= m[:logged] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-dep-util">
+  <h2 id="wf-dep-util" class="rhr-card-title"><%= l(:label_wk_wf_tab_departments) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:label_wk_allocated_percent_of_capacity) %></th>
+          <th scope="col"><%= l(:label_wk_logged_percent_of_capacity) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @metrics.each do |m| %>
+          <tr>
+            <th scope="row"><%= m[:department].name %></th>
+            <td><%= m[:average_utilization] %>%</td>
+            <td><%= m[:capacity].to_f.zero? ? 0.0 : (m[:logged] / m[:capacity] * 100).round(1) %>%</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-dep-monthly">
+  <h2 id="wf-dep-monthly" class="rhr-card-title"><%= l(:label_wk_monthly_workload_trend) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:label_wk_allocated_h) %></th>
+          <th scope="col"><%= l(:label_wk_logged_h) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @monthly.each do |m| %>
+          <tr>
+            <th scope="row"><%= m[:month].strftime('%b %Y') %></th>
+            <td><%= m[:allocated] %></td><td><%= m[:logged] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-dep-proj">
+  <h2 id="wf-dep-proj" class="rhr-card-title"><%= l(:label_wk_department_project_contribution) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_department) %></th><th scope="col"><%= l(:label_project) %></th><th scope="col"><%= l(:label_wk_allocated_h) %></th><th scope="col"><%= l(:label_wk_logged_h) %></th></tr></thead>
+      <tbody>
+        <% @project_contribution.each do |row| %>
+          <tr><th scope="row"><%= row[:department].name %></th><td><%= row[:project] %></td><td><%= row[:allocated] %></td><td><%= row[:logged] %></td></tr>
+        <% end %>
+        <% if @project_contribution.empty? %>
+          <tr><td colspan="4" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-dep-heatmap">
+  <h2 id="wf-dep-heatmap" class="rhr-card-title"><%= l(:label_wk_employee_allocation_heatmap) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_employee) %></th>
+          <% @weeks.each do |w| %><th scope="col"><%= w.strftime('%m/%d/%Y') %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @employees.each do |emp| %>
+          <tr>
+            <th scope="row"><%= emp.name %> <span class="rhr-small rhr-muted"><%= emp.wk_user&.department&.name %></span></th>
+            <% @weeks.each do |w| %>
+              <% cap = 40.0 %>
+              <% alloc = WkWorkforceAllocation.where(:employee_id => emp.id).to_a.select { |a| a.start_on <= w + 6 && (a.end_on.nil? || a.end_on >= w) }.sum { |a| a.allocation_percent.to_f / 100.0 * cap } %>
+              <td><%= cap.zero? ? 0 : (alloc / cap * 100).round %></td>
+            <% end %>
+          </tr>
+        <% end %>
+        <% if @employees.empty? %>
+          <tr><td colspan="<%= @weeks.size + 1 %>" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

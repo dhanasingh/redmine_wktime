@@ -54,11 +54,11 @@ class WkassetdepreciationController < WkassetController
 			sqlStr = getDepreciationSql
 			if !productId.blank? && assetId.blank?
 				sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-				sqlwhere = sqlwhere + " pit.product_id = '#{productId}' "
+				sqlwhere = sqlwhere + " pit.product_id = #{sql_literal(productId)} "
 			else
 				unless assetId.blank?
 					sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-					sqlwhere = sqlwhere + " dep.inventory_item_id = '#{assetId}'  "
+					sqlwhere = sqlwhere + " dep.inventory_item_id = #{sql_literal(assetId)}  "
 				end
 			end
 

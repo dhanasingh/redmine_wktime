@@ -17,6 +17,7 @@
 
 module WktimeHelper
   include ApplicationHelper
+  include WkIconsHelper
   include Redmine::Export::PDF
   include Redmine::Export::PDF::IssuesPdfHelper
   include Redmine::Utils::DateCalculation
@@ -640,12 +641,46 @@ end
 		return 	result
   end
 
+	# CRM features can be switched off per project (WkCrmProjectSetting). With no
+	# project in the request every feature stays on.
+	def crmFeatureEnabled(feature)
+		projectId = params[:project_id]
+		return true if projectId.blank?
+		WkCrmProjectSetting.enabled?(projectId, feature)
+	end
+
+	# Tabs that are gated by a per-project CRM switch; every other tab is free.
+	def tabFeatureName(tabName)
+		case tabName.to_s
+		when 'wkcrmduplicates' then 'duplicates'
+		when 'wkcrmreminders' then 'reminders'
+		when 'wkcrmimport' then 'import'
+		when 'wkcrmtags' then 'tags'
+		else 'none'
+		end
+	end
+
+	# The HR pages that carry the redmine_hr design shell (rhr-* layout,
+	# sidebar nav). Other ERPmine pages are left in wktime's own layout.
+	# Every ERPmine page shares the one navigation layout list (WktimeHrNav).
+	def rhrDesignControllers
+		WktimeHrNav::SHELL_CONTROLLERS
+	end
+
+	def showRhrDesign
+		WktimeHrNav.shell_controller?(params[:controller])
+	end
+
+	def rhrTopLayout?
+		WktimeHrNav.top_layout?
+	end
+
 	def time_expense_tabs
 		if params[:controller] == "wktime" || params[:controller] == "wkexpense"
 			tabs = []
 			tabs << {:name => 'wktime', :partial => 'wktime/tab_content', :label => :label_wktime} if showTime
 			tabs << {:name => 'wkexpense', :partial => 'wktime/tab_content', :label => :label_wkexpense} if showExpense
-		 elsif params[:controller] == "wkattendance" || params[:controller] == "wkpayroll" || params[:controller] == "wkscheduling"  || params[:controller] == "wkschedulepreference" || params[:controller] == "wkshift" || params[:controller] == "wkpublicholiday" || params[:controller] == "wksurvey" || params[:controller] == "wkleaverequest" || params[:controller] == "wkskill" || params[:controller] == "wkreferrals" || params[:controller] == "wkuser" || params[:controller] == "wkdevices" || params[:controller] == "wktraining" || params[:controller] == "wkonboarding"
+		 elsif params[:controller] == "wkattendance" || params[:controller] == "wkpayroll" || params[:controller] == "wkscheduling"  || params[:controller] == "wkschedulepreference" || params[:controller] == "wkshift" || params[:controller] == "wkpublicholiday" || params[:controller] == "wksurvey" || params[:controller] == "wkleaverequest" || params[:controller] == "wkskill" || params[:controller] == "wkreferrals" || params[:controller] == "wkuser" || params[:controller] == "wkdevices" || params[:controller] == "wktraining" || params[:controller] == "wkonboarding" || params[:controller] == "wkplanner"
 				tabs = []
 				if showAttendance
 					tabs <<	{name: 'wkuser', partial: 'wktime/tab_content', :label => :label_employee}
@@ -654,6 +689,8 @@ end
 					tabs <<	{:name => 'clock', :partial => 'wktime/tab_content', :label => :label_clock}
 				end
 
+				tabs << {:name => 'wkplanner', :partial => 'wktime/tab_content', :label => :label_wk_resource_planner} if showResourcePlanner
+
 				tabs << {:name => 'payroll', :partial => 'wktime/tab_content', :label => :label_payroll} if showPayroll
 				tabs <<  {:name => 'wkscheduling', :partial => 'wktime/tab_content', :label => :label_scheduling} if showShiftScheduling
 				tabs << {:name => 'wksurvey', :partial => 'wktime/tab_content', :label => :label_survey} if showSurvey
@@ -661,7 +698,7 @@ end
 				tabs << {:name => 'wkreferrals', :partial => 'wktime/tab_content', :label => :label_referrals} if isChecked("wktime_enable_referrals_module")
 				tabs << {:name => 'wkdevices', :partial => 'wktime/tab_content', :label => :label_wkdevices} if validateERPPermission('A_DEVICE')
 
-		elsif params[:controller] == "wkcrmdashboard" || params[:controller] == "wklead" || params[:controller] == "wkcrmaccount" || params[:controller] == "wkopportunity" || params[:controller] == "wkcrmactivity" || params[:controller] == "wkcrmcontact" || params[:controller] == "wksalesquote"
+		elsif ["wkcrmdashboard", "wklead", "wkcrmaccount", "wkopportunity", "wkcrmactivity", "wkcrmcontact", "wksalesquote", "wkcrmduplicates", "wkcrmqueries", "wkcrmnotes", "wkcrmreminders", "wkcrmimport", "wkcrmtags", "wkcrmrecentviews", "wkcrmprojectsettings"].include?(params[:controller])
 			tabs = [
 				{:name => 'wkcrmdashboard', :partial => 'wktime/tab_content', :label => :label_dashboards},
 				{:name => 'wklead', :partial => 'wktime/tab_content', :label => :label_lead_plural},
@@ -669,8 +706,15 @@ end
 				{:name => 'wkopportunity', :partial => 'wktime/tab_content', :label => :label_opportunity_plural},
 				{:name => 'wkcrmactivity', :partial => 'wktime/tab_content', :label => :label_activity_plural},
 				{:name => 'wkcrmcontact', :partial => 'wktime/tab_content', :label => :label_contact_plural},
-				{:name => 'wksalesquote', :partial => 'wktime/tab_content', :label => :label_sales_quote}
+				{:name => 'wksalesquote', :partial => 'wktime/tab_content', :label => :label_sales_quote},
+				{:name => 'wkcrmduplicates', :partial => 'wktime/tab_content', :label => :label_wk_crm_duplicates},
+				{:name => 'wkcrmreminders', :partial => 'wktime/tab_content', :label => :label_wk_crm_reminders},
+				{:name => 'wkcrmimport', :partial => 'wktime/tab_content', :label => :label_wk_crm_import},
+				{:name => 'wkcrmtags', :partial => 'wktime/tab_content', :label => :label_wk_crm_tags},
+				{:name => 'wkcrmrecentviews', :partial => 'wktime/tab_content', :label => :label_wk_crm_recent_views}
 			   ]
+			tabs << {:name => 'wkcrmprojectsettings', :partial => 'wktime/tab_content', :label => :label_wk_crm_project_settings} if validateERPPermission('A_CRM_PRVLG')
+			tabs = tabs.reject { |tab| !crmFeatureEnabled(tabFeatureName(tab[:name])) }
 
 		elsif params[:controller] == "wkinvoice" || params[:controller] == "wkcontract" || params[:controller] == "wkpayment"
 			tabs = [
@@ -1056,9 +1100,40 @@ end
 		(WkAttendance.where("user_id = #{User.current.id} and #{dateStr} = '#{Time.now.strftime("%Y-%m-%d")}'").sum(:hours)).round(2)
 	end
 
+	# The HR app shell (sidebar + main.rhr-main) is rendered by layouts/rhr_app
+	# for the ERPmine page controllers in the left navigation layout; every other
+	# request keeps Redmine's own layout.
+	def rhr_app_layout
+		return 'base' unless request.format.html?
+		return 'base' unless WktimeHrNav.shell_controller?(params[:controller])
+		return 'base' if WktimeHrNav.top_layout?
+		'rhr_app'
+	end
+
 	def showExpense
 		!Setting.plugin_redmine_wktime['wktime_enable_expense_module'].blank? &&
 			Setting.plugin_redmine_wktime['wktime_enable_expense_module'].to_i == 1
+	end
+
+	# The dedicated Resource Planner privilege. A_EMP, A_ATTEND and V_REPORT still
+	# open the planner so existing installations keep working.
+	def canUseResourcePlanner
+		validateERPPermission('A_PLANNER') || validateERPPermission('A_EMP') ||
+			validateERPPermission('A_ATTEND') || validateERPPermission('V_REPORT')
+	end
+
+	# The Resource Planner is open to anybody who may book or report on HR time.
+	def showResourcePlanner
+		canUseResourcePlanner
+	end
+
+	# Where the Issue Planner entry is shown: top menu, administration menu or not at all.
+	def issuePlannerMenuLocation
+		((Setting.plugin_redmine_wktime || {})['wktime_planner_menu'] || 'top').to_s
+	end
+
+	def showIssuePlannerMenu(location)
+		issuePlannerMenuLocation == location.to_s && showTime && checkViewPermission
 	end
 
 	def showAttendance
@@ -1490,6 +1565,8 @@ end
 
 	def validateERPPermission(permission)
 		user = User.current
+		# A Redmine administrator has every right, including the ERP modules.
+		return true if user.admin?
 		# A user's ERP permissions don't change within a single request, but
 		# validateERPPermission is invoked dozens of times per page (top menus,
 		# show* helpers, views). Recomputing it each time previously iterated every
@@ -2120,10 +2197,26 @@ end
 		accural
 	end
 
+	# A filter value that goes into a SQL fragment: quoted, never spliced raw.
+	def sql_literal(value)
+		ActiveRecord::Base.connection.quote(value)
+	end
+
 	def get_comp_cond(table, cond = 'AND')
 		cond = call_hook(:get_comp_condition, table: table, cond: cond) || []
 		cond = Array(cond)
 		cond[0] || ""
+	end
+
+	# A hook that contributes a hash may hand back a Hash or a JSON object
+	# string. Parsed as JSON — never evaluated.
+	def hook_hash(value)
+		return value if value.is_a?(Hash)
+		return {} unless value.is_a?(String)
+		parsed = JSON.parse(value)
+		parsed.is_a?(Hash) ? parsed : {}
+	rescue JSON::ParserError
+		{}
 	end
 
 	def has_approved(ids: nil, start_date: nil, user_id: nil)

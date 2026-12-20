@@ -10,11 +10,14 @@
    var wkSurveyUrl = '<%=url_for(controller: "wksurvey", action: "user_survey", tab: "wksurvey", :surveyForType => 'User').html_safe%>';
    var wkskillUrl = '<%=url_for(controller: "wkskill", tab: "wkskill")%>';
    var wkreferralsUrl = '<%=url_for(controller: "wkreferrals", tab: "wkreferrals")%>';
-   var wkuserUrl = '<%=url_for(controller: "wkuser", tab: "wkuser")%>';
+   var wkuserUrl = '<%=url_for(controller: "wkuser", action: "index", tab: "wkuser")%>';
    var wkdevicesUrl = '<%=url_for(controller: "wkdevices", tab: "wkdevices")%>';
+   var wkplannerUrl = '<%=url_for(controller: "wkplanner", action: "index")%>';
    grpUrl="<%= "#{url_for(controller: "wkpayroll", action: 'get_membersby_group')}" %>";
 	prevTab = 'tab-<%= "#{controller_name}" %>';
 </script>
 
-<%= render_tabs time_expense_tabs %>
+<% if (Setting.plugin_redmine_wktime || {})['wktime_navigation_layout'].to_s == 'top' %>
+<%= render :partial => "wkbase/rhr_tabs" %>
+<% end %>
 <%= hidden_field_tag 'back_url', url_for(controller: params[:controller], action: params[:action]) %>

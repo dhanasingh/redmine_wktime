@@ -1,0 +1,32 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'identifiers' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @user.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' }, icon: :chevron) %></div>
+</div>
+<section class="rhr-card" aria-labelledby="ei-groups">
+  <h2 id="ei-groups" class="rhr-card-title"><%= l(:label_wk_payroll_groups_and_ids) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_payroll_group) %></th><th scope="col"><%= l(:label_wk_payroll_id) %></th><th scope="col"><%= l(:label_wk_from) %></th><th scope="col"><%= l(:label_wk_to) %></th></tr></thead>
+    <tbody>
+      <% @assignments.each do |a| %>
+        <tr><td><%= a.payroll_group&.composed_name %></td><td><%= a.payroll_ref %></td><td><%= a.effective_from %></td><td><%= a.effective_to %></td></tr>
+      <% end %>
+      <% if @assignments.empty? %>
+        <tr><td colspan="4" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="ei-assign">
+  <h2 id="ei-assign" class="rhr-card-title"><%= l(:label_wk_assign_payroll_group) %></h2>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'assignment_save', user_id: @user.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="assignment_payroll_group_id"><%= l(:label_wk_payroll_group) %></label>
+      <%= select_tag 'assignment[payroll_group_id]', options_for_select(@groups.map { |g| [g.composed_name, g.id] }), :include_blank => true, :id => 'assignment_payroll_group_id' %></div>
+    <div class="rhr-field"><label for="assignment_payroll_ref"><%= l(:label_wk_payroll_id) %></label><%= text_field_tag 'assignment[payroll_ref]', nil, :id => 'assignment_payroll_ref' %></div>
+    <div class="rhr-field"><label for="assignment_effective_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'assignment[effective_from]', Date.current, :required => true, :id => 'assignment_effective_from' %></div>
+    <div class="rhr-field"><label for="assignment_replace"><%= check_box_tag 'assignment[replace]', '1', true, :id => 'assignment_replace' %> <%= l(:label_wk_end_assignment_before) %></label></div>
+    <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + l(:button_save) } %></div>
+  <% end %>
+</section>

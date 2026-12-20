@@ -1,0 +1,35 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_record_termination) %>: <%= @user.name %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_back_to_profile), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+<section class="rhr-card">
+  <%= form_tag({ controller: 'wkuser', action: 'terminate', id: @user.id }, :method => :post, class: 'rhr-form') do %>
+    <fieldset class="rhr-fieldset">
+      <legend><%= l(:label_wk_termination) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="termination_date"><%= l(:label_wk_last_working_day) %></label>
+          <%= date_field_tag 'termination[termination_date]', Date.current.iso8601, :id => 'termination_date', :required => true %>
+        </div>
+        <div class="rhr-field">
+          <label for="termination_reason"><%= l(:label_wk_reason_for_leaving) %></label>
+          <%= select_tag 'termination[termination_reason_code]', options_for_select(WkUser::TERMINATION_REASONS.map { |r| [l(:"label_wk_termination_reason_#{r}"), r] }, @wkuser&.termination_reason_code), :id => 'termination_reason' %>
+        </div>
+        <div class="rhr-field rhr-field--wide">
+          <label for="termination_note"><%= l(:label_wk_note) %></label>
+          <%= text_area_tag 'termination[note]', @wkuser&.termination_note, :id => 'termination_note', :rows => 2, :maxlength => 2000 %>
+        </div>
+      </div>
+    </fieldset>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_record_termination), :class => 'rhr-btn rhr-btn--danger', :name => nil %>
+      <%= link_to l(:button_cancel), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  <% end %>
+</section>

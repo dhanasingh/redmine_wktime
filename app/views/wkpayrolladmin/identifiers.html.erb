@@ -1,0 +1,43 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'identifiers' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_payroll_identifiers) %></h2><div class="rhr-muted rhr-small"><%= @identifiers.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_identifier) %></h3>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'identifier_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="identifier_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'identifier[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="identifier_kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'identifier[kind]', options_for_select(WkPayrollIdentifier::KINDS.map { |k| [l("label_wk_identifier_#{k}"), k] }) %></div>
+    <div class="rhr-field"><label for="identifier_value"><%= l(:field_wk_value) %></label><%= text_field_tag 'identifier[value]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="identifier_note"><%= l(:label_wk_note) %></label><%= text_field_tag 'identifier[note]', nil, :size => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @identifiers.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_type) %></th><th scope="col"><%= l(:field_wk_value) %></th><th scope="col"><%= l(:label_wk_note) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @identifiers.each do |i| %>
+          <tr>
+            <td><%= i.user&.name %></td>
+            <td><%= l("label_wk_identifier_#{i.kind}") %></td>
+            <td><%= i.value %></td>
+            <td><%= i.note %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'identifier_destroy', id: i.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

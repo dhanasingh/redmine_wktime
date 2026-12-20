@@ -55,13 +55,14 @@ class WkattendanceController < WkbaseController
 			sqlStr = sqlStr + " and u.id = #{User.current.id} "
 		end
 		if @status.present? && @status != "0"
-			sqlStr = sqlStr + " and u.status = #{@status}"
+			sqlStr = sqlStr + " and u.status = #{sql_literal(@status)}"
 		end
 		if !getSession(:group_id).blank?
-			sqlStr = sqlStr + " and gu.group_id = #{getSession(:group_id)}"
+			sqlStr = sqlStr + " and gu.group_id = #{sql_literal(getSession(:group_id))}"
 		end
 		if !getSession(:name).blank?
-			sqlStr = sqlStr + " and (LOWER(u.firstname) like LOWER('%#{getSession(:name)}%') or LOWER(u.lastname) like LOWER('%#{getSession(:name)}%'))"
+			like = "%#{ActiveRecord::Base.sanitize_sql_like(getSession(:name).to_s)}%"
+			sqlStr = sqlStr + " and (LOWER(u.firstname) like LOWER(#{sql_literal(like)}) or LOWER(u.lastname) like LOWER(#{sql_literal(like)}))"
 		end
 		loc_ids = WkLocation.accessible_location_ids
 		if loc_ids
@@ -188,9 +189,9 @@ class WkattendanceController < WkbaseController
 	def clockedit
 		sqlQuery = "select a.id,a.user_id, a.start_time, a.end_time, a.hours, u.firstname, u.lastname, s_longitude, s_latitude, e_longitude, e_latitude
 			FROM users u
-			left join wk_attendances a  on u.id = a.user_id and #{getConvertDateStr('a.start_time')} = '#{params[:date].to_date}' #{get_comp_condition('a')}
-			where u.id = '#{params[:user_id]}' #{get_comp_condition('u')} ORDER BY a.start_time"
-		@wkattnEntries = WkAttendance.find_by_sql(sqlQuery)
+			left join wk_attendances a  on u.id = a.user_id and #{getConvertDateStr('a.start_time')} = ? #{get_comp_condition('a')}
+			where u.id = ? #{get_comp_condition('u')} ORDER BY a.start_time"
+		@wkattnEntries = WkAttendance.find_by_sql([sqlQuery, params[:date].to_date, params[:user_id].to_i])
 		respond_to do |format|
 			format.html {
 				render :layout => !request.xhr?
@@ -283,7 +284,7 @@ class WkattendanceController < WkbaseController
 	end
 
 	def edit
-		sqlStr = getQueryStr + " where i.id in (#{getLeaveIssueIds}) and u.type = 'User' and u.id = #{params[:user_id]} order by i.subject"
+		sqlStr = getQueryStr + " where i.id in (#{getLeaveIssueIds}) and u.type = 'User' and u.id = ? order by i.subject"
 		leavesInfo = getLeaveSettings
 		@accrualMultiplier = Hash.new
 		if !leavesInfo.blank?
@@ -292,7 +293,7 @@ class WkattendanceController < WkbaseController
 				@accrualMultiplier[issue_id.to_i] = leave.split('|')[5].blank? ? 1 : (leave.split('|')[5].strip).to_f
 			end
 		end
-		@leave_details = WkUserLeave.find_by_sql(sqlStr)
+		@leave_details = WkUserLeave.find_by_sql([sqlStr, params[:user_id].to_i])
 		respond_to do |format|
 			format.html {
 				render :layout => !request.xhr?

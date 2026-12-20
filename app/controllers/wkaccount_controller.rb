@@ -100,6 +100,7 @@ class WkaccountController < WkcrmController
 			set_filter_session
 			@accountproject = formPagination(accountProjctList)
 			@accountEntry = WkAccount.find(params[:account_id])
+			WkCrmRecentView.record(User.current, @accountEntry)
 			@invoiceEntries = formPagination(salesQuoteList(params[:account_id], 'WkAccount'))
 		end
 		respond_to do |format|

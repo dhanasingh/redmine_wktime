@@ -1,3 +1,15 @@
-<%= title l(:label_wk_leave) %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<% html_title l(:label_wk_leave) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_leave) %></h1>
+    <div class="rhr-muted rhr-small"><%= @entry_count.to_i %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= render :partial => "wkattendance/sidebar" %>
+  </div>
+</div>
+
 <%= render :partial => 'attn_index' %>

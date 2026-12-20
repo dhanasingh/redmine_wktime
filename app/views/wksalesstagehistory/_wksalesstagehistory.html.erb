@@ -3,9 +3,9 @@
 	<table class="list time-entries">
 		<thead>
 			<tr>
-                <th class="lbl-txt-align">#</th>
-                <th class="lbl-txt-align"><%= l(:label_txn_sales_stage) %></th>
-                <th class="lbl-txt-align"><%= l(:label_date) %></th>
+                <th scope="col" class="lbl-txt-align">#</th>
+                <th scope="col" class="lbl-txt-align"><%= l(:label_txn_sales_stage) %></th>
+                <th scope="col" class="lbl-txt-align"><%= l(:label_date) %></th>
 			</tr>
 		</thead>
         <% currentObj.wkstatus.order('status_date DESC').each_with_index do |entry, index| %>

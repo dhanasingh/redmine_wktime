@@ -1,0 +1,21 @@
+<% review = @metrics.my_review %>
+<% if review.nil? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_dash_cycle) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><%= l(:label_wk_dash_rating) %></th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><%= link_to review.cycle&.name.to_s, { controller: 'wkperformance', action: 'review', id: review.id } %></td>
+          <td><%= review.stage_label %></td>
+          <td class="rhr-num"><%= review.rating.presence || '' %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<% end %>

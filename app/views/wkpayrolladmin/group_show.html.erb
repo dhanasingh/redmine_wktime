@@ -1,0 +1,48 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'groups' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @group.composed_name %> <span class="rhr-small rhr-muted"><%= @group.composed_detail %></span></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wkpayrolladmin', action: 'group_edit', id: @group.id }, icon: :edit) %>
+    <%= wk_btn(l(:label_wk_payroll_groups), { controller: 'wkpayrolladmin', action: 'groups' }, icon: :chevron) %>
+  </div>
+</div>
+<div class="rhr-card">
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_pg_code) %></dt><dd><%= @group.code %></dd>
+    <dt><%= l(:label_wk_pay_frequency) %></dt><dd><%= @group.frequency.present? ? l("label_wk_payroll_frequency_#{@group.frequency}") : '' %></dd>
+    <dt><%= l(:label_wk_first_period_on) %></dt><dd><%= @group.first_period_on %></dd>
+    <dt><%= l(:label_wk_format) %></dt><dd><%= l(:label_wk_standard_columns, :kind => @group.export_format.to_s.upcase) %></dd>
+    <dt><%= l(:field_status) %></dt><dd><%= @group.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></dd>
+  </dl>
+</div>
+<section class="rhr-card" aria-labelledby="pg-periods">
+  <h2 id="pg-periods" class="rhr-card-title"><%= l(:label_wk_periods) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_period) %></th><th scope="col"><%= l(:field_status) %></th><th scope="col"><%= l(:label_wk_revision) %></th><th scope="col"><%= l(:label_wk_exports) %></th></tr></thead>
+    <tbody>
+      <% @runs.each do |run| %>
+        <tr>
+          <td><%= link_to run.period&.name, { controller: 'wkpayrolladmin', action: 'period_show', id: run.period_id } %></td>
+          <td><%= run.status %></td>
+          <td><%= run.id %></td>
+          <td><%= link_to run.period&.name, { controller: 'wkpayrolladmin', action: 'period_show', id: run.period_id } %></td>
+        </tr>
+      <% end %>
+      <% if @runs.empty? %>
+        <tr><td colspan="4" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="pg-add-period">
+  <h2 id="pg-add-period" class="rhr-card-title"><%= l(:label_wk_add_a_period) %></h2>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="period_name"><%= l(:label_wk_period) %></label><%= text_field_tag 'period[name]', nil, :id => 'period_name', :required => true %></div>
+    <div class="rhr-field"><label for="period_starts_on"><%= l(:label_wk_from) %></label><%= date_field_tag 'period[starts_on]', nil, :id => 'period_starts_on', :required => true %></div>
+    <div class="rhr-field"><label for="period_ends_on"><%= l(:label_wk_to) %></label><%= date_field_tag 'period[ends_on]', nil, :id => 'period_ends_on', :required => true %></div>
+    <div class="rhr-field"><label for="period_any_day"><%= l(:label_wk_any_day_in_period) %></label><%= check_box_tag 'period[any_day]', '1', true, :id => 'period_any_day' %></div>
+    <div class="rhr-actions"><%= button_tag(l(:label_wk_add_period), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
+  <% end %>
+</section>

@@ -1,0 +1,71 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs' %>
+
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payslips) %></h1><div class="rhr-muted rhr-small"><%= @payslips.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_payslip_templates), { controller: 'wkpayrolladmin', action: 'payslip_templates' }, icon: :file) %>
+    <%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkpayrolladmin', action: 'payslips' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field">
+    <label for="ps_q"><%= l(:label_wk_search) %></label>
+    <%= search_field_tag 'q', @q, :id => 'ps_q' %>
+  </div>
+  <div class="rhr-field">
+    <label for="ps_status"><%= l(:field_status) %></label>
+    <%= select_tag 'status', options_for_select([[l(:label_wk_all), '']] + @statuses.map { |s| [s, s] }, @status), :id => 'ps_status' %>
+  </div>
+  <div class="rhr-field">
+    <label for="ps_year"><%= l(:label_wk_year) %></label>
+    <%= select_tag 'year', options_for_select([[l(:label_wk_all), '']] + @years.map { |y| [y, y] }, @year), :id => 'ps_year' %>
+  </div>
+  <div class="rhr-field">
+    <label for="ps_company"><%= l(:label_wk_company) %></label>
+    <%= select_tag 'company', options_for_select([[l(:label_wk_all), '']] + @companies.map { |x| [x, x] }, @company), :id => 'ps_company' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  </div>
+<% end %>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_payslip) %></h3>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="payslip_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'payslip[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="payslip_period_name"><%= l(:label_wk_payroll_periods) %></label><%= text_field_tag 'payslip[period_name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="payslip_gross"><%= l(:label_wk_gross) %></label><%= number_field_tag 'payslip[gross]', 0, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="payslip_deductions"><%= l(:label_wk_deductions) %></label><%= number_field_tag 'payslip[deductions]', 0, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="payslip_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'payslip[issued_on]', nil %></div>
+    <div class="rhr-field"><label for="payslip_status"><%= l(:field_status) %></label>
+      <%= select_tag 'payslip[status]', options_for_select(WkPayslip::STATUSES, 'draft') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @payslips.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_pay_period) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th><th scope="col"><%= l(:label_wk_company) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_payment_date) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_download) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @payslips.each do |p| %>
+          <tr>
+            <td><%= p.period_name %></td><td><%= p.user&.name %></td><td><%= p.reference.presence || "##{p.id}" %></td><td><%= p.company_name %></td><td><%= p.payment_date.presence || p.issued_on %></td><td><%= p.status %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:file, { controller: 'wkpayrolladmin', action: 'payslip_show', id: p.id }, title: l(:label_wk_payslip)) %>
+              <%= wk_icon_btn(:download, { controller: 'wkpayrolladmin', action: 'payslip_pdf', id: p.id }, title: l(:label_wk_payslip_pdf)) %>
+              <%= wk_icon_btn(:file, { controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id }, title: l(:label_wk_payslip_text)) %>
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

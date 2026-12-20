@@ -131,6 +131,7 @@ class WkcontactController < WkcrmController
 			set_filter_session
 			@accountproject = formPagination(accountProjctList)
 			@conEditEntry = WkCrmContact.find(params[:contact_id])
+			WkCrmRecentView.record(User.current, @conEditEntry)
 			@invoiceEntries = formPagination(salesQuoteList(params[:contact_id], 'WkCrmContact'))
 		end
 

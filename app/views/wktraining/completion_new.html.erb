@@ -1,0 +1,20 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'my' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_training_completions) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_training_completions), { controller: 'wktraining', action: 'completions' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wktraining', action: 'update_assignment' }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="completion_course"><%= l(:label_wk_course) %></label>
+      <%= select_tag 'completion[training_id]', options_for_select(@courses.map { |c| [c.name, c.id] }, @completion.training_id), :id => 'completion_course', :required => true %></div>
+    <div class="rhr-field"><label for="completion_completed"><%= l(:label_wk_completed_on) %></label><%= date_field_tag 'completion[completed_on]', @completion.completed_on, :id => 'completion_completed' %></div>
+    <div class="rhr-field"><label for="completion_expires"><%= l(:label_wk_expires_on) %></label><%= date_field_tag 'completion[expiry_date]', @completion.expiry_date, :id => 'completion_expires' %></div>
+    <div class="rhr-field"><label for="completion_provider"><%= l(:label_wk_provider) %></label><%= text_field_tag 'completion[provider]', @completion.provider, :id => 'completion_provider' %></div>
+    <div class="rhr-field"><label for="completion_score"><%= l(:label_wk_score) %></label><%= text_field_tag 'completion[score]', @completion.score, :id => 'completion_score', :size => 6 %></div>
+    <div class="rhr-field"><label for="completion_certificate"><%= l(:label_wk_certificate) %></label><%= text_field_tag 'completion[certificate]', @completion.certificate, :id => 'completion_certificate' %></div>
+    <div class="rhr-field"><label for="completion_notes"><%= l(:label_wk_notes) %></label><%= text_area_tag 'completion[notes]', @completion.notes, :rows => 3, :cols => 60, :id => 'completion_notes' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

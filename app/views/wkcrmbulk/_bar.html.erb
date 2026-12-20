@@ -1,0 +1,77 @@
+<% kind = local_assigns.fetch(:kind) %>
+<% statuses = local_assigns.fetch(:statuses, []) %>
+<div class="wk-crm-bulk" id="wk-crm-bulk">
+  <%= form_tag({ :controller => 'wkcrmbulk', :action => 'update' }, :method => :post, :id => 'wk_crm_bulk_form') do %>
+    <%= hidden_field_tag 'kind', kind %>
+    <label for="wk_crm_bulk_assigned"><%= l(:field_assigned_to) %></label>
+    <%= select_tag 'assigned_user_id', options_for_select([[l(:label_no_change), '']] + get_crm_Users.reject { |u| u[1].to_i.zero? }.map { |name, id| [name, id] }), :id => 'wk_crm_bulk_assigned' %>
+    <% if statuses.any? %>
+      <label for="wk_crm_bulk_status"><%= l(:field_status) %></label>
+      <%= select_tag 'status', options_for_select([[l(:label_no_change), '']] + statuses), :id => 'wk_crm_bulk_status' %>
+    <% end %>
+    <button type="button" class="wk-btn" data-wk-action="crm-bulk-submit"><%= l(:button_apply) %></button>
+    <button type="button" class="wk-btn" data-wk-action="crm-bulk-mail"><%= l(:button_wk_crm_bulk_mail) %></button>
+    <% if validateERPPermission('A_CRM_PRVLG') %>
+      <button type="submit" name="bulk_action" value="delete" class="wk-btn wk-btn-danger"
+              data-wk-action="confirm" data-wk-confirm="<%= h(l(:text_wk_crm_bulk_delete_confirm)) %>"><%= l(:button_delete) %></button>
+    <% end %>
+    <span class="wk-crm-bulk-count" id="wk_crm_bulk_count"></span>
+  <% end %>
+  <script>
+    function wkCrmBulkSubmit() {
+      var form = document.getElementById('wk_crm_bulk_form');
+      var boxes = document.querySelectorAll('.wk-crm-bulk-cb:checked');
+      if (boxes.length === 0) { alert('<%= escape_javascript(l(:error_wk_crm_bulk_nothing)) %>'); return; }
+      var existing = form.querySelectorAll('input[name="ids[]"]');
+      for (var i = 0; i < existing.length; i++) { existing[i].parentNode.removeChild(existing[i]); }
+      for (var j = 0; j < boxes.length; j++) {
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden'; hidden.name = 'ids[]'; hidden.value = boxes[j].value;
+        form.appendChild(hidden);
+      }
+      form.submit();
+    }
+    function wkCrmBulkMail() {
+      var form = document.getElementById('wk_crm_bulk_form');
+      var boxes = document.querySelectorAll('.wk-crm-bulk-cb:checked');
+      if (boxes.length === 0) { alert('<%= escape_javascript(l(:error_wk_crm_bulk_nothing)) %>'); return; }
+      var subject = window.prompt('<%= escape_javascript(l(:label_wk_crm_mail_subject)) %>');
+      if (!subject) return;
+      var body = window.prompt('<%= escape_javascript(l(:label_wk_crm_mail_body)) %>');
+      if (!body) return;
+      var existing = form.querySelectorAll('input[name="ids[]"]');
+      for (var i = 0; i < existing.length; i++) { existing[i].parentNode.removeChild(existing[i]); }
+      for (var j = 0; j < boxes.length; j++) {
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden'; hidden.name = 'ids[]'; hidden.value = boxes[j].value;
+        form.appendChild(hidden);
+      }
+      var action = document.createElement('input');
+      action.type = 'hidden'; action.name = 'bulk_action'; action.value = 'mail';
+      form.appendChild(action);
+      var subjField = document.createElement('input');
+      subjField.type = 'hidden'; subjField.name = 'mail_subject'; subjField.value = subject;
+      form.appendChild(subjField);
+      var bodyField = document.createElement('input');
+      bodyField.type = 'hidden'; bodyField.name = 'mail_body'; bodyField.value = body;
+      form.appendChild(bodyField);
+      form.submit();
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      var label = document.getElementById('wk_crm_bulk_count');
+      function refresh() {
+        var n = document.querySelectorAll('.wk-crm-bulk-cb:checked').length;
+        if (label) { label.textContent = n + ' selected'; }
+      }
+      document.querySelectorAll('.wk-crm-bulk-cb').forEach(function(cb) {
+        cb.addEventListener('change', refresh);
+      });
+      var all = document.getElementById('wk_crm_bulk_all');
+      if (all) { all.addEventListener('change', function() {
+        document.querySelectorAll('.wk-crm-bulk-cb').forEach(function(cb) { cb.checked = all.checked; });
+        refresh();
+      }); }
+      refresh();
+    });
+  </script>
+</div>

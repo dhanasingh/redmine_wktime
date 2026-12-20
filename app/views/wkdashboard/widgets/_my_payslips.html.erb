@@ -1,0 +1,23 @@
+<% rows = @metrics.my_payslip_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_period) %></th>
+        <th scope="col"><%= l(:label_wk_dash_reference) %></th>
+        <th scope="col"><%= l(:label_wk_dash_document) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= row[:period] %></td>
+            <td><%= row[:reference] %></td>
+            <td><%= link_to l(:label_wk_dash_download), { controller: 'wkpayrolladmin', action: 'payslip_download', id: row[:id] } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

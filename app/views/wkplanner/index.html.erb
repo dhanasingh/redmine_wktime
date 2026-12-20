@@ -1,0 +1,195 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_resource_planner) %></h1>
+    <div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %> &middot; <%= @users.size %> <%= l(:label_wk_planner_people) %>
+      &middot; <%= link_to l(:label_wk_issue_planner), { controller: 'wktime', action: 'planner' } %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_planner_previous), @link_params.merge(:date => @prev_date.to_s), icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_planner_today), @link_params.merge(:date => Date.current.to_s), icon: :calendar) %>
+    <%= wk_btn(l(:label_wk_planner_next), @link_params.merge(:date => @next_date.to_s), icon: :chevron) %>
+    <%= link_to l(:label_wk_planner_new_booking), '#new-booking', :class => 'rhr-btn rhr-btn--primary' %>
+    <%= wk_btn(l(:button_export), { :controller => 'wkplanner', :action => 'index', :format => :csv, :date => @date.to_s, :view => @view, :scope => @scope, :metric => @metric, :project_id => @project_id, :user_id => @user_id, :group_id => @group_id, :item_type => @item_type, :q => @q }.compact, icon: :download) %>
+  </div>
+</div>
+
+<%= render partial: 'wktime/planner_tabs', locals: { current: 'resource' } %>
+<%= render partial: 'wkplanner/section_nav' %>
+
+<div class="wk-planner-toolbar">
+  <div class="wk-btn-group">
+    <% { 'day' => :label_wk_planner_day, 'week' => :label_wk_planner_week, 'month' => :label_wk_planner_month }.each do |view, label| %>
+      <%= link_to l(label), @link_params.merge(:view => view, :date => @date.to_s), :class => "wk-btn #{'is-active' if @view == view}" %>
+    <% end %>
+  </div>
+  <div class="wk-btn-group">
+    <% { 'all' => :label_wk_planner_all, 'me' => :label_wk_planner_me }.each do |scope, label| %>
+      <%= link_to l(label), @link_params.merge(:scope => scope, :date => @date.to_s), :class => "wk-btn #{'is-active' if @scope == scope}" %>
+    <% end %>
+  </div>
+  <div class="wk-btn-group">
+    <% { 'availability' => :label_wk_planner_availability, 'spent' => :label_wk_planner_spent_time }.each do |metric, label| %>
+      <%= link_to l(label), @link_params.merge(:metric => metric, :date => @date.to_s), :class => "wk-btn #{'is-active' if @metric == metric}" %>
+    <% end %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkplanner', action: 'index' }, :method => :get) do %>
+  <%= hidden_field_tag 'date', @date.to_s %>
+  <%= hidden_field_tag 'view', @view %>
+  <%= hidden_field_tag 'scope', @scope %>
+  <%= hidden_field_tag 'metric', @metric %>
+  <div class="rhr-filters">
+    <label for="project_id"><%= l(:label_project) %></label>
+    <%= select_tag 'project_id', options_for_select(@projects.map { |p| [p.name, p.id] }, @project_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="group_id"><%= l(:label_group) %></label>
+    <%= select_tag 'group_id', options_for_select(@groups.map { |g| [g.name, g.id] }, @group_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="item_type"><%= l(:label_wk_planner_item_type) %></label>
+    <%= select_tag 'item_type', options_for_select(@item_types.map { |t| [l("label_wk_planner_type_#{t}"), t] }, @item_type), :include_blank => l(:label_wk_planner_all) %>
+    <label for="start"><%= l(:label_wk_start_date) %></label>
+    <%= date_field_tag 'start', @date_from %>
+    <label for="due"><%= l(:label_wk_due_date) %></label>
+    <%= date_field_tag 'due', @date_to %>
+    <label for="q"><%= l(:label_wk_planner_search) %></label>
+    <label for="department_id"><%= l(:field_department) %></label>
+    <%= select_tag 'department_id', options_for_select([[l(:label_wk_planner_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id), params[:department_id]), :id => 'department_id' %>
+    <label for="month"><%= l(:label_month) %></label>
+    <%= month_field_tag 'month', params[:month], :id => 'month' %>
+
+    <%= text_field_tag 'q', @q, :size => 18 %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="wk-planner-legend">
+  <span class="wk-legend-title"><%= l(:label_wk_planner_workload) %></span>
+  <% %w[free light busy full overbooked].each do |band| %>
+    <span class="wk-legend-item"><span class="wk-planner-swatch wk-band-<%= band %>"></span><%= l("label_wk_planner_band_#{band}") %></span>
+  <% end %>
+  <span class="wk-legend-title"><%= l(:label_wk_planner_item_type) %></span>
+  <% @item_types.each do |type| %>
+    <span class="wk-legend-item"><span class="wk-planner-swatch wk-chip-dot wk-chip-<%= type %>"></span><%= l("label_wk_planner_type_#{type}") %></span>
+  <% end %>
+</div>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <% if @users.any? %>
+    <table class="wk-list-table wk-planner-table">
+      <thead>
+        <tr>
+          <th scope="col" style="min-width:170px;"><%= l(:label_employee) %></th>
+          <% @dates.each do |date| %>
+            <th scope="col" class="<%= 'wk-planner-weekend' if date.cwday >= 6 %> <%= 'wk-planner-today' if date == Date.current %>">
+              <div class="wk-planner-dayname"><%= @day_names[date.cwday % 7] %></div>
+              <div class="wk-planner-daynum"><%= date.day %></div>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td class="wk-planner-user"><%= user.name %></td>
+            <% @dates.each do |date| %>
+              <% cell = @grid[user.id][date] %>
+              <td class="wk-planner-cell wk-band-<%= cell[:band] %> <%= 'wk-planner-cell-over' if cell[:band] == 'overbooked' %>">
+                <% if cell[:capacity].to_f > 0 %>
+                  <div class="wk-planner-hours"><%= cell[:booked] %>h / <%= cell[:capacity] %>h</div>
+                  <% cell[:chips].each do |chip| %>
+                    <div class="wk-planner-chip wk-chip-<%= chip[:item_type] %>" title="<%= chip[:title] %>">
+                      <%= truncate(chip[:title].to_s, :length => 34) %>
+                      <% if chip[:time].present? %><span class="wk-planner-time"><%= chip[:time] %></span><% end %>
+                      <% if chip[:booking_id].present? && (@can_edit_bookings || chip[:user_id] == User.current.id) %>
+                        <%= form_tag({ controller: 'wkplanner', action: 'booking_destroy', id: chip[:booking_id],
+                                       date: @date.to_s, view: @view, scope: @scope, metric: @metric,
+                                       project_id: @project_id, user_id: @user_id, group_id: @group_id,
+                                       item_type: @item_type, q: @q }.compact,
+                                     :method => :delete, :style => 'display:inline;') do %>
+                          <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon wk-planner-chip-del', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 11) %><% end %>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <% if cell[:chips].any? %>
+                    <% cell[:chips].each do |chip| %>
+                      <div class="wk-planner-chip wk-planner-chip-off wk-chip-<%= chip[:item_type] %>" title="<%= chip[:title] %>">
+                        <%= truncate(chip[:title].to_s, :length => 34) %>
+                      </div>
+                    <% end %>
+                  <% else %>
+                    <span class="wk-planner-off"><%= l(:label_wk_planner_off) %></span>
+                  <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+
+<div class="rhr-card" id="new-booking">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_booking) %></h3>
+  <% if @booking_errors.present? %>
+    <div class="flash error"><% @booking_errors.each do |msg| %><div><%= msg %></div><% end %></div>
+  <% end %>
+  <% if @conflicts.present? %>
+    <div class="flash error">
+      <div><strong><%= l(:label_wk_planner_conflicts) %></strong></div>
+      <ul>
+        <% @conflicts.each do |c| %>
+          <% if c[:kind] == 'overlap' %>
+            <li><%= l(:label_wk_planner_conflict_overlap, :title => c[:title], :from => c[:start_at].strftime('%d/%m %H:%M'), :to => c[:end_at].strftime('%d/%m %H:%M')) %></li>
+          <% else %>
+            <li><%= l(:label_wk_planner_conflict_capacity, :date => c[:date], :capacity => c[:capacity], :projected => c[:projected]) %></li>
+          <% end %>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <%= form_tag({ controller: 'wkplanner', action: 'booking_save' }, :method => :post) do %>
+    <% if @conflict_booking.present? && @conflict_booking.id.present? %>
+      <%= hidden_field_tag 'id', @conflict_booking.id %>
+    <% end %>
+    <%= hidden_field_tag 'view', @view %>
+    <%= hidden_field_tag 'scope', @scope %>
+    <%= hidden_field_tag 'metric', @metric %>
+    <div class="wk-planner-form-grid">
+      <div class="rhr-field"><label for="booking_item_type"><%= l(:label_wk_planner_item_type) %></label>
+        <%= select_tag 'booking[item_type]', options_for_select(WkResourceBooking::ITEM_TYPES.map { |t| [l("label_wk_planner_type_#{t}"), t] }, @booking_form.item_type) %></div>
+      <div class="rhr-field"><label for="booking_title"><%= l(:field_wk_document_title) %></label>
+        <%= text_field_tag 'booking[title]', @booking_form.title, :size => 30 %></div>
+      <div class="rhr-field"><label for="booking_user_id"><%= l(:label_employee) %></label>
+        <%= select_tag 'booking[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @booking_form.user_id), :required => true %></div>
+      <div class="rhr-field"><label for="booking_project_id"><%= l(:label_project) %></label>
+        <%= select_tag 'booking[project_id]', options_for_select(@projects.map { |p| [p.name, p.id] }, @booking_form.project_id), :include_blank => true %></div>
+      <div class="rhr-field"><label for="booking_issue_id"><%= l(:label_issue) %></label>
+        <%= select_tag 'booking[issue_id]', options_for_select(@issue_options, @booking_form.issue_id), :include_blank => true %></div>
+      <div class="rhr-field"><label for="booking_start_at"><%= l(:label_wk_starts_at) %></label>
+        <%= datetime_field_tag 'booking[start_at]', @booking_form.start_at&.strftime('%Y-%m-%dT%H:%M'), :required => true %></div>
+      <div class="rhr-field"><label for="booking_end_at"><%= l(:label_wk_ends_at) %></label>
+        <%= datetime_field_tag 'booking[end_at]', @booking_form.end_at&.strftime('%Y-%m-%dT%H:%M'), :required => true %></div>
+      <div class="rhr-field"><label for="booking_note"><%= l(:field_wk_description) %></label>
+        <%= text_field_tag 'booking[note]', @booking_form.note, :size => 30 %></div>
+    </div>
+    <div class="rhr-actions">
+      <% if @conflicts.present? %>
+        <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => 'override_conflict', :value => '1') do %><%= wk_icon(:check) %><span><%= l(:label_wk_override_and_save) %></span><% end %>
+        <%= link_to l(:button_cancel), @link_params.merge(:date => @date.to_s), :class => 'wk-btn wk-btn-ghost' %>
+      <% else %>
+        <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

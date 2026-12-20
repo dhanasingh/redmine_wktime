@@ -18,16 +18,16 @@
                                                                             [l(:label_month), 'month'],
                                                                             [l(:label_week), 'week'],
                                                                             [l(:label_day_plural).titleize, 'day']], @report.columns),
-                                                        :onchange => "this.form.submit();" %>
+                                                        :data => { :wk_action => 'submit-form' } %>
 
   <label for='criterias'><%= l(:button_add) %></label>: <%= select_tag('criteria[]', options_for_select([[]] + (@report.available_criteria.keys - @report.criteria).collect{|k| [l_or_humanize(@report.available_criteria[k][:label]), k]}),
-                                                          :onchange => "this.form.submit();",
+                                                          :data => { :wk_action => 'submit-form' },
                                                           :style => 'width: 200px',
                                                           :disabled => (@report.criteria.length >= 3),
                                                           :id => "criterias") %>
 
     <% if params[:spent_type].blank? || params[:spent_type] == "T" %>
-      <label><%= check_box_tag('non_spent_time', true, params[:non_spent_time], onclick: 'this.form.submit();') %><%= "Include Non Spent time Issues" %>
+      <label><%= check_box_tag('non_spent_time', true, params[:non_spent_time], data: { wk_action: 'submit-form' }) %><%= "Include Non Spent time Issues" %>
     <% end %>
      <%= link_to sprite_icon('reload', l(:button_clear)), {:params => request.query_parameters.merge(:criteria => nil, :non_spent_time => nil)}, class: 'icon icon-reload' %></p>
 
@@ -45,16 +45,16 @@
 <tr>
 <% @showEstimate = params[:spent_type] == "T" ? true : false%>
 <% @report.criteria.each do |criteria| %>
-  <th><%= l_or_humanize(@report.available_criteria[criteria][:label]) %></th>
+  <th scope="col"><%= l_or_humanize(@report.available_criteria[criteria][:label]) %></th>
 <% end %>
 <% columns_width = (40 / (@report.periods.length+1)).to_i %>
 <% @report.periods.each do |period| %>
-  <th class="period" style="width:<%= columns_width %>%;"><%= period %></th>
+  <th scope="col" class="period" style="width:<%= columns_width %>%;"><%= period %></th>
 <% end %>
 	<% expense = (@query.type == "WkExpenseEntryQuery" ? l(:label_wkexpense) : l(:label_total_time)) %>
-  <th class="total" style="width:<%= columns_width %>%;"><%= expense %></th>
+  <th scope="col" class="total" style="width:<%= columns_width %>%;"><%= expense %></th>
   <% if @showEstimate %>
-    <th class="total" style="width:<%= columns_width %>%;"><%= l(:field_total_estimated_hours) %></th>
+    <th scope="col" class="total" style="width:<%= columns_width %>%;"><%= l(:field_total_estimated_hours) %></th>
   <% end %>
 </tr>
 </thead>

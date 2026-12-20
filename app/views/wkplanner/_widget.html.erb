@@ -1,0 +1,195 @@
+<% case key %>
+<% when 'team_capacity' %>
+  <div class="wk-planner-kpis">
+    <div class="wk-planner-kpi">
+      <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_available) %></div>
+      <div class="wk-planner-kpi-value"><%= data[:available] %> h</div>
+    </div>
+    <div class="wk-planner-kpi">
+      <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_planned) %></div>
+      <div class="wk-planner-kpi-value"><%= data[:planned] %> h</div>
+    </div>
+    <div class="wk-planner-kpi">
+      <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_remaining) %></div>
+      <div class="wk-planner-kpi-value"><%= data[:remaining] %> h</div>
+    </div>
+    <div class="wk-planner-kpi">
+      <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_utilization) %></div>
+      <div class="wk-planner-kpi-value"><span class="wk-planner-pct wk-band-<%= WkPlannerCapacity.band(data[:utilization]) %>"><%= data[:utilization] %>%</span></div>
+    </div>
+  </div>
+
+<% when 'overbooked_resources' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= @user_names[row[:user_id]].to_s %></span>
+          <span class="wk-planner-list-value">
+            <span class="wk-planner-pct wk-band-<%= WkPlannerCapacity.band(row[:utilization]) %>"><%= row[:utilization] %>%</span>
+            <% if row[:overbooked] %><span class="wk-planner-badge"><%= l(:label_wk_planner_overallocated) %></span><% end %>
+            <% if row[:shortage_days].to_i > 0 %> &middot; <%= row[:shortage_days] %>d<% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'resource_utilization' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= @user_names[row[:user_id]].to_s %></span>
+          <span class="wk-planner-list-value">
+            <span class="wk-planner-meter">
+              <span class="wk-planner-meter-fill wk-band-<%= WkPlannerCapacity.band(row[:utilization]) %>"
+                    style="width: <%= [row[:utilization], 100.0].min.round(1) %>%;"></span>
+            </span>
+            <span class="wk-planner-meter-label"><%= row[:utilization] %>%</span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'upcoming_leave' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= @user_names[row[:user_id]].to_s %></span>
+          <span class="wk-planner-list-value"><%= row[:from] %> &rarr; <%= row[:to] %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'workload_trend' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <div class="wk-planner-trend">
+      <% data.each do |week| %>
+        <div class="wk-planner-trend-col" title="<%= l(:label_wk_planner_week_of, :date => week[:label]) %>: <%= week[:utilization] %>% &middot; <%= week[:planned] %> h / <%= week[:available] %> h">
+          <span class="wk-planner-trend-val"><%= week[:utilization] %>%</span>
+          <span class="wk-planner-trend-track">
+            <span class="wk-planner-trend-bar wk-band-<%= WkPlannerCapacity.band(week[:utilization]) %>"
+                  style="height: <%= [week[:utilization], 100.0].min.round(1) %>%;"></span>
+          </span>
+          <span class="wk-planner-trend-week"><%= week[:label] %></span>
+        </div>
+      <% end %>
+    </div>
+    <% total_available = data.sum { |w| w[:available] }.round(2) %>
+    <% total_planned = data.sum { |w| w[:planned] }.round(2) %>
+    <% average = total_available.zero? ? 0.0 : (total_planned / total_available * 100.0).round(1) %>
+    <div class="wk-planner-muted">
+      <%= l(:label_wk_planner_planned_against, :planned => total_planned, :available => total_available) %>
+      &middot; <%= l(:label_wk_planner_average, :percent => average) %>
+    </div>
+  <% end %>
+
+<% when 'resource_forecast' %>
+  <div class="wk-planner-kpis">
+    <% data.each do |window| %>
+      <div class="wk-planner-kpi">
+        <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_next_days, :days => window[:days]) %></div>
+        <div class="wk-planner-kpi-value"><span class="wk-planner-pct wk-band-<%= WkPlannerCapacity.band(window[:utilization]) %>"><%= window[:utilization] %>%</span></div>
+      </div>
+    <% end %>
+  </div>
+
+<% when 'project_allocation' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <% top = data.first[:hours].to_f %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= row[:name] %></span>
+          <span class="wk-planner-list-value">
+            <span class="wk-planner-meter">
+              <span class="wk-planner-meter-fill wk-band-busy"
+                    style="width: <%= top.zero? ? 0 : (row[:hours] / top * 100.0).round(1) %>%;"></span>
+            </span>
+            <span class="wk-planner-meter-label"><%= row[:hours] %> h</span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'utilization_heatmap' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <div class="wk-planner-heatmap">
+      <% data.each do |user_id, cells| %>
+        <div class="wk-planner-heatmap-row">
+          <span class="wk-planner-heatmap-name"><%= @user_names[user_id].to_s %></span>
+          <span class="wk-planner-heatmap-cells">
+            <% cells.each do |cell| %>
+              <span class="wk-planner-heat-cell wk-band-<%= cell[:band] %>"
+                    title="<%= cell[:date] %>: <%= cell[:utilization] %>%"></span>
+            <% end %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+<% when 'unassigned_capacity' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= @user_names[row[:user_id]].to_s %></span>
+          <span class="wk-planner-list-value"><%= row[:remaining] %> h &middot; <%= row[:utilization] %>%</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'booking_summary' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= l("label_wk_planner_type_#{row[:item_type]}") %></span>
+          <span class="wk-planner-list-value">
+            <%= row[:count] %> &middot; <%= row[:hours] %> h
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+<% when 'expiring_allocations' %>
+  <% if data.empty? %>
+    <div class="wk-planner-muted"><%= l(:label_wk_planner_no_data) %></div>
+  <% else %>
+    <ul class="wk-planner-list">
+      <% data.each do |row| %>
+        <li>
+          <span class="wk-planner-list-name"><%= @user_names[row[:user_id]].to_s %> &ndash; <%= row[:project] %></span>
+          <span class="wk-planner-list-value">
+            <%= row[:end_on] %>
+            <span class="wk-planner-muted">(<%= l(:label_wk_planner_days_left, :count => row[:days_left]) %>)</span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

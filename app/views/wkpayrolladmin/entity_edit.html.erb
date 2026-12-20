@@ -1,0 +1,16 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+        <%= link_to l(:label_wk_payslips), { controller: 'wkpayrolladmin', action: 'payslips' } %> /
+        <%= link_to l(:label_wk_legal_entities), { controller: 'wkpayrolladmin', action: 'entities' } %> /
+        <%= @entity.name %>
+      </nav>
+      <h1><%= @entity.name %></h1>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to l(:button_delete), { controller: 'wkpayrolladmin', action: 'entity_destroy', id: @entity.id },
+                  method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+  <section class="rhr-card"><%= render partial: 'wkpayrolladmin/entity_form' %></section>

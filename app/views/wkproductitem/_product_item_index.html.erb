@@ -39,7 +39,7 @@
 				<% if controller.getItemType == "I" || controller.getItemType == "A" %>
 					<span class="wk-filter">
 						<%= l(:label_product) %>
-						<%=h select_tag("product_id", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productId, true), :onchange => "if(#{ controller.getItemType == "I"  }) { productChanged(this.id, 'brand_id', #{User.current.id}, false, true, null, null);}") %>
+						<%=h select_tag("product_id", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productId, true), :data => controller.getItemType == "I" ? { :wk_action => 'product-changed-fields', :wk_user => User.current.id, :wk_fields => [['brand_id', false, true]] } : {}) %>
 					</span>
 				<% end %>
 				<% if controller.getItemType == "I" %>
@@ -70,12 +70,12 @@
 					</span>
 				<% end %>
 				<span class="wk-filter">
-					<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
+					<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, :class => 'icon icon-checked' %>
 					<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 				</span>
 				<% if wktime_helper.isChecked('asset_save_geo_location') && params[:controller] == 'wkasset' %>
 					<label class="wk-filter">
-						<%= check_box_tag('show_on_map', true, showOnMap, onclick: '$("#query_form").submit(); return false;') %>
+						<%= check_box_tag('show_on_map', true, showOnMap, data: { wk_action: 'submit-form-id', wk_form: 'query_form' }) %>
 						<%= l(:label_show_on_map) %>
 					</label>
 				<% end %>

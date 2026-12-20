@@ -1,0 +1,7 @@
+<% rows = @metrics.expense_by_month %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <%= rhr_bar_chart(l(:label_wk_dash_expense_trend), rows.map { |month, total| [month.strftime('%b %Y'), total.round(0)] }, l(:label_wk_dash_claimed)) %>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_dash_eur) %></p>
+<% end %>

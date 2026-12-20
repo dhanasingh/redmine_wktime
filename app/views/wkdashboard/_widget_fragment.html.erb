@@ -1,0 +1,26 @@
+<%# One dashboard card's body, rendered for the engine's data-src fetch and paged. %>
+<div class="rhr-table-wrap">
+  <table class="rhr-table">
+    <thead>
+      <tr><th scope="col"><%= widget[:title] %></th><th scope="col"><%= l(:field_value) %></th></tr>
+    </thead>
+    <tbody>
+      <% widget[:rows].each do |label, value| %>
+        <tr><th scope="row"><%= label %></th><td class="rhr-num"><%= value %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<% if widget[:pages] > 1 %>
+  <nav class="rhr-pagination" aria-label="<%= widget[:title] %> pages">
+    <% if widget[:page] > 1 %>
+      <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" data-rhr-dash-page
+         href="<%= url_for(controller: 'wkdashboard', action: 'widget', dashboard: dashboard, widget: widget_key, page: widget[:page] - 1, period: params[:period].presence, from: params[:from].presence, to: params[:to].presence, department_id: params[:department_id].presence, location_id: params[:location_id].presence, employment_status: params[:employment_status].presence, currency: params[:currency].presence, payroll_period_id: params[:payroll_period_id].presence) %>"><%= l(:label_previous) %></a>
+    <% end %>
+    <span class="rhr-small rhr-muted"><%= widget[:page] %> / <%= widget[:pages] %></span>
+    <% if widget[:page] < widget[:pages] %>
+      <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" data-rhr-dash-page
+         href="<%= url_for(controller: 'wkdashboard', action: 'widget', dashboard: dashboard, widget: widget_key, page: widget[:page] + 1, period: params[:period].presence, from: params[:from].presence, to: params[:to].presence, department_id: params[:department_id].presence, location_id: params[:location_id].presence, employment_status: params[:employment_status].presence, currency: params[:currency].presence, payroll_period_id: params[:payroll_period_id].presence) %>"><%= l(:label_next) %></a>
+    <% end %>
+  </nav>
+<% end %>

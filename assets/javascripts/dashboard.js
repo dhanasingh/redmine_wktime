@@ -215,6 +215,14 @@ function invDetailReport(graphName, from, to) {
   renderpopup(url, graphName);
 }
 
+$(document).on('click', '[data-inv-report]', function () {
+  invDetailReport($(this).attr('data-inv-report'), $(this).attr('data-inv-from'), $(this).attr('data-inv-to'));
+});
+
+$(document).on('click', '[data-emp-report]', function () {
+  empDetailReport($(this).attr('data-emp-report'), $(this).attr('data-emp-issue'), $(this).attr('data-emp-title'));
+});
+
 function renderpopup(url, graphName){
   $.getJSON(url, function(data){
     renderData(data);

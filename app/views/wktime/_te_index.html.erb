@@ -70,32 +70,32 @@
 						});
 						</script>
 						<tr>
-							<th><%= radio_button_tag 'filter_type', '1', projGrp,
-							:onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").attr("disabled", true);$("#project_id").removeAttr("disabled");' %>
+							<th scope="row"><%= radio_button_tag 'filter_type', '1', projGrp,
+							:data => { :wk_action => 'progrp-project-mode', :wk_user => User.current.id } %>
 							<%=l(:field_project)%></th>
 							<td class="project" align="left"><%=h select_tag('project_id',
 							options_for_select(options_for_wktime_project(@manage_view_spenttime_projects),
 							:selected => !projectid.nil? ? projectid.to_i: @selected_project.id),:disabled => @use_group,
-							:onchange => "projChanged(this, #{User.current.id}, true);", :style=> "width:300px;") %></td>
+							:data => { :wk_action => 'proj-changed', :wk_user => User.current.id }, :style=> "width:300px;") %></td>
 
 							<% if !@groups.blank? %>
-								<th><%= radio_button_tag 'filter_type', '2', !projGrp,
-								:onclick => 'progrpChanged(this, "#{User.current.id}", true);$("#user_id").removeAttr("disabled");$("#group_id").removeAttr("disabled");$("#project_id").attr("disabled", true);' %>
+								<th scope="col"><%= radio_button_tag 'filter_type', '2', !projGrp,
+								:data => { :wk_action => 'progrp-group-mode', :wk_user => User.current.id } %>
 								<%=l(:label_group_plural)%></th>
 								<td>
 									<%=h select_tag('group_id',
 									options_for_select( @groups.collect {|p| [p.name, p.id ]},
 									:selected => (groupid.nil? ? 0 : groupid)),:disabled => !@use_group,
-									:onchange => "grpChanged(this, #{User.current.id}, true);", :style=> "width:300px;") %>
+									:data => { :wk_action => 'grp-changed', :wk_user => User.current.id }, :style=> "width:300px;") %>
 								</td>
 
-								<th><%=l(:label_member)%></th>
+								<th scope="col"><%=l(:label_member)%></th>
 								<td>
 								<%# show the blank value if more than one user is in the list %>
 								<%=h select_tag('user_id',
 									options_for_select( [[l(:all_users_for_select),"0"]] + (@members.blank? ? [] : @members),
 										:selected => userid.nil? ? (@user.nil? ? User.current.id : @user.id) : userid),
-									:onchange => 'this.form.submit();', :style=> "width:200px;") %></td>
+									:data => { :wk_action => 'submit-form' }, :style=> "width:200px;") %></td>
 							<% end %>
 						</tr>
 					</table>
@@ -118,7 +118,7 @@
 			</div>
 		</div>
 		<p class="buttons">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
+			<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, :class => 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {project_id: @project, issue_id: @issue, tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 			<% if (!Setting.plugin_redmine_wktime['wktime_use_approval_system'].blank? && Setting.plugin_redmine_wktime['wktime_use_approval_system'].to_i == 1) %>
 				<% if !@manage_projects.blank? %>

@@ -1,0 +1,78 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= @user.name %></h1>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_change_employment) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:button_cancel), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkuser', action: 'employment_save', id: @user.id }, :method => :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_change) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="change_effective_from"><%= l(:label_wk_effective_from) %></label>
+        <%= date_field_tag 'change[effective_from]', Date.current.iso8601, :id => 'change_effective_from', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_change_reason"><%= l(:label_wk_reason) %></label>
+        <%= select_tag 'change[change_reason]', options_for_select(WkEmploymentChange::REASONS.map { |r| [l(:"label_wk_change_reason_#{r}"), r] }, 'transfer'), :id => 'change_change_reason' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_employment_status"><%= l(:field_status) %></label>
+        <%= select_tag 'change[employment_status]', options_for_select([[l(:label_wk_leave_type_status_active), 'active'], [l(:label_wk_employment_suspended), 'suspended']], @wkuser&.employment_status.presence || 'active'), :id => 'change_employment_status' %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_new_values) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="change_department_id"><%= l(:label_wk_department) %></label>
+        <%= select_tag 'change[department_id]', options_for_select(@departments, @wkuser&.department_id), :include_blank => true, :id => 'change_department_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_position_id"><%= l(:label_wk_position) %></label>
+        <%= select_tag 'change[position_id]', options_for_select(@positions, @wkuser&.position_id), :include_blank => true, :id => 'change_position_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_location_id"><%= l(:label_wk_location) %></label>
+        <%= select_tag 'change[location_id]', options_for_select(@locations, @wkuser&.location_id), :include_blank => true, :id => 'change_location_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_manager_id"><%= l(:label_wk_manager) %></label>
+        <%= select_tag 'change[manager_id]', options_for_select(@managers, @user.parent_id), :include_blank => true, :id => 'change_manager_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_employment_type"><%= l(:field_wk_employment_type) %></label>
+        <%= select_tag 'change[employment_type]', options_for_select(@employment_types, @wkuser&.employment_type), :id => 'change_employment_type' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_fte"><%= l(:field_wk_fte) %></label>
+        <%= number_field_tag 'change[fte]', @wkuser&.fte, :id => 'change_fte', :step => '0.001', :min => 0.001, :max => 1 %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_job_grade_id"><%= l(:label_wk_job_grade) %></label>
+        <%= select_tag 'change[job_grade_id]', options_for_select(@job_grades, @wkuser&.job_grade_id), :include_blank => true, :id => 'change_job_grade_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="change_cost_center_id"><%= l(:label_wk_cost_center) %></label>
+        <%= select_tag 'change[cost_center_id]', options_for_select(@cost_centers, @wkuser&.cost_center_id), :include_blank => true, :id => 'change_cost_center_id' %>
+      </div>
+    </div>
+    <div class="rhr-field rhr-field--wide">
+      <label for="change_note"><%= l(:label_wk_note) %></label>
+      <%= text_area_tag 'change[note]', nil, :id => 'change_note', :rows => 2, :maxlength => 2000 %>
+    </div>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <%= button_tag l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

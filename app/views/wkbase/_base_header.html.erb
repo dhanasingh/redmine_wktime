@@ -1,5 +1,7 @@
+<%= stylesheet_link_tag 'legacy-icons-compat' %>
 <%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'wkstatus', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'wk_data_actions', :plugin => "redmine_wktime" %>
 <%= stylesheet_link_tag 'lockwarning', :plugin => "redmine_wktime" %>
 
 <%= hidden_field_tag 'spent_time_user_id', User.current.id %>
@@ -28,6 +30,7 @@
 <% end %>
 
 <%= stylesheet_link_tag 'wk-modern', :plugin => 'redmine_wktime' %>
+<%= render :partial => 'wkbase/rhr_assets' %>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     var path = window.location.pathname || '';
@@ -231,20 +234,6 @@
   });
 </script>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    var path = window.location.pathname || '';
-    if (path.indexOf('/wktime') === -1 && path.indexOf('/wkuser') === -1) return;
-    var content = document.getElementById('content');
-    if (!content) return;
-
-    var rpBtn = document.createElement('a');
-    rpBtn.className = 'erpmine-toolbar-btn';
-    rpBtn.textContent = 'Resource Planner';
-    rpBtn.href = '/wktime/planner';
-    content.insertBefore(rpBtn, content.firstChild);
-  });
-</script>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {

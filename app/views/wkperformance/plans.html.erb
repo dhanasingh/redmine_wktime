@@ -1,0 +1,50 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+      <div><h1><%= l(:label_wk_improvement_plans) %></h1></div>
+  <div><h2><%= l(:label_wk_perf_plans) %></h2><div class="rhr-muted rhr-small"><%= @plans.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
+</div>
+<% if validateERPPermission('A_EMP') %>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_plan) %></h3>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="plan_employee_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'plan[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, User.current.id), :required => true %></div>
+    <div class="rhr-field"><label for="plan_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'plan[title]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="plan_period_start"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'plan[period_start]', nil %></div>
+    <div class="rhr-field"><label for="plan_period_end"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'plan[period_end]', nil %></div>
+    <div class="rhr-field"><label for="plan_objectives_total"><%= l(:label_wk_perf_objectives_total) %></label><%= number_field_tag 'plan[objectives_total]', 0, :min => 0 %></div>
+    <div class="rhr-field"><label for="plan_objectives_met"><%= l(:label_wk_perf_objectives_met) %></label><%= number_field_tag 'plan[objectives_met]', 0, :min => 0 %></div>
+    <div class="rhr-field"><label for="plan_status"><%= l(:field_status) %></label>
+      <%= select_tag 'plan[status]', options_for_select(WkPerformancePlan::STATUSES, 'active') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<% end %>
+<div class="rhr-card">
+  <% if @plans.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:190px;"><%= l(:label_period) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_perf_objectives_met) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @plans.each do |p| %>
+          <tr>
+            <td><%= p.employee&.name %></td><td><%= p.title %></td>
+            <td><%= p.period_start %> &ndash; <%= p.period_end %></td>
+            <td><%= p.objectives_met %> / <%= p.objectives_total %></td>
+            <td><%= p.status %></td>
+            <td class="actions">
+              <% if validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkperformance', action: 'plan_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

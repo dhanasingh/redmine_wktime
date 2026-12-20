@@ -2,7 +2,7 @@
 <%= form_tag({:controller => controller_name, :action => 'lockupdate'}, :method => :post, :id => 'te_lock') do %>
 	<table>
 	<tr>
-	<th width="220px"><%=l(:field_lock_date)%></th>
+	<th scope="row" width="220px"><%=l(:field_lock_date)%></th>
 	<td><%=h date_field_tag('lock_date',!@lock.blank? && @lock.size >0 ? @lock[0].lock_date : '', :required => true) %><%= calendar_for('lock_date') %> 
 	</td>
 	</tr>

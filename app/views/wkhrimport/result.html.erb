@@ -1,0 +1,33 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @import.title %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_import_result) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_hr_imports), { controller: 'wkhrimport', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_open), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, icon: :upload) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <table class="rhr-table" style="max-width:420px;">
+    <tbody>
+      <tr><td><%= l(:label_wk_import_created) %></td><td style="text-align:right;"><%= @created %></td></tr>
+      <tr><td><%= l(:label_wk_import_skipped) %></td><td style="text-align:right;"><%= @skipped %></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<% if @errors.present? %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_errors) %></h3>
+    <table class="rhr-table">
+      <tbody>
+        <% @errors.first(50).each do |msg| %><tr><td><%= msg %></td></tr><% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

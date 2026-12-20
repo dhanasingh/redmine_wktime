@@ -1,0 +1,7 @@
+<% rows = @metrics.payroll_cost_by_department %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <%= rhr_bar_chart(l(:label_wk_dash_payroll_cost_department), rows, l(:label_wk_dash_payroll_cost_head)) %>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_dash_amounts_eur) %></p>
+<% end %>

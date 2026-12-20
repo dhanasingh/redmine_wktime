@@ -1,0 +1,9 @@
+<% achievement = @metrics.performance_kpi_achievement %>
+<% if achievement.nil? %>
+  <p class="rhr-muted">No assessed reviews with weighted goals in this period.</p>
+<% else %>
+  <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
+    <div class="rhr-dash-kpi-value"><%= achievement %>%</div>
+    <div class="rhr-dash-kpi-delta">Weighted achievement of the measurable goals of the active cycles.</div>
+  </div>
+<% end %>

@@ -36,21 +36,21 @@
 		<%=h hidden_field_tag("prev_si_id", invoiceID )  %>
 	<table>
 		<tr>
-			<th style="text-align: left"><label><%= l(:field_type) %></label></th>
+			<th scope="row" style="text-align: left"><label><%= l(:field_type) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= select_tag('related_to', options_for_select([[l(:field_account), 'WkAccount'], [l(:label_contact), 'WkCrmContact']], selected: @shipment.blank? ? "" : @shipment.parent_type), onchange: "actRelatedDd(#{User.current.id}, false, false, 'S', 'SC', false, true, 'si_id');", style: "width: 150px") %>
+				<%= ": "%><%= select_tag('related_to', options_for_select([[l(:field_account), 'WkAccount'], [l(:label_contact), 'WkCrmContact']], selected: @shipment.blank? ? "" : @shipment.parent_type), data: { wk_action: 'act-related-dd', wk_user: User.current.id, wk_parent_project: false, wk_blank_type: false, wk_account: 'S', wk_contact: 'SC', wk_flag: false, wk_load_invoice: true, wk_si_dd: 'si_id' }, style: "width: 150px") %>
 			</td>
-			<th style="text-align: left"><label><%= l(:field_name) %></label></th>
+			<th scope="col" style="text-align: left"><label><%= l(:field_name) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= select_tag('related_parent', options_for_select(accountArr, selected: @shipment.blank? ? "" : @shipment.parent_id), onchange: "get_invoice_no(#{User.current.id}, 'si_id');", style: "width: 150px") %>
+				<%= ": "%><%= select_tag('related_parent', options_for_select(accountArr, selected: @shipment.blank? ? "" : @shipment.parent_id), data: { wk_action: 'call-args', wk_fn: 'get_invoice_no', wk_user: User.current.id, wk_args: '["$user", "si_id"]' }, style: "width: 150px") %>
 			</td>
-			<th style="text-align: left"><label><%= l(:label_supplier_invoice) %></label></th>
+			<th scope="col" style="text-align: left"><label><%= l(:label_supplier_invoice) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= select_tag('si_id', options_for_select(siArr, selected: invoiceID), onchange: "populateSIInvoice();") %>
+				<%= ": "%><%= select_tag('si_id', options_for_select(siArr, selected: invoiceID), data: { wk_action: 'call', wk_fn: 'populateSIInvoice' }) %>
 				<%= link_to(l(:label_invoice_details), {controller: 'wksupplierinvoice', action: 'edit', invoice_id: invoiceID, new_invoice: false, preview_billing: false, tab: 'wksupplierinvoice', id: invoiceID},{style:"padding-left: 5px"}) if params[:shipment_id].present? && invoice_no.present? %>
 			</td>
 		</tr>
-		<tr><th style="text-align: left"><%= l(:label_serial_number) %></th>
+		<tr><th scope="row" style="text-align: left"><%= l(:label_serial_number) %></th>
 			<td style="width: 200px;">
 				<%= ": " %>
 				<%# if !@shipment.blank? %>
@@ -59,7 +59,7 @@
 
 				<% #end %>
 			</td>
-			<th style="text-align: left"><%= l(:label_shipment_date) %></th>
+			<th scope="col" style="text-align: left"><%= l(:label_shipment_date) %></th>
 			<td style="width: 200px;"><%= ": "%> <%=h date_field_tag('shipment_date', (@shipment.blank? ? Date.today.to_s : @shipment.shipment_date.to_s), :size => 10, :required => true, :disabled => @preBilling) %> <%= calendar_for('shipment_date') %></td>
 
 		</tr>

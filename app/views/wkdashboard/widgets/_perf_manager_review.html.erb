@@ -1,0 +1,15 @@
+<% rows = @metrics.performance_cycle_progress('manager') %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No active appraisal cycle.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Cycle</th><th scope="col">Manager reviews acknowledged</th><th scope="col">Progress</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:cycle] %></td><td class="rhr-num"><%= row[:done] %> / <%= row[:total] %></td><td class="rhr-num"><%= row[:percent] %>%</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

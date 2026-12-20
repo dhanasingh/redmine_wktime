@@ -1,0 +1,116 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+      <div><h1><%= l(:label_wk_team_attendance) %></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_attendance_admin), { controller: 'wkattendanceadmin', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<section class="rhr-card" aria-labelledby="rhr-att-review-h">
+  <h2 id="rhr-att-review-h" class="rhr-card-title"><%= l(:label_wk_clock_ins_without_clock_out) %></h2>
+  <% if @open_entries.any? %>
+    <ul class="rhr-list">
+      <% @open_entries.each do |e| %>
+        <li>
+          <span><strong><%= e.user&.name %></strong>
+            &middot; <%= e.start_time.present? ? e.start_time.strftime('%d/%m/%Y') : '' %>
+            &middot; <%= l(:label_wk_clocked_in_since, :time => e.start_time.present? ? e.start_time.strftime('%H:%M') : '') %>
+          </span>
+          <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_to_review) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rhr-att-team-h">
+  <h2 id="rhr-att-team-h" class="rhr-card-title"><%= l(:label_wk_today) %></h2>
+  <%= form_tag({ controller: 'wkattendanceadmin', action: 'team' }, :method => :get, :class => 'rhr-filters') do %>
+    <div class="rhr-field">
+      <label for="att_q"><%= l(:label_wk_search) %></label>
+      <%= search_field_tag 'q', @q, :id => 'att_q' %>
+    </div>
+    <div class="rhr-field">
+      <label for="att_dept"><%= l(:field_department) %></label>
+      <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'att_dept' %>
+    </div>
+    <div class="rhr-field">
+      <label for="from"><%= l(:label_date_from) %></label>
+      <%= date_field_tag 'from', @from %>
+    </div>
+    <div class="rhr-field">
+      <label for="to"><%= l(:label_date_to) %></label>
+      <%= date_field_tag 'to', @to %>
+    </div>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  <% end %>
+
+  <% if @roster.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption><%= l(:label_wk_showing_x_of_y, :count => @roster.size, :total => @roster_total || @roster.size) %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_employee) %></th>
+            <th scope="col"><%= l(:field_department) %></th>
+            <th scope="col" style="width:150px;"><%= l(:label_attendance) %></th>
+            <th scope="col" style="width:130px;"><%= l(:field_status) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @roster.each do |u| %>
+            <% entries = @today_by_user[u.id] || [] %>
+            <% open_entry = entries.detect { |e| e.end_time.nil? } %>
+            <tr>
+              <th scope="row"><%= link_to u.name, { controller: 'wkuser', action: 'show', id: u.id }, class: 'rhr-person-name' %></th>
+              <td><%= WkUser.where(:user_id => u.id).first&.department&.name %></td>
+              <td><%= entries.blank? ? '' : entries.map { |e| e.start_time.present? ? e.start_time.strftime('%H:%M') : '' }.join(', ') %></td>
+              <td>
+                <% if entries.blank? %>
+                  <span class="rhr-pill rhr-pill--neutral"><%= l(:label_wk_not_clocked_in) %></span>
+                <% elsif open_entry.present? %>
+                  <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_clocked_in) %></span>
+                <% else %>
+                  <span class="rhr-pill rhr-pill--info"><%= l(:label_wk_clocked_out) %></span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+  <% if @entries.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_employee) %></th>
+            <th scope="col" style="width:150px;"><%= l(:label_wk_clock_in) %></th>
+            <th scope="col" style="width:150px;"><%= l(:label_wk_clock_out) %></th>
+            <th scope="col" style="width:90px;"><%= l(:field_hours) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @entries.each do |e| %>
+            <tr>
+              <td><%= e.user&.name %></td>
+              <td><%= e.start_time.present? ? e.start_time.strftime('%d/%m/%Y %H:%M') : '' %></td>
+              <td><%= e.end_time.present? ? e.end_time.strftime('%d/%m/%Y %H:%M') : '' %></td>
+              <td><%= e.hours %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

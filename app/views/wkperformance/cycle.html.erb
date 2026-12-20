@@ -1,0 +1,80 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_perf_cycles), { controller: 'wkperformance', action: 'cycles' } %> /
+      <%= @cycle.name %>
+    </nav>
+    <h1><%= @cycle.name %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_edit), { controller: 'wkperformance', action: 'cycle_edit', id: @cycle.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<section class="rhr-card">
+  <div class="rhr-card-head">
+    <h2><%= l(:label_wk_perf_review_cycle) %></h2>
+    <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_stage_calibration) %></span>
+  </div>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_perf_cycle_type) %></dt><dd><%= @cycle.kind_label %></dd>
+    <dt><%= l(:label_wk_perf_period) %></dt>
+    <dd><%= @cycle.starts_on.present? ? @cycle.starts_on.strftime('%m/%d/%Y') : '' %> – <%= @cycle.ends_on.present? ? @cycle.ends_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_workflow) %></dt><dd><%= @cycle.workflow_label %></dd>
+    <dt><%= l(:label_wk_perf_scoring) %></dt><dd><%= @cycle.scoring_label %></dd>
+    <dt><%= l(:label_wk_perf_template) %></dt><dd><%= @cycle.template&.name %></dd>
+    <dt><%= l(:label_wk_perf_self_due) %></dt><dd><%= @cycle.self_due_on.present? ? @cycle.self_due_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_manager_due) %></dt><dd><%= @cycle.manager_due_on.present? ? @cycle.manager_due_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_calibration_due) %></dt><dd><%= @cycle.calibration_due_on.present? ? @cycle.calibration_due_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_cycle_participants) %></dt><dd><%= @cycle.participants_label %></dd>
+  </dl>
+  <% if validateERPPermission('A_EMP') %>
+    <div class="rhr-form-actions">
+      <%= button_to l(:label_wk_perf_complete_cycle), { controller: 'wkperformance', action: 'cycle_complete', id: @cycle.id }, class: 'rhr-btn rhr-btn--primary' %>
+      <%= button_to l(:label_wk_perf_cancel_cycle), { controller: 'wkperformance', action: 'cycle_cancel', id: @cycle.id }, class: 'rhr-btn rhr-btn--danger' %>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_perf_reviews) %> (<%= @reviews.size %>)</h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_employee) %></th>
+        <th scope="col"><%= l(:label_wk_perf_reviewer) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><%= l(:label_wk_perf_rating) %></th>
+      </tr></thead>
+      <tbody>
+        <% @reviews.each do |r| %>
+          <tr>
+            <td><%= link_to r.employee&.name, { controller: 'wkperformance', action: 'review', id: r.id } %></td>
+            <td><%= r.reviewer.present? ? r.reviewer.name : l(:label_wk_perf_no_reviewer) %></td>
+            <td><span class="rhr-pill rhr-pill--info"><%= r.stage_label %></span></td>
+            <td><%= r.rating.presence || '—' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if validateERPPermission('A_EMP') %>
+    <%= form_tag({ controller: 'wkperformance', action: 'review_add', cycle_id: @cycle.id }, :method => :post, class: 'rhr-form') do %>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="cycle_add_employee"><%= l(:label_wk_perf_add_a_participant) %></label>
+          <%= select_tag 'employee_id', options_for_select(@employees.map { |u| [u.name, u.id] }), :include_blank => true, :id => 'cycle_add_employee' %>
+        </div>
+        <div class="rhr-field">
+          <label for="cycle_add_template"><%= l(:label_wk_perf_template) %></label>
+          <%= select_tag 'template_id', options_for_select(@templates.map { |t| [t.name, t.id] }), :include_blank => true, :id => 'cycle_add_template' %>
+        </div>
+      </div>
+      <div class="rhr-form-actions">
+        <%= button_tag l(:button_add), :class => 'rhr-btn', :name => nil %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

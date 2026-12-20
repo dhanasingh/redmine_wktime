@@ -1,81 +1,115 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= javascript_include_tag 'leaverequest', :plugin => "redmine_wktime" %>
-<h2><%= @leaveReqEntry.blank? ? l(:label_new_leave_request) : l(:label_edit_leave_request) %></h2>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @leaveReqEntry.blank? ? l(:label_new_leave_request) : l(:label_edit_leave_request) %></h2>
+    <div class="rhr-muted rhr-small"><%= @leaveReqEntry.blank? ? User.current.name : @leaveReqEntry.try(:user_name) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaverequest', action: 'index' }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
 <%= form_tag({:action => 'save'}, :method => :post) do %>
 	<%= hidden_field_tag('lveReqID', @leaveReqEntry.try(:id)) %>
-	<%= hidden_field_tag('user_id', @leaveReqEntry.blank? ? User.current.id : @leaveReqEntry.user_id) %>
+	<%= hidden_field_tag('user_id', @leaveReqEntry.blank? ? User.current.id : @leaveReqEntry.try(:user_id)) %>
 	<% isUser = @leaveReqEntry.try(:user_id) == User.current.id %>
-	<% 
+	<%
 		if @leaveReqStatus == 'S' && isLeaveReqAdmin && !isUser
 			show = true
 			disable = false
 		else
-			show = @leaveReqEntry.present? ? @leaveReqEntry.reviewer_comment ? true : false : false
+			show = @leaveReqEntry.present? ? (@leaveReqEntry.try(:reviewer_comment) ? true : false) : false
 			disable = true
 		end
 	%>
-	<fieldset class="box tabular">
-		<table>
-			<tr>
-				<th align="left"><%= l(:label_user_name) %></th>
-				<td align="left"><%=  @leaveReqEntry.blank? ? User.current.name : @leaveReqEntry.try(:user_name) %></td>
-			<tr>
-			<tr>
-				<th align="left"><%= l(:field_status) %></th>
-				<td align="left"><%= getLeaveStatus[@leaveReqStatus] %></td>
-			<tr>
-			<tr>
-				<th align="left"><%= l(:label_leave_type) %></th>
-				<td align="left">
-					<%=h select_tag("leave_type_id", options_for_select(get_leave_type, selected: @leaveReqEntry.try(:leave_type_id)), 
-						disabled: @readonly) %>					
-					<span id="AvailableHours" style="padding-left: 5px;"></span>
-				</td>
-			<tr>
-			<tr>
-				<%= ("<th>" + l(:label_date_start_end, :start => ("</th><th align='left'>" + 
-					date_field_tag('start_date', @leaveReqEntry.try(:startDate), :id => 'start_date', :size => 8, 
-						onchange: "dateRangeValidation('start_date', 'end_date')", disabled: @readonly) + calendar_for('start_date')), 
-					:end => (date_field_tag('end_date', @leaveReqEntry.try(:endDate), :id => 'end_date', :size => 8, 
-						onchange: "dateRangeValidation('start_date', 'end_date')", disabled: @readonly) + calendar_for('end_date')))).html_safe 
-				%>
-			</tr>
-			<tr>
-				<th align="left"><%= l(:label_comment) %></th>
-				<td align="left">
-					<%= text_area_tag("leave_reasons", @leaveReqEntry.try(:leave_reasons), rows: 5, cols: 60, disabled: @readonly) %>
-				</td>
-			</tr>
-			<% if show %>
-				<tr>
-					<th align="left"><%= l(:label_reviewer_cmt) %></th>
-					<td align="left">
-						<%= text_area_tag("reviewer_comment", @leaveReqEntry.try(:reviewer_comment), rows: 5, cols: 60, disabled: disable ) %>
-					</td>
-				</tr>
-			<% end %>
-			<% if @leaveReqStatus.present? && !['N', 'C'].include?(@leaveReqStatus) %>
-				<tr>
-					<th align="left"><%= l(:label_submitted_date) %></th>
-					<td align="left"><%= get_status_date(@leaveReqEntry, "S").to_date %></td>
-				</tr>
-			<% end %>
-			<% if @leaveReqStatus == 'A' %>
-				<tr>
-					<th align="left"><%= l(:label_approved_date) %></th>
-					<td align="left"><%= get_status_date(@leaveReqEntry, "A").to_date %></td>
-				</tr>
-			<% end %>
-			<% if @leaveReqStatus == 'R' %>
-				<tr>
-					<th align="left"><%= l(:label_rejected_date) %></th>
-					<td align="left"><%= get_status_date(@leaveReqEntry, "R").to_date %></td>
-				</tr>
-			<% end %>
-		</table>
-	</fieldset>
-	<div>
-		<% getButtonLabels.each do |key, label| %>
-			<%= submit_tag(l(label), name: "submit_" + key) %>
+	<div class="rhr-card">
+		<div class="rhr-field">
+			<label><%= l(:label_user_name) %></label>
+			<span><%= @leaveReqEntry.blank? ? User.current.name : @leaveReqEntry.try(:user_name) %></span>
+		</div>
+
+		<% if @leaveReqStatus.present? %>
+		<div class="rhr-field">
+			<label><%= l(:field_status) %></label>
+			<span><%= getLeaveStatus[@leaveReqStatus] %></span>
+		</div>
 		<% end %>
-	</div>	
+
+		<div class="rhr-field">
+			<label for="leave_type_id"><%= l(:label_leave_type) %></label>
+			<%= select_tag("leave_type_id", options_for_select(get_leave_type, selected: @leaveReqEntry.try(:leave_type_id)),
+				disabled: @readonly) %>
+			<span id="AvailableHours" style="padding-left: 5px;"></span>
+		</div>
+
+		<div class="rhr-field">
+			<label for="start_date"><%= l(:label_wk_first_day) %></label>
+			<%= date_field_tag('start_date', @leaveReqEntry.try(:startDate), :id => 'start_date', :size => 8,
+				data: { wk_action: 'date-range-validation', wk_from: 'start_date', wk_to: 'end_date' }, disabled: @readonly) %>
+			<%= calendar_for('start_date') %>
+		</div>
+
+		<div class="rhr-field">
+			<label for="half_day"><%= l(:label_wk_first_day) %></label>
+			<%= select_tag 'half_day', options_for_select([['', l(:label_wk_full_day)], ['am', l(:label_wk_morning)], ['pm', l(:label_wk_afternoon)]], @leaveReqEntry.try(:half_day)), disabled: @readonly %>
+			<div class="rhr-hint"><%= l(:label_wk_first_day_hint) %></div>
+		</div>
+
+		<div class="rhr-field">
+			<label for="end_date"><%= l(:label_wk_last_day) %></label>
+			<%= date_field_tag('end_date', @leaveReqEntry.try(:endDate), :id => 'end_date', :size => 8,
+				data: { wk_action: 'date-range-validation', wk_from: 'start_date', wk_to: 'end_date' }, disabled: @readonly) %>
+			<%= calendar_for('end_date') %>
+		</div>
+
+		<div class="rhr-field">
+			<label for="end_portion"><%= l(:label_wk_last_day) %></label>
+			<%= select_tag 'end_portion', options_for_select([['', l(:label_wk_full_day)], ['am', l(:label_wk_morning)], ['pm', l(:label_wk_afternoon)]], @leaveReqEntry.try(:end_portion)), disabled: @readonly %>
+		</div>
+
+		<div class="rhr-field">
+			<label for="leave_reasons"><%= l(:label_wk_reason) %></label>
+			<%= text_area_tag("leave_reasons", @leaveReqEntry.try(:leave_reasons), rows: 5, cols: 60, disabled: @readonly) %>
+		</div>
+
+		<% if show %>
+		<div class="rhr-field">
+			<label for="reviewer_comment"><%= l(:label_reviewer_cmt) %></label>
+			<%= text_area_tag("reviewer_comment", @leaveReqEntry.try(:reviewer_comment), rows: 5, cols: 60, disabled: disable) %>
+		</div>
+		<% end %>
+
+		<% if @leaveReqStatus.present? && !['N', 'C'].include?(@leaveReqStatus) %>
+		<div class="rhr-field">
+			<label><%= l(:label_submitted_date) %></label>
+			<span><%= get_status_date(@leaveReqEntry, "S").to_date %></span>
+		</div>
+		<% end %>
+
+		<% if @leaveReqStatus == 'A' %>
+		<div class="rhr-field">
+			<label><%= l(:label_approved_date) %></label>
+			<span><%= get_status_date(@leaveReqEntry, "A").to_date %></span>
+		</div>
+		<% end %>
+
+		<% if @leaveReqStatus == 'R' %>
+		<div class="rhr-field">
+			<label><%= l(:label_rejected_date) %></label>
+			<span><%= get_status_date(@leaveReqEntry, "R").to_date %></span>
+		</div>
+		<% end %>
+	</div>
+
+	<div class="rhr-actions">
+		<% if @leaveReqEntry.blank? %>
+			<%= button_tag(l(:label_wk_calculate_days), :type => 'button', :id => 'calculate_days', :class => 'wk-btn') %>
+		<% end %>
+		<% getButtonLabels.each_with_index do |(key, label), idx| %>
+			<%= button_tag(l(label), :name => "submit_#{key}", :value => '1', :type => 'submit', :class => (idx == 0 ? 'wk-btn rhr-btn--primary' : 'wk-btn')) %>
+		<% end %>
+		<span id="calculated_days" class="rhr-muted rhr-small"></span>
+	</div>
 <% end %>

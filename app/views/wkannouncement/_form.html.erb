@@ -1,0 +1,49 @@
+<%= error_messages_for 'announcement' %>
+<div class="rhr-split rhr-ann-form">
+  <section class="rhr-card" aria-labelledby="ann-content-h">
+    <h2 id="ann-content-h" class="rhr-card-title"><%= l(:label_wk_announcement_section) %></h2>
+    <div class="rhr-fields">
+      <div class="rhr-field rhr-field--wide"><label for="announcement_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'announcement[title]', @announcement.title, :id => 'announcement_title', :size => 60, :required => true, :maxlength => 200 %></div>
+      <div class="rhr-field rhr-field--wide"><label for="announcement_body"><%= l(:field_wk_announcement_body) %></label><%= text_area_tag 'announcement[body]', @announcement.body, :id => 'announcement_body', :rows => 14, :cols => 70 %></div>
+      <div class="rhr-hint"><%= l(:label_wk_formatted_hint) %></div>
+    </div>
+  </section>
+  <div class="rhr-ann-side">
+    <section class="rhr-card" aria-labelledby="ann-audience-h">
+      <h2 id="ann-audience-h" class="rhr-card-title"><%= l(:label_wk_audience) %></h2>
+      <div class="rhr-fields rhr-fields--stack">
+        <div class="rhr-field"><label for="announcement_audience_kind"><%= l(:label_wk_audience) %></label>
+          <%= select_tag 'announcement[audience_kind]', options_for_select([[l(:label_wk_audience_all), 'all'], [l(:label_wk_audience_department), 'departments'], [l(:label_wk_audience_location), 'locations'], [l(:label_wk_project_members), 'projects'], [l(:label_wk_audience_group), 'groups'], [l(:label_wk_teams_of), 'teams']], @announcement.audience_kind), :id => 'announcement_audience_kind' %></div>
+        <div class="rhr-field"><label for="ann_depts"><%= l(:label_wk_audience_department) %></label>
+          <%= select_tag 'audiences[department][]', options_for_select(@departments.map { |d| [d.name, d.id] }, @selected.select { |t, _| t == 'department' }.map(&:last)), :id => 'ann_depts', :multiple => true, :size => 6 %></div>
+        <div class="rhr-field"><label for="ann_locs"><%= l(:label_wk_audience_location) %></label>
+          <%= select_tag 'audiences[location][]', options_for_select(@locations.map { |d| [d.name, d.id] }, @selected.select { |t, _| t == 'location' }.map(&:last)), :id => 'ann_locs', :multiple => true, :size => 6 %></div>
+        <div class="rhr-field"><label for="ann_projects"><%= l(:label_wk_projects) %></label>
+          <%= select_tag 'audiences[project][]', options_for_select(@projects.map { |d| [d.name, d.id] }, @selected.select { |t, _| t == 'project' }.map(&:last)), :id => 'ann_projects', :multiple => true, :size => 6 %></div>
+        <div class="rhr-field"><label for="ann_groups"><%= l(:label_wk_audience_group) %></label>
+          <%= select_tag 'audiences[group][]', options_for_select(@groups.map { |d| [d.name, d.id] }, @selected.select { |t, _| t == 'group' }.map(&:last)), :id => 'ann_groups', :multiple => true, :size => 6 %></div>
+        <div class="rhr-field"><label for="ann_teams"><%= l(:label_wk_teams_of) %></label>
+          <%= select_tag 'audiences[manager][]', options_for_select(@managers.map { |u| [u.name, u.id] }, @selected.select { |t, _| t == 'manager' }.map(&:last)), :id => 'ann_teams', :multiple => true, :size => 6 %></div>
+      </div>
+    </section>
+    <section class="rhr-card" aria-labelledby="ann-pub-h">
+      <h2 id="ann-pub-h" class="rhr-card-title"><%= l(:label_wk_publication) %></h2>
+      <div class="rhr-fields rhr-fields--stack">
+        <div class="rhr-field"><label for="announcement_publish_mode"><%= l(:field_wk_announcement_when) %></label>
+          <%= select_tag 'announcement[publish_mode]', options_for_select([[l(:label_wk_publish_now), 'now'], [l(:label_wk_publish_scheduled), 'scheduled']], @announcement.publish_mode), :id => 'announcement_publish_mode' %></div>
+        <div class="rhr-field"><label for="announcement_publish_at"><%= l(:field_wk_publish_at) %></label>
+          <%= text_field_tag 'announcement[publish_at]', @announcement.publish_at.present? ? @announcement.publish_at.strftime('%Y-%m-%d %H:%M') : '', :id => 'announcement_publish_at', :size => 20 %></div>
+        <div class="rhr-field"><label for="announcement_expires_at"><%= l(:field_wk_expires_at) %></label>
+          <%= text_field_tag 'announcement[expires_at]', @announcement.expires_at.present? ? @announcement.expires_at.strftime('%Y-%m-%d %H:%M') : '', :id => 'announcement_expires_at', :size => 20 %></div>
+        <div class="rhr-field"><label class="rhr-check" for="announcement_ack"><%= check_box_tag 'announcement[requires_acknowledgement]', '1', @announcement.requires_acknowledgement, :id => 'announcement_ack' %> <span><%= l(:field_wk_requires_acknowledgement) %></span></label></div>
+        <div class="rhr-field"><label class="rhr-check" for="announcement_send_email"><%= check_box_tag 'announcement[send_email]', '1', @announcement.send_email, :id => 'announcement_send_email' %> <span><%= l(:label_wk_send_by_email) %></span></label></div>
+      </div>
+    </section>
+    <% if @announcement.persisted? %>
+      <section class="rhr-card" aria-labelledby="ann-archive-h">
+        <h2 id="ann-archive-h" class="rhr-card-title"><%= l(:label_wk_archive) %></h2>
+        <p class="rhr-small rhr-muted"><%= l(:label_wk_announcement_archive_hint) %></p>
+      </section>
+    <% end %>
+  </div>
+</div>

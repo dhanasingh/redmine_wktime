@@ -1,0 +1,10 @@
+<nav class="rhr-tabs rwf-tabs" aria-label="<%= l(:label_wk_wf_tab_overview) %>">
+  <% { 'index' => :label_wk_wf_tab_overview, 'planning' => :label_wk_wf_tab_planning,
+       'availability' => :label_wk_wf_tab_availability, 'allocations' => :label_wk_wf_tab_allocations,
+       'workload' => :label_wk_wf_tab_workload, 'conflicts' => :label_wk_wf_tab_conflicts,
+       'timesheets' => :label_wk_wf_tab_timesheets, 'departments' => :label_wk_wf_tab_departments,
+       'reports' => :label_wk_wf_tab_reports, 'settings' => :label_wk_wf_tab_settings }.each do |action, label| %>
+    <%= link_to l(label), { controller: 'wkworkforce', action: action },
+                :'aria-current' => (local_assigns[:active] == action ? 'page' : nil) %>
+  <% end %>
+</nav>

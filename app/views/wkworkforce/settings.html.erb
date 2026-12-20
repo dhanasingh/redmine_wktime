@@ -1,0 +1,45 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'settings' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_wf_settings) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkworkforce', action: 'settings_save' }, :method => :post) do %>
+  <section class="rhr-card" aria-labelledby="wf-set-capacity">
+    <h2 id="wf-set-capacity" class="rhr-card-title"><%= l(:label_wk_how_capacity_calculated) %></h2>
+    <p class="rhr-muted rhr-small"><%= l(:label_wk_how_capacity_calculated_hint) %></p>
+    <% { 'wf_fully_allocated_percent' => [l(:field_wk_wf_fully_allocated), 100],
+         'wf_underutilized_percent' => [l(:field_wk_wf_underutilized), 50],
+         'wf_overallocation_tolerance' => [l(:field_wk_wf_tolerance), 0],
+         'wf_max_allocation_days' => [l(:field_wk_wf_max_days), 0],
+         'wf_conflict_lookahead_days' => [l(:field_wk_wf_lookahead), 30],
+         'wf_team_leave_count' => [l(:field_wk_wf_team_leave_count), 0],
+         'wf_team_leave_percent' => [l(:field_wk_wf_team_leave_percent), 0],
+         'wf_milestone_window_days' => [l(:field_wk_wf_milestone_window), 0],
+         'wf_milestone_min_percent' => [l(:field_wk_wf_milestone_min), 0],
+         'wf_low_logged_percent' => [l(:field_wk_wf_low_logged), 0],
+         'wf_high_logged_percent' => [l(:field_wk_wf_high_logged), 0],
+         'wf_match_weight_availability' => [l(:field_wk_wf_weight_availability), 40],
+         'wf_match_weight_position' => [l(:field_wk_wf_weight_position), 40],
+         'wf_match_weight_skills' => [l(:field_wk_wf_weight_skills), 20],
+         'wf_expiring_allocation_days' => [l(:field_wk_wf_expiring_allocation_days), 30] }.each do |key, (label, default)| %>
+      <div class="rhr-field">
+        <label for="settings_<%= key %>"><%= label %></label>
+        <%= number_field_tag "settings[#{key}]", @settings[key].presence || default, :min => 0 %>
+      </div>
+    <% end %>
+    <div class="rhr-field"><label for="settings_wf_billable_field_id"><%= l(:field_wk_wf_billable_field) %></label>
+      <%= select_tag 'settings[wf_billable_field_id]', options_for_select(@custom_fields.map { |f| [f.name, f.id] }, @settings['wf_billable_field_id']), :include_blank => true %></div>
+  </section>
+  <section class="rhr-card" aria-labelledby="wf-set-permissions">
+    <h2 id="wf-set-permissions" class="rhr-card-title"><%= l(:label_wk_permissions) %></h2>
+    <div class="rhr-field"><label><%= l(:field_wk_wf_require_membership) %></label>
+      <%= check_box_tag 'settings[wf_require_membership]', '1', @settings['wf_require_membership'].to_s == '1' %></div>
+    <div class="rhr-field"><label><%= l(:field_wk_wf_notify_conflicts) %></label>
+      <%= check_box_tag 'settings[wf_notify_conflicts]', '1', @settings['wf_notify_conflicts'].to_s == '1' %></div>
+  </section>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  </div>
+<% end %>

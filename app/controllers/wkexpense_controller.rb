@@ -21,6 +21,7 @@ class WkexpenseController < WktimeController
   menu_item :wktime
   before_action :find_optional_project, :only => [:reportdetail, :report]
   before_action :check_module_permission, :only => [:index]
+  before_action :load_expense_claims, :only => [:index]
 
   accept_api_auth :reportdetail, :index, :edit, :update, :destroy , :delete_entries, :get_currency, :get_projects, :getissues, :getactivities, :getclients
 
@@ -47,6 +48,14 @@ class WkexpenseController < WktimeController
 
   def showSpentFor
     false
+  end
+
+  # Claims shown on the Expenses page: the user's own claims and the claims of
+  # direct reports waiting for approval.
+  def load_expense_claims
+    @my_claims = WkExpenseReport.where(:user_id => User.current.id).recent.limit(50).to_a
+    team_ids = User.where(:parent_id => User.current.id).pluck(:id)
+    @team_claims = WkExpenseReport.where(:user_id => team_ids, :status => 'submitted').includes(:user).recent.limit(50).to_a
   end
 
   def getUnit(entry)

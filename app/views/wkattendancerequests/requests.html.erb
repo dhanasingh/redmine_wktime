@@ -1,0 +1,73 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_attendance_requests) %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkmyattendance', action: 'index'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-clock" /></svg><%= l(:label_wk_my_attendance_tab) %>
+      <% end %>
+    </div>
+  </div>
+  <nav class="rhr-tabs" aria-label="<%= l(:label_wk_attendance_requests) %>">
+    <%= link_to l(:label_wk_my_requests), { controller: 'wkattendancerequests', action: 'requests', :view => 'mine' },
+                'aria-current': (@view == 'mine' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_team_requests), { controller: 'wkattendancerequests', action: 'requests', :view => 'team' },
+                'aria-current': (@view == 'team' ? 'page' : nil) %>
+  </nav>
+  <section class="rhr-card" aria-labelledby="rhr-att-req-h">
+    <div class="rhr-card-head">
+      <h2 id="rhr-att-req-h"><%= @view == 'team' ? l(:label_wk_team_requests) : l(:label_wk_my_requests) %> (<%= @rows.size %>)</h2>
+    </div>
+    <%= form_tag({ controller: 'wkattendancerequests', action: 'requests' }, :method => :get, :class => 'rhr-filters') do %>
+      <%= hidden_field_tag 'view', @view %>
+      <div class="rhr-field"><label for="att_req_status"><%= l(:field_status) %></label>
+        <%= select_tag 'status', options_for_select([[l(:label_wk_all), ''],
+                                                     ['Waiting for approval', 'pending'],
+                                                     ['Approved', 'approved'],
+                                                     ['Rejected', 'rejected'],
+                                                     ['Withdrawn', 'withdrawn'],
+                                                     ['Reopened', 'reopened']], @status), id: 'att_req_status' %></div>
+      <div class="rhr-field"><label for="att_req_kind"><%= l(:label_wk_type_label) %></label>
+        <%= select_tag 'kind', options_for_select([[l(:label_wk_all), ''],
+                                                   ['Attendance correction', 'correction'],
+                                                   ['Timesheet', 'timesheet']], @kind), id: 'att_req_kind' %></div>
+      <div class="rhr-field"><label for="att_req_from"><%= l(:label_wk_from_date) %></label>
+        <%= date_field_tag 'from', @from, id: 'att_req_from' %></div>
+      <div class="rhr-field"><label for="att_req_to"><%= l(:label_wk_to_date) %></label>
+        <%= date_field_tag 'to', @to, id: 'att_req_to' %></div>
+      <div class="rhr-field rhr-att-filter-actions">
+        <button type="submit" class="rhr-btn"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-filter" /></svg><%= l(:button_apply) %></button>
+      </div>
+    <% end %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table rhr-att-requests">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_type_label) %></th>
+          <th scope="col"><%= l(:label_wk_dates) %></th>
+          <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_details) %></th>
+          <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_requested) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_decided) %></th>
+          <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+        </tr></thead>
+        <tbody>
+          <% @rows.each do |row| %>
+            <tr>
+              <td><%= row[:kind] == 'timesheet' ? l(:label_wk_timesheet) : l(:label_wk_attendance_correction) %></td>
+              <td><%= link_to row[:dates], url_for(row[:date_link]) %></td>
+              <td class="rhr-hide-sm"><%= row[:details] %></td>
+              <td class="rhr-hide-sm"><%= row[:requested_at].nil? ? '—' : row[:requested_at].utc.strftime('%m/%d/%Y %I:%M %p') %></td>
+              <td><span class="rhr-pill rhr-att-pill rhr-att-pill--<%= row[:state] == 'approved' ? 'success' : (row[:state] == 'rejected' ? 'danger' : 'info') %>"><%= row[:state] == 'pending' ? l(:label_wk_waiting_for_approval) : l("label_wk_state_#{row[:state]}") %></span></td>
+              <td class="rhr-hide-sm"><%= row[:decided_at].nil? ? '—' : row[:decided_at].utc.strftime('%m/%d/%Y %I:%M %p') %></td>
+              <td><% if row[:withdrawable] %>
+                <%= form_tag({ controller: 'wkattendancerequests', action: 'withdraw', :id => row[:id], :kind => row[:kind] }, :method => :post,
+                             :style => 'display:inline;', :data => { :confirm => l(:text_are_you_sure) }) do %>
+                  <%= button_tag(:class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :name => nil) do %><span><%= l(:label_wk_withdraw) %></span><% end %>
+                <% end %>
+              <% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @rows.empty? %><p class="nodata"><%= l(:label_no_data) %></p><% end %>
+  </section>

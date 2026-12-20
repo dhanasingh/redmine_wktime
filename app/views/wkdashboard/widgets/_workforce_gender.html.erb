@@ -1,0 +1,6 @@
+<% rows = @metrics.workforce_gender_counts %>
+<% if rows.empty? %>
+  <p class="rhr-muted">Nothing to show for this selection.</p>
+<% else %>
+  <%= rhr_bar_chart('Workforce by gender', rows, 'Value') %>
+<% end %>

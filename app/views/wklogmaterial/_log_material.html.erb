@@ -116,9 +116,9 @@
 
 <table class="material-log-header">
 	<tr>
-		<th align="right" ><%= l(:label_log_type) %><span style="color:red;">*</span></th>
+		<th scope="row" align="right" ><%= l(:label_log_type) %><span style="color:red;">*</span></th>
 		<td align="left">
-			<%=h select_tag('log_type', options_for_select(logtype.invert, :selected => (@spentType.blank? ? "T" : @spentType)), :style => "width:155px;", :onchange => "hideLogDetails(#{User.current.id});") %>
+			<%=h select_tag('log_type', options_for_select(logtype.invert, :selected => (@spentType.blank? ? "T" : @spentType)), :style => "width:155px;", :data => { :wk_action => 'log-hide-details', :wk_user => User.current.id }) %>
 		</td>
 	</tr>
 </table>
@@ -126,7 +126,7 @@
 <% if wktime_helper.showBilling %>
 	<table id="spent_for_tbl" class="material-log-header">
 		<tr>
-			<th align="right" ><%= l(:label_spent_for) %></th>
+			<th scope="row" align="right" ><%= l(:label_spent_for) %></th>
 			<td align="left">
 				<%=h select_tag('spent_for', options_for_select(spentForsValue, :selected => selectedSpentFor.blank? ? spentForsValue : selectedSpentFor), :style => "width:155px;") %>
 			</td>
@@ -142,46 +142,46 @@
 		<col class="material-right-value-column">
 	</colgroup>
 	<tr>
-		<th align="right" ><%= l(:field_location) %><span style="color:red;">*</span></th>
+		<th scope="row" align="right" ><%= l(:field_location) %><span style="color:red;">*</span></th>
 		<td align="left">
-			<%=h select_tag('location_id', options_for_select(locationArr, :selected => (locationId.blank? ? locationArr : locationId) ), :style => "width:155px;", :onchange => "productChanged('product', 'product_item', #{User.current.id}, true, false, 'log_type', 'location_id'); ", :disabled => disable) %>
+			<%=h select_tag('location_id', options_for_select(locationArr, :selected => (locationId.blank? ? locationArr : locationId) ), :style => "width:155px;", :data => { :wk_action => 'log-location-changed', :wk_user => User.current.id }, :disabled => disable) %>
 		</td>
-		<th align="left"><%= l(:label_available_quantity) %></th>
+		<th scope="col" align="left"><%= l(:label_available_quantity) %></th>
 		<% availableQuantity = itemObj.blank? ? " " : itemObj.available_quantity  %>
 		<td align="left" class="material-single-value material-single-amount-value"><label id="available_quantity"><%=h html_hours("%.2f" % availableQuantity ) unless availableQuantity.blank? %></label></td>
 	</tr>
 	<tr>
-		<th align="right" ><%= l(:label_product) %><span style="color:red;">*</span></th>
+		<th scope="row" align="right" ><%= l(:label_product) %><span style="color:red;">*</span></th>
 		<td align="left">
-			<%=h select_tag('product', options_for_select(productArr, :selected => (productId.blank? ? productArr : productId) ), :style => "width:155px;", :onchange => "productChanged(this.id, 'product_item', #{User.current.id}, true, false, 'log_type', 'location_id'); ", :disabled => disable) %>
+			<%=h select_tag('product', options_for_select(productArr, :selected => (productId.blank? ? productArr : productId) ), :style => "width:155px;", :data => { :wk_action => 'log-product-changed', :wk_user => User.current.id }, :disabled => disable) %>
 		</td>
 		<% totQuantity = @materialEntry.blank? ? 1 : @materialEntry.quantity  %>
-		<th align="left"><%= l(:field_quantity) %><span style="color:red;">*</span></th>
+		<th scope="col" align="left"><%= l(:field_quantity) %><span style="color:red;">*</span></th>
 		<td align="left" class="material-single-value">
 			<span class="material-quantity-uom">
 				<%= hidden_field_tag 'uom_id', uomId %>
-				<%=h text_field_tag("product_quantity", ("%.2f" % totQuantity  ), :size => 10, :inputmode => 'decimal', :pattern => '(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)', :data => { numeric_error: "#{l(:field_quantity)} #{I18n.t('errors.messages.not_a_number')}" }, :style => "width:80px;text-align:right;", :onchange => "updateTotal(this.id, 'product_sell_price', 'total', 'spcurrency');", :disabled => disable) %>
+				<%=h text_field_tag("product_quantity", ("%.2f" % totQuantity  ), :size => 10, :inputmode => 'decimal', :pattern => '(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)', :data => { numeric_error: "#{l(:field_quantity)} #{I18n.t('errors.messages.not_a_number')}", :wk_action => 'log-price-total' }, :style => "width:80px;text-align:right;", :disabled => disable) %>
 				<span id="uom_label" class="material-uom-label"><%=h uomLabel %></span>
 			</span>
 		</td>
 	</tr>
 	<tr>
-		<th align="right" ><%= l(:label_product_items) %><span style="color:red;">*</span></th>
+		<th scope="row" align="right" ><%= l(:label_product_items) %><span style="color:red;">*</span></th>
 		<td align="left" >
 			<span class="material-product-item-controls">
-				<%= select_tag('product_item', options_for_select(itemArr, :selected => itemId.blank? ? itemArr  : itemId), :style => "width:155px;", :onchange => "productItemChanged(this.id, 'product_quantity', 'product_cost_price', 'product_sell_price', #{User.current.id}, 'log_type' )", :disabled => disable, :data => { current_item_id: itemId, current_quantity: @materialEntry&.quantity }) %>
+				<%= select_tag('product_item', options_for_select(itemArr, :selected => itemId.blank? ? itemArr  : itemId), :style => "width:155px;", :data => { :wk_action => 'log-item-changed', :wk_user => User.current.id, current_item_id: itemId, current_quantity: @materialEntry&.quantity }, :disabled => disable) %>
 				<% if @materialEntry.blank? %>
 					<%= link_to '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16m6-16v16"/></svg>'.html_safe, '#', id: 'bulk-entry-toggle', class: 'icon icon-only', title: l(:label_bulk_entry, default: 'Bulk Entry'), aria: { label: l(:label_bulk_entry, default: 'Bulk Entry'), pressed: false } %>
 				<% end %>
 				<%= link_to sprite_icon('document', l(:label_details)), logmaterial_helper.get_item_details_url(itemId, @spentType), class: 'icon material-item-details-link' if itemId.present? %>
 			</span>
 		</td>
-		<th align="left"><%= l(:label_sell_price) %><span style="color:red;">*</span></th>
+		<th scope="col" align="left"><%= l(:label_sell_price) %><span style="color:red;">*</span></th>
 		<td align="left" class="material-single-value" >
 			<span class="material-sell-price-line">
 			<label id="spcurrency"><%=h (itemObj.blank? ? "" : itemObj.currency) %></label>
 			<% sellPrice = @materialEntry.blank? ? "" : @materialEntry.selling_price  %>
-			<%=h text_field_tag("product_sell_price", sellPrice.blank? ? "" : ("%.2f" % sellPrice),:size => 20, :style => "width:80px; text-align:right;", :onchange => "updateTotal(this.id, 'product_quantity', 'total', 'spcurrency');", :disabled => disable) %>
+			<%=h text_field_tag("product_sell_price", sellPrice.blank? ? "" : ("%.2f" % sellPrice),:size => 20, :style => "width:80px; text-align:right;", :data => { :wk_action => 'log-quantity-total' }, :disabled => disable) %>
 			<label id="unittext" class="material-unit-text">
 			<% assetlabel = (assetObj.rate_per.blank? ? "" : "/ " + rateperHash[assetObj.rate_per]) if assetLogTypes.include?(@spentType) && assetObj.present? %>
 			<%=h assetlabel || "" %></label>
@@ -189,13 +189,13 @@
 		</td>
 	</tr>
 		<tr id="material_serial_no">
-				<th align="right"><%= l(:label_serial_number) %></th>
+				<th scope="row" align="right"><%= l(:label_serial_number) %></th>
 				<td> <%= text_area_tag("material_sn", serialNumbers.join(','), rows:4) %>
 				<div><%= l(:label_serial_number_note) %></div>
 				<span class="icon icon-warning warning" id="warn_serial_number" style="background-color: unset; border: 0;display:none;"><%= l(:warn_sn_range) %></span></td>
 		</tr>
 	<tr id="material_cost_done_row">
-		<th align="right">
+		<th scope="row" align="right">
 			<% if wktime_helper.isModuleAdmin('wktime_inventory_admin') %>
 				<span class="material-single-cost-field"><%= l(:label_cost_price) %><span style="color:red;">*</span></span>
 			<% end %>
@@ -212,7 +212,7 @@
 			<%# A new asset log starts active; existing logs reflect whether the asset was released. %>
 			<span class="material-single-done-field"><% isDone = @materialEntry.present? && (assetObj.blank? || assetObj.matterial_entry_id.blank?) %><%= check_box_tag("is_done", 1, isDone, :disabled => disable) %></span>
 		</td>
-		<th id="material_total_label" align="left"><%= l(:label_total) %></th>
+		<th scope="col" id="material_total_label" align="left"><%= l(:label_total) %></th>
 		<td id="material_total_value" align="left" class="material-single-value material-single-total-value">
 			<!-- <label id="totalcurrency" style="padding-left: 40px;"><%#=h (itemObj.blank? ? "" : itemObj.currency) %></label> -->
 			<% netTotal = @materialEntry.blank? ? 0 : (@materialEntry.selling_price * @materialEntry.quantity)  %>
@@ -250,14 +250,14 @@
 		</colgroup>
 		<thead>
 			<tr>
-				<th><%= l(:label_product) %><span class="material-grid-required">*</span></th>
-				<th><%= l(:label_product_items) %><span class="material-grid-required">*</span></th>
-				<th><%= l(:field_quantity) %><span class="material-grid-required">*</span></th>
-				<th class="material-grid-available-heading"><%= l(:label_avail_quantity) %></th>
-				<th class="material-grid-serial-number-cell"><%= l(:label_serial_number) %><span class="material-grid-serial-note"><%= l(:label_serial_number_note) %></span></th>
-				<th><%= l(:label_sell_price) %><span class="material-grid-required">*</span></th>
-				<th class="material-grid-done-column"><%= l(:label_done) %></th>
-				<th></th>
+				<th scope="col"><%= l(:label_product) %><span class="material-grid-required">*</span></th>
+				<th scope="col"><%= l(:label_product_items) %><span class="material-grid-required">*</span></th>
+				<th scope="col"><%= l(:field_quantity) %><span class="material-grid-required">*</span></th>
+				<th scope="col" class="material-grid-available-heading"><%= l(:label_avail_quantity) %></th>
+				<th scope="col" class="material-grid-serial-number-cell"><%= l(:label_serial_number) %><span class="material-grid-serial-note"><%= l(:label_serial_number_note) %></span></th>
+				<th scope="col"><%= l(:label_sell_price) %><span class="material-grid-required">*</span></th>
+				<th scope="col" class="material-grid-done-column"><%= l(:label_done) %></th>
+				<th scope="col"></th>
 			</tr>
 		</thead>
 		<tbody></tbody>
@@ -289,7 +289,7 @@
 <% currency = @expenseEntry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : @expenseEntry.currency %>
 <table id="expensetable" style="padding-left:110px; display:none;">
 	<tr>
-		<th align="right"><%= l(:field_currency) %></th>
+		<th scope="row" align="right"><%= l(:field_currency) %></th>
 		<td align="left" ><%=h select_tag('wktime_currency',options_for_select(wkexpense_helper.options_for_currency, currency), :style => "width:55px;") %>
 		<%=h text_field_tag("expense_amount", expenseAmount.blank? ? nil : ("%.2f" % expenseAmount),:size => 20, :style => "width:90px; text-align:right;") %>
 		</td>
@@ -341,14 +341,14 @@
 	<%= hidden_field_tag((issueStarted ? "time_entry[hours]" : "h_time_entry[hours]"), "0.1", id: "h_time_entry_hours") %>
 	<table id="issuelogtable" style="padding-left:95px;">
 		<tr>
-			<th align="right" ><%= l(:label_start_time) %></th>
+			<th scope="row" align="right" ><%= l(:label_start_time) %></th>
 			<td align="left" id="td_start_on"><%= start_on %></td>
 			<td id="s_issueLogger">
 				<%= button %>
 			</td>
 		</tr>
 		<tr>
-			<th align="right" ><%= l(:label_end_time) %></th>
+			<th scope="row" align="right" ><%= l(:label_end_time) %></th>
 			<td align="left" id="td_end_on"><%= end_on %></td>
 			<td id="e_issueLogger"></td>
 		</tr>

@@ -1,0 +1,26 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_branding) %></h1></div>
+  </div>
+  <section class="rhr-card">
+    <%= form_tag({ controller: 'wkbranding', action: 'save' }, :method => :post, :multipart => true, :class => 'rhr-form') do %>
+      <fieldset class="rhr-fieldset">
+        <legend><%= l(:label_wk_branding_logo) %></legend>
+        <div class="rhr-fields">
+          <% if @branding['logo_data'].present? %>
+            <div class="rhr-field rhr-field--wide">
+              <img src="<%= url_for(controller: 'wkbranding', action: 'logo') %>" alt="<%= l(:label_wk_branding_logo) %>" style="max-height:64px;">
+              <div class="rhr-hint"><%= @branding['logo_filename'] %></div>
+              <label class="rhr-check"><%= check_box_tag 'remove_logo', '1', false, id: 'remove_logo' %> <%= l(:label_wk_remove_the_logo) %></label>
+            </div>
+          <% end %>
+          <div class="rhr-field rhr-field--wide"><label for="branding_logo"><%= l(:label_wk_branding_upload_logo) %></label>
+            <%= file_field_tag 'logo', id: 'branding_logo', accept: 'image/png,image/jpeg,image/svg+xml' %>
+            <div class="rhr-hint"><%= l(:label_wk_branding_logo_hint) %></div></div>
+        </div>
+      </fieldset>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button>
+      </div>
+    <% end %>
+  </section>

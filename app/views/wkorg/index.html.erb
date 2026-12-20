@@ -1,0 +1,45 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div><h1><%= @title.presence || l(:label_wk_organization) %></h1></div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_new), { controller: 'wkorg', action: 'new', type: @enum_type }, class: 'rhr-btn rhr-btn--primary' %>
+  </div>
+</div>
+<%= render partial: 'wkorg/tabs' %>
+<div class="rhr-card">
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= @enum_type == 'PS' ? l(:label_wk_title) : l(:label_wk_name) %></th>
+        <th scope="col"><%= l(:label_wk_code) %></th>
+        <% if @enum_type == 'PS' %>
+          <th scope="col"><%= l(:label_wk_department) %></th>
+          <th scope="col"><%= l(:label_wk_job_grade) %></th>
+        <% elsif @enum_type == 'JG' %>
+          <th scope="col"><%= l(:label_wk_rank) %></th>
+        <% end %>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+      </tr></thead>
+      <tbody>
+        <% @entries.each do |entry| %>
+          <tr>
+            <td><%= entry.name %></td>
+            <td><%= entry.code %></td>
+            <% if @enum_type == 'PS' %>
+              <td><%= entry.department_id.present? ? @lookup_names[entry.department_id] : '—' %></td>
+              <td><%= entry.job_grade_id.present? ? @lookup_names[entry.job_grade_id] : '—' %></td>
+            <% elsif @enum_type == 'JG' %>
+              <td><%= entry.rank %></td>
+            <% end %>
+            <td><span class="rhr-pill rhr-pill--<%= entry.active? ? 'success' : 'warning' %>"><%= entry.active? ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></span></td>
+            <td class="rhr-num">
+              <%= link_to l(:label_wk_edit), { controller: 'wkorg', action: 'edit', id: entry.id, type: @enum_type }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'overview' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_payroll_runs) %></h2><div class="rhr-muted rhr-small"><%= @runs.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<% if @periods.any? %>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_run) %></h3>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_create' }, :method => :post) do %>
+    <div class="rhr-field"><label for="run_period_id"><%= l(:label_wk_payroll_periods) %></label>
+      <%= select_tag 'run[period_id]', options_for_select(@periods.map { |p| ["#{p.name} (#{p.starts_on} - #{p.ends_on})", p.id] }), :required => true %></div>
+    <div class="rhr-field"><label><%= l(:label_wk_generate_payslips) %></label><%= check_box_tag 'run[generate]', '1', true %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:plus) %><span><%= l(:label_wk_create_run) %></span><% end %>
+  <% end %>
+</div>
+<% else %>
+<div class="rhr-card"><p class="nodata"><%= l(:label_wk_no_periods) %></p></div>
+<% end %>
+<div class="rhr-card">
+  <% if @runs.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_payroll_periods) %></th><th scope="col" style="width:120px;"><%= l(:field_status) %></th><th scope="col" style="width:110px;"><%= l(:label_employee) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_gross) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_net) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_started_at) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_completed_at) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @runs.each do |r| %>
+          <tr>
+            <td><%= r.period&.name %></td>
+            <td><%= r.status %></td>
+            <td><%= r.employee_count %></td>
+            <td><%= r.total_gross %></td>
+            <td><%= r.total_net %></td>
+            <td><%= r.started_at %></td>
+            <td><%= r.completed_at %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_update', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                <%= select_tag 'status', options_for_select(WkPayrollRun::STATUSES, r.status) %>
+                <%= submit_tag l(:button_save), class: 'wk-btn' %>
+              <% end %>
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_calculate', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn', :name => nil) do %><%= wk_icon(:check, 16) %><span><%= l(:label_wk_calculate_run) %></span><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

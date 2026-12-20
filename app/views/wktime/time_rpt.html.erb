@@ -46,12 +46,12 @@
 	<% columnCount = 2 %> <!-- Project - 0, Issue - 1, Activity - 2 -->
 	<thead bgcolor="#e6e6e6">
 		<tr>
-		<th align="left" width="10%"><%= l(:field_project) %></th>
-		<th align="left" width="15%"><%= l(:field_issue) %></th>
-		<th align="left" width="5%"><%= l(:field_activity) %></th>
+		<th scope="col" align="left" width="10%"><%= l(:field_project) %></th>
+		<th scope="col" align="left" width="15%"><%= l(:field_issue) %></th>
+		<th scope="col" align="left" width="5%"><%= l(:field_activity) %></th>
 		<% if !Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? &&
 			Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 1 %>
-			<th align="left"><%= l(:field_comments)%></th>
+			<th scope="col" align="left"><%= l(:field_comments)%></th>
 			<% columnCount = columnCount + 1 %>
 		<% end %>
 		<% @new_custom_field_values = controller.getNewCustomField #TimeEntry.new.custom_field_values %>
@@ -60,7 +60,7 @@
 			if !Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].blank? &&
 					(cf_value = @new_custom_field_values.detect { |cfv| 
 						cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].to_i }) != nil %>
-				<th align="left">
+				<th scope="col" align="left">
 					<%= cf_value.custom_field.name %>
 				</th>
 					<% columnCount = columnCount + 1 %>
@@ -70,7 +70,7 @@
 			if !Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].blank? &&
 					(cf_value = @new_custom_field_values.detect { |cfv| 
 						cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i }) != nil %>
-				<th align="left">
+				<th scope="col" align="left">
 					<%= cf_value.custom_field.name %>
 				</th>
 					<% columnCount = columnCount + 1 %>
@@ -81,13 +81,13 @@
 		<!-- For currency -->
 		<% unitLabel = controller.getUnitLabel %>
 		<% if !unitLabel.blank? %>
-			<th align="left" width="5%"><%= unitLabel %></th>
+			<th scope="col" align="left" width="5%"><%= unitLabel %></th>
 			<% columnCount = columnCount + 1 %>
 		<% end %>
 		
 		<% for i in 0..6%>
 		<!-- Martin Dube contribution: 'start of the week' configuration -->
-		<th align="center" width="5%"><%= l('date.abbr_day_names')[(i+(startOfWeek))%7] %><br /><%= I18n.localize(@startday+i, :format=>:short) unless @startday.nil? %></th>
+		<th scope="col" align="center" width="5%"><%= l('date.abbr_day_names')[(i+(startOfWeek))%7] %><br /><%= I18n.localize(@startday+i, :format=>:short) unless @startday.nil? %></th>
 		<% end %>
 		<% columnCount = columnCount + 7 %>
 		</tr>

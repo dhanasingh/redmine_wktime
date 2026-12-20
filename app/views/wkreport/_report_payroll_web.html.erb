@@ -39,7 +39,7 @@
  <thead style="background-color:#e6e6e6;">
  <tr>
 		<% data[:headerarr].each do |entry| %>	
-		  <th><%= entry %> </th>
+		  <th scope="col"><%= entry %> </th>
 		<% end %>
  </tr>
  </thead>
@@ -52,10 +52,10 @@
 	</tr>
  <% end %>
  <tr>
-	<th colspan=<%=data[:usercol].length%>> <%= l(:label_total) %> </th>
+	<th scope="row" colspan=<%=data[:usercol].length%>> <%= l(:label_total) %> </th>
 		<% data[:headerarr].each_with_index do |entry, index| %>
 			<% unless data[:usercol].length > index %>
-				<th><%= data[:compTotalHash][entry] %> </th> 
+				<th scope="col"><%= data[:compTotalHash][entry] %> </th> 
 			<% end %>
 		<% end %>
  </tr>

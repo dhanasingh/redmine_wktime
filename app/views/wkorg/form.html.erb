@@ -1,0 +1,66 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_organization) %></h1></div>
+  <div class="rhr-actions"><%= link_to l(:button_cancel), { controller: 'wkorg', action: 'index', type: @enum_type }, class: 'rhr-btn rhr-btn--ghost' %></div>
+</div>
+<%= render partial: 'wkorg/tabs' %>
+<%= form_tag({ controller: 'wkorg', action: 'save', type: @enum_type, id: @entry.persisted? ? @entry.id : nil }, :method => :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(@enum_type == 'DP' ? :label_wk_department : @enum_type == 'PS' ? :label_wk_position : @enum_type == 'JG' ? :label_wk_job_grade : @enum_type == 'CC' ? :label_wk_cost_center : :label_wk_skill) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="entry_name"><%= @enum_type == 'PS' ? l(:label_wk_title) : l(:label_wk_name) %></label>
+        <%= text_field_tag 'entry[name]', @entry.name, :id => 'entry_name', :required => true, :maxlength => 150 %>
+      </div>
+      <div class="rhr-field">
+        <label for="entry_code"><%= l(:label_wk_code) %></label>
+        <%= text_field_tag 'entry[code]', @entry.code, :id => 'entry_code', :required => true, :maxlength => 30 %>
+      </div>
+      <% if @enum_type == 'DP' %>
+        <div class="rhr-field">
+          <label for="entry_kind"><%= l(:label_wk_type) %></label>
+          <%= select_tag 'entry[kind]', options_for_select(WkCrmEnumeration::KINDS.map { |k| [l(:"label_wk_org_kind_#{k}"), k] }, @entry.kind), :id => 'entry_kind' %>
+        </div>
+        <div class="rhr-field">
+          <label for="entry_parent"><%= l(:label_wk_parent) %></label>
+          <%= select_tag 'entry[department_id]', options_for_select(@departments.map { |d| [d.name, d.id] }, @entry.department_id), :include_blank => true, :id => 'entry_parent' %>
+        </div>
+        <div class="rhr-field">
+          <label for="entry_head"><%= l(:label_wk_head) %></label>
+          <%= select_tag 'entry[head_employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @entry.head_employee_id), :include_blank => true, :id => 'entry_head' %>
+        </div>
+        <div class="rhr-field">
+          <label for="entry_cost_center"><%= l(:label_wk_cost_center) %></label>
+          <%= select_tag 'entry[cost_center_id]', options_for_select(@cost_centers.map { |c| [c.name, c.id] }, @entry.cost_center_id), :include_blank => true, :id => 'entry_cost_center' %>
+        </div>
+        <div class="rhr-field">
+          <label for="entry_sort_order"><%= l(:label_wk_sort_order) %></label>
+          <%= text_field_tag 'entry[position]', @entry.position, :id => 'entry_sort_order' %>
+        </div>
+      <% elsif @enum_type == 'PS' %>
+        <div class="rhr-field">
+          <label for="entry_department"><%= l(:label_wk_department) %></label>
+          <%= select_tag 'entry[department_id]', options_for_select(@departments.map { |d| [d.name, d.id] }, @entry.department_id), :include_blank => true, :id => 'entry_department' %>
+        </div>
+        <div class="rhr-field">
+          <label for="entry_job_grade"><%= l(:label_wk_job_grade) %></label>
+          <%= select_tag 'entry[job_grade_id]', options_for_select(@job_grades.map { |g| [g.name, g.id] }, @entry.job_grade_id), :include_blank => true, :id => 'entry_job_grade' %>
+        </div>
+      <% elsif @enum_type == 'JG' %>
+        <div class="rhr-field">
+          <label for="entry_rank"><%= l(:label_wk_rank) %></label>
+          <%= number_field_tag 'entry[rank]', @entry.rank.presence || 0, :id => 'entry_rank' %>
+        </div>
+      <% end %>
+      <div class="rhr-field">
+        <label for="entry_active"><%= l(:field_status) %></label>
+        <%= select_tag 'entry[active]', options_for_select([[l(:label_wk_leave_type_status_active), '1'], [l(:label_wk_leave_type_status_inactive), '0']], @entry.active == false ? '0' : '1'), :id => 'entry_active' %>
+      </div>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <%= button_tag @entry.persisted? ? l(:button_save) : l(:label_wk_create), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkorg', action: 'index', type: @enum_type }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

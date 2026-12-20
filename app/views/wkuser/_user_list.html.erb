@@ -1,27 +1,31 @@
-<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <div class="autoscroll">
-<table class="wk-list-table">
+<table class="rhr-table">
   <thead>
     <tr>
       <%= sort_header_tag('user_name', caption: l(:field_user), class: "lbl-txt-align") %>
-      <%= sort_header_tag('email', caption: l(:field_mail), class: "lbl-txt-align") %>
-      <th class="lbl-txt-align"><%= l(:label_ftte_supervisor) %></th>
-      <th class="lbl-txt-align"><%= l(:field_role) %></th>
-      <th class="lbl-txt-align"><%= l(:field_join_date) %></th>
-      <th></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:label_employee_id) %></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:label_position) %></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:label_wk_department) %></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:label_wk_manager) %></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:label_wk_location) %></th>
+      <th scope="col" class="lbl-txt-align"><%= l(:field_status) %></th>
+      <th scope="col" class="actions"></th>
     </tr>
   </thead>
   <tbody>
+    <% status_labels = { 1 => l(:status_active), 2 => l(:status_registered), 3 => l(:status_locked) } %>
     <% @userEntries.each do |entry| %>
+      <% wk_user = entry.wk_user %>
       <tr>
-        <td class="lbl-txt-align"><%= link_to entry.name, {action: 'edit', id: entry&.id, tab: controller_name}, title: l(:button_edit) %></td>
-        <td class="lbl-txt-align"><%= entry.mail %></td>
-        <td class="lbl-txt-align"><%= entry&.supervisor&.name%></td>
-        <td class="lbl-txt-align"><%= entry&.erpmineuser&.role%></td>
-        <td class="lbl-txt-align"><%= entry&.erpmineuser&.join_date %></td>
+        <td class="lbl-txt-align"><%= link_to entry.name, { action: 'show', id: entry&.id }, title: l(:label_wk_work_details) %></td>
+        <td class="lbl-txt-align"><%= wk_user&.employee_id %></td>
+        <td class="lbl-txt-align"><%= wk_user&.position&.name %></td>
+        <td class="lbl-txt-align"><%= wk_user&.department&.name %></td>
+        <td class="lbl-txt-align"><%= entry&.supervisor&.name %></td>
+        <td class="lbl-txt-align"><%= wk_user&.location&.name %></td>
+        <td class="lbl-txt-align"><%= status_labels[entry.status] %></td>
         <td class="actions">
-          <%= link_to sprite_icon('edit'), {action: 'edit', id: entry&.id, tab: controller_name},
-            title: l(:button_edit), class: "icon icon-edit" %>
+          <%= wk_icon_btn(:edit, { action: 'edit', id: entry&.id, tab: controller_name }, title: l(:button_edit)) %>
         </td>
       </tr>
     <% end %>

@@ -1,0 +1,48 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @import.title %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_import_preview) %> &middot; <%= @rows.size %> <%= l(:label_wk_rows) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
+<% if @parse_errors.any? %>
+  <div class="flash error" style="margin-bottom:12px;">
+    <% @parse_errors.first(20).each do |msg| %><div><%= msg %></div><% end %>
+    <% if @parse_errors.size > 20 %><div>&hellip; <%= @parse_errors.size %> <%= l(:label_wk_errors) %></div><% end %>
+  </div>
+<% end %>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <h3 class="rhr-card-title"><%= l(:label_wk_import_preview) %></h3>
+  <% if @rows.any? %>
+    <table class="rhr-table">
+      <thead><tr><% @import.columns.each do |c| %><th scope="col"><%= c[0] %></th><% end %></tr></thead>
+      <tbody>
+        <% @rows.first(50).each do |row| %>
+          <tr><% @import.columns.each do |c| %><td><%= row[c[0]] %></td><% end %></tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @rows.size > 50 %>
+      <p style="margin-top:8px; font-size:12px; color:#64748b;"><%= l(:label_wk_showing_first, :count => 50, :total => @rows.size) %></p>
+    <% end %>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+
+<% if @parse_errors.empty? %>
+  <div class="rhr-actions">
+    <%= form_tag({ controller: 'wkhrimport', action: 'confirm', slug: @import.slug }, :method => :post, :style => 'display:inline;') do %>
+      <%= hidden_field_tag 'token', @token %>
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_confirm_import) %></span><% end %>
+    <% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

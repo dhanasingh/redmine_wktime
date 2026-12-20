@@ -1,0 +1,21 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'claims' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_new_expense_claim) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_expense_claims), { controller: 'wkexpenseadmin', action: 'claims' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_save' }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="report_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'report[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, User.current.id), :id => 'report_user_id', :required => true %></div>
+    <div class="rhr-field"><label for="report_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'report[title]', nil, :id => 'report_title', :required => true %></div>
+    <div class="rhr-field"><label for="report_purpose"><%= l(:field_wk_purpose) %></label><%= text_area_tag 'report[purpose]', nil, :rows => 2, :cols => 50, :id => 'report_purpose' %></div>
+    <div class="rhr-field"><label for="report_total"><%= l(:label_wk_total) %></label><%= number_field_tag 'report[total]', 0, :step => '0.01', :id => 'report_total' %></div>
+    <div class="rhr-field"><label for="report_status"><%= l(:field_status) %></label>
+      <%= select_tag 'report[status]', options_for_select(WkExpenseReport::STATUSES, 'draft'), :id => 'report_status' %></div>
+    <div class="rhr-field"><label for="report_advance_id"><%= l(:label_wk_expense_advances) %></label>
+      <%= select_tag 'report[advance_id]', options_for_select(@advances.map { |a| ["##{a.id} #{a.purpose} (#{a.amount})", a.id] }, nil), :include_blank => true, :id => 'report_advance_id' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(l(:label_wk_create_claim), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

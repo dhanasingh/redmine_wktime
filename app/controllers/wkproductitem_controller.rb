@@ -62,10 +62,10 @@ class WkproductitemController < WkinventoryController
 		selectStr = "select iit.id as inventory_item_id, pit.id as product_item_id, iit.product_item_id as inv_product_item_id, piit.product_item_id as parent_product_item_id, iit.status, p.name as product_name, b.name as brand_name, m.name as product_model_name, a.name as product_attribute_name, iit.serial_number, iit.currency, iit.selling_price, iit.total_quantity, iit.available_quantity, uom.short_desc as uom_short_desc, l.name as location_name, projects.name as project_name, (case when iit.product_type is null then p.product_type else iit.product_type end) as product_type, iit.is_loggable, ap.name as asset_name, piit.id as parent_id, pap.name as parent_name, ap.owner_type, ap.currency as asset_currency, ap.rate, ap.rate_per, ap.current_value, pcr.child_count, ap.is_disposed,ap.latitude as latitude, ap.longitude as longitude, iit.running_sn"
 		if name.blank?
 			unless productId.blank?
-				sqlwhere = " AND pit.product_id = #{productId}"
+				sqlwhere = " AND pit.product_id = #{sql_literal(productId)}"
 			end
 			unless brandId.blank? || brandId.to_i == 0
-				sqlwhere = sqlwhere + " AND pit.brand_id = #{brandId}"
+				sqlwhere = sqlwhere + " AND pit.brand_id = #{sql_literal(brandId)}"
 			end
 		end
 
@@ -89,11 +89,12 @@ class WkproductitemController < WkinventoryController
 		if projectId.blank?
 			sqlwhere = sqlwhere + " AND iit.project_id IS NULL"
 		elsif projectId != 'AP'
-			sqlwhere = sqlwhere + " AND iit.project_id = #{projectId}"
+			sqlwhere = sqlwhere + " AND iit.project_id = #{sql_literal(projectId)}"
 		end
 
 		unless name.blank?
-			sqlwhere = sqlwhere + " AND (LOWER(p.name) like LOWER('%#{name}%') OR LOWER(b.name) like LOWER('%#{name}%') OR LOWER(m.name) like LOWER('%#{name}%'))"
+			like = "%#{ActiveRecord::Base.sanitize_sql_like(name.to_s)}%"
+			sqlwhere = sqlwhere + " AND (LOWER(p.name) like LOWER(#{sql_literal(like)}) OR LOWER(b.name) like LOWER(#{sql_literal(like)}) OR LOWER(m.name) like LOWER(#{sql_literal(like)}))"
 		end
 		unless availableItems.blank?
 			sqlwhere = sqlwhere + " AND iit.available_quantity > 0 "

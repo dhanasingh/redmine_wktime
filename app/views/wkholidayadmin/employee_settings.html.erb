@@ -1,0 +1,128 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= @user.name %>
+    </nav>
+    <h1><%= l(:label_wk_holiday_settings_for, user: @user.name) %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_holiday_calendar), { controller: 'wkpublicholiday', action: 'index' }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_calendars_that_apply) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_holiday_calendars_hint) %></p>
+  <div class="rhr-grid">
+    <% @resolved_dates.each do |date| %>
+      <% main_calendar = WkHolidayCalendar.for_user(@user, date.year) %>
+      <% additional = @assignments.select { |a| a.assignment_role.to_s == 'additional' && a.holiday_calendar.present? } %>
+      <article class="rhr-card" aria-label="<%= date.strftime('%m/%d/%Y') %>">
+        <h3 class="rha-subhead"><%= l(:label_wk_on_date_label, date: date.strftime('%m/%d/%Y')) %></h3>
+        <dl class="rhr-dl">
+          <dt><%= l(:label_wk_main_calendar) %></dt>
+          <dd><% if main_calendar.present? %><%= link_to main_calendar.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: main_calendar.id } %><% end %></dd>
+          <dt><%= l(:label_wk_additional_calendars) %></dt>
+          <dd><%= additional.map { |a| a.holiday_calendar.name }.uniq.join(', ') %></dd>
+          <dt><%= l(:label_wk_department) %></dt>
+          <dd><%= @department&.name %></dd>
+          <dt><%= l(:label_wk_location) %></dt>
+          <dd><%= @location&.name %><% if @location.present? %> <span class="rhr-small rhr-muted">(<%= @location.address.present? ? [@location.address.country, @location.address.state].reject(&:blank?).join(' / ') : '' %>)</span><% end %></dd>
+        </dl>
+      </article>
+    <% end %>
+  </div>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_holiday_exceptions) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_holiday_exceptions_hint) %></p>
+  <% if @overrides.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:field_date) %></th>
+          <th scope="col"><%= l(:label_wk_exception) %></th>
+          <th scope="col"><%= l(:label_wk_reason) %></th>
+        </tr></thead>
+        <tbody>
+          <% @overrides.each do |override| %>
+            <tr>
+              <td><%= override.override_date.strftime('%d/%m/%Y') %></td>
+              <td><%= override.state.to_s == 'workday' ? l(:label_wk_works_on) : l(:label_wk_also_gets) %></td>
+              <td><%= override.note %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_exceptions) %></p>
+  <% end %>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_add_exception) %></h3>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'employee_override_save', user_id: @user.id }, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="ov-occ"><%= l(:label_wk_holiday_exception) %></label>
+        <%= select_tag 'override[occurrence_id]', options_for_select(@occurrences.map { |o| ["#{o.display_name} – #{o.start_on.present? ? o.start_on.strftime('%m/%d/%Y') : ''}", o.id] }), :id => 'ov-occ', :include_blank => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="ov-act"><%= l(:label_wk_exception) %></label>
+        <%= select_tag 'override[override_action]', options_for_select([[l(:label_wk_also_gets), 'include'],
+          [l(:label_wk_works_on), 'exclude']], 'include'), :id => 'ov-act' %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="ov-reason"><%= l(:label_wk_reason) %></label>
+        <%= text_field_tag 'override[reason]', nil, :id => 'ov-reason', :required => true, :maxlength => 255 %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_add_exception_btn), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    </div>
+  <% end %>
+</section>
+
+<div class="rhr-split">
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_working_week) %></h2>
+    <p><%= l(:label_wk_working_week_today) %>:
+      <strong><%= @work_calendar&.leave_calendar&.name %></strong>
+      <span class="rha-week">
+        <% week_days = @work_calendar&.leave_calendar.present? ? @work_calendar.leave_calendar.working_days.to_s.split(',').map(&:to_i) : [1, 2, 3, 4, 5] %>
+        <% WkHolidayCalendar.day_names.each_with_index do |day, index| %><span class="rha-day<%= week_days.include?(index + 1) ? ' rha-day--on' : '' %>"><%= day[0, 2] %></span><% end %>
+      </span>
+    </p>
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'employee_work_calendar_save', user_id: @user.id }, class: 'rhr-form') do %>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="wc-cal"><%= l(:label_wk_work_calendar_field) %></label>
+          <%= select_tag 'work_calendar[work_calendar_id]', options_for_select(@work_calendars.map { |c| [c.name, c.id] }, @work_calendar&.leave_calendar_id), :include_blank => true, :id => 'wc-cal', :required => true %>
+        </div>
+        <div class="rhr-field">
+          <label for="wc-from"><%= l(:label_wk_effective_from) %></label>
+          <%= date_field_tag 'work_calendar[effective_from]', Date.current.iso8601, :id => 'wc-from', :required => true %>
+        </div>
+        <div class="rhr-field">
+          <label for="wc-to"><%= l(:label_wk_effective_to) %></label>
+          <%= date_field_tag 'work_calendar[effective_to]', nil, :id => 'wc-to' %>
+        </div>
+      </div>
+      <div class="rhr-form-actions">
+        <%= button_tag l(:label_wk_set_working_week), :class => 'rhr-btn', :name => nil %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_hr_groups) %></h2>
+    <ul class="rhr-list">
+      <% @groups.each do |group| %>
+        <li><span><%= link_to group.name, { controller: 'wkholidayadmin', action: 'group_show', id: group.id } %></span></li>
+      <% end %>
+    </ul>
+  </section>
+</div>

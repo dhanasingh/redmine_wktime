@@ -1,0 +1,82 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_calendars), { controller: 'wkpublicholiday', action: 'calendars' } %> /
+      <%= @calendar.new_record? ? l(:label_wk_new) : "#{l(:label_wk_edit)}: #{@calendar.name}" %>
+    </nav>
+    <h1><%= @calendar.new_record? ? l(:label_wk_new_calendar) : "#{l(:label_wk_edit)}: #{@calendar.name}" %></h1>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkpublicholiday', action: 'calendar_save', id: @calendar.persisted? ? @calendar.id : nil },
+             :method => @calendar.persisted? ? :patch : :post, :class => 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_holiday_calendar) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cal-name"><%= l(:field_wk_calendar_name) %></label>
+        <%= text_field_tag 'calendar[name]', @calendar.name, :id => 'cal-name', :required => true, :maxlength => 100 %>
+      </div>
+      <div class="rhr-field">
+        <label for="cal-code"><%= l(:label_wk_code) %></label>
+        <%= text_field_tag 'calendar[code]', @calendar.code, :id => 'cal-code', :required => true, :maxlength => 30 %>
+      </div>
+      <div class="rhr-field">
+        <label for="cal-country"><%= l(:label_wk_country_code_field) %></label>
+        <%= text_field_tag 'calendar[country_code]', @calendar.country_code, :id => 'cal-country', :maxlength => 2, :size => 4 %>
+      </div>
+      <div class="rhr-field">
+        <label for="cal-region"><%= l(:label_wk_region_code_field) %></label>
+        <%= text_field_tag 'calendar[region_code]', @calendar.region_code, :id => 'cal-region', :maxlength => 10 %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="cal-desc"><%= l(:label_wk_description) %></label>
+        <%= text_area_tag 'calendar[description]', @calendar.description, :id => 'cal-desc', :rows => 2 %>
+      </div>
+      <%= hidden_field_tag 'calendar[year]', @calendar.year.presence || Date.current.year %>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_working_days) %></legend>
+    <%= hidden_field_tag 'calendar[working_days_submitted]', '1' %>
+    <div class="rha-weekpick" role="group" aria-label="<%= l(:label_wk_working_days) %>">
+      <% WkHolidayCalendar.day_names.each_with_index do |day, index| %>
+        <label class="rhr-check" for="cal-wd-<%= index %>">
+          <%= check_box_tag 'calendar[working_day_list][]', index, @calendar.working_day_list.include?(index), :id => "cal-wd-#{index}" %><%= day %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_optional_holidays) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cal-quota"><%= l(:label_wk_optional_holidays_per_year) %></label>
+        <%= number_field_tag 'calendar[optional_holidays_per_year]', @calendar.optional_holidays_per_year, :id => 'cal-quota', :min => 0 %>
+      </div>
+      <div class="rhr-field">
+        <label for="cal-deadline"><%= l(:label_wk_selection_deadline) %></label>
+        <%= number_field_tag 'calendar[selection_deadline_days]', @calendar.selection_deadline_days, :id => 'cal-deadline', :min => 0 %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_managed_by) %></legend>
+    <div class="rhr-field">
+      <label for="cal-owner"><%= l(:label_wk_managed_by) %></label>
+      <%= text_field_tag 'calendar[managed_by]', @calendar.managed_by, :id => 'cal-owner' %>
+    </div>
+    <%= hidden_field_tag 'calendar[active]', '1' %>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <%= button_tag @calendar.persisted? ? l(:button_save) : l(:label_wk_create), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkpublicholiday', action: 'calendars' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

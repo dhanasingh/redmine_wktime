@@ -16,7 +16,7 @@
 		</div>
 		<div class="wk-contextual" style="display: flex; align-items: center; gap: 10px;flex-wrap:wrap;">
 			<b><label style="padding-top: 5px;"><%= l(:label_ledger) %>:</label></b>
-				<%=h select_tag("txn_ledger", options_for_select([['','']]+@ledgers, selected: ledgerid.nil? ? @ledgers : ledgerid ), style: "width:200px; ", onchange: '$("#query_form").submit()') %>
+				<%=h select_tag("txn_ledger", options_for_select([['','']]+@ledgers, selected: ledgerid.nil? ? @ledgers : ledgerid ), style: "width:200px; ", data: { wk_action: 'submit-form-id', wk_form: 'query_form' }) %>
 			<b><label style="padding-left: 10px;padding-top: 5px;"><%= l(:field_type) %>:</label></b>
 			<%=h select_tag("trans_type", options_for_select(transactionType.invert, selected: trans_type ), style: "width:150px;") %>
 			<span id="trans_summary">
@@ -27,11 +27,11 @@
 			<%=h hidden_field_tag('generate', false) %>
 		</div>
 		<p class="buttons">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', class: 'icon icon-checked' %>
+			<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, class: 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 			<% if ledgerid && @from && @to %>
 				<label style="padding-left:5px">
-					<%= check_box_tag('show_chart', 1, showChart, onclick: '$("#query_form").submit(); return false;') %>
+					<%= check_box_tag('show_chart', 1, showChart, data: { wk_action: 'submit-form-id', wk_form: 'query_form' }) %>
 					<%= l(:label_show_on_chart) %>
 				</label>
 			<% end %>

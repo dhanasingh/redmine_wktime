@@ -1,0 +1,57 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_rehire_employee) %>: <%= @user.name %></h1>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_rehire_hint) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_back_to_profile), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+<section class="rhr-card">
+  <%= form_tag({ controller: 'wkuser', action: 'rehire_save', id: @user.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="rehire_join_date"><%= l(:label_wk_effective_from) %></label>
+        <%= date_field_tag 'rehire[effective_from]', Date.current.iso8601, :id => 'rehire_join_date' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_department_id"><%= l(:label_wk_department) %></label>
+        <%= select_tag 'rehire[department_id]', options_for_select(@departments, @wkuser&.department_id), :include_blank => true, :id => 'rehire_department_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_position_id"><%= l(:label_wk_position) %></label>
+        <%= select_tag 'rehire[position_id]', options_for_select(@positions, @wkuser&.position_id), :include_blank => true, :id => 'rehire_position_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_location_id"><%= l(:label_wk_location) %></label>
+        <%= select_tag 'rehire[location_id]', options_for_select(@locations, @wkuser&.location_id), :include_blank => true, :id => 'rehire_location_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_manager_id"><%= l(:label_wk_manager) %></label>
+        <%= select_tag 'rehire[manager_id]', options_for_select(@managers, @user.parent_id), :include_blank => true, :id => 'rehire_manager_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_employment_type"><%= l(:field_wk_employment_type) %></label>
+        <%= select_tag 'rehire[employment_type]', options_for_select(@employment_types, @wkuser&.employment_type), :id => 'rehire_employment_type' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_fte"><%= l(:field_wk_fte) %></label>
+        <%= number_field_tag 'rehire[fte]', @wkuser&.fte, :id => 'rehire_fte', :step => '0.001', :min => 0.001, :max => 1 %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_job_grade_id"><%= l(:label_wk_job_grade) %></label>
+        <%= select_tag 'rehire[job_grade_id]', options_for_select(@job_grades, @wkuser&.job_grade_id), :include_blank => true, :id => 'rehire_job_grade_id' %>
+      </div>
+      <div class="rhr-field">
+        <label for="rehire_cost_center_id"><%= l(:label_wk_cost_center) %></label>
+        <%= select_tag 'rehire[cost_center_id]', options_for_select(@cost_centers, @wkuser&.cost_center_id), :include_blank => true, :id => 'rehire_cost_center_id' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_rehire), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+      <%= link_to l(:button_cancel), { controller: 'wkuser', action: 'show', id: @user.id }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  <% end %>
+</section>

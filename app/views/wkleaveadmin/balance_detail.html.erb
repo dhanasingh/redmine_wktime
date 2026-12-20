@@ -1,0 +1,88 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @leave_type.subject %> &middot; <%= @user.name %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_leave_year) %> <%= @year %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_balances), { controller: 'wkleaveadmin', action: 'balances' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_employee), { controller: 'wkuser', action: 'show', id: @user.id }, icon: :user) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_summary) %></h3>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_entitled) %></dt><dd><%= @summary[:entitled].round(2) %></dd>
+    <dt><%= l(:label_wk_used) %></dt><dd><%= @summary[:used].round(2) %></dd>
+    <dt><%= l(:label_wk_adjusted) %></dt><dd><%= @summary[:adjusted].round(2) %></dd>
+    <dt><%= l(:label_wk_carried_over_or_expired) %></dt><dd><%= @summary[:carried].round(2) %></dd>
+    <dt><%= l(:label_wk_balance) %></dt><dd><strong><%= @summary[:balance].round(2) %></strong></dd>
+    <dt><%= l(:label_wk_pending) %></dt><dd><%= @pending_days %></dd>
+    <dt><%= l(:label_wk_available) %></dt><dd><strong><%= @summary[:available].round(2) %></strong></dd>
+  </dl>
+  <p style="font-size:12.5px; color:#64748b; margin-top:10px;">
+    <%= l(:label_wk_policy) %>: <%= @policy.present? ? @policy.name : l(:label_wk_no_policy) %>
+  </p>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_ledger) %></h3>
+  <% if @ledger.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_date) %></th>
+          <th scope="col" style="width:170px;"><%= l(:label_wk_type) %></th>
+          <th scope="col" style="width:80px;"><%= l(:label_wk_days) %></th>
+          <th scope="col"><%= l(:label_wk_note) %></th>
+          <th scope="col" style="width:160px;"><%= l(:label_wk_by) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @ledger.each do |row| %>
+          <tr>
+            <td><%= row[:date].strftime('%d/%m/%Y') %></td>
+            <td><%= row[:type] %></td>
+            <td><%= row[:days] %></td>
+            <td><%= row[:note] %></td>
+            <td><%= row[:by] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_adjust_balance) %></h3>
+  <%= form_tag({ controller: 'wkleaveadmin', action: 'balance_adjust' }, :method => :post) do %>
+    <%= hidden_field_tag 'employee_id', @user.id %>
+    <div class="rhr-field">
+      <label for="leave_type_id"><%= l(:label_leave_type) %></label>
+      <%= select_tag 'leave_type_id', options_for_select(@leave_types, @leave_type.id) %>
+    </div>
+    <div class="rhr-field">
+      <label for="kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'kind', options_for_select([[l(:label_wk_adjustment), 'adjustment'], [l(:label_wk_opening_balance), 'opening']], 'adjustment') %>
+    </div>
+    <div class="rhr-field">
+      <label for="amount"><%= l(:label_wk_days) %></label>
+      <%= number_field_tag 'amount', nil, :step => '0.01' %>
+    </div>
+    <div class="rhr-field">
+      <label for="date"><%= l(:label_date) %></label>
+      <%= date_field_tag 'date', Date.current %>
+    </div>
+    <div class="rhr-field">
+      <label for="reason"><%= l(:label_wk_reason) %></label>
+      <%= text_field_tag 'reason', nil, :size => 50 %>
+    </div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_adjust_balance) %></span><% end %>
+  <% end %>
+</div>

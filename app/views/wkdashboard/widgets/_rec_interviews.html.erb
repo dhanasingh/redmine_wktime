@@ -1,0 +1,20 @@
+<% rows = @metrics.recruitment_interview_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_interviews) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_rec_candidate) %></th><th scope="col"><%= l(:label_wk_rec_requisition) %></th><th scope="col"><%= l(:label_wk_interview_when) %></th><th scope="col"><%= l(:label_wk_interview_interviewer) %></th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= row[:candidate] %></td>
+            <td><%= row[:requisition] %></td>
+            <td class="rhr-num"><%= row[:when]&.strftime('%Y-%m-%d %H:%M') %></td>
+            <td><%= row[:interviewer] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

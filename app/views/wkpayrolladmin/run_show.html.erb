@@ -1,0 +1,57 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'groups' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @run.period&.name %> &middot; <%= @run.status %></h1></div>
+  <div class="rhr-actions">
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_create', id: @run.id }, :method => :post, :style => 'display:inline;') do %>
+      <%= hidden_field_tag 'run[period_id]', @run.period_id %>
+      <%= button_tag(l(:label_wk_create_correction_run), :type => 'submit', :class => 'rhr-btn') %>
+    <% end %>
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_calculate', id: @run.id }, :method => :post, :style => 'display:inline;') do %>
+      <%= button_tag(l(:label_wk_check_reproducibility), :type => 'submit', :class => 'rhr-btn') %>
+    <% end %>
+  </div>
+</div>
+<section class="rhr-card" aria-labelledby="run-employees">
+  <h2 id="run-employees" class="rhr-card-title"><%= l(:label_wk_employees) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_status) %></th><th scope="col"><%= l(:label_wk_gross) %></th><th scope="col"><%= l(:label_wk_deductions) %></th><th scope="col"><%= l(:label_wk_net) %></th><th scope="col"><%= l(:label_wk_change_prev_period) %></th><th scope="col"><%= l(:label_wk_payment) %></th></tr></thead>
+    <tbody>
+      <% @payslips.each do |p| %>
+        <tr>
+          <td><%= link_to p.user&.name, { controller: 'wkpayrolladmin', action: 'run_employee', id: @run.id, employee_id: p.user_id } %></td>
+          <td><%= p.status %></td>
+          <td><%= p.gross %></td>
+          <td><%= p.deductions %></td>
+          <td><%= p.net %></td>
+          <td><%= (@previous_net[p.user_id] ? (p.net.to_f - @previous_net[p.user_id]).round(2) : '') %></td>
+          <td><%= p.payment_date %></td>
+        </tr>
+      <% end %>
+      <% if @payslips.empty? %>
+        <tr><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="run-approvals">
+  <h2 id="run-approvals" class="rhr-card-title"><%= l(:label_wk_approvals) %></h2>
+  <ul>
+    <% @approvals.each do |a| %><li><%= a[:status] %> &middot; <%= a[:count] %></li><% end %>
+  </ul>
+</section>
+<section class="rhr-card" aria-labelledby="run-payslips">
+  <h2 id="run-payslips" class="rhr-card-title"><%= l(:label_wk_payslips) %></h2>
+  <ul>
+    <% @payslips.each do |p| %><li><%= link_to p.period_name, { controller: 'wkpayrolladmin', action: 'payslip_show', id: p.id } %> &middot; <%= p.user&.name %></li><% end %>
+  </ul>
+</section>
+<section class="rhr-card" aria-labelledby="run-revisions">
+  <h2 id="run-revisions" class="rhr-card-title"><%= l(:label_wk_revisions_of_period) %></h2>
+  <ul>
+    <% WkPayrollRun.where(:period_id => @run.period_id).order(:id => :desc).each do |r| %>
+      <li><%= link_to r.status, { controller: 'wkpayrolladmin', action: 'run_show', id: r.id } %> &middot; <%= r.created_at %></li>
+    <% end %>
+  </ul>
+</section>

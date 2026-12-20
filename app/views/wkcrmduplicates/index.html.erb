@@ -1,0 +1,74 @@
+<%= title l(:label_wk_crm_duplicates) %>
+<%= render partial: "wkcrm/render_crm_tabs" %>
+
+<div class="wk-crm-duplicates" id="wk-crm-duplicates">
+  <h3><%= l(:label_wk_crm_duplicate_contacts) %></h3>
+  <% if @contact_groups.any? %>
+    <% @contact_groups.each do |group| %>
+      <table class="list">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_contact) %></th>
+            <th scope="col"><%= l(:label_email_address) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% group.each do |contact| %>
+            <tr>
+              <td><%= link_to contact.name, { :controller => 'wkcrmcontact', :action => 'edit', :contact_id => contact.id } %></td>
+              <td><%= contact.address&.email %></td>
+              <td>
+                <% if validateERPPermission('A_CRM_PRVLG') %>
+                  <%= form_tag({ :controller => 'wkcrmduplicates', :action => 'merge' }, :method => :post) do %>
+                    <%= hidden_field_tag 'kind', 'contact' %>
+                    <%= hidden_field_tag 'duplicate_id', contact.id %>
+                    <%= select_tag 'survivor_id', options_for_select(group.reject { |c| c.id == contact.id }.map { |c| [c.name, c.id] }) %>
+                    <%= submit_tag l(:button_wk_crm_merge), :class => 'wk-btn wk-btn-sm',
+                                   :data => { :confirm => l(:text_wk_crm_merge_confirm) } %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+  <h3><%= l(:label_wk_crm_duplicate_accounts) %></h3>
+  <% if @account_groups.any? %>
+    <% @account_groups.each do |group| %>
+      <table class="list">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_account) %></th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% group.each do |account| %>
+            <tr>
+              <td><%= link_to account.name, { :controller => 'wkcrmaccount', :action => 'edit', :account_id => account.id } %></td>
+              <td>
+                <% if validateERPPermission('A_CRM_PRVLG') %>
+                  <%= form_tag({ :controller => 'wkcrmduplicates', :action => 'merge' }, :method => :post) do %>
+                    <%= hidden_field_tag 'kind', 'account' %>
+                    <%= hidden_field_tag 'duplicate_id', account.id %>
+                    <%= select_tag 'survivor_id', options_for_select(group.reject { |a| a.id == account.id }.map { |a| [a.name, a.id] }) %>
+                    <%= submit_tag l(:button_wk_crm_merge), :class => 'wk-btn wk-btn-sm',
+                                   :data => { :confirm => l(:text_wk_crm_merge_confirm) } %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

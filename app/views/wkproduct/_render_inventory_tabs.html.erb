@@ -11,4 +11,4 @@
     prevTab = 'tab-<%= "#{controller_name}" %>';
 </script>
 
-<%= render_tabs time_expense_tabs %>
+<%= render_tabs time_expense_tabs if WktimeHrNav.top_layout? %>

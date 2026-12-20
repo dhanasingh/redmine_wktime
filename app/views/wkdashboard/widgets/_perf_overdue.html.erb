@@ -1,0 +1,21 @@
+<% rows = @metrics.performance_overdue_review_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_dash_employee) %></th>
+        <th scope="col"><%= l(:label_wk_dash_cycle) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><%= l(:label_wk_days_overdue) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:cycle] %></td><td><%= row[:kind].to_s %></td>
+              <td class="rhr-num"><span class="rhr-pill rhr-pill--danger"><%= row[:days] %></span></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

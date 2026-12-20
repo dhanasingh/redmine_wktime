@@ -1,0 +1,63 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_rec_interviews) %></h1><div class="rhr-muted rhr-small"><%= @interviews.size %></div></div>
+  <div class="rhr-actions"><%= link_to l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %></div>
+</div>
+<div class="rhr-card">
+  <h2 class="rhr-card-title"><%= @interview.persisted? ? @interview.candidate_name : l(:label_wk_new_interview) %></h2>
+  <%= form_tag({ controller: 'wkrecruitment', action: 'interview_save', id: @interview.persisted? ? @interview.id : nil }, :method => :post) do %>
+    <div class="rhr-field"><label for="interview_application"><%= l(:label_wk_rec_application) %></label>
+      <%= select_tag 'interview[application_id]', options_for_select([['', '']] + @applications.map { |a| ["#{a.candidate&.first_name} #{a.candidate&.last_name} · #{a.requisition&.title}", a.id] }, @interview.application_id), :id => 'interview_application', :required => true %></div>
+    <div class="rhr-field"><label for="interview_scheduled_at"><%= l(:label_wk_interview_when) %></label>
+      <%= datetime_local_field_tag 'interview[scheduled_at]', @interview.scheduled_at&.strftime('%Y-%m-%dT%H:%M'), :id => 'interview_scheduled_at', :required => true %></div>
+    <div class="rhr-field"><label for="interview_duration"><%= l(:label_wk_interview_duration) %></label>
+      <%= number_field_tag 'interview[duration_minutes]', @interview.duration_minutes || 60, :id => 'interview_duration', :min => 5, :step => 5 %></div>
+    <div class="rhr-field"><label for="interview_mode"><%= l(:label_wk_interview_mode) %></label>
+      <%= select_tag 'interview[mode]', options_for_select([['', '']] + WkRecruitmentInterview::MODES.map { |m| [l("label_wk_interview_mode_#{m}"), m] }, @interview.mode), :id => 'interview_mode' %></div>
+    <div class="rhr-field"><label for="interview_location"><%= l(:label_wk_interview_location) %></label>
+      <%= text_field_tag 'interview[location]', @interview.location, :id => 'interview_location' %></div>
+    <div class="rhr-field"><label for="interview_interviewer"><%= l(:label_wk_interview_interviewer) %></label>
+      <%= text_field_tag 'interview[interviewer]', @interview.interviewer, :id => 'interview_interviewer' %></div>
+    <div class="rhr-field"><label for="interview_status"><%= l(:field_status) %></label>
+      <%= select_tag 'interview[status]', options_for_select(WkRecruitmentInterview::STATUSES.map { |s| [l("label_wk_interview_status_#{s}"), s] }, @interview.status.presence || 'scheduled'), :id => 'interview_status' %></div>
+    <div class="rhr-field"><label for="interview_notes"><%= l(:field_notes) %></label>
+      <%= text_area_tag 'interview[notes]', @interview.notes, :id => 'interview_notes', :rows => 2 %></div>
+    <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button></div>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_rec_candidate) %></th>
+        <th scope="col"><%= l(:label_wk_rec_requisition) %></th>
+        <th scope="col"><%= l(:label_wk_interview_when) %></th>
+        <th scope="col"><%= l(:label_wk_interview_mode) %></th>
+        <th scope="col"><%= l(:label_wk_interview_interviewer) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col" class="actions"></th>
+      </tr></thead>
+      <tbody>
+        <% @interviews.each do |interview| %>
+          <tr>
+            <td><%= interview.candidate_name %></td>
+            <td><%= interview.requisition_title %></td>
+            <td class="rhr-num"><%= interview.scheduled_at&.strftime('%Y-%m-%d %H:%M') %> · <%= interview.duration_minutes %> <%= l(:label_wk_minutes_unit) %></td>
+            <td><%= interview.mode.present? ? l("label_wk_interview_mode_#{interview.mode}") : '' %><%= interview.location.present? ? " · #{interview.location}" : '' %></td>
+            <td><%= interview.interviewer %></td>
+            <td><span class="rhr-pill rhr-pill--<%= interview.status == 'scheduled' ? 'info' : (interview.status == 'completed' ? 'success' : 'warn') %>"><%= l("label_wk_interview_status_#{interview.status}") %></span></td>
+            <td class="actions">
+              <%= link_to l(:button_edit), { controller: 'wkrecruitment', action: 'interviews', id: interview.id }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %>
+              <%= button_to l(:button_delete), { controller: 'wkrecruitment', action: 'interview_destroy', id: interview.id },
+                            class: 'rhr-btn rhr-btn--ghost rhr-btn--sm', form: { style: 'display:inline' } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @interviews.empty? %>
+    <p class="rhr-muted"><%= l(:label_wk_no_interviews) %></p>
+  <% end %>
+</div>

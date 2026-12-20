@@ -25,28 +25,28 @@
 	<%= hidden_field_tag("material_id", @materialID )  %>
 	<table>
 		<tr>
-			<th style="text-align: left"><label><%= l(:field_type) %></label></th>
+			<th scope="row" style="text-align: left"><label><%= l(:field_type) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= params[:delivery_id].present? ? accountPolymormphicHash[@shipment&.parent_type] :  select_tag('related_to', options_for_select([[l(:field_account), 'WkAccount'], [l(:label_contact), 'WkCrmContact']], selected: @shipment.blank? ? "" : @shipment.parent_type), onchange: "actRelatedDd(#{User.current.id}, false, false, 'A', 'C', false, true, 'delivery_invoice_id');", style: "width: 150px") %>
+				<%= ": "%><%= params[:delivery_id].present? ? accountPolymormphicHash[@shipment&.parent_type] :  select_tag('related_to', options_for_select([[l(:field_account), 'WkAccount'], [l(:label_contact), 'WkCrmContact']], selected: @shipment.blank? ? "" : @shipment.parent_type), data: { wk_action: 'act-related-dd', wk_user: User.current.id, wk_parent_project: false, wk_blank_type: false, wk_account: 'A', wk_contact: 'C', wk_flag: false, wk_load_invoice: true, wk_si_dd: 'delivery_invoice_id' }, style: "width: 150px") %>
 			</td>
-			<th style="text-align: left"><label><%= l(:field_name) %></label></th>
+			<th scope="col" style="text-align: left"><label><%= l(:field_name) %></label></th>
 			<td style="text-align: left">
-				<%= ": "%><%= params[:delivery_id].present? ? @shipment&.parent&.name :  select_tag('related_parent', options_for_select(accArr, selected: @shipment.blank? ? "" : @shipment.parent_id), onchange: "get_invoice_no(#{User.current.id}, 'delivery_invoice_id');", style: "width: 150px") %>
+				<%= ": "%><%= params[:delivery_id].present? ? @shipment&.parent&.name :  select_tag('related_parent', options_for_select(accArr, selected: @shipment.blank? ? "" : @shipment.parent_id), data: { wk_action: 'call-args', wk_fn: 'get_invoice_no', wk_user: User.current.id, wk_args: '["$user", "delivery_invoice_id"]' }, style: "width: 150px") %>
 			</td>
-			<th style="text-align: left"><label><%= l(:label_invoice) %></label></th>
+			<th scope="col" style="text-align: left"><label><%= l(:label_invoice) %></label></th>
 			<td style="text-align: left">
 				<%= ": "%><%= params[:delivery_id].present? ? @shipment&.invoice&.invoice_number : select_tag('delivery_invoice_id', options_for_select(invoiceArr, selected: @shipment&.invoice_id), style: "width: 150px") %>
 			</td>
 		</tr>
 		<tr>
-			<th style="text-align: left"><%= l(:label_serial_number) %></th>
+			<th scope="row" style="text-align: left"><%= l(:label_serial_number) %></th>
 			<td style="width: 200px;">
 				<%= ": " %> <%= text_field_tag "serial_number", @shipment.blank? ? "" : @shipment.serial_number, style: "width:150px;" %>
 			</td>
-			<th style="text-align: left"><%= l(:label_delivery_date) %></th>
+			<th scope="col" style="text-align: left"><%= l(:label_delivery_date) %></th>
 				<td style="width: 200px;"><%= ": "%> <%= date_field_tag('delivery_date', (@shipment.blank? ? Date.today.to_s : @shipment.shipment_date.to_s), size: 10, required: true, style: "width: 150px") %> <%= calendar_for('shipment_date') %></td>
 
-			<th style="text-align: left"><%= l(:field_status) %></th>
+			<th scope="col" style="text-align: left"><%= l(:field_status) %></th>
 				<td style="width: 200px;"><%= ": "%><%= select_tag('status', options_for_select(getDeliveryStatus.invert, selected: @shipment.current_status), required: true, style: "width: 150px") %></td>
 
 		</tr>

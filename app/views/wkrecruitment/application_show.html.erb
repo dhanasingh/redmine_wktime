@@ -1,0 +1,118 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<% candidate = @application.candidate %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' } %> /
+      <%= link_to @application.requisition&.reference.presence || @application.requisition&.title, { controller: 'wkrecruitment', action: 'requisition', id: @application.requisition_id } %> /
+      <%= candidate&.name %>
+    </nav>
+    <h1><%= candidate&.name %></h1>
+  </div>
+</div>
+
+<section class="rhr-card" aria-labelledby="rrec-app-head">
+  <div class="rhr-card-head">
+    <h2 id="rrec-app-head"><%= @application.requisition&.title %> <span class="rhr-small rhr-muted"><%= @application.requisition&.reference %></span></h2>
+    <span><span class="rhr-pill rhr-pill--info"><%= @application.status %></span></span>
+  </div>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_rec_applied) %></dt><dd><%= @application.applied_on %></dd>
+    <dt><%= l(:label_wk_rec_source) %></dt><dd><%= candidate&.source.present? ? l("label_wk_rec_source_#{candidate.source}") : '—' %></dd>
+    <dt><%= l(:label_wk_rec_candidate) %></dt><dd><%= link_to candidate&.name, { controller: 'wkrecruitment', action: 'candidate_show', id: candidate&.id } %></dd>
+    <dt><%= l(:label_wk_rec_email) %></dt><dd><%= candidate&.email.presence || '—' %></dd>
+    <dt><%= l(:label_wk_rec_phone) %></dt><dd><%= candidate&.phone.presence || '—' %></dd>
+  </dl>
+
+  <div class="rrec-actions">
+    <%= form_tag({ controller: 'wkrecruitment', action: 'application_move', id: @application.id }, :method => :post, :class => 'rrec-inline-form') do %>
+      <label for="rrec-stage"><%= l(:label_wk_rec_stage) %></label>
+      <%= select_tag 'stage_id', options_for_select(@stages.map { |s| [s.name, s.id] }, @application.stage_id), :id => 'rrec-stage' %>
+      <label for="rrec-note" class="rhr-visually-hidden"><%= l(:label_wk_rec_comment) %></label>
+      <%= text_field_tag 'note', @application.note, :id => 'rrec-note', :maxlength => 500, :placeholder => l(:label_wk_rec_optional_note) %>
+      <button type="submit" class="rhr-btn rhr-btn--sm"><%= l(:label_wk_rec_move) %></button>
+    <% end %>
+    <details class="rrec-reject">
+      <summary class="rhr-btn rhr-btn--sm rhr-btn--danger"><%= l(:label_wk_rec_reject) %></summary>
+      <%= form_tag({ controller: 'wkrecruitment', action: 'application_reject', id: @application.id }, :method => :post, :class => 'rhr-form') do %>
+        <div class="rhr-field"><label for="rrec-reason" class="rhr-required"><%= l(:label_wk_rec_reason) %></label>
+          <%= select_tag 'rejection_reason', options_for_select(%w[not_qualified not_selected position_filled salary_expectations location candidate_withdrew no_show other].map { |r| [l("label_wk_rec_reject_reason_#{r}"), r] }, @application.rejection_reason), :id => 'rrec-reason' %></div>
+        <div class="rhr-field"><label for="rrec-reject-note"><%= l(:label_wk_rec_comment) %></label>
+          <%= text_field_tag 'note', @application.rejection_note, :id => 'rrec-reject-note', :maxlength => 500 %></div>
+        <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--danger"><%= l(:label_wk_rec_reject) %></button></div>
+      <% end %>
+    </details>
+    <%= form_tag({ controller: 'wkrecruitment', action: 'application_withdraw', id: @application.id }, :method => :post, :class => 'button_to') do %>
+      <%= submit_tag l(:label_wk_rec_candidate_withdrew), :class => 'rhr-btn rhr-btn--sm rhr-btn--ghost' %>
+    <% end %>
+  </div>
+</section>
+
+<div class="rhr-split">
+  <section class="rhr-card" aria-labelledby="rrec-interviews">
+    <h2 id="rrec-interviews"><%= l(:label_wk_rec_interview_section) %></h2>
+    <% if @interviews.any? %>
+      <ul class="rhr-list">
+        <% @interviews.each do |i| %>
+          <li><span><%= i.scheduled_at.present? ? i.scheduled_at.strftime('%d/%m/%Y %H:%M') : '' %> &middot; <%= i.duration_minutes %> <%= l(:label_wk_minutes_unit) %> &middot; <%= i.interview_kind %></span><span class="rhr-pill rhr-pill--info"><%= i.status %></span></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="rhr-muted"><%= l(:label_wk_rec_no_interviews) %></p>
+    <% end %>
+    <details class="rrec-panel">
+      <summary class="rhr-btn rhr-btn--sm"><%= l(:label_wk_rec_schedule_interview) %></summary>
+      <%= form_tag({ controller: 'wkrecruitment', action: 'application_interview_save', id: @application.id }, :method => :post, :class => 'rhr-form') do %>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="new_kind"><%= l(:label_wk_rec_type) %></label>
+            <%= select_tag 'interview[interview_kind]', options_for_select(%w[phone video onsite technical panel other].map { |k| [l("label_wk_rec_interview_type_#{k}"), k] }, 'video'), :id => 'new_kind' %></div>
+          <div class="rhr-field"><label for="new_starts" class="rhr-required"><%= l(:label_wk_rec_date_time) %></label>
+            <%= datetime_field_tag 'interview[starts_at]', nil, :id => 'new_starts', :required => true %></div>
+          <div class="rhr-field"><label for="new_duration"><%= l(:label_wk_rec_duration) %></label>
+            <%= number_field_tag 'interview[duration_minutes]', 60, :id => 'new_duration', :min => 5, :max => 600, :step => 5 %></div>
+          <div class="rhr-field rhr-field--wide"><label for="new_place"><%= l(:label_wk_rec_place) %></label>
+            <%= text_field_tag 'interview[meeting_place]', nil, :id => 'new_place', :maxlength => 255 %></div>
+          <div class="rhr-field rhr-field--wide"><label for="new_interviewers" class="rhr-required"><%= l(:label_wk_rec_interviewers) %></label>
+            <%= select_tag 'interview[interviewer_ids][]', options_for_select(@interviewers.map { |u| [u.name, u.id] }), :id => 'new_interviewers', :multiple => true, :size => 6, :required => true %></div>
+        </div>
+        <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_rec_schedule) %></button></div>
+      <% end %>
+    </details>
+  </section>
+
+  <section class="rhr-card" aria-labelledby="rrec-offers">
+    <h2 id="rrec-offers"><%= l(:label_wk_rec_offers) %></h2>
+    <% if @offers.any? %>
+      <ul class="rhr-list">
+        <% @offers.each do |o| %>
+          <li>
+            <span><%= o.proposed_start_on %> &middot; <%= o.position&.name %></span>
+            <span class="rhr-pill rhr-pill--info"><%= o.status %></span>
+            <% WkRecruitmentOffer.events_for(o.status).each do |event| %>
+              <%= form_tag({ controller: 'wkrecruitment', action: 'application_offer_event', id: o.id }, :method => :post, :class => 'button_to') do %>
+                <%= hidden_field_tag 'event', event %>
+                <button type="submit" class="rhr-btn rhr-btn--sm rhr-btn--ghost"><%= l("button_wk_#{event}_offer") %></button>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="rhr-muted"><%= l(:label_wk_rec_no_offer) %></p>
+    <% end %>
+    <details class="rrec-panel">
+      <summary class="rhr-btn rhr-btn--sm"><%= l(:label_wk_rec_new_offer) %></summary>
+      <%= form_tag({ controller: 'wkrecruitment', action: 'application_offer_save', id: @application.id }, :method => :post, :class => 'rhr-form') do %>
+        <div class="rhr-field"><label for="offer_start" class="rhr-required"><%= l(:label_wk_rec_proposed_start) %></label>
+          <%= date_field_tag 'offer[proposed_start_on]', nil, :id => 'offer_start', :required => true, :min => Date.current.to_s %></div>
+        <div class="rhr-field"><label for="offer_position"><%= l(:label_wk_rec_position) %></label>
+          <%= select_tag 'offer[position_id]', options_for_select(@positions.map { |p| [p.name, p.id] }, @application.requisition&.position_id), :include_blank => true, :id => 'offer_position' %></div>
+        <div class="rhr-field rhr-field--wide"><label for="offer_notes"><%= l(:label_wk_rec_notes) %></label>
+          <%= text_area_tag 'offer[notes]', nil, :id => 'offer_notes', :rows => 3, :maxlength => 10000 %>
+          <div class="rhr-hint"><%= l(:label_wk_rec_offer_notes_hint) %></div></div>
+        <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_rec_create_offer) %></button></div>
+      <% end %>
+    </details>
+  </section>
+</div>

@@ -42,7 +42,7 @@
 				<div style="float: left;align-items: center;display: flex;">
 				<%=h text_field_tag('hours' + @row.to_s() +'[]', hrs ,:size => "#{controller.textfield_size}",
 				:disabled => disable, class: "hrs_col_" + @wday_index.to_s(),
-				:onchange => "validateTotal(this, #{@wday_index},'#{controller.maxHour}');") %>
+				:data => { :wk_action => 'validate-total', :wk_index => @wday_index, :wk_max => controller.maxHour }) %>
 				<%=h hidden_field_tag('ids' + @row.to_s() +'[]', entry.nil? || @prev_template ? '' : entry.id) %>
 				<%=h hidden_field_tag('disabled' + @row.to_s() +'[]', disable ) %>
 				<%= hidden_field_tag('spentForId' + @row.to_s() +'[]', spentForId ) %>
@@ -129,7 +129,7 @@
 			<td align="center">
 			<% if @editable %>
 				<% if has_approved(ids: @entry_ids) %>
-							<%= link_to sprite_icon('del'),'#', title: l(:button_delete), onclick: 'return false;', class: 'disabled' %>
+							<%= link_to sprite_icon('del'),'#', title: l(:button_delete), data: { wk_action: 'prevent-default' }, class: 'disabled' %>
 				<% else %>
 					<%= link_to sprite_icon('del'),  "javascript:deleteRow(#{@row.to_s}, '#{l(:notice_unable_delete_time_entry)}');",
 					:data => {confirm: l(:text_are_you_sure) }, :title => l(:button_delete) %>

@@ -9,8 +9,14 @@
 	crmactivityUrl = '<%=url_for(controller: "wkcrmactivity", tab: "wkcrmactivity")%>';
 	crmcontactUrl = '<%=url_for(controller: "wkcrmcontact", tab: "wkcrmcontact")%>';
 	salesquoteUrl = '<%=url_for(controller: "wksalesquote", tab: "wksalesquote")%>';
+	crmduplicatesUrl = '<%=url_for(controller: "wkcrmduplicates", tab: "wkcrmduplicates")%>';
+	crmremindersUrl = '<%=url_for(controller: "wkcrmreminders", tab: "wkcrmreminders")%>';
+	crmimportUrl = '<%=url_for(controller: "wkcrmimport", tab: "wkcrmimport")%>';
+	crmtagsUrl = '<%=url_for(controller: "wkcrmtags", tab: "wkcrmtags")%>';
+	crmrecentviewsUrl = '<%=url_for(controller: "wkcrmrecentviews", tab: "wkcrmrecentviews")%>';
+	crmprojectsettingsUrl = '<%=url_for(controller: "wkcrmprojectsettings", tab: "wkcrmprojectsettings")%>';
     prevTab = 'tab-<%= "#{controller_name}" %>';
 </script>
 
-<%= render_tabs time_expense_tabs %>
+<%= render_tabs time_expense_tabs if WktimeHrNav.top_layout? %>
 <%= hidden_field_tag 'back_url', url_for(controller: params[:controller], action: params[:action]) %>

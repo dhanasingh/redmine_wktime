@@ -1,0 +1,28 @@
+/* RedmineKit HR – payslips. Uses the core design tokens (light/dark, RTL). */
+.rhr-app .rhr-callout { border: 1px solid var(--rhr-border); border-inline-start: 4px solid var(--rhr-warning-fg, #b45309);
+  background: var(--rhr-warning-bg, #fff7ed); color: var(--rhr-text); padding: 10px 14px; border-radius: var(--rhr-radius-sm);
+  margin: 0 0 var(--rhr-space-4); font-size: var(--rhr-text-sm); }
+.rhr-app .rps-latest { display: flex; align-items: center; justify-content: space-between; gap: var(--rhr-space-4); flex-wrap: wrap;
+  padding: var(--rhr-space-4); border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); background: var(--rhr-surface-alt, var(--rhr-surface));
+  margin-bottom: var(--rhr-space-4); }
+.rhr-app .rps-latest-period { font-size: var(--rhr-text-lg); font-weight: 600; }
+.rhr-app .rps-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--rhr-space-3); margin: 0 0 var(--rhr-space-3); }
+.rhr-app .rps-facts dt { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); margin: 0; }
+.rhr-app .rps-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.rhr-app .rps-hash { font-size: 11px; overflow-wrap: anywhere; }
+.rhr-app .rps-timeline { list-style: none; padding: 0; margin: 0 0 var(--rhr-space-4); border-inline-start: 2px solid var(--rhr-border); }
+.rhr-app .rps-timeline li { display: flex; justify-content: space-between; gap: var(--rhr-space-2); padding: 6px 0 6px 12px; padding-inline-start: 12px; }
+.rhr-app .rps-timeline li.is-current { font-weight: 600; }
+.rhr-app .rps-action { margin-top: var(--rhr-space-3); }
+.rhr-app .rps-action summary { cursor: pointer; font-weight: 600; }
+.rhr-app .rps-sections { list-style: none; padding: 0; margin: 0 0 var(--rhr-space-3); display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.rhr-app .rps-sections li { border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-sm); padding: 6px 10px; background: var(--rhr-surface); }
+.rhr-app .rps-inline { display: inline-flex; align-items: center; gap: 4px; margin-inline-end: 14px; font-weight: normal; }
+.rhr-app .rps-logo-preview { max-height: 48px; max-width: 200px; margin: 6px 0; border: 1px solid var(--rhr-border); border-radius: 4px;
+  background: #fff; padding: 4px; }
+.rhr-app .rhr-pagination { display: flex; align-items: center; gap: var(--rhr-space-2); justify-content: flex-end; margin-top: var(--rhr-space-3); }
+.rhr-app fieldset[disabled] { opacity: .75; }
+@media (max-width: 720px) {
+  .rhr-app .rps-latest { flex-direction: column; align-items: flex-start; }
+}

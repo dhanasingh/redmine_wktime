@@ -1,0 +1,47 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_dashboards) %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to l(:label_wk_dashboard_all), { controller: 'wkdashboard', action: 'hr_hub' }, class: 'rhr-btn' %>
+    </div>
+  </div>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_dashboard_admin_title) %></h2>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_dashboard_admin_hint) %></p>
+    <%= form_tag({ controller: 'wkdashboard', action: 'dashboard_admin_save' }, :method => :post, :class => 'rhr-form') do %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= l(:label_wk_access_role) %></th>
+              <th scope="col"><%= l(:field_wk_opens_first) %></th>
+              <th scope="col"><%= l(:label_wk_edit_default_layout) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @roles.each do |role| %>
+              <tr>
+                <th scope="row"><%= role.name %></th>
+                <td>
+                  <label class="rhr-visually-hidden" for="rhr-dd-<%= role.id %>"><%= l(:field_wk_opens_first) %></label>
+                  <%= select_tag "defaults[#{role.id}]",
+                                 options_for_select([[l(:label_wk_dashboard_automatic), '']] + @dashboards, role.default_dashboard.to_s),
+                                 :id => "rhr-dd-#{role.id}" %>
+                </td>
+                <td>
+                  <% @dashboards.each do |label, kind| %>
+                    <%= link_to label, { controller: 'wkdashboard', action: role_dashboard_action(kind), :role => role.id, :edit => '1' }, class: 'rhr-chip' %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button>
+      </div>
+    <% end %>
+  </section>

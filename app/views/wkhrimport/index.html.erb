@@ -1,0 +1,73 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_import) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_records_count, count: @import_count) %></div>
+    </div>
+  </div>
+
+  <% @groups.each do |category, imports| %>
+    <section class="rhr-card">
+      <h2 class="rhr-card-title"><%= category %></h2>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= l(:label_wk_import_types) %></th>
+              <th scope="col" style="width:200px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% imports.each do |i| %>
+              <tr>
+                <td><%= link_to i.title, { controller: 'wkhrimport', action: 'show', slug: i.slug }, class: 'rhr-person-name' %></td>
+                <td style="text-align:right;">
+                  <% if WkHrImport.supported?(i) %>
+                    <%= link_to url_for(controller: 'wkhrimport', action: 'show', slug: i.slug), class: 'rhr-btn rhr-btn--ghost' do %>
+                      <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-arrow-right" /></svg><%= l(:label_wk_open) %>
+                    <% end %>
+                  <% else %>
+                    <span class="rhr-pill rhr-pill--neutral"><%= l(:label_wk_not_supported) %></span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_my_recent_imports) %></h2>
+    <% if @recent_imports.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width:170px;"><%= l(:field_time) %></th>
+              <th scope="col"><%= l(:field_user) %></th>
+              <th scope="col"><%= l(:label_wk_record_type) %></th>
+              <th scope="col" style="width:110px;"><%= l(:label_wk_created) %></th>
+              <th scope="col" style="width:110px;"><%= l(:label_wk_skipped) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_imports.each do |r| %>
+              <% parts = r.details.to_s.split('; ').map { |p| p.split(': ', 2) }.to_h %>
+              <tr>
+                <td><%= r.occurred_at.present? ? r.occurred_at.strftime('%d/%m/%Y %H:%M') : '' %></td>
+                <td><%= r.user&.name %></td>
+                <td><%= parts['record_type'] %></td>
+                <td><%= parts['created'] %></td>
+                <td><%= parts['skipped'] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_wk_no_recent_imports) %></p>
+    <% end %>
+  </section>

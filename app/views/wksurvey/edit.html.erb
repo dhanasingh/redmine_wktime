@@ -62,7 +62,7 @@
 
 		<!-- SURVEY (Settings shortcut) -->
 		<h4 class="ed-side-h"><%= controller.ItemLabel %></h4>
-		<a class="ed-nav-item" href="javascript:void(0)" onclick="edScrollToSettings(this)">
+		<a class="ed-nav-item" href="javascript:void(0)" data-wk-action="scroll-settings">
 			<svg class="ed-nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 				<circle cx="12" cy="12" r="3"/>
 				<path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.4-2.5H9.6l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4.8l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/>
@@ -82,11 +82,11 @@
 		<div id="survey-sidebar-accordion"></div>
 
 		<% unless isDisable %>
-			<a class="ed-nav-add" href="javascript:void(0)" onclick="addSurveyGroup()">
+			<a class="ed-nav-add" href="javascript:void(0)" data-wk-action="add-survey-group">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
 				<%= l(:button_add_group) %>
 			</a>
-			<a class="ed-nav-add" href="javascript:void(0)" onclick="addUngroupedQues(this)">
+			<a class="ed-nav-add" href="javascript:void(0)" data-wk-action="add-ungrouped-question">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
 				<%= l(:button_add_question) %>
 			</a>
@@ -98,7 +98,7 @@
 
 	<!-- ============ SETTINGS BLOCK ============ -->
 	<section class="ed-settings" id="ed-settings">
-		<div class="ed-block-head" onclick="edToggleCollapse(this.parentElement)">
+		<div class="ed-block-head" data-wk-action="toggle-collapse">
 			<h2><%= controller.ItemLabel %></h2>
 			<svg class="ed-twirl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
 		</div>
@@ -244,11 +244,11 @@
 
 		<% unless isDisable %>
 			<div style="display:flex; gap:10px; margin:14px 0 0 4px; flex-wrap:wrap;">
-				<a class="ed-add-section" href="javascript:void(0)" onclick="addSurveyGroup()">
+				<a class="ed-add-section" href="javascript:void(0)" data-wk-action="add-survey-group">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
 					<%= l(:button_add_group) %>
 				</a>
-				<a class="ed-add-section" href="javascript:void(0)" onclick="addUngroupedQues(this)">
+				<a class="ed-add-section" href="javascript:void(0)" data-wk-action="add-ungrouped-question">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
 					<%= l(:button_add_question) %>
 				</a>

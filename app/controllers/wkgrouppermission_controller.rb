@@ -19,6 +19,7 @@ class WkgrouppermissionController < ApplicationController
 
   menu_item :wkcrmenumeration
   include WktimeHelper
+  layout :rhr_app_layout
   before_action :check_permission_tab_and_redirect, :only => [:index, :edit, :update]
 
 	def index

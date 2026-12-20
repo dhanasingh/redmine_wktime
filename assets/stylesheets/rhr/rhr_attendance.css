@@ -1,0 +1,77 @@
+/* RedmineKit HR – Attendance. Uses the design tokens of redmine_hr.css
+   (light/dark/system, RTL-safe logical properties). */
+.rhr-att-top { display: grid; gap: var(--rhr-space-4); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); margin-block-end: var(--rhr-space-4); }
+.rhr-att-today .rhr-att-clock-state { font-size: var(--rhr-text-md); margin-block: var(--rhr-space-2); }
+.rhr-att-elapsed { color: var(--rhr-text-muted); font-variant-numeric: tabular-nums; margin-inline-start: var(--rhr-space-2); }
+.rhr-att-clock-btn { min-height: 44px; padding-inline: var(--rhr-space-5); font-size: var(--rhr-text-md); }
+.rhr-app form.button_to .rhr-att-clock-btn { margin-block: var(--rhr-space-2); }
+.rhr-att-kv { display: flex; flex-wrap: wrap; gap: var(--rhr-space-4); margin: var(--rhr-space-2) 0; }
+.rhr-att-kv div { min-width: 80px; }
+.rhr-att-kv dt { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.rhr-att-kv dd { margin: 0; font-size: var(--rhr-text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rhr-att-totals { list-style: none; padding: 0; margin: 0 0 var(--rhr-space-4); display: grid; gap: var(--rhr-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.rhr-att-totals li { border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-sm); padding: var(--rhr-space-2) var(--rhr-space-3);
+  display: flex; flex-direction: column; gap: 2px; background: var(--rhr-surface); }
+.rhr-att-totals span { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); }
+.rhr-att-totals strong { font-size: var(--rhr-text-lg); font-variant-numeric: tabular-nums; }
+.rhr-att-nav { display: inline-flex; gap: var(--rhr-space-1); align-items: center; }
+.rhr-att-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--rhr-border); border-radius: 999px;
+  padding: 1px 8px; font-size: var(--rhr-text-xs); margin: 1px 4px 1px 0; background: var(--rhr-surface); font-variant-numeric: tabular-nums; }
+.rhr-att-chip--holiday { background: var(--rhr-info-bg); color: var(--rhr-info-fg); border-color: transparent; }
+.rhr-att-chip--leave { background: var(--rhr-neutral-bg); color: var(--rhr-neutral-fg); border-color: transparent; }
+.rhr-att-chip-edit .rhr-icon { width: 12px; height: 12px; }
+.rhr-att-chip--break { background: var(--rhr-warning-bg); color: var(--rhr-warning-fg); border-style: dashed; border-color: currentColor; }
+.rhr-att-chip--break.rhr-att-chip--paid { background: var(--rhr-neutral-bg); color: var(--rhr-neutral-fg); }
+.rhr-att-clock-actions { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); align-items: center; margin-block: var(--rhr-space-2); }
+.rhr-app .rhr-att-clock-actions form.button_to .rhr-att-clock-btn { margin-block: 0; }
+.rhr-att-break-form { display: inline-flex; gap: var(--rhr-space-2); align-items: center; margin: 0; }
+.rhr-att-break-form select { min-height: 44px; max-width: 12em; }
+.rhr-att-clock-state--break { color: var(--rhr-warning-fg); }
+.rhr-att-pill--success { background: var(--rhr-success-bg); color: var(--rhr-success-fg); }
+.rhr-att-pill--warning { background: var(--rhr-warning-bg); color: var(--rhr-warning-fg); }
+.rhr-att-pill--danger { background: var(--rhr-danger-bg); color: var(--rhr-danger-fg); }
+.rhr-att-pill--info { background: var(--rhr-info-bg); color: var(--rhr-info-fg); }
+.rhr-att-pill--neutral { background: var(--rhr-neutral-bg); color: var(--rhr-neutral-fg); }
+.rhr-att-days th[scope="row"] { font-weight: 500; white-space: nowrap; }
+.rhr-att-row--non_working td, .rhr-att-row--non_working th, .rhr-att-row--holiday td, .rhr-att-row--holiday th { background: var(--rhr-surface-muted, var(--rhr-bg)); }
+.rhr-att-row--missing th { box-shadow: inset 3px 0 0 var(--rhr-danger-fg); }
+.rhr-att-inline-form, .rhr-att-decide { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); align-items: center; margin-top: var(--rhr-space-2); }
+.rhr-att-decide input[type="text"], .rhr-att-inline-form input[type="text"] { flex: 1 1 200px; }
+.rhr-att-item { box-shadow: none; margin-block-end: var(--rhr-space-3); }
+.rhr-att-item h3 { margin: 0; }
+.rhr-att-filter-actions { flex: 0 0 auto; align-self: flex-end; }
+.rhr-att-clock-actions--compact { gap: var(--rhr-space-2); margin-block: var(--rhr-space-2) 0; }
+.rhr-att-clock-actions--compact .rhr-att-clock-btn { min-height: 36px; padding-inline: var(--rhr-space-3); font-size: var(--rhr-text-sm); }
+.rhr-att-clock-actions--compact .rhr-att-break-form select { min-height: 36px; }
+.rhr-att-clock-state--working { color: var(--rhr-success-fg); }
+
+.rhr-att-dash-clock { border-block-start: 1px solid var(--rhr-border); margin-block-start: var(--rhr-space-3); padding-block-start: var(--rhr-space-2); }
+.rhr-att-dash-clock .rhr-att-clock-state { margin-block: 0; font-size: var(--rhr-text-sm); }
+.rhr-att-break-form select { flex: 1 1 auto; min-width: 0; }
+.rhr-att-break-form .rhr-att-clock-btn { white-space: nowrap; }
+.rhr-att-clock-actions--compact .rhr-att-break-form { display: flex; width: 100%; }
+/* Floating attendance clock (all HR pages). */
+.rhr-dock { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 60; width: 320px; max-width: calc(100vw - 32px);
+  background: var(--rhr-surface); color: var(--rhr-text); border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-md, 12px);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .08); }
+.rhr-app .rhr-dock-toggle { display: flex; align-items: center; gap: var(--rhr-space-2); width: 100%; min-height: 44px; margin: 0;
+  padding: 8px 14px; border: 0; border-block-end: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-md, 12px) var(--rhr-radius-md, 12px) 0 0;
+  background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-align: start; }
+.rhr-dock-toggle:hover { background: var(--rhr-surface-hover); }
+.rhr-dock-short { flex: 1 1 auto; }
+.rhr-dock-toggle .rhr-att-elapsed { margin: 0; font-variant-numeric: tabular-nums; color: var(--rhr-text); }
+.rhr-dock-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rhr-text-muted); flex: none; }
+.rhr-dock--working .rhr-dock-dot { background: var(--rhr-success-fg); box-shadow: 0 0 0 3px var(--rhr-success-bg); }
+.rhr-dock--break .rhr-dock-dot { background: var(--rhr-warning-fg); box-shadow: 0 0 0 3px var(--rhr-warning-bg); }
+.rhr-dock-body { padding: 4px 14px 12px; }
+.rhr-dock-body .rhr-att-clock-state { margin-block: var(--rhr-space-2); font-size: var(--rhr-text-sm); }
+.rhr-dock-body p.rhr-small { margin: var(--rhr-space-2) 0 0; }
+.rhr-dock--collapsed { width: auto; border-radius: 999px; }
+.rhr-dock--collapsed .rhr-dock-body { display: none; }
+.rhr-app .rhr-dock--collapsed .rhr-dock-toggle { border: 0; border-radius: 999px; width: auto; }
+.rhr-app--dock .rhr-main { padding-block-end: 180px; }
+@media (max-width: 600px) { .rhr-dock { inset-inline: 16px; width: auto; } .rhr-dock--collapsed { inset-inline-start: auto; } }
+@media print { .rhr-dock { display: none; } }
+@media (max-width: 960px) { .rhr-att-top { grid-template-columns: 1fr; } }
+@media print { .rhr-att-clock-actions, .rhr-att-clock-btn, .rhr-att-decide, .rhr-att-inline-form { display: none; } }

@@ -1,0 +1,46 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_comp_components) %></h2><div class="rhr-muted rhr-small"><%= @components.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_component), { controller: 'wkcompensation', action: 'component_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkcompensation', action: 'components' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field">
+    <label for="comp_q"><%= l(:label_wk_search) %></label>
+    <%= search_field_tag 'q', @q, :id => 'comp_q' %>
+  </div>
+  <div class="rhr-field">
+    <label for="comp_country"><%= l(:field_wk_country) %></label>
+    <%= select_tag 'country', options_for_select([[l(:label_wk_all), '']] + @countries.map { |c| [c, c] }, @country), :id => 'comp_country' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  </div>
+<% end %>
+
+<div class="rhr-card">
+  <% if @components.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:110px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:100px;"><%= l(:label_wk_comp_kind) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_comp_calculation) %></th><th scope="col" style="width:90px;"><%= l(:field_wk_country) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @components.each do |c| %>
+          <tr>
+            <td><%= c.code %></td><td><%= c.name %></td><td><%= c.kind %></td><td><%= c.calculation %></td>
+            <td><%= c.country_code %></td><td><%= c.status %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkcompensation', action: 'component_edit', id: c.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkcompensation', action: 'component_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

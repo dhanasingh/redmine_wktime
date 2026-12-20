@@ -8,7 +8,7 @@
 				<% if action_name == "index" && !@previewBilling  %>
 					<%= sort_header_tag('invoice_number', :caption => controller.getLabelInvNum, class: "lbl-txt-align") %>
 					<%= sort_header_tag('name', :caption => l(:field_name), class: "lbl-txt-align") %>
-					<th class="lbl-txt-align"><%= l(:label_project) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_project) %></th>
 					<%= sort_header_tag('status', :caption => l(:field_status), class: "lbl-txt-align") %>
 					<%= sort_header_tag('invoice_date', :caption => controller.getDateLbl, class: "lbl-txt-align") %>
 					<%= sort_header_tag('start_date', :caption => l(:field_start_date), class: "lbl-txt-align") %>
@@ -18,26 +18,26 @@
 					<%= sort_header_tag('amount', :caption => l(:field_amount), class: "lbl-txt-align") %>
 					<%= sort_header_tag('modified', :caption => l(:field_status_modified_by), class: "lbl-txt-align") %>
 					<% if controller.isInvPaymentLink %>
-						<th></th>
+						<th scope="col"></th>
 					<% end %>
-					<th></th>
+					<th scope="col"></th>
 				<% else %>
-					<th class="lbl-txt-align"><%= controller.getLabelInvNum %></th>
+					<th scope="col" class="lbl-txt-align"><%= controller.getLabelInvNum %></th>
 					<!-- <th class="lbl-txt-align"><%# = l(:field_type) %></th> -->
-					<th class="lbl-txt-align"><%= l(:field_name) %></th>
-					<th class="lbl-txt-align"><%= l(:label_project) %></th>
-					<th class="lbl-txt-align"><%= l(:field_status) %></th>
-					<th class="lbl-txt-align"><%= controller.getDateLbl %></th>
-					<th class="lbl-txt-align"><%= l(:field_start_date) %></th>
-					<th class="lbl-txt-align"><%= l(:label_end_date) %></th>
-					<th class="lbl-txt-align"><%= l(:field_quantity) %></th>
-					<th class="lbl-txt-align"><%= l(:field_original_amount) %></th>
-					<th class="lbl-txt-align"><%= l(:field_amount) %></th>
-					<th class="lbl-txt-align"><%= l(:field_status_modified_by) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_name) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_project) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_status) %></th>
+					<th scope="col" class="lbl-txt-align"><%= controller.getDateLbl %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_start_date) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_end_date) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_quantity) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_original_amount) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_amount) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_status_modified_by) %></th>
 					<% if controller.isInvPaymentLink %>
-						<th></th>
+						<th scope="col"></th>
 					<% end %>
-					<th></th>
+					<th scope="col"></th>
 				<% end %>
 			</tr>
 		</thead>

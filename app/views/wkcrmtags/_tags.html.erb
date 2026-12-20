@@ -1,0 +1,23 @@
+<div class="wk-crm-tags" id="crm-tags">
+  <h3 class="wk-card-title"><%= l(:label_wk_crm_tags) %></h3>
+  <% taggings = taggable.crm_taggings.includes(:tag).to_a %>
+  <% if taggings.any? %>
+    <ul class="wk-crm-tag-list">
+      <% taggings.sort_by { |tagging| tagging.tag&.name.to_s.downcase }.each do |tagging| %>
+        <li class="wk-crm-tag">
+          <span class="wk-crm-tag-name"><%= tagging.tag&.name %></span>
+          <%= link_to l(:button_delete), { :controller => 'wkcrmtags', :action => 'destroy', :id => tagging.id },
+                      :method => :delete, :data => { :confirm => l(:text_are_you_sure) }, :class => 'wk-crm-tag-del' %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <%= form_tag({ :controller => 'wkcrmtags', :action => 'create' }, :method => :post) do %>
+    <%= hidden_field_tag 'taggable_type', taggable.class.name %>
+    <%= hidden_field_tag 'taggable_id', taggable.id %>
+    <p><%= text_field_tag 'tag', '', :size => 30, :required => true %>
+    <%= submit_tag l(:button_add), :class => 'wk-btn' %></p>
+  <% end %>
+</div>

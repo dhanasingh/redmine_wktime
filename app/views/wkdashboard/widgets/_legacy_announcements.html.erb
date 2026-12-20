@@ -1,0 +1,15 @@
+<% rows = @metrics.recent_announcements %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No announcement yet.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Title</th><th scope="col">Published</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row.title %></td><td class="rhr-num"><%= row.created_at %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

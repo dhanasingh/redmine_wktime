@@ -1,0 +1,69 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' } %> /
+      <%= link_to l(:label_wk_comp_structures), { controller: 'wkcompensation', action: 'structures' } %> /
+      <%= @structure.new_record? ? l(:label_wk_new_structure) : @structure.code %>
+    </nav>
+    <h1><%= @structure.new_record? ? l(:label_wk_new_structure) : @structure.name %></h1>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkcompensation', action: 'structure_save', id: @structure.id }, :method => :post, :class => 'rhr-form') do %>
+  <section class="rhr-card">
+    <fieldset class="rhr-fieldset">
+      <legend><%= l(:label_wk_salary_structure) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="ss_code" class="rhr-required"><%= l(:label_wk_code) %></label>
+          <%= text_field_tag 'structure[code]', @structure.code, :id => 'ss_code', :required => true, :maxlength => 30 %></div>
+        <div class="rhr-field"><label for="ss_name" class="rhr-required"><%= l(:field_wk_policy_name) %></label>
+          <%= text_field_tag 'structure[name]', @structure.name, :id => 'ss_name', :required => true, :maxlength => 100 %></div>
+        <div class="rhr-field"><label for="ss_currency" class="rhr-required"><%= l(:label_wk_comp_currency) %></label>
+          <%= text_field_tag 'structure[currency]', @structure.currency.presence || 'EUR', :id => 'ss_currency', :required => true, :maxlength => 3 %></div>
+        <div class="rhr-field"><label for="ss_country"><%= l(:field_wk_country) %></label>
+          <%= text_field_tag 'structure[country_code]', @structure.country_code, :id => 'ss_country', :maxlength => 2 %></div>
+        <div class="rhr-field"><label for="ss_status"><%= l(:field_status) %></label>
+          <%= select_tag 'structure[status]', options_for_select([['Active', 'active'], ['Archived', 'archived']], @structure.status.presence || 'active'), :id => 'ss_status' %></div>
+        <div class="rhr-field rhr-field--wide"><label for="ss_desc"><%= l(:field_wk_description) %></label>
+          <%= text_area_tag 'structure[description]', @structure.description, :id => 'ss_desc', :rows => 2 %></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_comp_structure_components) %></h2>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_comp_structure_components_hint) %></p>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_comp_structure_components) %></caption>
+        <thead><tr>
+          <th scope="col" style="width:70px;"><%= l(:label_wk_comp_use) %></th>
+          <th scope="col"><%= l(:label_wk_comp_pay_component) %></th>
+          <th scope="col" style="width:130px;"><%= l(:field_wk_amount) %></th>
+          <th scope="col" style="width:110px;"><%= l(:field_wk_comp_percent) %></th>
+          <th scope="col" style="width:240px;"><%= l(:field_wk_comp_formula) %></th>
+        </tr></thead>
+        <tbody>
+          <% @components.each_with_index do |c, idx| %>
+            <% line = @lines_by_component[c.id] %>
+            <% used = line.present? && line.use.to_s != 'no' && line.use.to_s != '' %>
+            <tr>
+              <td><%= hidden_field_tag "lines[#{idx}][component_id]", c.id %>
+                <%= check_box_tag "lines[#{idx}][use]", '1', used, :id => "ss_use_#{idx}" %></td>
+              <td><label for="ss_use_<%= idx %>"><code><%= c.code %></code> <%= c.name %></label><br>
+                <span class="rhr-small rhr-muted"><%= l("label_wk_comp_kind_#{c.kind}").to_s.capitalize %> &middot; <%= c.calculation %></span></td>
+              <td><%= text_field_tag "lines[#{idx}][amount]", line&.amount, :id => "lines_#{idx}_amount", :size => 10 %></td>
+              <td><%= text_field_tag "lines[#{idx}][percent]", line&.percent, :id => "lines_#{idx}_percent", :size => 6 %></td>
+              <td><%= text_field_tag "lines[#{idx}][formula]", line&.formula, :id => "lines_#{idx}_formula", :maxlength => 4000 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= l(:button_save) %></button>
+      <%= link_to l(:button_cancel), { controller: 'wkcompensation', action: 'structures' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </section>
+<% end %>

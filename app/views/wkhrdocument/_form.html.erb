@@ -1,0 +1,34 @@
+<div class="rhr-card">
+  <div class="rhr-field"><label for="document_user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'document[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @document.user_id), :required => true %></div>
+  <div class="rhr-field"><label for="document_category_id"><%= l(:label_wk_category) %></label>
+    <%= select_tag 'document[category_id]', options_for_select(@categories.map { |c| [c.name, c.id] }, @document.category_id), :include_blank => true %></div>
+  <div class="rhr-field"><label for="document_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'document[title]', @document.title, :required => true %></div>
+  <div class="rhr-field"><label for="document_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'document[issued_on]', @document.issued_on %></div>
+  <div class="rhr-field"><label for="document_expires_on"><%= l(:label_wk_expires_on) %></label><%= date_field_tag 'document[expires_on]', @document.expires_on %></div>
+  <div class="rhr-field"><label for="document_confidentiality"><%= l(:field_wk_confidentiality) %></label>
+    <%= select_tag 'document[confidentiality]', options_for_select(WkHrDocument::CONFIDENTIALITY, @document.confidentiality) %></div>
+  <div class="rhr-field"><label><%= l(:field_wk_visible_to_employee) %></label><%= check_box_tag 'document[visible_to_employee]', '1', @document.visible_to_employee %></div>
+  <div class="rhr-field"><label><%= l(:field_wk_requires_acknowledgement) %></label><%= check_box_tag 'document[requires_acknowledgement]', '1', @document.requires_acknowledgement %></div>
+  <div class="rhr-field"><label for="document_description"><%= l(:field_wk_description) %></label><%= text_area_tag 'document[description]', @document.description, :rows => 4, :cols => 60 %></div>
+  <div class="rhr-field"><label for="document_file"><%= l(:label_wk_file) %></label><%= file_field_tag 'document[file]' %></div>
+  <div class="rhr-field"><label for="document_version_note"><%= l(:label_wk_version_note) %></label><%= text_field_tag 'document[version_note]', nil, :size => 50 %></div>
+</div>
+<% if @document.present? && @document.persisted? && @document.attachment_id.present? %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_document_versions) %></h3>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:70px;"><%= l(:label_wk_version) %></th><th scope="col"><%= l(:label_wk_file) %></th><th scope="col" style="width:200px;"><%= l(:label_wk_uploaded_on) %></th><th scope="col"><%= l(:field_wk_description) %></th></tr></thead>
+      <tbody>
+        <% @versions.each do |v| %>
+          <tr>
+            <td><%= v.version %></td>
+            <td><%= link_to(v.file_name, { controller: 'wkhrdocument', action: 'download', id: @document.id, version_id: v.id }) %></td>
+            <td><%= v.uploaded_on %></td>
+            <td><%= v.note %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

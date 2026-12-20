@@ -1,0 +1,83 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<%= render partial: 'wkplanner/section_nav' %>
+<%= render partial: 'wkplanner/capacity_tabs', locals: { active: 'forecast', filters: @link_params,
+      start_date: @from, end_date: @to } %>
+
+<div class="rhr-actions">
+  <%= wk_btn(l(:button_export), { :controller => 'wkplanner', :action => 'forecast', :format => :csv, :date => @date.to_s }.merge(@link_params), icon: :download) %>
+</div>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_planner_forecast) %></h1>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_planner_forecast_from) %> <%= @date %></div>
+  </div>
+
+</div>
+
+<%= form_tag({ controller: 'wkplanner', action: 'forecast' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="date"><%= l(:label_wk_planner_forecast_from) %></label><%= date_field_tag 'date', @date %>
+    <label for="project_id"><%= l(:label_project) %></label>
+    <%= select_tag 'project_id', options_for_select(@projects.map { |p| [p.name, p.id] }, @project_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="group_id"><%= l(:label_group) %></label>
+    <%= select_tag 'group_id', options_for_select(@groups.map { |g| [g.name, g.id] }, @group_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => l(:label_wk_planner_all) %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="wk-planner-kpis">
+  <% @windows.each do |window| %>
+    <div class="wk-planner-kpi">
+      <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_next_days, :days => window[:days]) %></div>
+      <div class="wk-planner-kpi-value"><%= window[:utilization] %>%</div>
+      <div class="wk-planner-kpi-sub"><%= window[:planned] %> h / <%= window[:available] %> h</div>
+      <div class="wk-planner-kpi-sub"><%= l(:label_wk_planner_shortage_days_count, :count => window[:shortage_days]) %></div>
+    </div>
+  <% end %>
+</div>
+
+<div class="wk-planner-legend">
+  <% %w[free light busy full overbooked].each do |band| %>
+    <span class="wk-legend-item"><span class="wk-planner-swatch wk-band-<%= band %>"></span><%= l("label_wk_planner_band_#{band}") %></span>
+  <% end %>
+</div>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <% if @users.any? %>
+    <table class="wk-list-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_employee) %></th>
+          <% @months.each do |year, month| %>
+            <th scope="col" style="width:130px; text-align:right;"><%= l(:label_wk_planner_month_header, :month => Date.new(year, month, 1).strftime('%b %Y')) %></th>
+          <% end %>
+          <th scope="col" style="width:150px; text-align:right;"><%= l(:label_wk_planner_shortage_days_90) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td><%= user.name %></td>
+            <% @monthly[user.id].each do |cell| %>
+              <% band = WkPlannerCapacity.band(cell[:utilization]) %>
+              <td class="wk-band-<%= band %>" style="text-align:right;">
+                <%= cell[:utilization] %>%
+                <% if cell[:utilization] > 100 %><span class="wk-planner-warn">⚠ <%= l(:label_wk_planner_overallocated) %></span><% end %>
+              </td>
+            <% end %>
+            <td style="text-align:right;"><%= @shortage[user.id].to_i > 0 ? @shortage[user.id] : '—' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

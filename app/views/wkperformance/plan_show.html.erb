@@ -1,0 +1,110 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_improvement_plans), { controller: 'wkperformance', action: 'plans' } %> /
+      <%= @plan.title %>
+    </nav>
+    <h1><%= @plan.title %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_edit), { controller: 'wkperformance', action: 'plan_edit', id: @plan.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<section class="rhr-card">
+  <div class="rhr-card-head">
+    <h2><%= @plan.employee&.name %></h2>
+    <span class="rhr-pill rhr-pill--info"><%= l(:"label_wk_plan_status_#{@plan.status.presence || 'active'}") %></span>
+  </div>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_perf_plan_manager) %></dt><dd><%= @plan.manager_name %></dd>
+    <dt><%= l(:label_wk_perf_period) %></dt>
+    <dd><%= @plan.start_date.present? ? @plan.start_date.strftime('%m/%d/%Y') : '' %> – <%= @plan.end_date.present? ? @plan.end_date.strftime('%m/%d/%Y') : '' %></dd>
+  </dl>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_perf_objectives_milestones) %></h2>
+  <% if @objects.any? %>
+    <ul class="rhr-list">
+      <% @objects.each do |objective| %>
+        <li>
+          <span><strong><%= objective.title %></strong></span>
+          <%= form_tag({ controller: 'wkperformance', action: 'plan_objective_status', id: objective.id }, :method => :post, class: 'rhr-inline-form') do %>
+            <label for="obj-st-<%= objective.id %>"><%= l(:field_status) %></label>
+            <%= select_tag 'status', options_for_select(WkPerformancePlanObjective.status_options, objective.status.presence || 'open'), :id => "obj-st-#{objective.id}" %>
+            <%= button_tag l(:button_save), :class => 'rhr-btn rhr-btn--sm', :name => nil %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_plan_review_dates) %></h2>
+  <% if @checkpoints.any? %>
+    <ul class="rhr-list">
+      <% @checkpoints.each do |checkpoint| %>
+        <li><span><%= checkpoint.review_on.present? ? checkpoint.review_on.strftime('%m/%d/%Y') : '' %></span>
+            <span class="rhr-small rhr-muted"><%= checkpoint.note %></span></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <% end %>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_add_checkpoint', id: @plan.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="cp-new"><%= l(:label_wk_plan_review_date) %></label>
+        <%= date_field_tag 'checkpoint[review_on]', nil, :id => 'cp-new', :required => true %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_plan_add_review_date), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_plan_actions) %></h2>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_extend', id: @plan.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="pip-ext"><%= l(:label_wk_plan_new_end_date) %></label>
+        <%= date_field_tag 'end_on', @plan.end_date&.iso8601, :id => 'pip-ext', :required => true %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="pip-ext-note"><%= l(:label_wk_note) %></label>
+        <%= text_area_tag 'note', nil, :id => 'pip-ext-note', :rows => 2 %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_plan_extend), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_close', id: @plan.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="pip-outcome"><%= l(:label_wk_plan_outcome) %></label>
+        <%= select_tag 'outcome', options_for_select(WkPerformancePlan.outcome_options, 'successful'), :id => 'pip-outcome' %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="pip-close-note"><%= l(:label_wk_note) %></label>
+        <%= text_area_tag 'note', nil, :id => 'pip-close-note', :rows => 2 %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_plan_close), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    </div>
+  <% end %>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_cancel', id: @plan.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_plan_cancel), :class => 'rhr-btn rhr-btn--danger', :name => nil %>
+    </div>
+  <% end %>
+</section>

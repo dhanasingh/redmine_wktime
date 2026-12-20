@@ -1,9 +1,9 @@
 <%= javascript_include_tag 'payrollsettings', :plugin => "redmine_wktime" %>
-<%= title l(:label_payroll_settings) %>
-<div class="contextual">
-	<%= render :partial => 'sidebar' %>
-</div>
 <%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+	<div><h1><%= l(:label_payroll_settings) %></h1></div>
+	<div class="rhr-actions"><%= render :partial => 'sidebar' %></div>
+</div>
 <script type="text/javascript">
 	payroll_name = "<%=l(:label_basic_name) %>";
 	payroll_name_errormsg = "<%=l(:label_name_errormsg) %>";
@@ -26,9 +26,10 @@
 	<%= hidden_field_tag 'settings[comp_del_ids]', "" %>
 	<%= hidden_field_tag 'settings[dep_del_ids]', "" %>
 	<%= hidden_field_tag 'settings[cond_del_ids]', "" %>
-	<fieldset>
-		<table><tr>
-			<td><label><%= l(:label_basic) %></label></td>
+	<fieldset class="rhr-fieldset">
+		<legend class="rhr-card-title"><%= l(:label_filter_plural) %></legend>
+		<table class="rhr-table"><tr>
+			<td><label for="settings_basic"><%= l(:label_basic) %></label></td>
 			<td><%=  select_tag('settings[basic]',
 					options_for_select(@payrollsettings['basic']), :multiple=> true, :style => "width:390px; height:18px;", class: 'multi-row')%></td>
 
@@ -97,10 +98,10 @@
 			</table>
 	</fieldset>
 
-	<div><%= submit_tag l(:button_apply), :class => 'button-small', :name => 'submit' %></div>
+	<div class="rhr-form-actions"><%= submit_tag l(:button_apply), :class => 'rhr-btn rhr-btn--primary', :name => 'submit' %></div>
 <% end %>
 <div id="payroll-dlg" style="padding-right: 25px;" >
-	<div class="box tabular" style="width: 100%;">
+	<div class="rhr-fieldset" style="width: 100%;">
 
 		<%= hidden_field_tag("salaryCompID","") %>
 		<%= hidden_field_tag("basicCompDepID","") %>
@@ -142,20 +143,20 @@
 	<div id="addDeps">
 		<div id="salaryCompDeps"></div>
 		<p style="float: right;">
-			<%= link_to sprite_icon('add', l(:button_add)), "#", {onclick: "javascript:addDependent()", class: 'icon icon-add'} %>
+			<%= link_to sprite_icon('add', l(:button_add)), "#", {data: { wk_action: 'add-dependent' }, class: 'icon icon-add'} %>
 		</p>
 	</div>
 </div>
 
 <div id="compDepTemplate" style="display: none;">
-	<div id="compDep_INDEX" class="box compDep" style="width: 100%;">
-		<table style="width: 100%;">
+	<div id="compDep_INDEX" class="rhr-fieldset compDep" style="width: 100%;">
+		<table class="rhr-table" style="width: 100%;">
 			<tr>
-				<th></th>
-				<th style="font-weight:normal;"><%= l(:label_component) %></th>
-				<th></th>
-				<th style="font-weight:normal;"><%= l(:label_factor) %></th>
-				<th colspan="6"></th>
+				<th scope="row"></th>
+				<th scope="col" style="font-weight:normal;"><%= l(:label_component) %></th>
+				<th scope="col"></th>
+				<th scope="col" style="font-weight:normal;"><%= l(:label_factor) %></th>
+				<th scope="col" colspan="6"></th>
 			</tr>
 			<tr>
 				<td valign="justify" style="font-weight:normal">
@@ -170,7 +171,7 @@
 				<td><%= select_tag('condDepID_INDEX', options_for_select(getSalaryCompNames.invert), class: "component condElements_INDEX", style: "width: 125px") %></td>
 				<td>
 					<%= select_tag('condOp_INDEX', options_for_select(getLogicalCond), class: "condElements_INDEX",
-					onchange: "showFactor(this);", style: "width: 50px") %>
+					data: { wk_action: 'show-factor' }, style: "width: 50px") %>
 				</td>
 
 				<td><%= text_field_tag('condFactor_INDEX', "", size: 5, maxlength: 7, class: "condElements_INDEX") %></td>

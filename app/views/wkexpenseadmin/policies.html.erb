@@ -1,0 +1,47 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'setup' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_expense_policies) %></h2><div class="rhr-muted rhr-small"><%= @policies.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_expense_admin), { controller: 'wkexpenseadmin', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_expense_policy) %></h3>
+  <%= form_tag({ controller: 'wkexpenseadmin', action: 'policy_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="policy_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'policy[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="policy_scope_kind"><%= l(:label_wk_scope) %></label>
+      <%= select_tag 'policy[scope_kind]', options_for_select(WkExpensePolicy::SCOPE_KINDS, 'global') %></div>
+    <div class="rhr-field"><label for="policy_scope_id"><%= l(:label_wk_scope_target) %></label>
+      <%= select_tag 'policy[scope_id]', grouped_options_for_select(@scope_options, nil), :include_blank => true %></div>
+    <div class="rhr-field"><label for="policy_priority"><%= l(:field_wk_policy_priority) %></label><%= number_field_tag 'policy[priority]', 0, :min => 0 %></div>
+    <div class="rhr-field"><label for="policy_effective_from"><%= l(:field_wk_policy_effective_from) %></label><%= date_field_tag 'policy[effective_from]', nil %></div>
+    <div class="rhr-field"><label for="policy_effective_to"><%= l(:field_wk_policy_effective_to) %></label><%= date_field_tag 'policy[effective_to]', nil %></div>
+    <div class="rhr-field"><label><%= l(:field_wk_block_duplicates) %></label><%= check_box_tag 'policy[block_duplicates]', '1', false %></div>
+    <div class="rhr-field"><label for="policy_status"><%= l(:field_status) %></label>
+      <%= select_tag 'policy[status]', options_for_select(WkExpensePolicy::STATUSES, 'active') %></div>
+    <div class="rhr-field"><label for="policy_description"><%= l(:field_wk_description) %></label><%= text_field_tag 'policy[description]', nil, :size => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @policies.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_scope) %></th><th scope="col" style="width:80px;"><%= l(:field_wk_policy_priority) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @policies.each do |p| %>
+          <tr>
+            <td><%= p.name %></td><td><%= p.scope_kind %></td><td><%= p.priority %></td>
+            <td><%= p.status %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkexpenseadmin', action: 'policy_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

@@ -1,49 +1,93 @@
 <fieldset class="box tabular wk-settings-card">
-  <legend>UI Preferences</legend>
+  <legend><%= l(:label_wk_settings_section_directory) %></legend>
   <p>
-    <label for="settings_wktime_employee_default_view">Default Employee Directory View</label>
+    <label for="settings_wktime_employee_default_view"><%= l(:field_wk_employee_default_view) %></label>
     <%= select_tag 'settings[wktime_employee_default_view]',
           options_for_select([
-            ['Table View', 'table'],
-            ['Card Directory', 'cards']
+            [l(:field_wk_table_view), 'table'],
+            [l(:field_wk_card_directory), 'cards']
           ], @settings['wktime_employee_default_view'].presence || 'table'),
           id: 'settings_wktime_employee_default_view' %>
   </p>
   <p>
-    <label for="settings_wktime_default_dashboard">Default Dashboard</label>
-    <%= select_tag 'settings[wktime_default_dashboard]',
-          options_for_select([
-            ['Admin Dashboards', 'admin'],
-            ['HR & Role Dashboards', 'hr_hub']
-          ], @settings['wktime_default_dashboard'].presence || 'admin'),
-          id: 'settings_wktime_default_dashboard' %>
-  </p>
-  <p>
-    <label for="settings_wktime_table_density">Table Density</label>
-    <%= select_tag 'settings[wktime_table_density]',
-          options_for_select([
-            ['Normal', 'normal'],
-            ['Compact', 'compact']
-          ], @settings['wktime_table_density'].presence || 'normal'),
-          id: 'settings_wktime_table_density' %>
-  </p>
-  <p>
-    <label for="settings_wktime_card_columns">Card Grid Columns</label>
+    <label for="settings_wktime_card_columns"><%= l(:field_wk_card_grid_columns) %></label>
     <%= select_tag 'settings[wktime_card_columns]',
           options_for_select([
-            ['Auto (Responsive)', 'auto'],
-            ['3 Columns', '3'],
-            ['4 Columns', '4']
+            [l(:field_wk_columns_auto), 'auto'],
+            [l(:field_wk_columns_3), '3'],
+            [l(:field_wk_columns_4), '4']
           ], @settings['wktime_card_columns'].presence || 'auto'),
           id: 'settings_wktime_card_columns' %>
   </p>
+</fieldset>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_wk_settings_section_dashboards) %></legend>
   <p>
-    <label for="settings_wktime_show_floating_timer">Show Floating Quick Timer</label>
+    <label for="settings_wktime_default_dashboard"><%= l(:field_wk_default_dashboard) %></label>
+    <%= select_tag 'settings[wktime_default_dashboard]',
+          options_for_select([
+            [l(:field_wk_admin_dashboards), 'admin'],
+            [l(:field_wk_hr_dashboards), 'hr_hub']
+          ], @settings['wktime_default_dashboard'].presence || 'admin'),
+          id: 'settings_wktime_default_dashboard' %>
+  </p>
+</fieldset>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_wk_settings_section_display) %></legend>
+  <p>
+    <label for="settings_wktime_table_density"><%= l(:field_wk_table_density) %></label>
+    <%= select_tag 'settings[wktime_table_density]',
+          options_for_select([
+            [l(:field_wk_density_normal), 'normal'],
+            [l(:field_wk_density_compact), 'compact']
+          ], @settings['wktime_table_density'].presence || 'normal'),
+          id: 'settings_wktime_table_density' %>
+  </p>
+</fieldset>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_wk_settings_section_attendance) %></legend>
+  <p>
+    <label for="settings_wktime_attendance_clock"><%= l(:field_wk_attendance_clock) %></label>
+    <%= select_tag 'settings[wktime_attendance_clock]',
+          options_for_select([
+            [l(:field_wk_clock_legacy), 'legacy'],
+            [l(:field_wk_clock_modern), 'modern'],
+            [l(:field_wk_clock_both), 'both']
+          ], @settings['wktime_attendance_clock'].presence || 'legacy'),
+          id: 'settings_wktime_attendance_clock' %>
+  </p>
+  <p>
+    <label for="settings_wktime_show_floating_timer"><%= l(:field_wk_show_floating_timer) %></label>
     <%= hidden_field_tag 'settings[wktime_show_floating_timer]', '0' %>
     <%= check_box_tag 'settings[wktime_show_floating_timer]', '1', @settings['wktime_show_floating_timer'].to_s != '0', id: 'settings_wktime_show_floating_timer' %>
   </p>
+</fieldset>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_wk_settings_section_navigation) %></legend>
   <p>
-    <label for="settings_wktime_menu_location">ERPmine Menu Location</label>
-    <%= select_tag 'settings[wktime_menu_location]', options_for_select([['Top Menu', 'top'], ['Administration Menu', 'admin'], ['Hidden', 'hide']], @settings['wktime_menu_location'] || 'top'), id: 'settings_wktime_menu_location' %>
+    <label for="settings_wktime_menu_location"><%= l(:field_wk_menu_location) %></label>
+    <%= select_tag 'settings[wktime_menu_location]', options_for_select([[l(:field_wk_menu_top), 'top'], [l(:field_wk_menu_admin), 'admin'], [l(:label_hidden), 'hide']], @settings['wktime_menu_location'] || 'top'), id: 'settings_wktime_menu_location' %>
+  </p>
+  <p>
+    <label for="settings_wktime_planner_menu"><%= l(:field_wk_planner_menu_location) %></label>
+    <%= select_tag 'settings[wktime_planner_menu]', options_for_select([[l(:field_wk_menu_top), 'top'], [l(:field_wk_menu_admin), 'admin'], [l(:label_hidden), 'hide']], @settings['wktime_planner_menu'] || 'top'), id: 'settings_wktime_planner_menu' %>
+  </p>
+  <p>
+    <label for="settings_wktime_navigation_layout"><%= l(:field_wk_navigation_layout) %></label>
+    <%= select_tag 'settings[wktime_navigation_layout]',
+          options_for_select([
+            [l(:field_wk_nav_left), 'left'],
+            [l(:field_wk_nav_top), 'top']
+          ], @settings['wktime_navigation_layout'].presence || 'left'),
+          id: 'settings_wktime_navigation_layout' %>
+  </p>
+</fieldset>
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:field_wk_webhooks) %></legend>
+  <p>
+    <label for="settings_wktime_hr_webhooks"><%= l(:field_wk_webhooks) %></label>
+    <%= hidden_field_tag 'settings[wktime_hr_webhooks]', '0' %>
+    <%= check_box_tag 'settings[wktime_hr_webhooks]', '1', @settings['wktime_hr_webhooks'].to_s == '1', id: 'settings_wktime_hr_webhooks' %>
+    <em class="info"><%= l(:field_wk_webhooks_hint) %></em>
   </p>
 </fieldset>

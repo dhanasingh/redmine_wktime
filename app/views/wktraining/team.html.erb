@@ -1,0 +1,38 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'team' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_training_team) %></h1></div>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wktraining', action: 'team' }, :method => :get) do %>
+    <div class="rhr-field"><label for="team_q"><%= l(:label_wk_search_people) %></label><%= text_field_tag 'q', @q, :id => 'team_q' %></div>
+    <%= button_tag(l(:button_apply), :class => 'rhr-btn', :name => nil) %>
+  <% end %>
+</div>
+<section class="rhr-card">
+  <% if @rows.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_employee) %></th>
+          <th scope="col"><%= l(:label_wk_department) %></th>
+          <th scope="col"><%= l(:label_wk_mandatory_training) %></th>
+          <th scope="col" style="width:130px;"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @rows.each do |row| %>
+            <tr>
+              <td><%= link_to row[:user].name, { controller: 'wktraining', action: 'employees', id: row[:user].id } %></td>
+              <td><%= row[:department] %></td>
+              <td><%= row[:mandatory] %></td>
+              <td><span class="rhr-pill rhr-pill--<%= row[:overdue].zero? ? 'success' : 'danger' %>"><%= row[:status] %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

@@ -198,6 +198,17 @@ a.erpmine-toolbar-btn, a.erpmine-toolbar-btn:visited { color: #fff !important; t
 .erpmine-kanban-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px; margin-bottom: 8px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
 @media print { #top-menu, #header, #sidebar, .erpmine-quick-search, .erpmine-toolbar-btn { display: none !important; } }
 
+/* One header height on every page, desktop widths only. Redmine adds 2rem of
+   bottom padding (and #main-menu) to #header only when the module tab strip is
+   shown; the strip is hidden on the ERPmine pages because the sidebar is their
+   navigation, so they would be 32px shorter than the Redmine pages. Reserve the
+   same padding so the band is the same height everywhere. Below 900px Redmine's
+   mobile header is a fixed 64px bar with its own layout (responsive.css), so the
+   rule must not apply there. */
+@media screen and (min-width: 900px) {
+  body:not(.has-main-menu) #header { padding-block-end: 2rem; }
+}
+
 body[class*="controller-wk"] #content table.list {
   border-collapse: separate;
   border-spacing: 0;
@@ -233,3 +244,324 @@ body.wk-compact .wk-list-table tbody td {
   padding: 4px 8px;
   font-size: 12.5px;
 }
+
+/* ── Page header + button kit ─────────────────────────────── */
+.wk-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px 0;
+}
+.wk-page-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+.wk-page-head .wk-page-sub {
+  font-size: 12.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+.wk-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+  white-space: nowrap;
+}
+.wk-btn:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a !important; }
+.wk-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); }
+.wk-btn .wk-ico { flex: none; }
+
+.wk-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff !important; }
+.wk-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff !important; }
+
+.wk-btn-danger { background: #fff; border-color: #fca5a5; color: #b91c1c !important; }
+.wk-btn-danger:hover { background: #fef2f2; border-color: #ef4444; color: #991b1b !important; }
+
+.wk-btn-ghost { border-color: transparent; background: transparent; }
+.wk-btn-ghost:hover { background: #eef2f7; border-color: transparent; }
+
+.wk-btn-icon { padding: 6px; }
+.wk-btn-icon .wk-ico { width: 16px; height: 16px; }
+
+.wk-btn[disabled], .wk-btn.disabled { opacity: .5; pointer-events: none; }
+
+.wk-btn-group { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden; }
+.wk-btn-group .wk-btn { border: none; border-radius: 0; }
+.wk-btn-group .wk-btn + .wk-btn { border-left: 1px solid #cbd5e1; }
+.wk-btn-group .wk-btn.is-active { background: #2563eb; color: #fff !important; }
+
+/* ── Key/value rows on detail pages ───────────────────────── */
+.wk-kv {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+.wk-kv dt { color: #64748b; font-weight: 600; }
+.wk-kv dd { margin: 0; color: #0f172a; }
+.wk-settings-card > h3.wk-card-title {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #3c6ea6;
+}
+
+/* ── Leave calendar grid ──────────────────────────────────── */
+.wk-calendar-table th, .wk-calendar-table td { padding: 4px 6px; }
+.wk-cal-cell { text-align: center; font-size: 14px; line-height: 1; }
+.wk-cal-weekend { background: #f8fafc; }
+.wk-cal-new { background: #e2e8f0; color: #475569; }
+.wk-cal-submitted { background: #fde68a; color: #92400e; }
+.wk-cal-approved { background: #bbf7d0; color: #166534; }
+.wk-cal-rejected { background: #fecaca; color: #991b1b; }
+.wk-cal-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+
+/* ── Resource planner grid ────────────────────────────────── */
+.wk-planner-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.wk-planner-legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 12px; color: #475569; }
+.wk-legend-title { font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #64748b; margin-right: 4px; }
+.wk-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.wk-planner-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #cbd5e1; }
+.wk-planner-table th { text-align: center; vertical-align: bottom; }
+.wk-planner-dayname { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
+.wk-planner-daynum { font-size: 13px; font-weight: 700; }
+.wk-planner-weekend { background: #f8fafc; }
+.wk-planner-today { background: #eff6ff; }
+.wk-planner-user { white-space: nowrap; font-weight: 600; }
+.wk-planner-cell { vertical-align: top; min-width: 110px; padding: 4px 5px; border-left: 1px solid #eef1f5; }
+.wk-planner-hours { font-size: 11px; color: #475569; margin-bottom: 3px; }
+.wk-planner-chip {
+  font-size: 11px; line-height: 1.25; padding: 2px 4px; margin-bottom: 2px;
+  border-left: 3px solid #64748b; background: #ffffff; border-radius: 3px;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, .06);
+}
+.wk-planner-time { display: block; color: #64748b; }
+.wk-planner-off { font-size: 11px; color: #94a3b8; }
+.wk-planner-chip-del { padding: 0 3px; line-height: 1; float: right; }
+.wk-planner-chip-del .wk-ico { width: 11px; height: 11px; }
+.wk-planner-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px; }
+
+/* workload bands */
+.wk-band-free { background: #f8fafc; }
+.wk-band-light { background: #e0f2fe; }
+.wk-band-busy { background: #fef3c7; }
+.wk-band-full { background: #fed7aa; }
+.wk-band-overbooked { background: #fecaca; }
+.wk-band-off { background: #f1f5f9; }
+.wk-planner-cell-over { box-shadow: inset 0 0 0 2px #ef4444; }
+
+/* item type colours (chips and legend dots) */
+.wk-chip-issue { border-left-color: #3b82f6; }
+.wk-chip-meeting { border-left-color: #8b5cf6; }
+.wk-chip-leave { border-left-color: #10b981; }
+.wk-chip-training { border-left-color: #f59e0b; }
+.wk-chip-holiday { border-left-color: #6b7280; }
+.wk-chip-support { border-left-color: #ef4444; }
+.wk-chip-allocation { border-left-color: #0ea5e9; }
+.wk-chip-other { border-left-color: #64748b; }
+.wk-chip-dot.wk-chip-issue { background: #3b82f6; }
+.wk-chip-dot.wk-chip-meeting { background: #8b5cf6; }
+.wk-chip-dot.wk-chip-leave { background: #10b981; }
+.wk-chip-dot.wk-chip-training { background: #f59e0b; }
+.wk-chip-dot.wk-chip-holiday { background: #6b7280; }
+.wk-chip-dot.wk-chip-support { background: #ef4444; }
+.wk-chip-dot.wk-chip-allocation { background: #0ea5e9; }
+.wk-chip-dot.wk-chip-other { background: #64748b; }
+
+/* ── Resource planner capacity / forecast cards ───────────── */
+.wk-planner-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.wk-planner-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+.wk-planner-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; font-weight: 700; }
+.wk-planner-kpi-value { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1.2; margin-top: 2px; }
+.wk-planner-kpi-sub { font-size: 11px; color: #64748b; }
+.wk-planner-warn { display: block; font-size: 10px; color: #b91c1c; font-weight: 700; }
+
+/* ── Resource planner navigation, balancing and dashboard ─── */
+.wk-planner-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.wk-planner-note { font-size: 12px; color: #475569; margin-bottom: 10px; }
+.wk-planner-muted { font-size: 12px; color: #64748b; }
+.wk-planner-empty { padding: 18px; text-align: center; font-size: 13px; color: #64748b; border: 1px dashed #cbd5e1; border-radius: 8px; }
+.wk-planner-badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; padding: 1px 6px; border-radius: 10px; background: #fee2e2; color: #b91c1c; }
+.wk-planner-inline-form { display: inline-flex; margin: 0; }
+.wk-planner-btn-sm { min-height: 26px; padding: 0 9px; font-size: 12px; line-height: 1; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; cursor: pointer; }
+.wk-planner-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.wk-planner-widget-manage { margin-bottom: 12px; }
+.wk-planner-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.wk-planner-widget { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; }
+.wk-planner-widget-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.wk-planner-widget-title { font-size: 13px; font-weight: 700; color: #0f172a; }
+.wk-planner-widget-tools { display: inline-flex; gap: 4px; }
+.wk-planner-widget-body { font-size: 12px; color: #334155; }
+.wk-planner-list { list-style: none; margin: 0; padding: 0; }
+.wk-planner-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
+.wk-planner-list li:last-child { border-bottom: 0; }
+.wk-planner-list-name { font-weight: 600; color: #0f172a; }
+.wk-planner-list-value { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wk-planner-meter { display: inline-block; width: 90px; height: 7px; border-radius: 4px; background: #e2e8f0; overflow: hidden; }
+.wk-planner-meter-fill { display: block; height: 100%; }
+.wk-planner-meter-label { font-variant-numeric: tabular-nums; }
+.wk-planner-trend { display: flex; align-items: flex-end; gap: 10px; height: 130px; }
+.wk-planner-trend-col { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; height: 100%; }
+.wk-planner-trend-val { font-size: 11px; font-weight: 700; color: #0f172a; }
+.wk-planner-trend-track { flex: 1 1 auto; width: 100%; max-width: 34px; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: 4px; }
+.wk-planner-trend-bar { display: block; width: 100%; border-radius: 4px 4px 0 0; }
+.wk-planner-trend-week { font-size: 10px; color: #64748b; margin-top: 4px; white-space: nowrap; }
+.wk-planner-heatmap-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.wk-planner-heatmap-name { width: 110px; font-size: 11px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-planner-heatmap-cells { display: flex; gap: 2px; flex-wrap: nowrap; }
+.wk-planner-heat-cell { display: inline-block; width: 10px; height: 14px; border-radius: 2px; border: 1px solid #e2e8f0; }
+.wk-planner-pct { display: inline-block; padding: 1px 6px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-planner-chip-off { opacity: .65; }
+
+/* ── CRM notes, linked issues, saved filters, duplicates ─── */
+.wk-crm-notes, .wk-crm-contact-issues, .wk-crm-queries, .wk-crm-duplicates { margin: 12px 0; }
+.wk-crm-note-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.wk-crm-note { border-left: 3px solid #e2e8f0; padding: 5px 8px; margin-bottom: 6px; background: #f8fafc; }
+.wk-crm-note-meta { font-size: 11px; color: #64748b; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wk-crm-note-private { font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: .3px; }
+.wk-crm-note-body { font-size: 13px; color: #0f172a; }
+.wk-crm-note-del { margin-left: auto; font-size: 11px; }
+.wk-crm-queries { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.wk-crm-query { margin-right: 8px; }
+.wk-crm-query-shared { font-size: 10px; text-transform: uppercase; color: #2563eb; font-weight: 700; }
+.wk-crm-query-form { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Legacy My-dashboard widgets (moved out of the partials) */
+/* _invoice_details.html.erb */
+  .invoice-summary-container {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 0 8px;
+  }
+
+  .invoice-box {
+    border-radius: 16px; /* smoother, more modern rounded corners */
+    width: 100%;
+    height: 100px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-align: center;
+    font-family: Roboto, 'Fira Sans', Oxygen, 'Open Sans', Ubuntu, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Smooth hover effect */
+  }
+
+  .invoice-box:hover {
+    transform: translateY(-5px); /* Lift on hover */
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  }
+  .invoice-box.blue {
+    color: #2f5bea;
+  }  
+  .invoice-box.green {
+    color: #008000;
+  }
+
+  .invoice-box.red {
+    color: #d33;
+  }
+
+  .invoice-box .label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #000;
+    margin: 6px 0 0 0;
+  }
+
+  .invoice-box .count {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+  }
+
+/* employee_dashboard.html.erb */
+  .emp-dashboard-section {
+    margin-bottom: 32px;
+  }
+
+  .emp-dashboard-title {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    padding-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .emp-dashboard-container {
+    display: flex;
+    gap: 16px; /* Slightly increased gap for better spacing */
+    margin-top: 12px;
+    flex-wrap: wrap; /* Allow wrapping on smaller screens */
+  }
+
+  .emp-box {
+    border-radius: 16px; /* smoother, more modern rounded corners */
+    width: 100%;
+    max-width: 280px; /* limit card width for nicer layout */
+    height: 165px;
+    box-shadow: 0 0 24px 6px rgba(0,0,0,0.25); /* Stronger all-side shadow */
+    text-align: center;
+    font-family: Roboto, 'Fira Sans', Oxygen, 'Open Sans', Ubuntu, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Smooth hover effect */
+  }
+
+  .emp-box:hover {
+    transform: translateY(-5px); /* Lift on hover */
+    box-shadow: 0 0 12px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .emp-box.blue {
+    color: #2f5bea;
+  }
+
+  .emp-box .count {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .emp-box .label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #000;
+    margin: 6px 0 0 0;
+  }
+
+  .emp-box .date {
+    font-size: 13px;
+    color: #555;
+    margin: 2px 0 0 0;
+  }

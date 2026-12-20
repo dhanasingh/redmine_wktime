@@ -1,0 +1,49 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'planning' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_wf_tab_planning) %></h1><div class="rhr-muted rhr-small"><%= @date %> &nbsp;+<%= @span %>d</div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'planning',
+      fields: %i[organization branch department project manager employee employment_type] } %>
+
+<section class="rhr-card" aria-labelledby="wf-plan-grid">
+  <h2 id="wf-plan-grid" class="rhr-card-title"><%= l(:label_wk_wf_tab_planning) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><% @weeks.each do |w| %><th scope="col"><%= w.strftime('%m/%d/%Y') %></th><% end %></tr></thead>
+      <tbody>
+        <% @employees.each do |emp| %>
+          <tr>
+            <th scope="row"><%= emp.name %></th>
+            <% (@commitments[emp.id] || []).each do |pct| %>
+              <td><%= pct > 0 ? "#{pct.round}%" : '' %></td>
+            <% end %>
+          </tr>
+        <% end %>
+        <% if @employees.empty? %>
+          <tr><td colspan="<%= @weeks.size + 1 %>" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-plan-warn">
+  <h2 id="wf-plan-warn" class="rhr-card-title"><%= l(:label_wk_confirm_warnings) %></h2>
+  <%= form_tag({ controller: 'wkworkforce', action: 'allocation_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="plan_show_estimates"><%= check_box_tag 'show_estimates', '1', false, :id => 'plan_show_estimates' %><%= l(:label_wk_show_remaining_issue_estimates) %></label></div>
+    <div class="rhr-field"><label for="plan_override_reason"><%= l(:label_wk_reason_for_override) %></label>
+      <%= text_area_tag 'override_reason', params[:override_reason], :id => 'plan_override_reason', :rows => 2, :cols => 60 %></div>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + l(:label_wk_confirm_and_save) } %>
+      <%= link_to l(:button_cancel), { controller: 'wkworkforce', action: 'planning' }, :class => 'rhr-btn rhr-btn--ghost' %>
+      <%= form_tag({ controller: 'wkworkforce', action: 'planning' }, :method => :get, :style => 'display:inline;') do %>
+        <%= hidden_field_tag 'date', @date %>
+        <%= hidden_field_tag 'span', @span %>
+        <%= button_tag(l(:button_cancel), :type => 'submit', :class => 'rhr-btn rhr-btn--ghost') %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

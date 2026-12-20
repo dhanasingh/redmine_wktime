@@ -44,7 +44,7 @@
 		<table >
 			<% if @isReferral %>
 				<tr>
-					<th align="left" ><%= l(:label_interview_type) %></th>
+					<th scope="row" align="left" ><%= l(:label_interview_type) %></th>
 					<td align="left" style="padding-left:40px;">
 						<%= select_tag('interview_type', options_for_select(options_for_enum_select('IT', interview_type, true))) %>
 					</td>
@@ -54,10 +54,10 @@
 				<%= hidden_field_tag('activity_type', "I" ) %>
 			<% else %>
 				<tr>
-					<th align="left" ><%= l(:label_activity_type) %></th>
+					<th scope="row" align="left" ><%= l(:label_activity_type) %></th>
 					<td  align="left" style="padding-left:40px;">
 							<%=h select_tag("activity_type", options_for_select(acttypeHash.invert, :selected => !@activityEntry.blank? ? @activityEntry[0].activity_type : 'C'),
-							:style => "width:190px;", :onchange => "loadStatus(this.id)") %>
+							:style => "width:190px;", :data => { :wk_action => 'call', :wk_fn => 'loadStatus', :wk_arg => 'id' }) %>
 					</td>
 					<td></td>
 					<td></td>
@@ -67,10 +67,10 @@
 			<% end %>
 
 			<tr>
-				<th align="left"><%= l(:field_subject) %><span style="color:red;">*</span></th>
+				<th scope="row" align="left"><%= l(:field_subject) %><span style="color:red;">*</span></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("activity_subject",(!@activityEntry.blank? ? @activityEntry[0].name : ""),:size => 20, :style => "width:180px;", maxlength: 255) %> </td>
 				<td></td>
-				<th align="left" style="padding-left:150px;"><label id="lblStatus"><%= l(:field_status) %></label></th>
+				<th scope="col" align="left" style="padding-left:150px;"><label id="lblStatus"><%= l(:field_status) %></label></th>
 				<td align="left" style="padding-left:40px;">
 					<% if @isReferral %>
 						<%= select_tag("activity_status", options_for_select(rf_status.invert, selected: @activityEntry&.first&.status), style: "width:190px;") %>
@@ -83,7 +83,14 @@
 			</tr>
 
 			<tr>
-				<th align="left"><%= l(:label_start_date_time) %><span style="color:red;">*</span></th>
+				<tr>
+					<th scope="row" align="left"><%= l(:label_wk_crm_reminder_on) %></th>
+					<td align="left" style="padding-left:40px;">
+						<%= date_field_tag('activity_reminder_on', !@activityEntry.blank? && !@activityEntry[0].reminder_on.blank? ? @activityEntry[0].reminder_on.strftime('%Y-%m-%d') : '', {:id => 'activity_reminder_on', :size => 12, :style => 'width:160px;'}) %>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row" align="left"><%= l(:label_start_date_time) %><span style="color:red;">*</span></th>
 				<td align="left" style="padding-left:40px;" >
 					<%= date_field_tag('activity_start_date', !@activityEntry.blank? && !@activityEntry[0].start_date.blank? ?
 						(@activityEntry[0].start_date.localtime).strftime("%Y-%m-%d") : Date.today, {:id => 'activity_start_date',
@@ -96,7 +103,7 @@
 						:selected => !@activityEntry.blank? && !@activityEntry[0].start_date.blank? ? (@activityEntry[0].start_date.localtime).strftime("%M") : 0), :class => 'multi-row')%>
 				</td>
 				<% unless @isReferral %>
-					<th align="left" style="padding-left:150px;"><label id="lblEndDate"><%= l(:label_end_date_time) %></label></th>
+					<th scope="col" align="left" style="padding-left:150px;"><label id="lblEndDate"><%= l(:label_end_date_time) %></label></th>
 					<td align="left" style="padding-left:40px;">
 						<div id="enddatediv" style="display: inline-block; vertical-align: top;" >
 							<%= date_field_tag('activity_end_date', !@activityEntry.blank? && !@activityEntry[0].end_date.blank? ?
@@ -115,7 +122,7 @@
 						<div style="clear: both;"></div>
 					</td>
 				<% else %>
-					<th style="text-align: end;"><%= l(:label_rating) %></th>
+					<th scope="col" style="text-align: end;"><%= l(:label_rating) %></th>
 					<td style="padding-left:40px;">
 						<%= select_tag("rating", options_for_select((1..10).to_a.unshift(""), selected: @activityEntry&.first&.rating || ''), :style => "width: 50px;", :class => 'multi-row')%>
 					</td>
@@ -123,7 +130,7 @@
 			</tr>
 
 			<tr>
-				<th align="left"><span id="lblduration"><%= l(:label_duration) %></span></th>
+				<th scope="row" align="left"><span id="lblduration"><%= l(:label_duration) %></span></th>
 				<td align="left" style="padding-left:40px;">
 					<%=h text_field_tag("activity_duration",(!@activityEntry.blank? ? hh  : ""),:size => 20, :style => "width:180px;", maxlength: 255) %>
 				</td>
@@ -132,7 +139,7 @@
 						:selected => !@activityEntry.blank? ? mm : 00), :class => 'multi-row')%>
 				</td>
 				<% unless @isReferral %>
-					<th align="left" style="padding-left:150px;"><label id="lblLocation"><%= l(:field_location) %></label></th>
+					<th scope="col" align="left" style="padding-left:150px;"><label id="lblLocation"><%= l(:field_location) %></label></th>
 					<td align="left" style="padding-left:40px;">
 						<%=h text_field_tag("location", !@activityEntry.blank? && !@activityEntry[0].location.blank? ? @activityEntry[0].location :  "",
 							:style => "width:190px;", maxlength: 255) %>
@@ -142,13 +149,14 @@
 			</tr>
 
 			<tr>
-				<th align="left" ><%= l(@isReferral ? :label_referral : :label_relates_to) %></th>
+				<th scope="row" align="left" ><%= l(@isReferral ? :label_referral : :label_relates_to) %></th>
 				<% if @isReferral %>
 					<%= hidden_field_tag('related_to', "WkLead" ) %>
 				<% else %>
 					<td align="left" style="padding-left:40px;">
 						<%=h select_tag("related_to", options_for_select(relHash.invert, :selected => (!@activityEntry.blank? ? @activityEntry[0].parent_type :
-							(params[:parentType].blank? ? "" : params[:parentType]))), :onchange => "actRelatedDd(#{User.current.id}, false, false, '#{accountType}', '#{contactType}', false)",
+							(params[:parentType].blank? ? "" : params[:parentType]))), :data => { :wk_action => 'act-related-dd', :wk_user => User.current.id, :wk_parent_project => false,
+              :wk_blank_type => false, :wk_account => accountType, :wk_contact => contactType, :wk_flag => false },
 							:style => "width:200px;") %>
 					</td>
 				<% end %>
@@ -162,7 +170,7 @@
 			</tr>
 
 			<tr>
-				<th align="left" ><%= @isReferral ? l(:label_interviewer) : l(:field_assigned_to) %></th>
+				<th scope="row" align="left" ><%= @isReferral ? l(:label_interviewer) : l(:field_assigned_to) %></th>
 				<td align="left" style="padding-left:40px;">
 					<% if @isReferral %>
 						<%= select_tag('assigned_user_id', options_for_select(get_active_users, selected: @activityEntry&.first&.assigned_user_id || User.current.id), disabled: !controller.deletePermission) %></td>
@@ -179,7 +187,7 @@
 			</tr>
 
 			<tr>
-				<th align="left" ><%= l(:field_description) %></th>
+				<th scope="row" align="left" ><%= l(:field_description) %></th>
 				<td colspan="4" align="left" style="padding-left:40px;"><%= text_area_tag 'activity_description', (!@activityEntry.blank? ? @activityEntry[0].description : ""), :style => "min-width:700px; min-height: 150px" %></td>
 			</tr>
 

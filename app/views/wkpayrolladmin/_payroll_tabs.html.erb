@@ -1,0 +1,11 @@
+<% current = local_assigns[:current].to_s %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_payroll) %>">
+  <%= link_to l(:label_wk_payadmin_tab_overview), { controller: 'wkpayroll', action: 'index' },
+              'aria-current': (current == 'overview' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_payroll_groups), { controller: 'wkpayrolladmin', action: 'groups' },
+              'aria-current': (current == 'groups' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_rule_packs), { controller: 'wkpayrolladmin', action: 'rule_packs' },
+              'aria-current': (current == 'rule_packs' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' },
+              'aria-current': (current == 'identifiers' ? 'page' : nil) %>
+</nav>

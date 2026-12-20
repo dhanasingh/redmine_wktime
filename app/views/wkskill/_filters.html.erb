@@ -7,47 +7,40 @@
 	interest_level = session[controller_name].try(:[], :interest_level)
 	experience = session[controller_name].try(:[], :experience)
 %>
-<fieldset>
-	<div style="float:right">
-		<%= link_to sprite_icon('add', l(:label_new_skill)), url_for(action: 'edit', project_id: params[:project_id]),
-			:class => 'icon icon-add' if params[:project_id].blank? || get_proj_skill_permission %>
-	</div>
-	<%
+<%
 		last_used = (1970..Time.now.year).to_a
 		last_used << ""
 		ratings = ["", "1", "2", "3", "4", "5"]
 	%>
-	<legend><%= l(:label_filter_plural) %></legend>
-	<%= form_tag({}, method: "get", id:"query_form") do %>
+<div class="rhr-card">
+	<%= form_tag({}, method: "get", id: "query_form") do %>
 		<%= hidden_field_tag("searchlist", controller_name) %>
 		<%= hidden_field_tag('tab', controller_name) %>
-    <table>
+		<div class="rhr-filters">
 			<% if validateERPPermission("A_SKILL") %>
-				<tr><td>
-					<b><label><%= l(:label_group_plural) %></label></b>
-					<%= select_tag('group_id', options_for_select( [["", 0]] + (@groups.collect {|p| [p.name, p.id ]}), selected: groupId),
-						onchange: "grpChanged(this, #{User.current.id}, true);", style: "width:200px;") %>
-					<b><label style="padding-left: 10px;"><%= l(:label_member) %></label></b>
-					<%= select_tag('user_id', options_for_select( [[l(:all_users_for_select), 0]] + @members, selected: userID),
-							:style=> "width:200px;") %>
-				</td></tr>
+				<label for="group_id"><%= l(:label_group_plural) %></label>
+				<%= select_tag('group_id', options_for_select([[ "", 0 ]] + (@groups.collect {|p| [p.name, p.id ]}), selected: groupId),
+					data: { wk_action: 'grp-changed', wk_user: User.current.id }, id: 'group_id') %>
+				<label for="user_id"><%= l(:label_member) %></label>
+				<%= select_tag('user_id', options_for_select([[l(:all_users_for_select), 0]] + @members, selected: userID), id: 'user_id') %>
 			<% end %>
-			<tr><td>
-        <b><label><%= l(:label_skill_set) %></label></b>
-        <%= select_tag('skill_set', options_for_select(options_for_enum_select('SK', skillSet || 0, true))) %>
-        <b><label style="padding-left: 10px;"><%= l(:label_rating) %></label></b>
-        <%= select_tag("rating", options_for_select(ratings, selected: rating), style: "width:60px") %>
-        <b><label style="padding-left: 10px;"><%= l(:label_last_used) %></label></b>
-        <%= select_tag "last_used", options_for_select(last_used.reverse, selected: lastUsed)%>
-        <b><label style="padding-left: 10px;"><%= l(:label_interest_level) %></label></b>
-        <%= select_tag("interest_level", options_for_select(ratings, selected: interest_level), style: "width:60px") %>
-        <b><label style="padding-left: 10px;"><%= l(:label_years_of_exp) %></label></b>
-        <%= text_field_tag "experience", experience, size: 3 %>
-      </td></tr>
-      <tr><td>
-				<%= submit_tag l(:button_apply), class: "small", name: nil %>
-        <%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-			</td></tr>
-    </table>
+			<label for="skill_set"><%= l(:label_skill_set) %></label>
+			<%= select_tag('skill_set', options_for_select(options_for_enum_select('SK', skillSet || 0, true)), id: 'skill_set') %>
+			<label for="rating"><%= l(:label_rating) %></label>
+			<%= select_tag("rating", options_for_select(ratings, selected: rating), id: 'rating') %>
+			<label for="last_used"><%= l(:label_last_used) %></label>
+			<%= select_tag "last_used", options_for_select(last_used.reverse, selected: lastUsed), id: 'last_used' %>
+			<label for="interest_level"><%= l(:label_interest_level) %></label>
+			<%= select_tag("interest_level", options_for_select(ratings, selected: interest_level), id: 'interest_level') %>
+			<label for="experience"><%= l(:label_years_of_exp) %></label>
+			<%= text_field_tag "experience", experience, size: 3, id: 'experience' %>
+			<div class="rhr-actions">
+				<%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+				<%= wk_btn(l(:button_clear), {tab: controller_name, clear: true}, icon: :refresh, variant: 'ghost') %>
+				<% if params[:project_id].blank? || get_proj_skill_permission %>
+					<%= wk_btn(l(:label_new_skill), url_for(action: 'edit', project_id: params[:project_id]), icon: :plus, variant: 'primary') %>
+				<% end %>
+			</div>
+		</div>
 	<% end %>
-</fieldset>
+</div>

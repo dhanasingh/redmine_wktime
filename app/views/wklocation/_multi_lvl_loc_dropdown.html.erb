@@ -20,14 +20,14 @@
   # with a "- " marker; note the selected box shows that marker too, which a native
   # <select> can't strip.
   select_opts = { :id => "#{instance_id}_value", :class => "wk-location-select" }
-  select_opts[:onchange] = "this.form.submit();" if auto_submit
+  select_opts[:data] = { :wk_action => 'submit-form' } if auto_submit
 %>
 
 <% if layout == 'vertical' %>
 
   <%# VERTICAL — a plain <tr> row to drop inside an existing <table>. -%>
   <tr>
-    <th align="left"><label for="<%= instance_id %>_value"><%= location_label %></label></th>
+    <th scope="row" align="left"><label for="<%= instance_id %>_value"><%= location_label %></label></th>
     <td align="left" style="padding-left:20px;">
       <%= select_tag field_name, options_for_select(loc_opts, selected_value),
             select_opts.merge(:style => "width:250px;") %>

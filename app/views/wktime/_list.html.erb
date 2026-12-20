@@ -6,7 +6,7 @@
 		<table class="wk-list-table">
 			<thead>
 				<tr>
-					<th><%= l(:label_week) %></th>
+					<th scope="col"><%= l(:label_week) %></th>
 					<%= sort_header_tag("start_date", :caption => l(:field_start_date)) %>
 					<%= sort_header_tag("user_name", :caption => l(:field_user), class: "lbl-txt-align") %>
 					<% if isSupervisorApproval %>
@@ -17,7 +17,7 @@
 					<%= sort_header_tag(headerName, :caption => controller.getLabelforSpField) %>
 					<%= sort_header_tag("status", :caption => l(:field_status)) %>
 					<%= sort_header_tag("modified_by", :caption => l(:field_status_modified_by), class: "lbl-txt-align") %>
-					<th></th>
+					<th scope="col"></th>
 				</tr>
 			</thead>
 			<tbody>

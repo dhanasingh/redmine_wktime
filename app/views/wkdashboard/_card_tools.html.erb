@@ -1,0 +1,6 @@
+<%# Card tools: refresh the card from its own endpoint and export its rows. %>
+<div class="rhr-dash-card-tools">
+  <button type="button" class="rhr-btn rhr-btn--ghost rhr-btn--sm" data-rhr-refresh title="<%= l(:button_refresh) %>"><svg role="img" aria-label="<%= l(:button_refresh) %>" class="rhr-icon"><use href="#rhr-i-clock" /></svg></button>
+  <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" title="<%= l(:label_wk_export_csv) %>" href="<%= export_csv_url %>"><svg role="img" aria-label="<%= l(:label_wk_export_csv) %>" class="rhr-icon"><use href="#rhr-i-download" /></svg></a>
+  <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" title="<%= l(:label_wk_export_pdf) %>" href="<%= export_pdf_url %>"><%= l(:label_wk_pdf) %></a>
+</div>

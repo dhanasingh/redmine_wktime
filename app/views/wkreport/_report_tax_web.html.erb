@@ -21,13 +21,13 @@
 		<b style="font-size: 15px;"><%= data['month_name'] %></b>
 		<table style="width:100%; border-collapse: collapse;"border="1";>
 			<tr style="background-color: #e6e6e6">
-				<th style="text-align: center" width="10%"><%= l(:label_employee_id) %></th>
-				<th style="text-align: center" width="10%"><%= l(:field_tax) %></th>
-				<th style="text-align: center" width="10%"><%= l(:label_user_name) %></th>
-				<th style="text-align: center" width="10%"><%= l(:label_gross) %></th>
-				<th style="text-align: center" width="10%"><%= l(:label_tds) %></th>
-				<th style="text-align: center" width="10%"><%= l(:label_cess) %></th>
-				<th style="text-align: center" width="10%"><%= l(:label_total) %></th>
+				<th scope="row" style="text-align: center" width="10%"><%= l(:label_employee_id) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:field_tax) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:label_user_name) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:label_gross) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:label_tds) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:label_cess) %></th>
+				<th scope="col" style="text-align: center" width="10%"><%= l(:label_total) %></th>
 			</tr>
 			<% data['users'].each do |entry|%>
 				<tr>
@@ -41,7 +41,7 @@
 				</tr>
 			<% end %>
 			<tr>
-				<th style="text-align: center" colspan="3"><%= l(:label_total) %></th>
+				<th scope="row" style="text-align: center" colspan="3"><%= l(:label_total) %></th>
 				<td style="text-align: center"><%= data['grossTot'] if data['grossTot'] > 0 %></td>
 				<td style="text-align: center"><%= data['tdsTot'] if data['tdsTot'] > 0 %></td>
 				<td style="text-align: center"><%= data['cessTot'] if data['cessTot'] > 0 %></td>

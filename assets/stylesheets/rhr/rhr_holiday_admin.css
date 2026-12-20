@@ -1,0 +1,53 @@
+/* RedmineKit HR – Holiday Management administration. Uses the core tokens
+   (light/dark themes, RTL via logical properties). */
+.rhr-app .rha-swatch { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.rhr-app .rha-swatch::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--rha-color, #64748b); }
+.rhr-app .rha-swatch--blue { --rha-color: #2f6fd6; }
+.rhr-app .rha-swatch--green { --rha-color: #23884a; }
+.rhr-app .rha-swatch--teal { --rha-color: #0f8a86; }
+.rhr-app .rha-swatch--amber { --rha-color: #b7791f; }
+.rhr-app .rha-swatch--orange { --rha-color: #c2551b; }
+.rhr-app .rha-swatch--red { --rha-color: #c23a3a; }
+.rhr-app .rha-swatch--violet { --rha-color: #7a4cc2; }
+.rhr-app .rha-swatch--slate { --rha-color: #64748b; }
+
+.rhr-app .rha-stats { margin-block: var(--rhr-space-4); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.rhr-app .rha-headline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rhr-space-2); margin-block-end: var(--rhr-space-4); }
+.rhr-app .rha-subhead { font-size: var(--rhr-text-md); margin-block: var(--rhr-space-4) var(--rhr-space-2); }
+.rhr-app .rha-yearnav { display: inline-flex; gap: var(--rhr-space-1); }
+.rhr-app .rha-week { display: inline-flex; gap: 2px; vertical-align: middle; }
+.rhr-app .rha-day { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding-inline: 2px; border-radius: 4px;
+  font-size: var(--rhr-text-xs); background: var(--rhr-neutral-bg); color: var(--rhr-text-muted); }
+.rhr-app .rha-day--on { background: var(--rhr-primary-soft); color: var(--rhr-primary); font-weight: 600; }
+.rhr-app .rha-weekpick { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); }
+.rhr-app .rha-radios { display: grid; gap: var(--rhr-space-2); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-block-end: var(--rhr-space-3); }
+.rhr-app .rha-inline-form { display: inline-flex; flex-wrap: wrap; align-items: flex-end; gap: var(--rhr-space-2); margin: 0; }
+.rhr-app .rha-inline-form input[type="date"] { width: auto; }
+.rhr-app .rha-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--rhr-space-3); }
+.rhr-app .rha-actions form.button_to { display: inline; }
+.rhr-app .rha-decide { display: grid; gap: var(--rhr-space-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: end; margin-block-start: var(--rhr-space-3); }
+.rhr-app .rha-decide form { display: grid; gap: var(--rhr-space-2); }
+.rhr-app .rha-compare { display: grid; gap: var(--rhr-space-4); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.rhr-app .rha-daylist { margin: 0; padding-inline-start: var(--rhr-space-4); }
+.rhr-app .rha-diff { margin-block: var(--rhr-space-3); }
+.rhr-app .rha-details { margin-block-start: var(--rhr-space-3); }
+.rhr-app .rha-details summary { cursor: pointer; color: var(--rhr-primary); font-weight: 600; }
+.rhr-app tr.rha-cancelled td, .rhr-app tr.rha-cancelled th { color: var(--rhr-text-muted); text-decoration: line-through; }
+.rhr-app tr.rha-cancelled td .rhr-pill, .rhr-app tr.rha-cancelled td form, .rhr-app tr.rha-cancelled td details { text-decoration: none; }
+.rhr-app .rha-targets { margin-block: var(--rhr-space-3); }
+
+/* Show only the date fields of the chosen recurrence (browsers without :has
+   show all fields; the server ignores the unused ones). */
+.rhr-app .rha-recur:has(#hd-rec-once:checked) .rha-r:not(.rha-r-once),
+.rhr-app .rha-recur:has(#hd-rec-fixed_date:checked) .rha-r:not(.rha-r-fixed_date):not(.rha-r-recurring),
+.rhr-app .rha-recur:has(#hd-rec-nth_weekday:checked) .rha-r:not(.rha-r-nth_weekday):not(.rha-r-recurring),
+.rhr-app .rha-recur:has(#hd-rec-per_year:checked) .rha-r:not(.rha-r-per_year):not(.rha-r-recurring) { display: none; }
+.rhr-app .rha-audience:has(#hd-aud-all:checked) .rha-a-selected { display: none; }
+
+@media (max-width: 640px) {
+  .rhr-app .rha-inline-form { display: flex; width: 100%; }
+  .rhr-app .rha-actions > * { width: 100%; }
+}
+@media print {
+  .rhr-app .rha-actions, .rhr-app .rha-decide, .rhr-app form { display: none; }
+}

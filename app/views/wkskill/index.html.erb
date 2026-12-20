@@ -1,5 +1,9 @@
-<%= title l(:label_wk_skill) %>
+<% html_title l(:label_wk_skill) %>
 <%= render partial: "wkattendance/render_hr_tabs" if params[:project_id].blank? %>
+
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_skill) %></h1></div>
+  </div>
 <% if params[:project_id].blank? %>
 	<%= render partial: "filters" %>
 <% else %>

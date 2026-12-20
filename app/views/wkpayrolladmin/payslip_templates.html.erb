@@ -1,0 +1,43 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'templates' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payslip_templates) %></h1><div class="rhr-muted rhr-small"><%= @templates.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_template), { controller: 'wkpayrolladmin', action: 'payslip_template_new' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_wk_pg_name) %></th>
+        <th scope="col"><%= l(:label_wk_country) %></th>
+        <th scope="col"><%= l(:label_wk_company) %></th>
+        <th scope="col"><%= l(:label_wk_published_version) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @templates.each do |t| %>
+        <tr>
+          <td><%= link_to t.name, { controller: 'wkpayrolladmin', action: 'payslip_template_show', id: t.id } %></td>
+          <td><%= t.country_code %></td>
+          <td><%= t.entity_id.present? ? WkPayslipEntity.where(:id => t.entity_id.to_i).pluck(:name).first : '' %></td>
+          <td><%= t.published_version %></td>
+          <td><%= t.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+          <td class="actions">
+            <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'payslip_template_show', id: t.id }, title: l(:button_edit)) %>
+            <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_template_destroy', id: t.id }, :method => :delete, :style => 'display:inline;') do %>
+              <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @templates.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

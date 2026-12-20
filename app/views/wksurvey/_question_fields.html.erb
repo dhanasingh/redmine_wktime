@@ -1,8 +1,8 @@
 <script type="text/javascript">
-  var addFollowupHtml = '<a href="javascript:void(0)" onclick="addFollowUpQuestion(this)" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %><\/a>';
-  var unlinkFollowupHtml = '<a href="javascript:void(0)" onclick="removeFollowUpLink(this)" class="fu-unlink icon-unlink" title="Unlink">unlink ×<\/a>';
+  var addFollowupHtml = '<a href="javascript:void(0)" data-wk-action="add-followup" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %><\/a>';
+  var unlinkFollowupHtml = '<a href="javascript:void(0)" data-wk-action="remove-followup" class="fu-unlink icon-unlink" title="Unlink">unlink ×<\/a>';
   var linkedLabelHtml = '';
-  var addChoice = '<a href="javascript:void(0)" onclick="addChoiceRow(this)" class="add-choice icon-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><%= l(:button_add_choice) %><\/a>';
+  var addChoice = '<a href="javascript:void(0)" data-wk-action="add-choice" class="add-choice icon-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><%= l(:button_add_choice) %><\/a>';
   var pointsText = '<%= l(:label_points) %>';
   var FollowUpLinkText = '<%= l(:label_add_link_followup) %>';
   var LinkFollowUpText = '<%= l(:label_link_followup_question) %>';
@@ -62,13 +62,13 @@
       <%= f.select :question_type,
                    options_for_select(getQuestionType, selected: qtype),
                    {}, {
-                     onchange: 'questionTypeChanged(this)',
+                     data: { wk_action: 'question-type-changed' },
                      disabled: isDisable,
                      class: "q-type-select #{type_color_class}"
                    } %>
       <% unless isDisable %>
         <span class="q-actions">
-          <a href="javascript:void(0)" title="<%= l(:button_delete_question) %>" onclick="DeleteQuestion(this)" class="iconbtn danger icon icon-del">
+          <a href="javascript:void(0)" title="<%= l(:button_delete_question) %>" data-wk-action="delete-question" class="iconbtn danger icon icon-del">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
           </a>
         </span>
@@ -94,16 +94,16 @@
             <% if has_fu %>
               <%= c.hidden_field :follow_up_question_id, class: 'followup-val' %>
               <% unless isDisable %>
-                <span class="fu-linked-label"></span><%= link_to "unlink ×", 'javascript:void(0)', onclick: 'removeFollowUpLink(this)', class: 'fu-unlink icon-unlink', title: 'Unlink' %>
+                <span class="fu-linked-label"></span><%= link_to "unlink ×", 'javascript:void(0)', data: { wk_action: 'remove-followup' }, class: 'fu-unlink icon-unlink', title: 'Unlink' %>
               <% end %>
             <% else %>
               <% unless isDisable %>
-                <a href="javascript:void(0)" onclick="addFollowUpQuestion(this)" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %></a>
+                <a href="javascript:void(0)" data-wk-action="add-followup" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %></a>
               <% end %>
             <% end %>
           </span>
           <% unless isDisable %>
-            <a href="javascript:void(0)" onclick="DeleteChoice(this)" title="<%= l(:button_delete) %>" class="iconbtn danger icon icon-del">
+            <a href="javascript:void(0)" data-wk-action="delete-choice" title="<%= l(:button_delete) %>" class="iconbtn danger icon icon-del">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
             </a>
           <% end %>
@@ -122,7 +122,7 @@
       <% end %>
 
       <% unless isDisable %>
-        <a href="javascript:void(0)" class="add-choice icon icon-add" onclick="addChoiceRow(this)" style="<%= 'display:none;' unless is_choice %>">
+        <a href="javascript:void(0)" class="add-choice icon icon-add" data-wk-action="add-choice" style="<%= 'display:none;' unless is_choice %>">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           <%= l(:button_add_choice) %>
         </a>
@@ -168,18 +168,18 @@
             <span class="fu-linked-label"></span>
             <% if c.object.follow_up_question_id.present? %>
               <% unless isDisable %>
-                <%= link_to "unlink ×", 'javascript:void(0)', onclick: 'removeFollowUpLink(this)', class: 'fu-unlink icon-unlink', title: 'Unlink' %>
+                <%= link_to "unlink ×", 'javascript:void(0)', data: { wk_action: 'remove-followup' }, class: 'fu-unlink icon-unlink', title: 'Unlink' %>
               <% end %>
             <% else %>
               <% unless isDisable %>
-                <a href="javascript:void(0)" onclick="addFollowUpQuestion(this)" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %></a>
+                <a href="javascript:void(0)" data-wk-action="add-followup" class="fu-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><%= l(:label_add_followup) %></a>
               <% end %>
             <% end %>
           <% end %>
         </span>
       </fieldset>
 
-      <span class="q-affix-toggle intro-toggle" onclick="toggleAffix(this)"><%= "#{affix_open ? '− ' : '+ '}#{l(:label_pre_text)} / #{l(:label_post_text)}" %></span>
+      <span class="q-affix-toggle intro-toggle" data-wk-action="toggle-affix"><%= "#{affix_open ? '− ' : '+ '}#{l(:label_pre_text)} / #{l(:label_post_text)}" %></span>
     </div>
 
     <div class="q-affix intro-closing-panel" style="<%= affix_open ? 'display:grid;' : 'display:none;' %>">

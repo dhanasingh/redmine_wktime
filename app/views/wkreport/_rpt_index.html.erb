@@ -19,7 +19,7 @@
 	<div style="clear:both"></div>
 	<table>
 	<tr>
-	<th align="left"><%= l(:label_report_type) %> </th>
+	<th scope="row" align="left"><%= l(:label_report_type) %> </th>
 	<td style="padding-left:20px;">
 		<%= select_tag 'report_type',
 			options_for_select(getReportType, rpttype),
@@ -31,13 +31,13 @@
 	<% if filterhook.blank?  %>
 		<% if User.current.admin? || validateERPPermission('A_TE_PRVLG') || validateERPPermission("A_CRM_PRVLG") %>
 		<tr>
-		<th align="left"><%=l(:label_group_plural)%> </th>
+		<th scope="row" align="left"><%=l(:label_group_plural)%> </th>
 		<td style="padding-left:20px;">
 			<%=h select_tag('group_id',
 			options_for_select( [["",0]] + (@groups.collect {|p| [p.name, p.id ]}),
-			:selected => !groupid.nil? ? groupid.to_i: 0), :onchange => "grpChanged(this, #{User.current.id}, true);", :style=> "width:300px;") %>
+			:selected => !groupid.nil? ? groupid.to_i: 0), :data => { :wk_action => 'grp-changed', :wk_user => User.current.id }, :style=> "width:300px;") %>
 		</td>
-		<th align="left" style="padding-left:10px;"><%=l(:label_member)%></th>
+		<th scope="col" align="left" style="padding-left:10px;"><%=l(:label_member)%></th>
 		<td>
 		<%# show the blank value if more than one user is in the list %>
 		<%=h select_tag('user_id',
@@ -50,11 +50,11 @@
 		<%=h filterhook %>
 	<% end %>
 	<tr>
-	<th align="left"><label><%= l(:label_project) %></label></th>
+	<th scope="row" align="left"><label><%= l(:label_project) %></label></th>
 	<td style="padding-left:20px;"><%= h select_tag('project_id', options_for_select(projArr, :selected => projectId.nil? ? projArr : projectId)) %></td>
 	</tr>
 	<tr>
-	<th align="left"><label><%= l(:label_date_range) %></label></th>
+	<th scope="row" align="left"><label><%= l(:label_date_range) %></label></th>
 	<td style="padding-left:20px;" colspan="3"><%= render :partial => 'wktime/date_range', locals: { hide_label: true } %></td>
 	</tr>
 	<%= render partial: "wklocation/multi_lvl_loc_dropdown",
@@ -67,7 +67,7 @@
 
 	<%= hidden_field_tag "searchlist",  controller_name%>
 	<p class="buttons">
-		<%= link_to_function sprite_icon('checked', l(:button_apply)), "javascript: openReportPopup();", class: 'icon icon-checked' %>
+		<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'open-report-popup' }, class: 'icon icon-checked' %>
 		<%= link_to sprite_icon('reload', l(:button_clear)), {tab: "wkreport", clear: true}, class: 'icon icon-reload' %>
 		<p style="padding-left:5px">
 			<%= l(:label_export_to) %>

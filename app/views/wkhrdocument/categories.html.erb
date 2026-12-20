@@ -1,0 +1,45 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_document_categories) %></h2><div class="rhr-muted rhr-small"><%= @categories.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_category), { controller: 'wkhrdocument', action: 'category_new' }, icon: :plus) %>
+    <%= wk_btn(l(:label_wk_hr_documents), { controller: 'wkhrdocument', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_category) %></h3>
+  <%= form_tag({ controller: 'wkhrdocument', action: 'category_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="category_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'category[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="category_code"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'category[code]', nil %></div>
+    <div class="rhr-field"><label for="category_confidentiality"><%= l(:field_wk_confidentiality) %></label>
+      <%= select_tag 'category[confidentiality]', options_for_select(WkHrDocumentCategory::CONFIDENTIALITY, 'normal') %></div>
+    <div class="rhr-field"><label><%= l(:field_wk_visible_to_employee) %></label><%= check_box_tag 'category[visible_to_employee]', '1', true %></div>
+    <div class="rhr-field"><label><%= l(:field_status) %></label><%= check_box_tag 'category[active]', '1', true %> <%= l(:label_wk_leave_type_status_active) %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @categories.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:120px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col" style="width:130px;"><%= l(:field_wk_confidentiality) %></th><th scope="col" style="width:130px;"><%= l(:field_wk_visible_to_employee) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_actions) %></th></tr></thead>
+      <tbody>
+        <% @categories.each do |c| %>
+          <tr>
+            <td><%= c.name %></td><td><%= c.code %></td><td><%= c.confidentiality %></td>
+            <td><%= c.visible_to_employee ? l(:general_text_Yes) : l(:general_text_No) %></td>
+            <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkhrdocument', action: 'category_edit', id: c.id }, :title => l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkhrdocument', action: 'category_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

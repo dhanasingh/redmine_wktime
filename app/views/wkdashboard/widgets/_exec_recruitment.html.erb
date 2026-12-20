@@ -1,0 +1,4 @@
+<% rows = [[l(:label_wk_dash_open_positions), @metrics.open_requisitions],
+           [l(:label_wk_dash_candidates_pipeline), @metrics.applications_in_pipeline],
+           [l(:label_wk_dash_hires_in_period), @metrics.hires_in_period]] %>
+<%= rhr_bar_chart(l(:label_wk_dash_recruitment), rows, l(:label_wk_dash_recruitment)) %>

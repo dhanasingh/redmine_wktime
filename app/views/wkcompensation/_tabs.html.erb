@@ -1,0 +1,8 @@
+<% admin = validateERPPermission('A_EMP') %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_comp_tab_overview) %>">
+  <%= link_to l(:label_wk_comp_tab_overview), { controller: 'wkcompensation', action: 'index' } %>
+  <%= link_to l(:label_wk_comp_tab_revisions), { controller: 'wkcompensation', action: 'revisions' } %>
+  <% if admin %>
+    <%= link_to l(:label_wk_comp_tab_rule_packs), { controller: 'wkpayrolladmin', action: 'rule_packs' } %>
+  <% end %>
+</nav>

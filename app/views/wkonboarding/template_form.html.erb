@@ -1,0 +1,49 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= @template.new_record? ? l(:label_wk_new_template) : @template.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_onboarding_templates), { controller: 'wkonboarding', action: 'templates' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkonboarding', action: 'save_template' }, :method => :post) do %>
+  <%= hidden_field_tag 'template_id', @template.id %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="template_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'template[name]', @template.name, :id => 'template_name', :required => true %></div>
+    <div class="rhr-field"><label for="template_kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'template[kind]', options_for_select([[l(:label_wk_all), '']] + WkOnboardingTemplate::KINDS.map { |k| [l("label_wk_template_kind_#{k}"), k] }, @template.kind), :id => 'template_kind' %></div>
+    <div class="rhr-field"><label for="template_active"><%= check_box_tag 'template[active]', '1', @template.active, :id => 'template_active' %> <%= l(:label_wk_active_for_new_checklists) %></label></div>
+    <div class="rhr-field"><label for="template_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'template[description]', @template.description, :rows => 2, :cols => 60, :id => 'template_description' %></div>
+    <div class="rhr-field"><label for="template_departments"><%= l(:label_wk_departments) %></label>
+      <%= select_tag 'template[departments]', options_for_select(@departments.map { |d| [d.name, d.name] }, @template.departments.to_s.split(',')), :id => 'template_departments', :multiple => true, :size => 4 %></div>
+    <div class="rhr-field"><label for="template_locations"><%= l(:label_wk_locations) %></label>
+      <%= select_tag 'template[locations]', options_for_select(@locations.map { |loc| [loc.name, loc.name] }, @template.locations.to_s.split(',')), :id => 'template_locations', :multiple => true, :size => 4 %></div>
+    <div class="rhr-field"><label for="template_employment_type"><%= l(:label_wk_employment_type) %></label>
+      <%= select_tag 'template[employment_type]', options_for_select([[l(:label_wk_all), '']] + WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }, @template.employment_type), :id => 'template_employment_type' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(@template.new_record? ? l(:button_create) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>
+<% if !@template.new_record? %>
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_tasks) %></h2>
+    <% @task_rows.each_with_index do |row, index| %>
+      <%= form_tag({ controller: 'wkonboarding', action: 'template_task_save' }, :method => :post) do %>
+        <%= hidden_field_tag 'template_id', @template.id %>
+        <%= hidden_field_tag 'row', index %>
+        <div class="rhr-field"><label for="task_title_<%= index %>"><%= l(:label_wk_title) %></label><%= text_field_tag "task[title]", row['title'], :id => "task_title_#{index}" %></div>
+        <div class="rhr-field"><label for="task_kind_<%= index %>"><%= l(:label_wk_type) %></label><%= text_field_tag "task[kind]", row['kind'], :id => "task_kind_#{index}" %></div>
+        <div class="rhr-field"><label for="task_assigned_<%= index %>"><%= l(:label_wk_assigned_to) %></label><%= text_field_tag "task[assigned_to]", row['assigned_to'], :id => "task_assigned_#{index}" %></div>
+        <div class="rhr-field"><label for="task_role_<%= index %>"><%= l(:label_wk_role) %></label><%= text_field_tag "task[role]", row['role'], :id => "task_role_#{index}" %></div>
+        <div class="rhr-field"><label for="task_login_<%= index %>"><%= l(:label_wk_redmine_login) %></label><%= text_field_tag "task[redmine_login]", row['redmine_login'], :id => "task_login_#{index}" %></div>
+        <div class="rhr-field"><label for="task_due_<%= index %>"><%= l(:label_wk_due_days_after_reference) %></label><%= number_field_tag "task[due_days]", row['due_days'], :id => "task_due_#{index}", :min => 0 %></div>
+        <div class="rhr-field"><label for="task_description_<%= index %>"><%= l(:label_wk_description) %></label><%= text_area_tag "task[description]", row['description'], :rows => 2, :cols => 60, :id => "task_description_#{index}" %></div>
+        <%= button_tag(l(:button_save), :class => 'rhr-btn', :name => nil) %>
+      <% end %>
+    <% end %>
+  </section>
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_add_a_task) %></h2>
+    <%= form_tag({ controller: 'wkonboarding', action: 'template_task_add' }, :method => :post) do %>
+      <%= hidden_field_tag 'template_id', @template.id %>
+      <%= button_tag(l(:button_add), :class => 'rhr-btn', :name => nil) %>
+    <% end %>
+  </section>
+<% end %>

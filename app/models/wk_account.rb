@@ -17,6 +17,23 @@
 
 class WkAccount < ApplicationRecord
   include LocationScoped
+  include WkCrmSearchable
+  include WkCrmTaggable
+
+  acts_as_event :title => :name,
+                :description => :description,
+                :url => Proc.new { |o| { :controller => 'wkcrmaccount', :action => 'edit', :id => o.id } },
+                :datetime => :updated_at,
+                :type => 'projects'
+
+  acts_as_searchable :columns => ['wk_accounts.name', 'wk_accounts.description',
+                                  'wk_accounts.account_number', 'wk_accounts.tax_number'],
+                     :date_column => 'wk_accounts.updated_at',
+                     :project_key => 'NULL'
+
+  acts_as_activity_provider :type => 'wk_accounts',
+                            :timestamp => 'wk_accounts.updated_at',
+                            :author_key => :updated_by_user_id
 
   include Redmine::SafeAttributes
 
@@ -47,6 +64,40 @@ class WkAccount < ApplicationRecord
   has_many :payments, as: :parent, class_name: "WkPayment"
   belongs_to :location, :class_name => 'WkLocation'
   has_many :spent_fors, as: :spent_for, class_name: 'WkSpentFor', :dependent => :restrict_with_error
+  has_many :crm_notes, as: :noteable, class_name: 'WkCrmNote', dependent: :destroy
+
+  # Accounts that look like the same company: same name, ignoring case.
+  def self.duplicate_groups
+    names = group('LOWER(name)').having('COUNT(*) > 1').pluck('LOWER(name)')
+    names.map { |name| where('LOWER(name) = ?', name).order(:id).to_a }.select { |rows| rows.size > 1 }
+  end
+
+  # Moves everything the duplicate owns onto the survivor and deletes it.
+  def self.merge_into(survivor, duplicate)
+    raise ArgumentError, 'cannot merge an account into itself' if survivor.id == duplicate.id
+    transaction do
+      WkCrmContact.where(:account_id => duplicate.id).update_all(:account_id => survivor.id)
+      WkLead.where(:account_id => duplicate.id).update_all(:account_id => survivor.id)
+      WkOpportunity.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+                   .update_all(:parent_id => survivor.id)
+      WkCrmActivity.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+                   .update_all(:parent_id => survivor.id)
+      WkCrmNote.where(:noteable_type => 'WkAccount', :noteable_id => duplicate.id)
+               .update_all(:noteable_id => survivor.id)
+      WkInvoice.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+               .update_all(:parent_id => survivor.id)
+      WkContract.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+                .update_all(:parent_id => survivor.id)
+      WkPayment.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+               .update_all(:parent_id => survivor.id)
+      WkSpentFor.where(:spent_for_type => 'WkAccount', :spent_for_id => duplicate.id)
+                .update_all(:spent_for_id => survivor.id)
+      WkAccountProject.where(:parent_type => 'WkAccount', :parent_id => duplicate.id)
+                      .update_all(:parent_id => survivor.id)
+      duplicate.destroy
+    end
+    survivor
+  end
   validates_presence_of :name
   # Customer accounts ('A') must have a location. Suppliers ('S') and lead-stage
   # accounts ('L') have no location field, so they're exempt.

@@ -1,0 +1,64 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_attendance_corrections) %></h2>
+    <div class="rhr-muted rhr-small"><%= @pending_count %> <%= l(:label_wk_pending_corrections) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_attendance_admin), { controller: 'wkattendanceadmin', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<div class="tabs">
+  <ul>
+    <% [['pending', l(:label_wk_pending_corrections)], ['approved', l(:wk_status_approved)], ['rejected', l(:default_issue_status_rejected)], ['all', l(:label_all)]].each do |k, lbl| %>
+      <li><%= link_to lbl, { controller: 'wkattendanceadmin', action: 'corrections', state: k }, class: (@state == k ? 'selected' : '') %></li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="rhr-card">
+  <% if @corrections.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_employee) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_date) %></th>
+          <th scope="col" style="width:100px;"><%= l(:label_wk_clock_in) %></th>
+          <th scope="col" style="width:100px;"><%= l(:label_wk_clock_out) %></th>
+          <th scope="col"><%= l(:label_wk_reason) %></th>
+          <th scope="col" style="width:110px;"><%= l(:field_status) %></th>
+          <th scope="col" class="actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @corrections.each do |c| %>
+          <tr>
+            <td><%= c.user&.name %></td>
+            <td><%= c.work_on.strftime('%d/%m/%Y') %></td>
+            <td><%= c.clock_in %></td>
+            <td><%= c.clock_out %></td>
+            <td><%= c.reason %></td>
+            <td><%= c.state %></td>
+            <td class="actions">
+              <% if c.state == 'pending' %>
+                <%= form_tag({ controller: 'wkattendanceadmin', action: 'correction_decide', id: c.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'approved' %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check, 14) %><% end %>
+                <% end %>
+                <%= form_tag({ controller: 'wkattendanceadmin', action: 'correction_decide', id: c.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= hidden_field_tag 'decision', 'rejected' %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:default_issue_status_rejected)) do %><%= wk_icon(:close, 16) %><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

@@ -1,0 +1,49 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_my_payslips) %></h1>
+      <div class="rhr-muted rhr-small"><%= User.current.name %> &middot; <%= l(:label_wk_records_count, count: @payslips.size) %> &middot; <%= l(:label_wk_net) %> <%= @total_net %></div>
+    </div>
+  </div>
+
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_history) %></h2>
+    <% if @payslips.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= l(:label_wk_pay_period) %></th>
+              <th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th>
+              <th scope="col"><%= l(:label_wk_company) %></th>
+              <th scope="col" style="width:140px;"><%= l(:label_wk_payment_date) %></th>
+              <th scope="col" style="width:100px;"><%= l(:field_status) %></th>
+              <th scope="col" style="width:120px;"><%= l(:label_wk_download) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @payslips.each do |p| %>
+              <tr>
+                <td><%= p.period_name %></td>
+                <td><%= p.reference.presence || "##{p.id}" %></td>
+                <td><%= p.company_name %></td>
+                <td><%= p.payment_date.presence || p.issued_on %></td>
+                <td><span class="rhr-pill rhr-pill--info"><%= p.status %></span></td>
+                <td class="actions">
+                  <%= link_to url_for(controller: 'wkpayrolladmin', action: 'payslip_pdf', id: p.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-download" /></svg><%= l(:label_wk_payslip_pdf) %>
+                  <% end %>
+                  <%= link_to url_for(controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-file" /></svg><%= l(:label_wk_payslip_text) %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

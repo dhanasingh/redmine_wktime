@@ -1,0 +1,6 @@
+<% rows = @metrics.workforce_status_counts.to_a %>
+<% if rows.empty? %>
+  <p class="rhr-muted">Nothing to show for this selection.</p>
+<% else %>
+  <%= rhr_bar_chart('Workforce by status', rows, 'Value') %>
+<% end %>

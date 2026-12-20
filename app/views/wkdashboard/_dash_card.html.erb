@@ -1,0 +1,44 @@
+<%
+  key = local_assigns[:key].to_s
+  dashboard = local_assigns[:dashboard].to_s
+  entry = (@dashboard_layout || {})[key] || {}
+  desktop_order = entry['d_order'] || 0
+  tablet_order = entry['t_order'] || 0
+  desktop_width = entry['d_width'] || 6
+  tablet_width = entry['t_width'] || 6
+  title = local_assigns[:title].presence || WkDashboardWidgets.title(key)
+  filters = { period: params[:period].presence, from: params[:from].presence, to: params[:to].presence,
+              department_id: params[:department_id].presence, location_id: params[:location_id].presence,
+              employment_status: params[:employment_status].presence, currency: params[:currency].presence,
+              payroll_period_id: params[:payroll_period_id].presence, position_id: params[:position_id].presence,
+              employment_type: params[:employment_type].presence,
+              legal_entity_id: params[:legal_entity_id].presence }.compact
+  widget_url = url_for({ controller: 'wkdashboard', action: 'widget', dashboard: dashboard, widget: key }.merge(filters))
+  export_base = { controller: 'wkdashboard', action: 'widget_export', dashboard: dashboard, widget: key }.merge(filters)
+  widget_pages = WkDashboardWidgets.rows(dashboard, key, @metrics)[:pages]
+%>
+<% if rhr_card_visible?(key, dashboard) %>
+<section class="rhr-card rhr-dash-card" id="rhr-card-<%= key %>" data-widget="<%= key %>"
+         data-size="<%= desktop_width %>" data-tablet="<%= tablet_width %>"
+         style="--d:<%= desktop_width %>;--t:<%= tablet_width %>;--od:<%= desktop_order %>;--ot:<%= tablet_order %>;--om:<%= desktop_order %>"
+         data-src="<%= widget_url %>" data-refresh="300" aria-labelledby="rhr-cardh-<%= key %>">
+  <header class="rhr-dash-card-head">
+    <h2 id="rhr-cardh-<%= key %>"><%= title %></h2>
+    <%= render partial: 'wkdashboard/card_tools', locals: { export_csv_url: url_for(export_base.merge(fmt: 'csv')),
+                                                           export_pdf_url: url_for(export_base.merge(fmt: 'pdf')) } %>
+  </header>
+  <div class="rhr-dash-body" data-rhr-dash-body aria-busy="false">
+    <%= render partial: "wkdashboard/widgets/#{key}" %>
+    <% if widget_pages > 1 %>
+      <%= render partial: 'wkdashboard/widget_pager', locals: { key: key, dashboard: dashboard, page: 1, pages: widget_pages } %>
+    <% end %>
+  </div>
+  <% if @edit %>
+    <footer class="rhr-dash-card-head">
+      <%= button_to l(:label_wk_dashboard_remove_card), { controller: 'wkdashboard', action: 'layout_toggle', dashboard: dashboard,
+                    widget: key, add: '0', role_id: @role&.id },
+                    class: 'rhr-btn rhr-btn--ghost rhr-btn--sm', form: { style: 'display:inline' } %>
+    </footer>
+  <% end %>
+</section>
+<% end %>

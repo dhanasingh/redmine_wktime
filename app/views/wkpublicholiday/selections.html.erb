@@ -1,0 +1,47 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkholidayadmin/tabs' %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_optional_holidays) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_public_holidays), { controller: 'wkpublicholiday', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead><tr>
+      <th scope="col"><%= l(:label_wk_dates) %></th><th scope="col"><%= l(:label_wk_name) %></th><th scope="col"><%= l(:label_wk_category) %></th>
+      <th scope="col"><%= l(:label_wk_calendar) %></th><th scope="col"><%= l(:label_wk_choose_by) %></th><th scope="col"><%= l(:field_status) %></th>
+      <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+    </tr></thead>
+    <tbody>
+      <% @holidays.each do |h| %>
+        <% calendar = WkHolidayCalendar.where(:active => true).to_a.detect { |c| c.location_id_list.include?(h.location_id.to_i) } %>
+        <% deadline = calendar.present? ? calendar.selection_deadline : nil %>
+        <tr>
+          <td><%= h.holiday_date %></td>
+          <td><%= h.description %></td>
+          <td><%= h.is_optional ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday_kind) %></td>
+          <td><%= calendar.present? ? calendar.name : '' %></td>
+          <td><%= deadline %></td>
+          <td><%= deadline.present? && deadline < Date.current ? l(:label_wk_closed) : l(:label_wk_open) %></td>
+          <td class="actions">
+            <% if calendar.present? %>
+              <%= form_tag({ controller: 'wkpublicholiday', action: 'selections_close' }, :method => :post, :style => 'display:inline;') do %>
+                <%= hidden_field_tag 'calendar_id', calendar.id %>
+                <%= button_tag(l(:label_wk_close), :type => 'submit', :class => 'rhr-btn rhr-btn--sm') %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @holidays.empty? %>
+        <tr><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<dialog class="rhr-hv-dialog" id="rhr-hv-dialog" aria-labelledby="rhr-hv-dialog-title">
+  <div class="rhr-hv-dialog-body" data-rhr-hv-dialog-body></div>
+  <%= form_tag({}, :method => :get, :class => 'rhr-form-actions') do %>
+    <%= button_tag l(:label_wk_close), :type => 'submit', :class => 'rhr-btn' %>
+  <% end %>
+</dialog>

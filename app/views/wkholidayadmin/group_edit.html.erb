@@ -1,0 +1,49 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= @group.name %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to l(:label_wk_holiday_groups), { controller: 'wkholidayadmin', action: 'groups' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+  <section class="rhr-card">
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'group_save', id: @group.id }, method: :post) do %>
+      <div class="rhr-field"><label for="group_name"><%= l(:field_name) %></label><%= text_field_tag 'group[name]', @group.name, id: 'group_name', required: true %></div>
+      <div class="rhr-field"><label for="group_code"><%= l(:field_code) %></label><%= text_field_tag 'group[code]', @group.code, id: 'group_code', required: true %></div>
+      <div class="rhr-field"><label for="group_description"><%= l(:field_description) %></label><%= text_area_tag 'group[description]', @group.description, id: 'group_description', rows: 3 %></div>
+      <div class="rhr-field"><label><%= check_box_tag 'group[active]', '1', @group.active? %> <%= l(:field_active) %></label></div>
+      <div class="rhr-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button>
+        <%= link_to l(:button_delete), { controller: 'wkholidayadmin', action: 'group_destroy', id: @group.id },
+                    method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'rhr-btn rhr-btn--ghost' %>
+      </div>
+    <% end %>
+  </section>
+  <section class="rhr-card">
+    <h2 class="rhr-card-title"><%= l(:label_wk_members) %></h2>
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'member_save' }, method: :post) do %>
+      <%= hidden_field_tag 'member[holiday_group_id]', @group.id %>
+      <div class="rhr-field"><label for="member_user"><%= l(:label_user) %></label>
+        <%= select_tag 'member[user_id]', options_from_collection_for_select(@users, :id, :name), id: 'member_user', required: true %></div>
+      <div class="rhr-field"><label for="member_start"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'member[start_date]', nil, id: 'member_start' %></div>
+      <div class="rhr-field"><label for="member_end"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'member[end_date]', nil, id: 'member_end' %></div>
+      <div class="rhr-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_add) %></button></div>
+    <% end %>
+    <% if @group.members.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr><th scope="col"><%= l(:label_user) %></th><th scope="col"><%= l(:label_wk_starts_on) %></th><th scope="col"><%= l(:label_wk_ends_on) %></th><th scope="col" class="actions"></th></tr></thead>
+          <tbody>
+            <% @group.members.includes(:user).order(:id).each do |m| %>
+              <tr>
+                <td><%= m.user&.name %></td>
+                <td><%= m.start_date %></td>
+                <td><%= m.end_date %></td>
+                <td class="actions"><%= link_to l(:button_delete), { controller: 'wkholidayadmin', action: 'member_destroy', id: m.id },
+                            method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>

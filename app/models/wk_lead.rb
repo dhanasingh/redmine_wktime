@@ -16,8 +16,26 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 class WkLead < ApplicationRecord
+  include WkCrmSearchable
+  include WkCrmTaggable
+
+  acts_as_event :title => Proc.new { |o| o.name.to_s },
+                :description => Proc.new { |o| o.contact&.description.to_s },
+                :url => Proc.new { |o| { :controller => 'wklead', :action => 'edit', :id => o.id } },
+                :datetime => :updated_at,
+                :type => 'issue'
+
+  acts_as_searchable :columns => ['wk_crm_contacts.first_name', 'wk_crm_contacts.last_name'],
+                     :date_column => 'wk_leads.updated_at',
+                     :project_key => 'NULL',
+                     :scope => Proc.new { joins(:contact) }
+
+  acts_as_activity_provider :type => 'wk_leads',
+                            :timestamp => 'wk_leads.updated_at',
+                            :author_key => :updated_by_user_id
 
   has_many :activities, as: :parent, class_name: 'WkCrmActivity', :dependent => :destroy
+  has_many :crm_notes, as: :noteable, class_name: 'WkCrmNote', :dependent => :destroy
   belongs_to :account, :class_name => 'WkAccount'
   belongs_to :created_by_user, :class_name => 'User'
   belongs_to :address, :class_name => 'WkAddress'
@@ -40,7 +58,9 @@ class WkLead < ApplicationRecord
                     :delete_permission => :manage_files
 
   scope :filter_name, ->(name){
-    where("LOWER(wk_crm_contacts.first_name) LIKE '%#{name.downcase}%' OR LOWER(wk_crm_contacts.last_name) LIKE '%#{name.downcase}%'")
+    needle = "%#{name.to_s.downcase}%"
+    where("LOWER(wk_crm_contacts.first_name) LIKE :name OR LOWER(wk_crm_contacts.last_name) LIKE :name",
+          :name => needle)
   }
 
   scope :filter_status, ->(status){

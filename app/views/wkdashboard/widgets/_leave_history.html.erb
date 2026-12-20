@@ -1,0 +1,25 @@
+<% rows = @metrics.my_leave_history %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_period) %></th>
+        <th scope="col"><%= l(:label_wk_dash_type) %></th>
+        <th scope="col"><%= l(:label_wk_dash_days) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= link_to "#{row[:from].strftime('%m/%d/%Y')} – #{row[:to].strftime('%m/%d/%Y')}", { controller: 'wkleaverequest', action: 'show', id: row[:id] } %></td>
+            <td><%= row[:type] %></td>
+            <td class="rhr-num"><%= row[:days] %></td>
+            <td><%= leave_status_label(row[:status]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

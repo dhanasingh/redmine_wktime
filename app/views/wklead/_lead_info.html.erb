@@ -34,12 +34,12 @@
 		<% accountName = "" %>
 		<% unless isAccount %>
 			<tr>
-				<th align="left"><%= l(:field_firstname) %></th>
+				<th scope="row" align="left"><%= l(:field_firstname) %></th>
 				<td align="left" style="padding-left:40px;"><%=h select_tag('salutation', options_for_select(salutationHash.invert, :selected => contactObj.blank? ? "" : contactObj.salutation), :style=> "float: left;") %>&nbsp;
 				<%=h text_field_tag("first_name",contactObj.blank? ? "" : contactObj.first_name,:size => 20) %> </td>
 			</tr>
 			<tr>
-				<th align="left"><%= l(:field_lastname)  %><span style="color:red;">*</span></th>
+				<th scope="row" align="left"><%= l(:field_lastname)  %><span style="color:red;">*</span></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("last_name",contactObj.blank? ? "" : contactObj.last_name,:size => 20) %> </td>
 			</tr>
 		<% end %>
@@ -57,21 +57,21 @@
 		%>
 		<% if !isContact && !is_referral %>
 			<tr>
-				<th align="left" ><%= l(:label_account_number) %></th>
+				<th scope="row" align="left" ><%= l(:label_account_number) %></th>
 				<td align="left" style="padding-left:40px;"><%= text_field_tag("account_number", accountObj&.account_number, size: 20, maxlength: 15) %></td>
 			</tr>
 		<% end %>
 		<tr>
 			<% if isAccount %>
-				<th align="left"><%= controller.getAccountLbl %><span style="color:red;">*</span></th>
+				<th scope="row" align="left"><%= controller.getAccountLbl %><span style="color:red;">*</span></th>
 			<% elsif !isContact && !is_referral %>
-				<th align="left"><%= controller.getAccountLbl %></th>
+				<th scope="col" align="left"><%= controller.getAccountLbl %></th>
 			<% end %>
 
 			<% if isContact %>
 				<tr>
-					<th align="left" ><%= l(:label_relates_to) %></th>
-					<td align="left" style="padding-left:40px;"><%=h select_tag("related_to", options_for_select(relHash.invert, :selected => (!contactObj.blank? ? relateTo : (params[:parentType].blank? ? "" : params[:parentType]))), :onchange => "actRelatedDd(#{User.current.id}, false, true, '#{accountType}', '#{contactType}', false)", :style => "width:20%;") %>
+					<th scope="row" align="left" ><%= l(:label_relates_to) %></th>
+					<td align="left" style="padding-left:40px;"><%=h select_tag("related_to", options_for_select(relHash.invert, :selected => (!contactObj.blank? ? relateTo : (params[:parentType].blank? ? "" : params[:parentType]))), :data => { :wk_action => 'act-related-dd', :wk_user => User.current.id, :wk_parent_project => false, :wk_blank_type => true, :wk_account => accountType, :wk_contact => contactType, :wk_flag => false }, :style => "width:20%;") %>
 
 					<%=h select_tag("related_parent", options_for_select(accArr, :selected => (!contactObj.blank? ? parentId : (params[:parentId].blank? ? "" : params[:parentId]))), :style => "width:30%;") %>
 					<b><%= l(:label_as) %></b>
@@ -85,7 +85,7 @@
 		</tr>
 	
 		<tr>
-			<th align="left"><%= l(:field_location) %></th>
+			<th scope="row" align="left"><%= l(:field_location) %></th>
 			<td align="left" style="padding-left:40px;">
 				<%=h select_tag('location_id', generic_options_for_select(WkLocation, nil, 'name', 'name', 'id', locationId, false, true), :required => true) %>
 			</td>
@@ -93,41 +93,41 @@
 		
 		<% if isContact %>
 			<tr>
-				<th align="left"><%= l(:field_title) %></th>
+				<th scope="row" align="left"><%= l(:field_title) %></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("contact_title", contactObj.blank? ? "" : contactObj.title,:size => 20) %>
 			</tr>
 		<% end %>
 		<% if isAccount || isContact %>
 			<% assigned_user_id = contactObj&.assigned_user_id || accountObj&.assigned_user_id %>
 			<tr>
-				<th align="left" ><%= l(:field_assigned_to) %></th>
+				<th scope="row" align="left" ><%= l(:field_assigned_to) %></th>
 				<td align="left" style="padding-left:40px;"><%=h select_tag('assigned_user_id', options_for_select(groupOfUsers, :selected => assigned_user_id),:required => true) %></td>
 			</tr>
 		<% end %>
 		<% if isAccount %>
 			<%  selectedAcId = accountObj.blank? ? nil : accountObj.account_category %>
 			<tr>
-				<th align="left"><%= l(:label_account_category) %></th>
+				<th scope="row" align="left"><%= l(:label_account_category) %></th>
 			<td align="left" style="padding-left:40px;"><%=h select_tag('account_category', options_for_select(options_for_enum_select('AC', selectedAcId, true))) %></td>
 			</tr>
 			<% if ['A', 'S'].include? controller.getAccountType %>
 				<tr>
-					<th align="left"><%= l(:label_account_billing) %></th>
+					<th scope="row" align="left"><%= l(:label_account_billing) %></th>
 					<td align="left" style="padding-left:40px;"><%= check_box_tag("account_billing", 1, (accountObj.blank? ? false : accountObj.account_billing)) %></td>
 				</tr>
 				<tr>
-					<th align="left"><%= l(:label_tax_number) %></th>
+					<th scope="row" align="left"><%= l(:label_tax_number) %></th>
 					<td align="left" style="padding-left:40px;"><%= text_field_tag("tax_number", accountObj&.tax_number, size: 20) %></td>
 				</tr>
 			<% end %>
 		<% else %>
 			<tr>
-				<th align="left"><%= l(:field_department) %></th>
+				<th scope="row" align="left"><%= l(:field_department) %></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("department",contactObj.blank?  ? "" : contactObj.department,:size => 20) %> </td>
 			</tr>
 		<% end %>
 		<tr>
-			<th align="left"><%= l(:field_description) %></th>
+			<th scope="row" align="left"><%= l(:field_description) %></th>
 			<td align="left" style="padding-left:40px;"><%=h text_area_tag("description",accountDescription, :maxlength => 255, :size => 20) %> </td>
 		</tr>
 	</table>

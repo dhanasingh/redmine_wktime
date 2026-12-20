@@ -1,18 +1,18 @@
-<label><%= l(:label_document_plural) %></label>
+<h2 class="rhr-card-title"><%= l(:label_document_plural) %></h2>
 <% getDocuments() %>
 <div>
     <div class="contextual">
         <%= link_to(sprite_icon('add', l(:label_document_new)), url_for(getDocumentType), :class => 'icon icon-add') %>
     </div>
 
-    <table class="list files">
+    <table class="rhr-table">
         <thead><tr>
-        <th><%= l(:field_filename) %></th>
-        <th><%= l(:field_description) %></th>
-        <th><%= l(:label_date) %></th>
-        <th><%= l(:field_filesize) %></th>
-        <th><%= l(:label_downloads_abbr) %></th>
-        <th></th>
+        <th scope="col"><%= l(:field_filename) %></th>
+        <th scope="col"><%= l(:field_description) %></th>
+        <th scope="col"><%= l(:label_date) %></th>
+        <th scope="col"><%= l(:field_filesize) %></th>
+        <th scope="col"><%= l(:label_downloads_abbr) %></th>
+        <th scope="col"></th>
         </tr></thead>
         <tbody>
             <% @attachments.each do |file| %>

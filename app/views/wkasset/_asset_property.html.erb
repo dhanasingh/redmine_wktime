@@ -8,15 +8,15 @@
 		<legend><%= controller.lblAsset %></legend>
 		<table width='100%'>
 			<tr>
-				<th align="left"><%= l(:field_name) %></th>
+				<th scope="row" align="left"><%= l(:field_name) %></th>
 				<td align="left" style="padding-left:40px;"><%= text_field_tag "asset_name",  assetProperty.blank? ? '' : assetProperty.name, :disabled => isDisable %></td>
 			</tr>
 			<tr>
-				<th align="left"><%= controller.loggableAssetLbl %></th>
+				<th scope="row" align="left"><%= controller.loggableAssetLbl %></th>
 				<td align="left" style="padding-left:40px;"><%= check_box_tag('is_loggable', 1, (invntItem.blank? ? false : invntItem.is_loggable)) %></td>
 			</tr>
 			<tr>
-				<th align="left"><%= controller.loggableRateLbl %></th>
+				<th scope="row" align="left"><%= controller.loggableRateLbl %></th>
 				<td align="left" style="padding-left:40px;">
 					<%= Setting.plugin_redmine_wktime['wktime_currency']  %>
 					<%= text_field_tag "rate",  assetProperty.blank? ? '' : assetProperty.rate, :disabled => isDisable %>
@@ -33,19 +33,19 @@
 			<% assethook = call_hook(:view_asset_fields, :assetProperty => assetProperty) %>
 			<% if assethook.blank? || controller.getItemType == 'A' %>
 				<tr>
-					<th align="left"><%= l(:label_asset_value) %></th>
+					<th scope="row" align="left"><%= l(:label_asset_value) %></th>
 					<td align="left" style="padding-left:40px;"><b><%= assetProperty.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : assetProperty.currency %></b> <%= text_field_tag "current_value",  assetProperty.blank? ? '' : assetProperty.current_value, :disabled => false %></td>
 				</tr>
 				<% if invntItem && @lastDepr %>
 					<tr>
-						<th align="left"><%= l(:label_current_asset_value) %></th>
+						<th scope="row" align="left"><%= l(:label_current_asset_value) %></th>
 						<td align="left" style="padding-left:40px;"><b><%= @lastDepr.currency %></b> <%= "%.2f" % @lastDepr.current_value %>
 						&nbsp; <b> on </b> &nbsp;<%= @lastDepr.depreciation_date %></td>
 					</tr>
 				<% end %>
 			<% end %>
 			<tr>
-				<th align="left"><%= l(:label_owner_type) %></th>
+				<th scope="row" align="left"><%= l(:label_owner_type) %></th>
 				<td align="left" style="padding-left:40px;"><%=h select_tag("owner_type", options_for_select(getAssetTypeHash(false).invert, :selected => assetProperty.blank? ? getAssetTypeHash(false).invert : assetProperty.owner_type )) %></td>
 			</tr>
 

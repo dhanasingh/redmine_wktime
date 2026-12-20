@@ -16,8 +16,11 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 class WkCrmEnumeration < ApplicationRecord
+  KINDS = %w[business_unit department team].freeze
+
   before_save :check_default
   validates_presence_of :name
+  validates_inclusion_of :kind, :in => KINDS, :allow_blank => true
   has_many :skillsets, class_name: :WkSkill, foreign_key: :skill_set_id, dependent: :destroy
 
   def check_default

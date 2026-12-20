@@ -5,8 +5,8 @@
    wkexpIndexUrl = '<%=url_for(:controller => "wkexpense", :tab => "wkexpense")%>';
 </script>
 
-<% if showExpense %>
-<%= render_tabs time_expense_tabs %>
+<% if (Setting.plugin_redmine_wktime || {})['wktime_navigation_layout'].to_s == 'top' %>
+<%= render :partial => "wkbase/rhr_tabs" %>
 <% end %>
 <%= render :partial => 'te_index' %>
 

@@ -1,0 +1,107 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @policy.new_record? ? l(:label_wk_new_policy) : @policy.name %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_leave_policies) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'policies' }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaveadmin', action: 'policy_save', id: @policy.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_policy_general) %></h3>
+
+    <div class="rhr-field">
+      <label for="policy_leave_type_id"><%= l(:label_leave_type) %></label>
+      <%= select_tag 'policy[leave_type_id]', options_for_select(@leave_types, @policy.leave_type_id), :include_blank => true %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_name"><%= l(:field_wk_policy_name) %></label>
+      <%= text_field_tag 'policy[name]', @policy.name, :required => true %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_effective_from"><%= l(:field_wk_policy_effective_from) %></label>
+      <%= date_field_tag 'policy[effective_from]', @policy.effective_from %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_effective_to"><%= l(:field_wk_policy_effective_to) %></label>
+      <%= date_field_tag 'policy[effective_to]', @policy.effective_to %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_priority"><%= l(:field_wk_policy_priority) %></label>
+      <%= number_field_tag 'policy[priority]', @policy.priority, :min => 0 %>
+    </div>
+  </div>
+
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_policy_entitlement) %></h3>
+
+    <div class="rhr-field">
+      <label for="policy_entitlement_days"><%= l(:field_wk_policy_entitlement) %></label>
+      <%= number_field_tag 'policy[entitlement_days]', @policy.entitlement_days, :step => '0.01' %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_accrual_method"><%= l(:field_wk_policy_accrual) %></label>
+      <%= select_tag 'policy[accrual_method]', options_for_select(WkLeavePolicy::ACCRUAL_METHODS.map { |m| [l("label_wk_accrual_#{m}"), m] }, @policy.accrual_method) %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_proration"><%= l(:label_wk_proration_new_starters) %></label>
+      <%= select_tag 'policy[proration]', options_for_select(WkLeavePolicy::PRORATION.map { |p| [l("label_wk_proration_#{p}"), p] }, @policy.proration), :id => 'policy_proration' %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_year_start_month"><%= l(:label_wk_leave_year_starts_in) %></label>
+      <%= number_field_tag 'policy[year_start_month]', @policy.year_start_month, :min => 1, :max => 12 %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_carry_forward_max"><%= l(:field_wk_policy_carry_forward) %></label>
+      <%= number_field_tag 'policy[carry_forward_max]', @policy.carry_forward_max, :step => '0.01' %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_carry_forward_expiry_months"><%= l(:label_wk_carried_days_expire) %></label>
+      <%= number_field_tag 'policy[carry_forward_expiry_months]', @policy.carry_forward_expiry_months, :min => 0 %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_max_balance"><%= l(:field_wk_policy_max_balance) %></label>
+      <%= number_field_tag 'policy[max_balance]', @policy.max_balance, :step => '0.01' %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_allow_negative"><%= l(:label_wk_may_go_below_zero) %></label>
+      <%= check_box_tag 'policy[allow_negative]', '1', @policy.allow_negative, :id => 'policy_allow_negative' %>
+    </div>
+    <div class="rhr-field">
+      <label for="policy_negative_limit"><%= l(:label_wk_negative_limit_days) %></label>
+      <%= number_field_tag 'policy[negative_limit]', @policy.negative_limit, :id => 'policy_negative_limit', :step => '0.01' %>
+    </div>
+  </div>
+
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_policy_eligibility) %></h3>
+
+    <div class="rhr-field">
+      <label for="eligibility_employment_types"><%= l(:field_wk_employment_type) %></label>
+      <%= select_tag 'eligibility[employment_types][]', options_for_select(@employment_types, @policy.employment_type_list), :multiple => true, :size => 5 %>
+    </div>
+    <div class="rhr-field">
+      <label for="eligibility_locations"><%= l(:label_wk_locations) %></label>
+      <%= select_tag 'eligibility[location_ids][]', options_for_select(@locations, @policy.location_id_list), :multiple => true, :size => 5 %>
+    </div>
+    <div class="rhr-field">
+      <label for="eligibility_departments"><%= l(:label_wk_departments) %></label>
+      <%= select_tag 'eligibility[department_ids][]', options_for_select(@departments, @policy.department_id_list), :multiple => true, :size => 5 %>
+    </div>
+    <div class="rhr-field">
+      <label for="eligibility_min_service_days"><%= l(:field_wk_policy_min_service) %></label>
+      <%= number_field_tag 'eligibility[min_service_days]', @policy.min_service_days, :min => 0 %>
+    </div>
+  </div>
+
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @policy.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'policies' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

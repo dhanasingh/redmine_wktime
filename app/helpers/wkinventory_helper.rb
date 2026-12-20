@@ -30,8 +30,8 @@ module WkinventoryHelper
 					productType =  productType.merge(hsh)
 				end
 			else
-				mergeHash = eval(additionalProducts)
-				productType =  productType.merge(mergeHash)
+				mergeHash = hook_hash(additionalProducts)
+				productType =  productType.merge(mergeHash) if mergeHash.present?
 			end
 		end
 		productType

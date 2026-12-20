@@ -1,0 +1,20 @@
+<% conflicts = @metrics.workforce_leave_conflicts %>
+<% if conflicts.any? %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_project) %></th><th scope="col"><%= l(:label_wk_wf_severity) %></th></tr></thead>
+      <tbody>
+        <% conflicts.each do |conflict| %>
+          <tr>
+            <th scope="row"><%= conflict.employee&.name %></th>
+            <td><%= conflict.project&.name %></td>
+            <td><%= conflict.severity %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="rhr-muted"><%= l(:label_wk_wf_nothing_to_show) %></p>
+<% end %>
+<p><%= link_to l(:label_wk_wf_conflicts), { controller: 'wkworkforce', action: 'conflicts' }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %></p>

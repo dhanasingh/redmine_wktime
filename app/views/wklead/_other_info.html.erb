@@ -5,23 +5,23 @@
 	<legend><%=l(:label_content_information, l(:label_more))%></legend>
 	<table style="text-align: left">
 		<tr>
-			<th align="left"><%= l(:field_status) %></th>
+			<th scope="row" align="left"><%= l(:field_status) %></th>
 			<td align="left" style="padding-left:75px;"><%=h select_tag('status', options_for_select(status_items.invert, :selected => @lead.blank? ? "" : @lead.status),:required => true) %></td>
 		</tr>
 		<% is_referral = controller.is_referral %>
 		<% if !is_referral %>
 			<% selectedLsId = @lead.blank? ? nil : @lead.lead_source_id %>
 			<tr>
-				<th align="left"><%= l(:label_lead_source) %></th>
+				<th scope="row" align="left"><%= l(:label_lead_source) %></th>
 				<td align="left" style="padding-left:75px;"><%=h select_tag('lead_source_id', options_for_select(options_for_enum_select('LS', selectedLsId, true)),:required => true) %></td>
 			</tr>
 		<% end %>
 		<tr>
-			<th align="left"><%= l(is_referral ? "label_expected_amount" : "label_opportunity_amount") %></th>
+			<th scope="row" align="left"><%= l(is_referral ? "label_expected_amount" : "label_opportunity_amount") %></th>
 			<td align="left" style="padding-left:75px;"><%=h text_field_tag("opportunity_amount",@lead.blank?  ? "" : @lead.opportunity_amount,:size =>40) %> </td>
 		</tr>
 		<tr>
-			<th align="left"><%= l(:label_referred_by) %></th>
+			<th scope="row" align="left"><%= l(:label_referred_by) %></th>
 			<% if !is_referral %>
 			 	<td align="left" style="padding-left:75px;"><%=h text_field_tag("referred_by",@lead.blank?  ? "" : @lead.referred_by,:size =>40) %> </td>
 			<% else %>
@@ -31,7 +31,7 @@
 			<% end %>
 		</tr>
 		<tr>
-			<th align="left"><%= l(:field_assigned_to) %></th>
+			<th scope="row" align="left"><%= l(:field_assigned_to) %></th>
 			<td align="left" style="padding-left:75px;">
 				<%=h select_tag('assigned_user_id',
 					options_for_select(groupOfUsers, :selected => @lead.blank? || @lead.contact.blank? ? "" : @lead.contact.assigned_user_id),

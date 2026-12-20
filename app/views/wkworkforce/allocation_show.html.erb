@@ -1,0 +1,90 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'allocations' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @allocation.project&.name %> &middot; <%= @allocation.employee&.name %></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wkworkforce', action: 'allocation_edit', id: @allocation.id }, icon: :edit) %>
+    <%= form_tag({ controller: 'wkworkforce', action: 'allocation_destroy', id: @allocation.id }, :method => :delete, :style => 'display:inline;') do %>
+      <%= button_tag(:class => 'rhr-btn rhr-btn--danger', :name => nil, :title => l(:label_wk_remove), :data => { :confirm => l(:text_wk_remove_allocation_confirm) }) do %><%= wk_icon(:trash, 16) %><span><%= l(:label_wk_remove) %></span><% end %>
+    <% end %>
+  </div>
+</div>
+
+<section class="rhr-card" aria-labelledby="alloc-h-details">
+  <h2 id="alloc-h-details" class="rhr-card-title"><%= l(:label_wk_allocation_details) %></h2>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_employee) %></dt><dd><%= @allocation.employee&.name %></dd>
+    <dt><%= l(:label_wk_wf_project) %></dt><dd><%= @allocation.project&.name %></dd>
+    <dt><%= l(:label_wk_role_in_project) %></dt><dd><%= @allocation.role_name %></dd>
+    <dt><%= l(:label_wk_planned_period) %></dt><dd><%= @allocation.start_on %> &ndash; <%= @allocation.end_on %></dd>
+    <dt><%= l(:label_wk_allocation_percent) %></dt><dd><%= @allocation.allocation_percent %>%</dd>
+    <dt><%= l(:label_wk_planned_hours_in_total) %></dt><dd><%= @allocation.allocated_hours %></dd>
+    <dt><%= l(:label_wk_notes) %></dt><dd><%= @allocation.notes %></dd>
+    <dt><%= l(:label_wk_last_changed) %></dt><dd><%= @allocation.updated_at %></dd>
+  </dl>
+</section>
+
+<section class="rhr-card" aria-labelledby="alloc-h-conflicts">
+  <h2 id="alloc-h-conflicts" class="rhr-card-title"><%= l(:label_wk_conflicts_of_allocation) %></h2>
+  <% if @conflicts.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_conflict_status) %></th><th scope="col"><%= l(:label_wk_wf_project) %></th><th scope="col"><%= l(:label_wk_from) %></th><th scope="col"><%= l(:label_wk_to) %></th><th scope="col"><%= l(:label_wk_notes) %></th></tr></thead>
+      <tbody>
+        <% @conflicts.each do |c| %>
+          <tr><td><%= l("label_wk_conflict_status_#{c.kind}") %></td><td><%= c.project&.name %></td><td><%= c.from_date %></td><td><%= c.to_date %></td><td><%= c.note %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="alloc-h-weeks">
+  <h2 id="alloc-h-weeks" class="rhr-card-title"><%= l(:label_wk_week_by_week) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_week) %></th>
+          <th scope="col"><%= l(:label_wk_this_allocation_h) %></th>
+          <th scope="col"><%= l(:label_wk_all_allocations_h) %></th>
+          <th scope="col"><%= l(:label_wk_capacity_h) %></th>
+          <th scope="col"><%= l(:label_wk_leave_h) %></th>
+          <th scope="col"><%= l(:label_wk_capacity_after_leave_h) %></th>
+          <th scope="col"><%= l(:label_wk_utilization) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @weeks.each do |w| %>
+          <tr>
+            <th scope="row"><%= w[:from].strftime('%d/%m/%Y') %> &ndash; <%= w[:to].strftime('%d/%m/%Y') %></th>
+            <td><%= w[:this_alloc] %></td>
+            <td><%= w[:all_alloc] %></td>
+            <td><%= w[:capacity] %></td>
+            <td><%= w[:leave] %></td>
+            <td><%= w[:after_leave] %></td>
+            <td><%= w[:utilization] %>%</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="alloc-h-history">
+  <h2 id="alloc-h-history" class="rhr-card-title"><%= l(:label_wk_change_history) %></h2>
+  <% if @history.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_created) %></th><th scope="col"><%= l(:label_wk_record_type) %></th><th scope="col"><%= l(:label_wk_comment) %></th></tr></thead>
+      <tbody>
+        <% @history.each do |h| %>
+          <tr><td><%= h.occurred_at %></td><td><%= h.action %></td><td><%= h.details %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

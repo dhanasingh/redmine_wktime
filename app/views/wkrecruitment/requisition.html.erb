@@ -1,0 +1,99 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' } %> / <%= @requisition.reference %>
+    </nav>
+    <h1><%= @requisition.title %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wkrecruitment', action: 'requisition_edit', id: @requisition.id }, icon: :edit) %>
+    <%= wk_btn(l(:label_wk_rec_requisitions), { controller: 'wkrecruitment', action: 'requisitions' }, icon: :chevron) %>
+  </div>
+</div>
+
+<section class="rhr-card rrec-summary" aria-labelledby="rrec-summary">
+  <div class="rhr-card-head">
+    <h2 id="rrec-summary"><%= @requisition.reference %></h2>
+    <span class="rhr-pill rhr-pill--info"><%= l("label_wk_rec_status_#{@requisition.status}") %></span>
+  </div>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_department) %></dt><dd><%= @requisition.department&.name.presence || '—' %></dd>
+    <dt><%= l(:label_wk_rec_position) %></dt><dd><%= @requisition.position&.name.presence || '—' %></dd>
+    <dt><%= l(:label_wk_location) %></dt><dd><%= @requisition.location&.name.presence || '—' %></dd>
+    <dt><%= l(:field_wk_employment_type) %></dt><dd><%= @requisition.employment_type.present? ? l("label_wk_employment_type_#{@requisition.employment_type}") : '—' %></dd>
+    <dt><%= l(:label_wk_rec_openings) %></dt><dd><%= @filled %> of <%= @requisition.headcount %> <%= l(:label_wk_rec_filled) %></dd>
+    <dt><%= l(:label_wk_rec_hiring_manager) %></dt>
+    <dd><%= @requisition.hiring_manager.present? ? link_to(@requisition.hiring_manager.name, { controller: 'wkuser', action: 'show', id: @requisition.hiring_manager_id }) : '—' %></dd>
+    <dt><%= l(:label_wk_rec_recruiters) %></dt>
+    <dd><%= @recruiters.any? ? @recruiters.map(&:name).join(', ') : '—' %></dd>
+    <dt><%= l(:label_wk_rec_target_start) %></dt><dd><%= @requisition.target_start.presence || '—' %></dd>
+    <dt><%= l(:label_wk_rec_internal_job_board) %></dt>
+    <dd class="rrec-posting"><% if @requisition.internal_posting? %><%= l(:label_wk_rec_posted) %><% else %><span class="rhr-muted"><%= l(:label_wk_rec_not_posted) %></span><% end %></dd>
+  </dl>
+
+  <div class="rrec-transitions">
+    <%= form_tag({ controller: 'wkrecruitment', action: 'requisition_close', id: @requisition.id }, :method => :post, :class => 'rrec-inline-form') do %>
+      <label for="rrec-close-reason" class="rhr-visually-hidden"><%= l(:label_wk_rec_reason_for_closing) %></label>
+      <%= select_tag 'reason', options_for_select([['filled', l(:label_wk_rec_close_reason_filled)],
+                                                   ['budget_withdrawn', l(:label_wk_rec_close_reason_budget_withdrawn)],
+                                                   ['position_changed', l(:label_wk_rec_close_reason_position_changed)],
+                                                   ['duplicate', l(:label_wk_rec_close_reason_duplicate)],
+                                                   ['other', l(:label_wk_rec_close_reason_other)]], @requisition.closing_reason), :id => 'rrec-close-reason' %>
+      <button type="submit" class="rhr-btn rhr-btn--sm"><%= l(:label_wk_rec_close_requisition) %></button>
+    <% end %>
+  </div>
+</section>
+
+<section class="rrec-board-wrap" aria-labelledby="rrec-board-title">
+  <div class="rhr-card-head">
+    <h2 id="rrec-board-title"><%= l(:label_wk_rec_pipeline) %> (<%= @applications.size %>)</h2>
+    <%= wk_btn(l(:label_wk_new_candidate), { controller: 'wkrecruitment', action: 'candidate_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+
+  <%= form_tag({ controller: 'wkrecruitment', action: 'application_add', requisition_id: @requisition.id }, :method => :post, :class => 'rrec-inline-form') do %>
+    <label for="rrec-existing"><%= l(:label_wk_rec_add_existing_candidate) %></label>
+    <%= select_tag 'candidate_id', options_for_select(@candidates.map { |c| [c.name, c.id] }), :include_blank => l(:label_wk_rec_choose_candidate), :id => 'rrec-existing' %>
+    <button type="submit" class="rhr-btn rhr-btn--sm"><%= l(:button_add) %></button>
+  <% end %>
+
+  <div class="rrec-board" role="list">
+    <% @stages.each do |stage| %>
+      <% rows = @applications.select { |a| a.stage_id == stage.id } %>
+      <section class="rrec-column" role="listitem">
+        <h3 class="rrec-column-head"><%= stage.name %> <span class="rrec-count"><%= rows.size %></span></h3>
+        <% if rows.empty? %>
+          <p class="rhr-small rhr-muted"><%= l(:label_wk_rec_no_candidates_in_stage) %></p>
+        <% end %>
+        <ul class="rrec-cards">
+          <% rows.each do |a| %>
+            <li class="rrec-card">
+              <%= link_to a.candidate&.name, { controller: 'wkrecruitment', action: 'application_show', id: a.id }, class: 'rrec-card-name' %>
+              <span class="rhr-small rhr-muted"><%= l(:label_wk_rec_applied) %> <%= a.applied_on %></span>
+              <%= form_tag({ controller: 'wkrecruitment', action: 'application_move', id: a.id }, :method => :post, :class => 'rrec-move') do %>
+                <label for="rrec-move-<%= a.id %>" class="rhr-visually-hidden"><%= l(:label_wk_rec_move_to_stage, :name => a.candidate&.name) %></label>
+                <%= select_tag 'stage_id', options_for_select(@stages.map { |s| [s.name, s.id] }, a.stage_id), :id => "rrec-move-#{a.id}" %>
+                <button type="submit" class="rhr-btn rhr-btn--sm rhr-btn--ghost"><%= l(:label_wk_rec_move) %></button>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+</section>
+
+<% if @approvals.any? %>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_rec_approvals) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_approver) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col"><%= l(:label_wk_rec_comment) %></th></tr></thead>
+    <tbody>
+      <% @approvals.each do |a| %>
+        <tr><td><%= a.approver&.name %></td><td><%= a.status %></td><td><%= a.comment %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<% end %>

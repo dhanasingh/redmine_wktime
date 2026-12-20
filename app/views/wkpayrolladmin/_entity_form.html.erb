@@ -1,0 +1,49 @@
+<%= form_tag({ controller: 'wkpayrolladmin', action: 'entity_save', id: @entity.id },
+             :method => :post, :multipart => true, :class => 'rhr-form') do %>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_company) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="rps-e-name" class="rhr-required"><%= l(:field_name) %></label>
+        <%= text_field_tag 'entity[name]', @entity.name, id: 'rps-e-name', required: true, maxlength: 150 %></div>
+      <div class="rhr-field"><label for="rps-e-legal"><%= l(:label_wk_legal_name) %></label>
+        <%= text_field_tag 'entity[legal_name]', @entity.legal_name, id: 'rps-e-legal', maxlength: 200 %></div>
+      <div class="rhr-field"><label for="rps-e-code" class="rhr-required"><%= l(:field_code) %></label>
+        <%= text_field_tag 'entity[code]', @entity.code, id: 'rps-e-code', required: true, maxlength: 30 %></div>
+      <div class="rhr-field"><label for="rps-e-country"><%= l(:field_wk_country) %></label>
+        <%= text_field_tag 'entity[country_code]', @entity.country_code, id: 'rps-e-country', maxlength: 2 %></div>
+      <div class="rhr-field"><label for="rps-e-region"><%= l(:label_wk_region_or_state_code) %></label>
+        <%= text_field_tag 'entity[region_code]', @entity.region_code, id: 'rps-e-region', maxlength: 10 %></div>
+      <div class="rhr-field"><label for="rps-e-currency"><%= l(:field_currency) %></label>
+        <%= text_field_tag 'entity[default_currency]', @entity.default_currency, id: 'rps-e-currency', maxlength: 3 %></div>
+      <div class="rhr-field rhr-field--wide"><label for="rps-e-address"><%= l(:field_address) %></label>
+        <%= text_area_tag 'entity[address]', @entity.address, id: 'rps-e-address', rows: 3 %></div>
+      <div class="rhr-field rhr-field--wide"><label for="rps-e-reg"><%= l(:label_wk_registration_numbers) %></label>
+        <%= text_area_tag 'entity[registration]', @entity.registration, id: 'rps-e-reg', rows: 3 %>
+        <div class="rhr-hint"><%= l(:label_wk_entities_pairs_hint) %></div></div>
+      <div class="rhr-field"><label for="rps-e-mail"><%= l(:label_wk_contact_email) %></label>
+        <%= email_field_tag 'entity[contact_email]', @entity.contact_email, id: 'rps-e-mail', maxlength: 255 %></div>
+      <div class="rhr-field"><label for="rps-e-phone"><%= l(:label_wk_contact_phone) %></label>
+        <%= text_field_tag 'entity[contact_phone]', @entity.contact_phone, id: 'rps-e-phone', maxlength: 40 %></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_payslips) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="rps-e-pattern" class="rhr-required"><%= l(:label_wk_payslip_reference_pattern) %></label>
+        <%= text_field_tag 'entity[reference_pattern]', @entity.reference_pattern, id: 'rps-e-pattern', required: true, maxlength: 100 %>
+        <div class="rhr-hint"><%= l(:label_wk_entities_pattern_hint) %></div></div>
+      <div class="rhr-field"><label for="rps-e-fy"><%= l(:label_wk_financial_year_starts_in) %></label>
+        <%= select_tag 'entity[fiscal_year_start_month]',
+                       options_for_select(Date::MONTHNAMES.compact.each_with_index.map { |name, idx| [name, idx + 1] },
+                                          @entity.fiscal_year_start_month), id: 'rps-e-fy' %></div>
+      <div class="rhr-field"><label for="rps-e-logo"><%= l(:label_wk_logo) %></label>
+        <%= file_field_tag 'logo', id: 'rps-e-logo', accept: 'image/png,image/jpeg' %>
+        <div class="rhr-hint"><%= l(:label_wk_entities_logo_hint) %></div></div>
+      <div class="rhr-field"><label for="rps-e-status"><%= l(:field_status) %></label>
+        <%= select_tag 'entity[status]',
+                       options_for_select([['Active', 'active'], ['Archived', 'archived']], @entity.status), id: 'rps-e-status' %></div>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_save) %></button>
+    <%= link_to l(:button_cancel), { controller: 'wkpayrolladmin', action: 'entities' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

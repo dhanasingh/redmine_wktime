@@ -11,9 +11,9 @@
 <div style="clear:both;"></div>
 <table>
 <tr>
-	<th align="left"><label><%= l(:label_populate_items) %></label></th>
+	<th scope="row" align="left"><label><%= l(:label_populate_items) %></label></th>
 	<td style="padding-left:40px;"><%= check_box_tag('populate_items', 1, false ) %></td>
 </tr>
 </table>
-<%= submit_tag l(:button_continue), :onclick => "return submitNewInvoiceForm(#{false});",  :hidden => false, :id => 'new_invoice' %>
+<%= submit_tag l(:button_continue), :data => { :wk_action => 'submit-new-invoice', :wk_acc_billing => false },  :hidden => false, :id => 'new_invoice' %>
 <% end %>

@@ -1,0 +1,79 @@
+/* Project & Workforce – analytics pages (availability, departments,
+   timesheets, workload). Design tokens only (light + dark). */
+
+.rwf-nowrap { white-space: nowrap; }
+.rwfa-sub { display: block; font-weight: 400; }
+.rwfa-up { color: var(--rhr-danger-fg); }
+.rwfa-down { color: var(--rhr-info-fg); }
+.rwfa-note { margin: 0 0 var(--rhr-space-3); }
+.rwfa-note--info { padding: var(--rhr-space-2) var(--rhr-space-3); border-radius: var(--rhr-radius-sm); background: var(--rhr-info-bg);
+  color: var(--rhr-info-fg); }
+.rwfa-note--info a { margin-left: 4px; font-weight: 600; }
+.rwfa-section-title { margin: var(--rhr-space-5, 24px) 0 var(--rhr-space-3); }
+.rwfa-crumbs { margin-bottom: var(--rhr-space-3); font-size: var(--rhr-text-sm); }
+
+/* Status chips (availability) */
+.rwfa-chips { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); margin-bottom: var(--rhr-space-4); }
+.rwfa-chips .rhr-chip { color: var(--rhr-text); text-decoration: none; }
+.rwfa-chips .rhr-chip:hover { border-color: var(--rhr-primary); }
+.rwfa-chips .rhr-chip:focus-visible { outline: 2px solid var(--rhr-focus); outline-offset: 2px; }
+.rwfa-chips strong { font-variant-numeric: tabular-nums; }
+.rwfa-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rhr-neutral-fg); }
+.rwfa-dot--available { background: var(--rhr-success-fg); }
+.rwfa-dot--partially_available { background: var(--rhr-info-fg); }
+.rwfa-dot--overallocated { background: var(--rhr-danger-fg); }
+.rwfa-dot--on_leave, .rwfa-dot--with_leave { background: var(--rhr-warning-fg); }
+.rwfa-dot--underutilized { background: var(--rhr-primary); }
+
+/* Segmented switches (period, group by) */
+.rwfa-switch { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.rwfa-switch--bar { margin-bottom: var(--rhr-space-3); }
+.rwfa-switch--bar > span { margin-right: 4px; }
+.rwfa-switch .rhr-btn[aria-current="true"] { background: var(--rhr-primary); color: var(--rhr-on-primary); border-color: var(--rhr-primary); }
+
+/* Heatmaps with long employee names */
+.rwfa-heat tbody th { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.rwfa-heat td { min-width: 40px; }
+
+/* Measure groups (workload table) */
+.rwfa-measures { list-style: none; margin: 0 0 var(--rhr-space-4); padding: var(--rhr-space-3) var(--rhr-space-4); display: grid; gap: 4px;
+  border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); background: var(--rhr-surface); font-size: var(--rhr-text-sm); }
+.rwfa-groups .rwfa-gh { text-align: center; font-size: var(--rhr-text-xs); text-transform: uppercase; letter-spacing: .03em;
+  border-bottom: 2px solid var(--rhr-border); }
+.rwfa-gh--est { border-bottom-color: var(--rhr-info-fg) !important; }
+.rwfa-gh--alloc { border-bottom-color: var(--rhr-primary) !important; }
+.rwfa-gh--time { border-bottom-color: var(--rhr-success-fg) !important; }
+.rwfa-groups .rwfa-sep { border-left: 2px solid var(--rhr-border); }
+
+@media (max-width: 720px) {
+  .rwfa-heat tbody th { max-width: 140px; }
+  .rhr-card-head { flex-wrap: wrap; }
+}
+
+/* Heat colours: `.rhr-app td { background: none }` (redmine_hr.css) is more
+   specific than the .rwf-h-* classes, so they are repeated with the app
+   scope here (this also colours the overview calendar). */
+.rhr-app .rwf-heat td.rwf-h-0 { background: var(--rhr-surface-2); }
+.rhr-app .rwf-heat td.rwf-h-1 { background: var(--rhr-success-bg); background: color-mix(in srgb, var(--rhr-success-fg) 30%, transparent); }
+.rhr-app .rwf-heat td.rwf-h-2 { background: var(--rhr-info-bg); background: color-mix(in srgb, var(--rhr-info-fg) 26%, transparent); }
+.rhr-app .rwf-heat td.rwf-h-3 { background: var(--rhr-primary-soft); background: color-mix(in srgb, var(--rhr-primary) 34%, transparent); }
+.rhr-app .rwf-heat td.rwf-h-4 { background: var(--rhr-danger-bg); background: color-mix(in srgb, var(--rhr-danger-fg) 45%, transparent); }
+.rhr-app .rwf-heat td.rwf-h-leave { background: var(--rhr-warning-bg); background: color-mix(in srgb, var(--rhr-warning-fg) 35%, transparent); }
+.rhr-app .rwf-heat td.rwf-h-off { background: transparent; }
+.rwfa-heat { width: auto; }
+
+/* Row headers of the analytics tables read as names, not column captions. */
+.rhr-app .rwfa-table tbody th { font-size: var(--rhr-text-sm); text-transform: none; letter-spacing: normal; color: var(--rhr-text);
+  font-weight: 600; }
+.rhr-app .rwfa-table td, .rhr-app .rwfa-table th { padding-left: 10px; padding-right: 10px; }
+.rhr-app .rwfa-table thead th { white-space: normal; min-width: 64px; vertical-align: bottom; }
+.rhr-app .rwfa-table .rwf-num { text-align: end; }
+/* Full-width line charts keep a readable height. */
+.rwfa-trend svg { max-height: 300px; }
+/* `.rhr-dc-N { fill }` (redmine_hr_dashboard.css) overrides the fill="none"
+   attribute of line-chart polylines; keep lines unfilled. */
+.rhr-dc .rhr-dc-line { fill: none; }
+.rhr-app .rwf-heat td { text-align: center; }
+.rhr-app .rwf-heat thead th { text-align: center; }
+.rhr-app .rwf-heat thead th:first-child, .rhr-app .rwf-heat tbody th { text-align: start; }
+.rhr-app .rwfa-heat { width: auto; }

@@ -33,11 +33,11 @@
 
 			<%= hidden_field_tag('generate', false) %>
 		<p class="buttons">
-			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
+			<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, :class => 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
 			<% if controller.isInvGenUnbilledLink %>
 				<%= link_to sprite_icon('document', l(:label_generate) + ' ' + l(:label_invoice)), 'javascript:selectEntryPopup(false);', :name => 'generate', :class => 'icon' %>
-				<%= link_to_function sprite_icon('document', l(:label_preview_invoice)), "javascript:invoiceFormSubmission(true); ", :class => 'icon' %>
+				<%= link_to sprite_icon('document', l(:label_preview_invoice)), '#', data: { wk_action: 'call-args', wk_fn: 'invoiceFormSubmission', wk_args: [true] }, :class => 'icon' %>
 			<% end %>
 
 		</p>

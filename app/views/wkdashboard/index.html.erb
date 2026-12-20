@@ -1,10 +1,15 @@
-<div>
-  <div style="float:left"><%= title l(:label_admin_dashboards) %></div>
-  <div style="float:right; margin-top:4px;">
-    <%= link_to 'HR & Role Dashboards', { controller: 'wkdashboard', action: 'hr_hub' }, class: 'erpmine-toolbar-btn' %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<% html_title l(:label_admin_dashboards) %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_admin_dashboards) %></h1>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkdashboard', action: 'hr_hub'), class: 'rhr-btn' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-layout" /></svg><%= l(:label_wk_hr_role_dashboards) %>
+      <% end %>
+    </div>
   </div>
-</div>
-<div style="clear:both"></div>
 <%= render :partial => "wkdashboard/filters" %>
 
 <% if showBilling && validateERPPermission("M_BILL") 	%>

@@ -1,0 +1,10 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+        <%= link_to 'Webhooks', { controller: 'wkwebhooks', action: 'index' } %> / <%= @webhook.name %>
+      </nav>
+      <h1><%= @webhook.name %></h1>
+    </div>
+  </div>
+  <%= render partial: 'wkwebhooks/form' %>

@@ -1,0 +1,37 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="<%= l(:label_wk_breadcrumbs) %>">
+      <%= link_to l(:label_wk_announcements), { controller: 'wkannouncement', action: 'index' } %> /
+      <%= link_to @announcement.title, { controller: 'wkannouncement', action: 'show', id: @announcement.id } %> /
+      <%= l(:label_wk_status) %>
+    </nav>
+    <h1><%= l(:label_wk_acknowledgement_status) %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_announcements), { controller: 'wkannouncement', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+<div class="rhr-card">
+  <div class="rhr-stat"><%= @acknowledged %> / <%= @total %></div>
+  <div class="rhr-stat-label"><%= l(:label_wk_acknowledged_current_version, :n => @announcement.version.to_i) %></div>
+  <p class="rhr-muted rhr-small" style="margin-top:8px"><%= l(:label_wk_counts_access_note) %></p>
+</div>
+<div class="rhr-table-wrap">
+  <table class="rhr-table">
+    <thead><tr>
+      <th scope="col"><%= l(:label_wk_employee) %></th>
+      <th scope="col"><%= l(:label_wk_department) %></th>
+      <th scope="col"><%= l(:field_status) %></th>
+    </tr></thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <tr>
+          <td><%= link_to row[:user].name, { controller: 'wkuser', action: 'show', id: row[:user].id } %></td>
+          <td><%= row[:user].wk_user&.department&.name.presence || '—' %></td>
+          <td><span class="rhr-pill rhr-pill--<%= row[:acknowledged] ? 'success' : 'info' %>"><%= row[:acknowledged] ? l(:label_wk_acknowledged) : l(:label_wk_pending) %></span></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

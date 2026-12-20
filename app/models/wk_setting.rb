@@ -16,4 +16,18 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 class WkSetting < ApplicationRecord
+  # One reader for the JSON blob stored under wktime_workforce_settings, shared
+  # by the workforce screens, the planner and the wf_* reports.
+  def self.workforce(key, default)
+    raw = where(:name => 'wktime_workforce_settings').pluck(:value).first
+    return default if raw.blank?
+    parsed = begin
+      JSON.parse(raw)
+    rescue JSON::ParserError
+      nil
+    end
+    return default unless parsed.is_a?(Hash)
+    value = parsed[key.to_s]
+    value.nil? || value.to_s.empty? ? default : value
+  end
 end

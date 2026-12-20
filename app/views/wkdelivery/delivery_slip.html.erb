@@ -15,9 +15,9 @@
 		<div style="clear:both;"></div>
 		<table border="1" style="border-collapse:collapse;" cellspacing="0", align="center", frame="box">
 				<tr style="width:100%; background-color: #f2f2f2">
-					<th align="left"  width="43%"><%= l(:label_name_address_of,l(:label_supplier)) %></th>
-					<th align="left"  width="43%"><%= l(:label_name_address_of,l(:label_customer)) %></th>
-					<th align="left"  colspan ="2" width="25%"><%= l(:label_date) %></th>
+					<th scope="row" align="left"  width="43%"><%= l(:label_name_address_of,l(:label_supplier)) %></th>
+					<th scope="col" align="left"  width="43%"><%= l(:label_name_address_of,l(:label_customer)) %></th>
+					<th scope="col" align="left"  colspan ="2" width="25%"><%= l(:label_date) %></th>
 				</tr>
 				<tr style="width:100%;">
 					<td  width="43%" style="white-space:pre"><%= controller.getSupplierAddress(@shipment)  %></td>
@@ -29,10 +29,10 @@
 					<td colspan="4">
 						<table height="100%" style="width:100%; border-collapse: collapse;">
 							<tr style="border-bottom:1pt solid black; width:100%; background-color: #f2f2f2">
-								<th align="left" style="width:60%; border-bottom:1pt solid black;" ><%= l(:label_item) %></th>
-								<th align="right" style="width:15%; border-bottom:1pt solid black;" ><%= l(:label_rate) %></th>
-								<th align="right" style="width:10%; border-bottom:1pt solid black;" ><%= l(:field_quantity) %></th>
-								<th align="right" style="width:15%; border-bottom:1pt solid black;" ><%= l(:field_amount) %></th>
+								<th scope="row" align="left" style="width:60%; border-bottom:1pt solid black;" ><%= l(:label_item) %></th>
+								<th scope="col" align="right" style="width:15%; border-bottom:1pt solid black;" ><%= l(:label_rate) %></th>
+								<th scope="col" align="right" style="width:10%; border-bottom:1pt solid black;" ><%= l(:field_quantity) %></th>
+								<th scope="col" align="right" style="width:15%; border-bottom:1pt solid black;" ><%= l(:field_amount) %></th>
 							</tr>
 							<% @deliveryItem.each do | entry | %>
 								<% inventory_item = entry.inventory_item %>

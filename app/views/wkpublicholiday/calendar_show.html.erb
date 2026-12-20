@@ -1,0 +1,162 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_calendars), { controller: 'wkpublicholiday', action: 'calendars' } %> /
+      <%= @calendar.name %>
+    </nav>
+    <h1><%= @calendar.name %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_new_holiday), { controller: 'wkholidayadmin', action: 'holiday_new', calendar_id: @calendar.id }, class: 'rhr-btn rhr-btn--primary' %>
+    <%= link_to l(:label_wk_edit), { controller: 'wkpublicholiday', action: 'calendar_edit', id: @calendar.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<div class="rhr-split">
+  <section class="rhr-card">
+    <div class="rhr-card-head">
+      <h2><%= l(:label_wk_holidays_in_year, year: @calendar.year) %></h2>
+      <nav class="rha-yearnav" aria-label="Year">
+        <%= link_to (@calendar.year.to_i - 1).to_s, { controller: 'wkpublicholiday', action: 'calendar_show', id: @calendar.id, year: @calendar.year.to_i - 1 }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %>
+        <%= link_to (@calendar.year.to_i + 1).to_s, { controller: 'wkpublicholiday', action: 'calendar_show', id: @calendar.id, year: @calendar.year.to_i + 1 }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %>
+      </nav>
+    </div>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_dates) %></th>
+          <th scope="col"><%= l(:label_wk_name) %></th>
+          <th scope="col"><%= l(:label_wk_category) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @holidays.each do |holiday| %>
+            <tr>
+              <td><%= holiday.holiday_date.strftime('%d/%m/%Y') %></td>
+              <td><%= link_to holiday.description, { controller: 'wkholidayadmin', action: 'holiday_detail', id: holiday.id } %></td>
+              <td><span class="rha-swatch rha-swatch--<%= holiday.category&.color.presence || 'blue' %>"><%= holiday.category&.name %></span></td>
+              <td><span class="rhr-pill rhr-pill--success"><%= l(:label_wk_published) %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_calendar_details) %></h2>
+    <dl class="rhr-dl">
+      <dt><%= l(:label_wk_code) %></dt><dd><%= @calendar.code %></dd>
+      <dt><%= l(:label_wk_country_region) %></dt><dd><%= @calendar.country_region_label %></dd>
+      <dt><%= l(:label_wk_working_days) %></dt>
+      <dd><span class="rha-week">
+        <% @calendar.working_day_labels.each_with_index do |day, index| %><span class="rha-day<%= @calendar.working_day_list.include?(index) ? ' rha-day--on' : '' %>"><%= day %></span><% end %>
+      </span></dd>
+      <dt><%= l(:label_wk_optional_holidays_per_year) %></dt><dd><%= @calendar.optional_quota_label %></dd>
+      <dt><%= l(:label_wk_selection_deadline) %></dt><dd><%= @calendar.selection_deadline_label %></dd>
+      <dt><%= l(:label_wk_managed_by) %></dt><dd><%= @calendar.managed_by_label %></dd>
+      <dt><%= l(:field_status) %></dt><dd><span class="rhr-pill rhr-pill--success"><%= @calendar.active? ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></span></dd>
+    </dl>
+    <p class="rhr-small"><%= @calendar.description %></p>
+    <div class="rhr-form-actions">
+      <%= button_to l(:label_wk_archive_calendar), { controller: 'wkpublicholiday', action: 'calendar_archive', id: @calendar.id }, class: 'rhr-btn rhr-btn--danger rhr-btn--sm' %>
+    </div>
+  </section>
+</div>
+
+<section class="rhr-card" id="rha-assignments">
+  <h2><%= l(:label_wk_where_calendar_applies) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_assigned_to) %></th>
+        <th scope="col"><%= l(:label_wk_type) %></th>
+        <th scope="col"><%= l(:label_wk_effective_from) %></th>
+        <th scope="col"><%= l(:label_wk_effective_to) %></th>
+        <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+      </tr></thead>
+      <tbody>
+        <% @assignments.each do |assignment| %>
+          <tr>
+            <td><%= assignment.target_label %></td>
+            <td><%= assignment.role_label %></td>
+            <td><%= assignment.effective_from.present? ? assignment.effective_from.strftime('%d/%m/%Y') : '' %></td>
+            <td><%= assignment.effective_to.present? ? assignment.effective_to.strftime('%d/%m/%Y') : '' %></td>
+            <td class="rhr-num">
+              <%= form_tag({ controller: 'wkpublicholiday', action: 'assignment_end', id: assignment.id }, class: 'rha-inline-form') do %>
+                <label for="rha-end-<%= assignment.id %>"><%= l(:label_wk_end_date) %></label>
+                <%= date_field_tag 'end_on', Date.current.iso8601, :id => "rha-end-#{assignment.id}" %>
+                <%= button_tag l(:label_wk_end), :class => 'rhr-btn rhr-btn--sm', :name => nil %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_assign_this_calendar) %></h3>
+  <%= form_tag({ controller: 'wkpublicholiday', action: 'calendar_assign', id: @calendar.id }, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="as-kind"><%= l(:label_wk_assign_to) %></label>
+        <%= select_tag 'assignment[target_kind]', options_for_select([[l(:label_wk_whole_organization), 'organization'],
+          [l(:label_wk_country), 'country'], [l(:label_wk_region), 'region'], [l(:label_wk_location), 'location'],
+          [l(:label_wk_department), 'department'], [l(:label_wk_hr_group), 'group'], [l(:label_wk_employee_singular), 'employee']],
+          'location'), :id => 'as-kind' %>
+      </div>
+      <div class="rhr-field">
+        <label for="as-role"><%= l(:label_wk_type) %></label>
+        <%= select_tag 'assignment[assignment_role]', options_for_select([[l(:label_wk_main_calendar), 'primary'],
+          [l(:label_wk_additional), 'additional']], 'primary'), :id => 'as-role' %>
+      </div>
+      <div class="rhr-field">
+        <label for="as-from"><%= l(:label_wk_effective_from) %></label>
+        <%= date_field_tag 'assignment[effective_from]', Date.current.iso8601, :id => 'as-from' %>
+      </div>
+      <div class="rhr-field">
+        <label for="as-to"><%= l(:label_wk_effective_to) %></label>
+        <%= date_field_tag 'assignment[effective_to]', nil, :id => 'as-to' %>
+      </div>
+    </div>
+    <fieldset class="rhr-fieldset rha-targets">
+      <legend><%= l(:label_wk_assign_to) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="as-loc"><%= l(:label_wk_location) %></label>
+          <%= select_tag 'assignment[target_id_location]', options_for_select(@locations.map { |loc| [loc.name, loc.id] }), :include_blank => true, :id => 'as-loc' %>
+        </div>
+        <div class="rhr-field">
+          <label for="as-dept"><%= l(:label_wk_department) %></label>
+          <%= select_tag 'assignment[target_id_department]', options_for_select(@departments.map { |d| [d.name, d.id] }), :include_blank => true, :id => 'as-dept' %>
+        </div>
+        <div class="rhr-field">
+          <label for="as-group"><%= l(:label_wk_hr_group) %></label>
+          <%= select_tag 'assignment[target_id_group]', options_for_select(@groups.map { |g| [g.name, g.id] }), :include_blank => true, :id => 'as-group' %>
+        </div>
+        <div class="rhr-field">
+          <label for="as-country"><%= l(:label_wk_country) %></label>
+          <%= text_field_tag 'assignment[target_code_country]', nil, :id => 'as-country', :maxlength => 2 %>
+        </div>
+        <div class="rhr-field">
+          <label for="as-region"><%= l(:label_wk_region) %></label>
+          <%= text_field_tag 'assignment[target_code_region]', nil, :id => 'as-region', :maxlength => 10 %>
+        </div>
+        <div class="rhr-field rhr-picker">
+          <label for="as-emp"><%= l(:label_wk_employee_singular) %></label>
+          <%= select_tag 'assignment[target_id_employee]', options_for_select(@users.map { |u| [u.name, u.id] }), :include_blank => true, :id => 'as-emp' %>
+        </div>
+      </div>
+    </fieldset>
+    <div class="rhr-field rhr-field--wide">
+      <label for="as-note"><%= l(:label_wk_note) %></label>
+      <%= text_field_tag 'assignment[note]', nil, :id => 'as-note', :maxlength => 2000 %>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_assign), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    </div>
+  <% end %>
+</section>

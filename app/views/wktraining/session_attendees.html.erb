@@ -1,0 +1,44 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<div class="rhr-topbar">
+  <div><h2><%= @session_row.training&.name %></h2><div class="rhr-muted rhr-small"><%= @session_row.starts_at %> &middot; <%= @attendees.size %> <%= l(:label_wk_attendees) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_training_sessions), { controller: 'wktraining', action: 'sessions' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_add_attendee) %></h3>
+  <%= form_tag({ controller: 'wktraining', action: 'attendee_add', id: @session_row.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="status"><%= l(:field_status) %></label>
+      <%= select_tag 'status', options_for_select(WkTrainingSessionAttendee::STATUSES.map { |x| [l("label_wk_attendee_status_#{x}"), x] }, 'invited') %></div>
+    <div class="rhr-field"><label for="note"><%= l(:field_wk_description) %></label><%= text_field_tag 'note', nil %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @attendees.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:140px;"><%= l(:field_status) %></th><th scope="col" style="width:130px;"><%= l(:label_date) %></th><th scope="col"><%= l(:field_wk_description) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @attendees.each do |a| %>
+          <tr>
+            <td><%= a.user&.name %></td>
+            <td><%= a.status %></td>
+            <td><%= a.attended_on %></td>
+            <td><%= a.note %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wktraining', action: 'attendee_destroy', id: a.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

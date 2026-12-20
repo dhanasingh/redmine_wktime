@@ -1,0 +1,224 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'index' } %>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_workforce_overview) %></h1>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_workforce_sub) %> &middot; <%= @from %> &ndash; <%= @to %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_wf_settings), { controller: 'wkworkforce', action: 'settings' }, icon: :settings) %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkworkforce', action: 'index' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field">
+    <label for="start"><%= l(:label_wk_from) %></label>
+    <%= date_field_tag 'start', @from, :id => 'start' %>
+  </div>
+  <div class="rhr-field">
+    <label for="end"><%= l(:label_wk_to) %></label>
+    <%= date_field_tag 'end', @to, :id => 'end' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_view"><%= l(:label_wk_view) %></label>
+    <%= select_tag 'view', options_for_select([[l(:label_wk_all), '']] + ['Workforce overview', 'Resource planning', 'Employee availability', 'Project allocation', 'Workload analysis', 'Leave conflicts', 'Department utilization'].map { |x| [x, x] }, @view), :id => 'wf_view' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_org"><%= l(:label_wk_organization) %></label>
+    <%= select_tag 'organization', options_for_select([[l(:label_wk_all), '']] + @org_names.map { |n| [n, n] }, params[:organization]), :id => 'wf_org' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_branch"><%= l(:label_wk_branch) %></label>
+    <%= select_tag 'branch', options_for_select([[l(:label_wk_all), '']] + @branches.map { |n| [n, n] }, params[:branch]), :id => 'wf_branch' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_department"><%= l(:field_department) %></label>
+    <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'wf_department' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_project"><%= l(:label_wk_wf_project) %></label>
+    <%= select_tag 'project_id', options_for_select([[l(:label_wk_all), '']] + @projects.map { |x| [x.name, x.id] }, @project_id), :id => 'wf_project' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_manager"><%= l(:label_wk_manager) %></label>
+    <%= select_tag 'manager_id', options_for_select([[l(:label_wk_all), '']] + @managers.map { |u| [u.name, u.id] }, params[:manager_id]), :id => 'wf_manager' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_employee"><%= l(:label_employee) %></label>
+    <%= select_tag 'employee_id', options_for_select([[l(:label_wk_all), '']] + @employees.map { |u| [u.name, u.id] }, @employee_id), :id => 'wf_employee' %>
+  </div>
+  <div class="rhr-field">
+    <label for="wf_employment_type"><%= l(:label_wk_employment_status) %></label>
+    <%= select_tag 'employment_type', options_for_select([[l(:label_wk_all), '']] + WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }, @employment_type), :id => 'wf_employment_type' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  </div>
+<% end %>
+
+<section class="rhr-card" aria-labelledby="rwf-h-util">
+  <h2 id="rwf-h-util" class="rhr-card-title"><%= l(:label_wk_wf_utilization_trend) %></h2>
+  <% if @weekly_trend.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_planner_utilization) %></th></tr></thead>
+        <tbody>
+          <% @weekly_trend.each do |row| %>
+            <tr><th scope="row"><%= row[:start].strftime('%d/%m/%Y') %></th><td><%= row[:utilization] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-pva">
+  <h2 id="rwf-h-pva" class="rhr-card-title"><%= l(:label_wk_wf_planned_vs_actual) %></h2>
+  <% if @planned_vs_actual.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_planned_h) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_actual_h) %></th></tr></thead>
+        <tbody>
+          <% @planned_vs_actual.each do |row| %>
+            <tr><th scope="row"><%= row[:start].strftime('%d/%m/%Y') %></th><td><%= row[:planned] %></td><td><%= row[:actual] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-dept">
+  <h2 id="rwf-h-dept" class="rhr-card-title"><%= l(:label_wk_wf_department_allocation) %></h2>
+  <% if @department_allocation.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_capacity_after_leave_h) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_allocated_h) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_logged_h) %></th></tr></thead>
+        <tbody>
+          <% @department_allocation.each do |row| %>
+            <tr><th scope="row"><%= row[:department].to_s.empty? ? l(:label_wk_no_department) : row[:department] %></th><td></td><td><%= row[:hours] %></td><td></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-proj">
+  <h2 id="rwf-h-proj" class="rhr-card-title"><%= l(:label_wk_wf_project_utilization) %></h2>
+  <% if @project_allocation.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_planned_h) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_actual_h) %></th></tr></thead>
+        <tbody>
+          <% @project_allocation.each do |row| %>
+            <tr><th scope="row"><%= row[:name] %></th><td><%= row[:hours] %></td><td></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-cal">
+  <h2 id="rwf-h-cal" class="rhr-card-title"><%= l(:label_wk_wf_availability_calendar) %></h2>
+  <% if @availability_heat[:dates].any? %>
+    <div class="rwf-heat-wrap">
+      <table class="rhr-table rwf-heat">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_wf_availability_calendar) %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_category) %></span></th>
+            <% @availability_heat[:dates].each do |date| %>
+              <th scope="col"><%= date.day %><br><%= l(:"label_wk_wd_#{date.strftime('%a').downcase}") %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><%= l(:label_wk_wf_free_capacity) %></th>
+            <% @availability_heat[:dates].each do |date| %>
+              <% value = @availability_heat[:free][date] %>
+              <td class="rhr-num"><%= value.nil? ? '' : "#{value}%" %></td>
+            <% end %>
+          </tr>
+          <tr>
+            <th scope="row"><%= l(:label_wk_wf_on_leave) %></th>
+            <% @availability_heat[:dates].each do |date| %>
+              <td class="rhr-num"><%= @availability_heat[:on_leave][date] %></td>
+            <% end %>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-over">
+  <h2 id="rwf-h-over" class="rhr-card-title"><%= l(:label_wk_wf_overallocated_employees) %></h2>
+  <% if @overbooked.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_planner_utilization) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_shortage_days) %></th></tr></thead>
+        <tbody>
+          <% @overbooked.each do |row| %>
+            <tr><td><%= User.where(:id => row[:user_id]).first&.name %></td><td><%= row[:utilization] %></td><td><%= row[:shortage_days] %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-conf">
+  <h2 id="rwf-h-conf" class="rhr-card-title"><%= l(:label_wk_wf_upcoming_leave_conflicts) %></h2>
+  <% if @open_conflicts.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_wf_project) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_planner_kind) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_wf_severity) %></th></tr></thead>
+        <tbody>
+          <% @open_conflicts.each do |c| %>
+            <tr><td><%= c.employee&.name %></td><td><%= c.project&.name %></td><td><%= c.kind %></td><td><%= c.severity %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_wk_no_open_conflicts) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rwf-h-dist">
+  <h2 id="rwf-h-dist" class="rhr-card-title"><%= l(:label_wk_wf_project_distribution) %></h2>
+  <% if @project_allocation.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_planned_h) %></th><th scope="col" style="width:140px;"><%= l(:label_wk_share) %></th></tr></thead>
+        <tbody>
+          <% @project_allocation.each do |row| %>
+            <tr>
+              <th scope="row"><%= row[:name] %></th>
+              <td><%= row[:hours] %></td>
+              <td><%= @project_total.zero? ? 0 : (row[:hours] * 100.0 / @project_total).round(1) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

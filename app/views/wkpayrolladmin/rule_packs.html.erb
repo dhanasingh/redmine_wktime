@@ -1,0 +1,39 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'rule_packs' } %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_payroll_rule_packs) %></h2><div class="rhr-muted rhr-small"><%= @packs.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_rule_pack), { controller: 'wkpayrolladmin', action: 'rule_pack_edit' }, icon: :plus, variant: 'primary') %>
+    <%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+<div class="rhr-card">
+  <% if @packs.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_payroll_groups) %></th><th scope="col" style="width:120px;"><%= l(:field_wk_country) %></th><th scope="col" style="width:80px;"><%= l(:field_currency) %></th><th scope="col" style="width:200px;"><%= l(:label_wk_effective_from) %> &ndash; <%= l(:label_wk_effective_to) %></th><th scope="col" style="width:70px;"><%= l(:field_wk_policy_priority) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_components) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @packs.each do |p| %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><%= p.payroll_group&.name %></td>
+            <td><%= p.country_code %></td>
+            <td><%= p.currency %></td>
+            <td><%= p.effective_from %> &ndash; <%= p.effective_to %></td>
+            <td><%= p.priority %></td>
+            <td><%= p.lines.size %></td>
+            <td><%= p.active ? l(:general_text_Yes) : l(:general_text_No) %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'rule_pack_edit', id: p.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkpayrolladmin', action: 'rule_pack_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

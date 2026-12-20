@@ -33,6 +33,8 @@
 					<div style="clear:both;"></div><br/>
 				<% end %>
 				<div><%= render partial: "wkcrm/accordion_section", locals: { currentObj: @lead }%></div>
+				<div><%= render partial: "wkcrmnotes/notes", locals: { noteable: @lead }%></div>
+				<div><%= render partial: "wkcrmtags/tags", locals: { taggable: @lead }%></div>
 			<% end %>
 		</div>
 	</div>

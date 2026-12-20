@@ -12,7 +12,7 @@
 		minHourAlertMsg = "<%= l(:text_wk_warning_min_hour, :value => "#{controller.minHour}").html_safe %>";
 		minHourperWeekAlertMsg = "<%= l(:text_wk_warning_min_hour_week, :value => "#{controller.minHourPerWeek}").html_safe %>";
 		maxHourperWeekAlertMsg = "<%= l(:text_wk_warning_max_hour_week, :value => "#{controller.maxHourPerWeek}").html_safe %>";
-		editUrl = '<%= raw(url_for(:controller => controller.controller_name, :action => "edit", :startday => @startday, :user_id => params[:user_id], :sheet_view => params[:sheet_view], :project_id => params[:project_id]))%>';
+		editUrl = '<%= j(url_for(:controller => controller.controller_name, :action => "edit", :startday => @startday, :user_id => params[:user_id], :sheet_view => params[:sheet_view], :project_id => params[:project_id])) %>';
 		breakvalue = '<%= Setting.plugin_redmine_wktime['wktime_break_time'] %>';
 		leavingMsg = '<%= l(:warning_leaving_message) %>';
 		<% if @renderer.showWorkTimeHeader && controller.showWorktimeHeader %>
@@ -123,7 +123,7 @@
 
 				<% if !@wktime.blank? && @wktime.status == 'r' && !@wktime.notes.blank? %>
 					<tr>
-						<th align="right"><%=l(:label_wk_reject_reason)%></th>
+						<th scope="row" align="right"><%=l(:label_wk_reject_reason)%></th>
 						<td><%=h @wktime.notes %></td>
 					</tr>
 				<% end %>
@@ -138,7 +138,7 @@
 							wkcf_ids += ",wktime_custom_field_values_#{custom_field.id}"
 					%>
 						<tr>
-							<th>
+							<th scope="row">
 								<% # Martin Dube Contribution: show required field in Wktime custom field %>
 								<%= custom_field_label_tag "wktime", custom_value %>
 							</th>

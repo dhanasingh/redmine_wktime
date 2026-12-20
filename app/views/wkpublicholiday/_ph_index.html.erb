@@ -1,15 +1,15 @@
 <%= form_tag({:controller => "wkpublicholiday", :action => 'update', :tab => 'wkpublicholiday'}, :method => :post, :id => 'query_form') do %>
 	<% actualIds = "" %>
 
-	<table class="list" id="commit-keywords">
+	<table class="rhr-table" id="commit-keywords">
 		<thead>
 			<tr>
-			<th></th>
-			<th><%= l(:label_date) %></th>
-			<th><%= l(:field_location) %></th>
-			<!-- <th><%#= l(:field_department) %></th> -->
-			<th><%= l(:label_wk_description) %></th>
-			<th class="buttons"></th>
+			<th scope="col"></th>
+			<th scope="col"><%= l(:label_date) %></th>
+			<th scope="col"><%= l(:field_location) %></th>
+			<th scope="col"><%= l(:label_wk_description) %></th>
+			<th scope="col"><%= l(:field_wk_optional) %></th>
+			<th scope="col" class="buttons"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -32,6 +32,10 @@
 					</td> -->
 						<td>
 						<%= text_field_tag "description[]",  entry.description, :style => "width:150px;", :required => true, :disabled => !validateERPPermission('A_ATTEND')  %>
+					</td>
+					<td>
+						<%= hidden_field_tag 'is_optional[]', '0' %>
+						<%= check_box_tag 'is_optional[]', '1', entry.is_optional, :disabled => !validateERPPermission('A_ATTEND') %>
 					</td>
 					<% if validateERPPermission('A_ATTEND') %>
 						<td class="buttons">
@@ -64,6 +68,10 @@
 					<td>
 						<%=
 						text_field_tag "description[]",  ""  , :required => true, :style => "width:150px;"  %>
+					</td>
+					<td>
+						<%= hidden_field_tag 'is_optional[]', '0' %>
+						<%= check_box_tag 'is_optional[]', '1', false %>
 					</td>
 						<td class="buttons">
 							<%= link_to(sprite_icon('del', l(:button_delete)), '#',

@@ -1,0 +1,15 @@
+<% rows = @metrics.open_requisition_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No open requisitions.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Requisition</th><th scope="col">Target start</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:title] %></td><td class="rhr-num"><%= row[:target_start] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

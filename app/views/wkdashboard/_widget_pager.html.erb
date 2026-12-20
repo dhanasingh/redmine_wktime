@@ -1,0 +1,16 @@
+<%# Pager for a card whose rows run over one page; the engine loads the page into the card body. %>
+<% filters = { period: params[:period].presence, from: params[:from].presence, to: params[:to].presence,
+               department_id: params[:department_id].presence, location_id: params[:location_id].presence,
+               employment_status: params[:employment_status].presence, currency: params[:currency].presence,
+               payroll_period_id: params[:payroll_period_id].presence }.compact %>
+<nav class="rhr-pagination" aria-label="<%= WkDashboardWidgets.title(key) %>">
+  <% if page > 1 %>
+    <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" data-rhr-dash-page
+       href="<%= url_for({ controller: 'wkdashboard', action: 'widget', dashboard: dashboard, widget: key, page: page - 1 }.merge(filters)) %>"><%= l(:label_previous) %></a>
+  <% end %>
+  <span class="rhr-small rhr-muted"><%= page %> / <%= pages %></span>
+  <% if page < pages %>
+    <a class="rhr-btn rhr-btn--ghost rhr-btn--sm" data-rhr-dash-page
+       href="<%= url_for({ controller: 'wkdashboard', action: 'widget', dashboard: dashboard, widget: key, page: page + 1 }.merge(filters)) %>"><%= l(:label_next) %></a>
+  <% end %>
+</nav>

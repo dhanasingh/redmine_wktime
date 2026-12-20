@@ -1,0 +1,32 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_comp_structures) %></h2><div class="rhr-muted rhr-small"><%= @structures.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_structure), { controller: 'wkcompensation', action: 'structure_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <% if @structures.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:110px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_comp_currency) %></th><th scope="col" style="width:90px;"><%= l(:field_wk_country) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @structures.each do |s| %>
+          <tr>
+            <td><%= s.code %></td><td><%= link_to s.name, { controller: 'wkcompensation', action: 'structure_edit', id: s.id } %></td>
+            <td><%= s.currency %></td><td><%= s.country_code %></td><td><%= s.status %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkcompensation', action: 'structure_edit', id: s.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkcompensation', action: 'structure_destroy', id: s.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

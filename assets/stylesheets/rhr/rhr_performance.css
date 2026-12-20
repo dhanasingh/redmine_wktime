@@ -1,0 +1,59 @@
+/* RedmineKit HR – performance management. Uses the tokens of redmine_hr.css. */
+.rhr-app .rhr-perf-steps { list-style: none; display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); margin: 0 0 var(--rhr-space-4); padding: 0; counter-reset: rhr-step; }
+.rhr-app .rhr-perf-steps li { counter-increment: rhr-step; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px;
+  border-radius: 999px; border: 1px solid var(--rhr-border); color: var(--rhr-text-muted); font-size: var(--rhr-text-sm); background: var(--rhr-surface); }
+.rhr-app .rhr-perf-steps li::before { content: counter(rhr-step); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--rhr-border); color: var(--rhr-text); font-size: var(--rhr-text-xs); font-weight: 600; }
+.rhr-app .rhr-perf-steps li.is-done { color: var(--rhr-text); }
+.rhr-app .rhr-perf-steps li.is-done::before { content: "\2713"; background: var(--rhr-success-bg, var(--rhr-primary-soft)); color: var(--rhr-success-fg, var(--rhr-primary)); }
+.rhr-app .rhr-perf-steps li.is-current { border-color: var(--rhr-primary); color: var(--rhr-primary); background: var(--rhr-primary-soft); font-weight: 600; }
+.rhr-app .rhr-perf-steps li.is-current::before { background: var(--rhr-primary); color: var(--rhr-on-primary); }
+
+.rhr-app .rhr-perf-form { max-width: none; }
+.rhr-app .rhr-perf-section { margin-bottom: var(--rhr-space-4); }
+.rhr-app .rhr-perf-question { padding-block: var(--rhr-space-3); border-bottom: 1px solid var(--rhr-border); }
+.rhr-app .rhr-perf-question:last-child { border-bottom: 0; }
+.rhr-app .rhr-perf-prompt { font-weight: 600; margin-bottom: var(--rhr-space-2); }
+.rhr-app .rhr-perf-question textarea { width: 100%; box-sizing: border-box; }
+.rhr-app .rhr-perf-scale { border: 0; padding: 0; margin: 0 0 var(--rhr-space-2); display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); }
+.rhr-app .rhr-perf-score { position: relative; cursor: pointer; }
+.rhr-app .rhr-perf-score input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.rhr-app .rhr-perf-score span { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px 10px;
+  border: 1px solid var(--rhr-border-strong); border-radius: var(--rhr-radius-sm); background: var(--rhr-surface); text-align: center; }
+.rhr-app .rhr-perf-score small { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); max-width: 110px; }
+.rhr-app .rhr-perf-score input:checked + span { border-color: var(--rhr-primary); background: var(--rhr-primary-soft); color: var(--rhr-primary); }
+.rhr-app .rhr-perf-score input:focus-visible + span { outline: 2px solid var(--rhr-primary); outline-offset: 2px; }
+.rhr-app .rhr-required-mark { color: var(--rhr-danger-fg); }
+
+.rhr-app .rhr-perf-answers { margin: 0 0 var(--rhr-space-4); }
+.rhr-app .rhr-perf-answers dt { font-weight: 600; margin-top: var(--rhr-space-3); }
+.rhr-app .rhr-perf-answers dd { margin: var(--rhr-space-1) 0 0; }
+.rhr-app .rhr-perf-text p { margin: var(--rhr-space-1) 0 0; }
+.rhr-app .rhr-perf-section-title { font-size: var(--rhr-text-md); margin: var(--rhr-space-4) 0 var(--rhr-space-2); }
+
+.rhr-app .rhr-perf-progress { position: relative; height: 18px; border-radius: 999px; background: var(--rhr-border); overflow: hidden; min-width: 100px; }
+.rhr-app .rhr-perf-progress span { display: block; height: 100%; background: var(--rhr-primary); border-radius: 999px; }
+.rhr-app .rhr-perf-progress em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: var(--rhr-text-xs);
+  font-weight: 600; color: var(--rhr-text); mix-blend-mode: normal; }
+.rhr-app .rhr-perf-goal-list li { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: var(--rhr-space-3); align-items: center; }
+.rhr-app .rhr-perf-question-row { padding-block: var(--rhr-space-3); border-bottom: 1px dashed var(--rhr-border); }
+
+@media (max-width: 640px) {
+  .rhr-app .rhr-perf-goal-list li { grid-template-columns: 1fr; }
+  .rhr-app .rhr-perf-score span { min-width: 48px; }
+}
+@media print {
+  .rhr-app .rhr-perf-steps li { border-color: #999; }
+}
+
+/* Appraisal: review timeline, structured self-assessment, plans */
+.rhr-perf-timeline { list-style: none; margin: 0; padding: 0; border-inline-start: 2px solid var(--rhr-border); }
+.rhr-perf-timeline li { position: relative; padding: 4px 0 10px; padding-inline-start: 16px; }
+.rhr-perf-timeline li::before { content: ""; position: absolute; inset-inline-start: -6px; top: 10px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--rhr-primary); }
+.rhr-perf-timeline time { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); margin-inline-end: 6px; }
+.rhr-perf-goal-picks { display: grid; gap: var(--rhr-space-3); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.rhr-perf-assessment-view dd { margin-bottom: var(--rhr-space-2); }
+.rhr-perf-objective { border-top: 1px solid var(--rhr-border); padding-top: var(--rhr-space-3); margin-top: var(--rhr-space-3); }
+.rhr-perf-objective:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.rhr-app .rhr-inline-form { display: inline-flex; gap: var(--rhr-space-2); align-items: center; }

@@ -1,0 +1,15 @@
+<% rows = @metrics.team_goal_progress_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No goals for the team.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Goal</th><th scope="col">Progress</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:title] %></td><td class="rhr-num"><%= row[:progress] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

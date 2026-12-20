@@ -11,27 +11,27 @@
 	<fieldset class="box tabular" >
     <table >
       <tr>
-        <th align="left"><%= l(:label_asset_name) %></th>
+        <th scope="row" align="left"><%= l(:label_asset_name) %></th>
         <td align="left" style="padding-left:50px;"><%= @disposeAssetEntry.name %> </td></tr>
       </tr>
       <tr>
-        <th align="left"><%= l(:label_previous_asset_value) %></th>
+        <th scope="row" align="left"><%= l(:label_previous_asset_value) %></th>
         <td align="left" style="padding-left:50px;"><b><%= @disposeAssetEntry.currency %></b> <%= "%.2f" % @disposeAssetEntry.previous_value if @disposeAssetEntry.previous_value.present? %> </td>
       </tr>
       <tr>
-        <th align="left"><%= l(:label_last_depreciation) %></th>
+        <th scope="row" align="left"><%= l(:label_last_depreciation) %></th>
         <td align="left" style="padding-left:50px;"><b><%= @disposeAssetEntry.currency %></b> <%= "%.2f" % @depreciationAmount %> </td>
       </tr>
       <tr>
-        <th align="left"><%= l(:label_current_asset_value) %></th>
+        <th scope="row" align="left"><%= l(:label_current_asset_value) %></th>
         <td align="left" style="padding-left:50px;"><b><%= @disposeAssetEntry.currency %></b> <%= "%.2f" % current %></td>
       </tr>
       <tr>
-        <th align="left"><%= l(:label_dispose_amount) %></th>
-        <td align="left" style="padding-left:50px;"><b><%= @disposeAssetEntry.currency %></b> <%= text_field_tag "dispose_amount", @disposeAssetEntry.disposed_rate, onkeyup: "profitLossAmount(this.value)" %></td>
+        <th scope="row" align="left"><%= l(:label_dispose_amount) %></th>
+        <td align="left" style="padding-left:50px;"><b><%= @disposeAssetEntry.currency %></b> <%= text_field_tag "dispose_amount", @disposeAssetEntry.disposed_rate, data: { wk_action: 'call', wk_fn: 'profitLossAmount', wk_arg: 'value' } %></td>
       </tr>
       <tr>
-        <th align="left"><%= l(:label_profit_loss) %></th>
+        <th scope="row" align="left"><%= l(:label_profit_loss) %></th>
         <td id = "profit_loss" align="left" style="padding-left:50px;"></td>
       </tr>
     </table>

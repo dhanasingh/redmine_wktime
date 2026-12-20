@@ -1,0 +1,114 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<% status_key = @leaveReqEntry.try(:status) %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @leaveReqEntry.user_name %> &middot; <%= @leaveReqEntry.startDate %> &ndash; <%= @leaveReqEntry.endDate %></h2>
+    <div class="rhr-muted rhr-small"><%= getLeaveStatus[status_key] %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_change_request), { controller: 'wkleaverequest', action: 'edit', id: @leaveReqEntry.id }, icon: :edit, variant: 'primary') %>
+    <%= wk_btn(l(:label_leave_request), { controller: 'wkleaverequest', action: 'index' }, icon: :file) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <dl class="wk-kv">
+    <dt><%= l(:label_employee) %></dt>
+    <dd><%= @leaveReqEntry.user_name %></dd>
+
+    <dt><%= l(:label_leave_type) %></dt>
+    <dd><%= wk_leave_type_label(@leaveReqEntry) %></dd>
+
+    <dt><%= l(:label_wk_days) %></dt>
+    <dd><%= @days_count %></dd>
+
+    <dt><%= l(:label_wk_submitted) %></dt>
+    <dd><%= @leaveReqEntry.created_at.present? ? @leaveReqEntry.created_at.strftime('%d/%m/%Y %H:%M') : '' %></dd>
+
+    <dt><%= l(:label_wk_reason) %></dt>
+    <dd><%= wk_leave_reason_text(@leaveReqEntry).presence || '&mdash;'.html_safe %></dd>
+  </dl>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_days) %></h3>
+  <table class="rhr-table">
+    <thead>
+      <tr><th scope="col"><%= l(:label_date) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_day_type) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_days) %></th></tr>
+    </thead>
+    <tbody>
+      <% @day_rows.each do |row| %>
+        <tr>
+          <td><%= row[:date].strftime('%d/%m/%Y') %></td>
+          <td><%= row[:half] ? l(:label_wk_half_day) : (row[:working] ? l(:label_wk_full_day) : l(:label_wk_non_working_day)) %></td>
+          <td><%= row[:days] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_approval) %></h3>
+  <% if @statuses.any? %>
+    <table class="rhr-table">
+      <thead>
+        <tr><th scope="col" style="width:60px;"><%= l(:label_wk_step) %></th><th scope="col" style="width:180px;"><%= l(:label_approver) %></th><th scope="col" style="width:140px;"><%= l(:field_status) %></th><th scope="col"><%= l(:label_date) %></th></tr>
+      </thead>
+      <tbody>
+        <% @statuses.each_with_index do |st, idx| %>
+          <tr>
+            <td><%= idx + 1 %></td>
+            <td><%= st.status_by_id.present? ? User.where(:id => st.status_by_id).pluck(:firstname, :lastname).map { |f, l| "#{f} #{l}" }.first : '' %></td>
+            <td><%= getLeaveStatus[st.status] %></td>
+            <td><%= st.status_date.present? ? st.status_date.strftime('%d/%m/%Y %H:%M') : '' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @leaveReqEntry.reviewer_comment.present? && wk_leave_reason_visible?(@leaveReqEntry) %>
+      <p style="margin-top:10px; font-size:13px;"><%= @leaveReqEntry.reviewer_comment %></p>
+    <% end %>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+  <% approval_rows = wk_leave_approval_rows(@leaveReqEntry) %>
+  <% if approval_rows.any? %>
+    <h4 style="margin:16px 0 8px 0; font-size:12.5px; color:#3c6ea6; text-transform:uppercase; letter-spacing:0.5px;"><%= l(:label_wk_flow_steps) %></h4>
+    <table class="rhr-table">
+      <thead>
+        <tr><th scope="col" style="width:60px;"><%= l(:label_wk_step) %></th><th scope="col"><%= l(:label_approver) %></th><th scope="col" style="width:120px;"><%= l(:field_status) %></th><th scope="col" style="width:140px;"><%= l(:label_date) %></th><th scope="col"><%= l(:label_wk_note) %></th></tr>
+      </thead>
+      <tbody>
+        <% approval_rows.each do |row| %>
+          <tr>
+            <td><%= row.position %></td>
+            <td><%= row.approver&.name.presence || '&mdash;'.html_safe %></td>
+            <td><%= row.state %></td>
+            <td><%= row.decided_at.present? ? row.decided_at.strftime('%d/%m/%Y %H:%M') : '' %></td>
+            <td><%= row.comment %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>
+
+<% can_cancel = @leaveReqEntry.user_id == User.current.id && !['C'].include?(status_key) &&
+                 (status_key != 'A' || wk_leave_self_cancel_allowed?(@leaveReqEntry)) %>
+<% if can_cancel %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_change_request) %></h3>
+    <%= form_tag({ controller: 'wkleaverequest', action: 'cancel', id: @leaveReqEntry.id }, :method => :post) do %>
+      <div class="rhr-field">
+        <label for="cancel_reason"><%= l(:field_wk_cancel_reason) %></label>
+        <%= text_area_tag 'cancel_reason', @leaveReqEntry.cancel_reason, :rows => 3, :cols => 60 %>
+      </div>
+      <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %><%= wk_icon(:close) %><span><%= l(:button_cancel_leave) %></span><% end %>
+    <% end %>
+  </div>
+<% end %>

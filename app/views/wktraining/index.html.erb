@@ -1,40 +1,97 @@
 <%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => (@training_tab == 'admin' ? 'compliance' : 'my') } %>
 
-<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-  <h2 style="margin:0;">Training &amp; Certifications</h2>
+<div class="rhr-topbar">
+  <h1><%= l({ 'my' => :label_wk_my_training, 'catalog' => :label_wk_course_catalogue,
+              'team' => :label_wk_training_team, 'admin' => :label_wk_training_administration
+            }[@training_tab] || :label_wk_my_training) %></h1>
   <div style="display:flex; gap:8px;">
-    <%= link_to 'HR Dashboards', { controller: 'wkdashboard', action: 'hr_hub' }, class: 'button' %>
+    <%= link_to l(:label_wk_hr_dashboards), { controller: 'wkdashboard', action: 'hr_hub' }, class: 'button' %>
+    <% if @is_hr_admin %>
+      <%= wk_btn(l(:label_wk_training_sessions), { controller: 'wktraining', action: 'sessions' }, icon: :calendar) %>
+    <% end %>
   </div>
 </div>
 
 <%
-  t_tabs = [['my', 'My Training'], ['catalog', 'Course Catalogue']]
-  t_tabs += [['team', 'Team Training'], ['admin', 'Mandatory Training']] if @is_hr_admin
+  t_tabs = [[l(:label_wk_training_tab_my), { controller: 'wktraining', action: 'index', t_tab: 'my' }, 'my'],
+            [l(:label_wk_training_tab_catalog), { controller: 'wktraining', action: 'index', t_tab: 'catalog' }, 'catalog']]
+  if @is_hr_admin
+    t_tabs += [[l(:label_wk_training_tab_team), { controller: 'wktraining', action: 'index', t_tab: 'team' }, 'team'],
+               [l(:label_wk_training_tab_compliance), { controller: 'wktraining', action: 'index', t_tab: 'admin' }, 'admin'],
+               [l(:label_wk_training_tab_mandatory), { controller: 'wktraining', action: 'requirements' }, 'requirements']]
+  end
 %>
-<div class="tabs">
-  <ul>
-    <% t_tabs.each do |k, lbl| %>
-      <li><%= link_to lbl, { controller: 'wktraining', action: 'index', t_tab: k }, class: (@training_tab == k ? 'selected' : '') %></li>
-    <% end %>
-  </ul>
-</div>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_training_tab_my) %>">
+  <% t_tabs.each do |lbl, path, key| %>
+    <%= link_to lbl, path, :'aria-current' => (@training_tab == key ? 'page' : nil) %>
+  <% end %>
+</nav>
 
 <% status_badge = { 'assigned' => '#2563eb', 'in_progress' => '#d97706', 'completed' => '#16a34a', 'expired' => '#dc2626' } %>
 
-<div class="wk-settings-card">
+<div class="rhr-card">
   <% if @training_tab == 'my' %>
-    <h3 style="margin-top:0;">My Training</h3>
+    <h2 id="rtr-req" class="rhr-card-title"><%= l(:label_wk_mandatory_training) %></h2>
+    <% if @my_mandatory.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_completed) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_expiry) %></th></tr></thead>
+        <tbody>
+          <% @my_mandatory.each do |a| %>
+            <tr>
+              <td><%= a.training&.name %></td>
+              <td><span style="color:<%= status_badge[a.status] %>;font-weight:600;"><%= a.status %></span><% if a.overdue? %> <span style="color:#dc2626;font-size:11px;"><%= l(:label_wk_overdue) %></span><% end %></td>
+              <td><%= a.due_date %></td>
+              <td><%= a.completed_on %></td>
+              <td><%= a.expiry_date %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_wk_no_mandatory_training) %></p>
+    <% end %>
+
+    <h2 id="rtr-up" class="rhr-card-title"><%= l(:label_wk_upcoming_sessions) %></h2>
+    <% if @my_sessions.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_starts_at) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_location) %></th></tr></thead>
+        <tbody>
+          <% @my_sessions.each do |session| %>
+            <tr><td><%= session.training&.name %></td><td><%= session.starts_at %></td><td><%= session.location %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+    <h2 id="rtr-done" class="rhr-card-title"><%= l(:label_wk_training_completions) %></h2>
+    <% if @my_completed.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_completed) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_expiry) %></th></tr></thead>
+        <tbody>
+          <% @my_completed.each do |a| %>
+            <tr><td><%= a.training&.name %></td><td><%= a.completed_on %></td><td><%= a.expiry_date %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+    <h2 class="rhr-card-title"><%= l(:label_wk_my_training_assignments) %></h2>
     <% if @my_assignments.any? %>
-      <table class="wk-list-table">
+      <table class="rhr-table">
         <thead>
-          <tr><th>Course</th><th style="width:110px;">Status</th><th style="width:110px;">Due</th><th style="width:110px;">Completed</th><th style="width:110px;">Expiry</th><th style="width:180px;">Update</th></tr>
+          <tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_completed) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_expiry) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_update) %></th></tr>
         </thead>
         <tbody>
           <% @my_assignments.each do |a| %>
             <tr>
-              <td><%= a.training&.name %> <% if a.training&.is_mandatory %><span style="color:#dc2626;font-size:11px;">(mandatory)</span><% end %></td>
-              <td><span style="color:<%= status_badge[a.status] %>;font-weight:600;"><%= a.status %></span><% if a.overdue? %> <span style="color:#dc2626;font-size:11px;">overdue</span><% end %></td>
+              <td><%= a.training&.name %> <% if a.training&.is_mandatory %><span style="color:#dc2626;font-size:11px;"><%= l(:label_wk_mandatory_paren) %></span><% end %></td>
+              <td><span style="color:<%= status_badge[a.status] %>;font-weight:600;"><%= a.status %></span><% if a.overdue? %> <span style="color:#dc2626;font-size:11px;"><%= l(:label_wk_overdue) %></span><% end %></td>
               <td><%= a.due_date %></td>
               <td><%= a.completed_on %></td>
               <td><%= a.expiry_date %></td>
@@ -51,21 +108,21 @@
         </tbody>
       </table>
     <% else %>
-      <p class="nodata">No training assigned to you yet.</p>
+      <p class="nodata"><%= l(:label_wk_no_training_assigned) %></p>
     <% end %>
 
   <% elsif @training_tab == 'catalog' %>
-    <h3 style="margin-top:0;">Course Catalogue</h3>
+    <h3 style="margin-top:0;"><%= l(:label_wk_course_catalogue_title) %></h3>
     <% if @courses.any? %>
-      <table class="wk-list-table">
-        <thead><tr><th>Course</th><th>Category</th><th style="width:110px;">Duration (h)</th><th style="width:100px;">Mandatory</th></tr></thead>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col"><%= l(:label_wk_category) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_duration_h) %></th><th scope="col" style="width:100px;"><%= l(:label_wk_mandatory) %></th></tr></thead>
         <tbody>
           <% @courses.each do |c| %>
             <tr>
               <td><%= c.name %><div style="font-size:11px;color:#64748b;"><%= c.description %></div></td>
               <td><%= c.category %></td>
               <td><%= c.duration_hours %></td>
-              <td><%= c.is_mandatory ? 'Yes' : 'No' %></td>
+              <td><%= c.is_mandatory ? l(:general_text_Yes) : l(:general_text_No) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -75,10 +132,10 @@
     <% end %>
 
   <% elsif @training_tab == 'team' %>
-    <h3 style="margin-top:0;">Team Training (<%= @team_assignments.size %>)</h3>
+    <h3 style="margin-top:0;"><%= l(:label_wk_training_team) %> (<%= @team_assignments.size %>)</h3>
     <% if @team_assignments.any? %>
-      <table class="wk-list-table">
-        <thead><tr><th>Employee</th><th>Course</th><th style="width:110px;">Status</th><th style="width:110px;">Due</th><th style="width:110px;">Completed</th></tr></thead>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_employee) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_completed) %></th></tr></thead>
         <tbody>
           <% @team_assignments.each do |a| %>
             <tr>
@@ -92,15 +149,91 @@
         </tbody>
       </table>
     <% else %>
-      <p class="nodata">No direct reports with training assigned.</p>
+      <p class="nodata"><%= l(:label_wk_no_team_training) %></p>
     <% end %>
 
   <% elsif @training_tab == 'admin' %>
-    <h3 style="margin-top:0;">Manage Courses</h3>
+    <h2 id="rtr-dept" class="rhr-card-title"><%= l(:label_wk_training_compliance_by_department) %></h2>
+    <% if @compliance_by_department.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:field_department) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_training_assigned) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_training_completed) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_compliance) %></th></tr></thead>
+        <tbody>
+          <% @compliance_by_department.each do |row| %>
+            <tr>
+              <td><%= row[:department].to_s.empty? ? l(:label_wk_no_department) : row[:department] %></td>
+              <td><%= row[:assigned] %></td>
+              <td><%= row[:completed] %></td>
+              <td><%= row[:percent] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_wk_no_mandatory_rule) %></p>
+    <% end %>
+
+    <h2 id="rtr-od" class="rhr-card-title"><%= l(:label_wk_overdue) %> (<%= @overdue_assignments.size %>)</h2>
+    <% if @overdue_assignments.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_due_date) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
+        <tbody>
+          <% @overdue_assignments.each do |a| %>
+            <tr><td><%= a.user&.name %></td><td><%= a.training&.name %></td><td><%= a.due_date %></td><td><%= a.status %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= l(:label_wk_nothing_overdue) %></p>
+    <% end %>
+
+    <h3><%= l(:label_wk_due_soon) %> (<%= @due_soon_assignments.size %>)</h3>
+    <% if @due_soon_assignments.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_due_date) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
+        <tbody>
+          <% @due_soon_assignments.each do |a| %>
+            <tr><td><%= a.user&.name %></td><td><%= a.training&.name %></td><td><%= a.due_date %></td><td><%= a.status %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= l(:label_wk_nothing_due_soon) %></p>
+    <% end %>
+
+    <h2 class="rhr-card-title"><%= l(:label_wk_training_waiting_approval) %></h2>
+    <% pending_approval = WkTrainingAssignment.where(:approval_state => 'pending').includes(:user, :training).to_a %>
+    <% if pending_approval.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_completed) %></th></tr></thead>
+        <tbody>
+          <% pending_approval.each do |a| %>
+            <tr><td><%= a.user&.name %></td><td><%= a.training&.name %></td><td><%= a.completed_on %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted"><%= l(:label_wk_nothing_to_approve) %></p>
+    <% end %>
+
+    <h2 class="rhr-card-title"><%= l(:label_wk_upcoming_sessions) %></h2>
+    <% if @upcoming_sessions.any? %>
+      <table class="rhr-table">
+        <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_starts_at) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_location) %></th></tr></thead>
+        <tbody>
+          <% @upcoming_sessions.each do |session| %>
+            <tr><td><%= session.training&.name %></td><td><%= session.starts_at %></td><td><%= session.location %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+
+    <h3 style="margin-top:0;"><%= l(:label_wk_manage_courses) %></h3>
     <% if @all_courses.any? %>
-      <table class="wk-list-table">
+      <table class="rhr-table">
         <thead>
-          <tr><th>Course</th><th style="width:90px;">Mandatory</th><th style="width:90px;">Active</th><th style="width:110px;">Assigned</th><th style="width:110px;">Completed</th><th style="width:150px;">Actions</th></tr>
+          <tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_mandatory) %></th><th scope="col" style="width:90px;"><%= l(:field_active) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_training_assigned) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_completed) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_actions) %></th></tr>
         </thead>
         <tbody>
           <% @all_courses.each do |c| %>
@@ -128,30 +261,30 @@
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
 
-    <fieldset class="box tabular" style="margin-top:14px;">
-      <legend><%= l(:label_new_item, 'Course') %></legend>
+    <fieldset class="rhr-fieldset" style="margin-top:14px;">
+      <legend><%= l(:label_wk_course) %></legend>
       <%= form_tag({ controller: 'wktraining', action: 'save_course' }, method: :post) do %>
         <p><label for="new_course_name"><%= l(:field_name) %></label><%= text_field_tag 'course_name', '', size: 40, id: 'new_course_name', required: true %></p>
-        <p><label for="new_course_category">Category</label><%= text_field_tag 'course_category', '', size: 30, id: 'new_course_category' %></p>
-        <p><label for="new_course_duration">Duration (hours)</label><%= number_field_tag 'course_duration', '', min: 0, step: '0.5', id: 'new_course_duration', style: 'width:90px;' %></p>
-        <p><label for="new_course_description">Description</label><%= text_area_tag 'course_description', '', rows: 2, cols: 50, id: 'new_course_description' %></p>
-        <p><label for="new_course_mandatory">Mandatory</label><%= hidden_field_tag 'course_mandatory', '0' %><%= check_box_tag 'course_mandatory', '1', false, id: 'new_course_mandatory' %></p>
+        <p><label for="new_course_category"><%= l(:label_wk_category) %></label><%= text_field_tag 'course_category', '', size: 30, id: 'new_course_category' %></p>
+        <p><label for="new_course_duration"><%= l(:label_wk_duration_hours) %></label><%= number_field_tag 'course_duration', '', min: 0, step: '0.5', id: 'new_course_duration', style: 'width:90px;' %></p>
+        <p><label for="new_course_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'course_description', '', rows: 2, cols: 50, id: 'new_course_description' %></p>
+        <p><label for="new_course_mandatory"><%= l(:label_wk_mandatory) %></label><%= hidden_field_tag 'course_mandatory', '0' %><%= check_box_tag 'course_mandatory', '1', false, id: 'new_course_mandatory' %></p>
         <p><label for="new_course_active"><%= l(:field_active) %></label><%= hidden_field_tag 'course_active', '0' %><%= check_box_tag 'course_active', '1', true, id: 'new_course_active' %></p>
         <p><%= submit_tag l(:button_add), class: 'small' %></p>
       <% end %>
     </fieldset>
 
-    <fieldset class="box tabular" style="margin-top:14px;">
-      <legend>Assign a Course</legend>
+    <fieldset class="rhr-fieldset" style="margin-top:14px;">
+      <legend><%= l(:label_wk_assign_a_course) %></legend>
       <% if @all_courses.any? && @all_users.any? %>
         <%= form_tag({ controller: 'wktraining', action: 'assign' }, method: :post) do %>
-          <p><label for="assign_training_id">Course</label><%= select_tag 'training_id', options_from_collection_for_select(@all_courses, :id, :name), id: 'assign_training_id', required: true %></p>
-          <p><label for="assign_user_ids">Employees</label><%= select_tag 'user_ids', options_from_collection_for_select(@all_users, :id, :name), id: 'assign_user_ids', multiple: true, size: 6 %></p>
-          <p><label for="assign_due_date">Due date</label><%= date_field_tag 'due_date', nil, id: 'assign_due_date' %></p>
-          <p><%= submit_tag 'Assign', class: 'small' %></p>
+          <p><label for="assign_training_id"><%= l(:label_wk_course) %></label><%= select_tag 'training_id', options_from_collection_for_select(@all_courses, :id, :name), id: 'assign_training_id', required: true %></p>
+          <p><label for="assign_user_ids"><%= l(:label_wk_employees) %></label><%= select_tag 'user_ids', options_from_collection_for_select(@all_users, :id, :name), id: 'assign_user_ids', multiple: true, size: 6 %></p>
+          <p><label for="assign_due_date"><%= l(:label_wk_due_date) %></label><%= date_field_tag 'due_date', nil, id: 'assign_due_date' %></p>
+          <p><%= submit_tag l(:label_wk_assign), class: 'small' %></p>
         <% end %>
       <% else %>
-        <p class="nodata">Create a course and ensure employees exist before assigning.</p>
+        <p class="nodata"><%= l(:label_wk_assign_hint) %></p>
       <% end %>
     </fieldset>
   <% end %>

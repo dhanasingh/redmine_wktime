@@ -1,0 +1,19 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_wf_projects) %></h2><div class="rhr-muted rhr-small"><%= @rows.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_project) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_wf_allocations) %></th><th scope="col" style="width:110px;"><%= l(:label_employee) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_wf_allocated) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_wf_planned_hours) %></th></tr></thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <tr>
+          <td><%= row[:project].name %></td><td><%= row[:allocations] %></td><td><%= row[:employees] %></td>
+          <td><%= row[:allocated_percent] %>%</td><td><%= row[:allocated_hours] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

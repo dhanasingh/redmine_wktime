@@ -1,0 +1,318 @@
+<%= javascript_include_tag 'wkuser', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<% wk_user = @wkuser %>
+<% blank = '&mdash;'.html_safe %>
+
+<div class="rhr-topbar">
+  <div>
+    <div class="rhr-muted rhr-small">
+      <%= link_to l(:label_wk_directory), { controller: 'wkuser', action: 'directory' } %> / <%= @user.name %>
+    </div>
+    <h1><%= @user.name %></h1>
+    <% if wk_user&.termination_date.present? %>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_terminated_on) %> <%= wk_user.termination_date %></div>
+    <% else %>
+      <div class="rhr-muted rhr-small"><%= wk_user&.position&.name.presence || l(:label_employee) %></div>
+    <% end %>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_edit), { controller: 'wkuser', action: 'edit', id: @user.id }, icon: :edit, variant: 'primary') %>
+    <%= wk_btn(l(:label_wk_change_employment), { controller: 'wkuser', action: 'employment', id: @user.id }, icon: :briefcase) %>
+    <%= wk_btn(l(:label_wk_download_json), { controller: 'wkuser', action: 'export', id: @user.id }, icon: :download) %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <div class="rhr-profile-head">
+    <span class="rhr-avatar rhr-avatar--lg" aria-hidden="true"><%= @initials %></span>
+    <div>
+      <div class="rhr-meta">
+        <% if wk_user&.employee_id.present? %><span><%= wk_user.employee_id %></span><% end %>
+        <% if wk_user&.position.present? %><span><%= wk_user.position.name %></span><% end %>
+        <% if wk_user&.department.present? %><span><%= wk_user.department.name %></span><% end %>
+        <% if wk_user&.location.present? %><span><%= wk_user.location.name %></span><% end %>
+        <span class="rhr-pill rhr-pill--<%= @employment_active ? 'success' : 'warn' %>">
+          <%= @employment_active ? l(:label_wk_status_active) : l(:label_wk_status_left) %>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%
+  profile_tabs = [
+    [l(:label_overview), { controller: 'wkuser', action: 'show', id: @user.id }, 'overview'],
+    [l(:label_wk_employment), { controller: 'wkuser', action: 'employment', id: @user.id }, 'employment'],
+    [l(:label_wk_skills), { controller: 'wkskill', action: 'index' }, 'skills'],
+    [l(:label_wk_leave), { controller: 'wkleaverequest', action: 'my_leave' }, 'leave'],
+    [l(:label_attendance), { controller: 'wkmyattendance', action: 'index' }, 'attendance'],
+    [l(:label_wk_holidays), { controller: 'wkpublicholiday', action: 'index' }, 'holidays'],
+    [l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, 'performance'],
+    [l(:label_expenses), { controller: 'wkexpense', action: 'index' }, 'expenses'],
+    [l(:label_wk_training), { controller: 'wktraining', action: 'index' }, 'training'],
+    [l(:label_wk_documents), { controller: 'wkhrdocument', action: 'index' }, 'documents'],
+    [l(:label_wk_onboarding_tab), { controller: 'wkonboarding', action: 'index' }, 'onboarding'],
+    [l(:label_payroll), { controller: 'wkpayroll', action: 'index' }, 'payroll'],
+    [l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' }, 'compensation'],
+    [l(:label_wk_payslips), { controller: 'wkmypayslip', action: 'index' }, 'payslips'],
+    [l(:label_activity), { controller: 'wkaudit', action: 'index' }, 'activity']
+  ]
+%>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_profile_sections) %>">
+  <% profile_tabs.each do |label, url, key| %>
+    <%= link_to label, url, :'aria-current' => (key == 'overview' ? 'page' : nil) %>
+  <% end %>
+</nav>
+
+<div class="rhr-split">
+  <div>
+    <section class="rhr-card" aria-labelledby="rhr-sec-work">
+      <h2 id="rhr-sec-work"><%= l(:label_wk_work_details) %></h2>
+      <dl class="wk-kv">
+        <dt><%= l(:label_wk_legal_name) %></dt>
+        <dd><%= @user.name %></dd>
+
+        <dt><%= l(:field_wk_work_email) %></dt>
+        <dd><%= @user.mail.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_work_phone) %></dt>
+        <dd><%= wk_user&.address&.work_phone.presence || blank %></dd>
+
+        <dt><%= l(:label_position) %></dt>
+        <dd><%= wk_user&.position&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_department) %></dt>
+        <dd><%= wk_user&.department&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_location) %></dt>
+        <dd><%= wk_user&.location&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_manager) %></dt>
+        <dd><%= @user.supervisor&.name.presence || blank %></dd>
+      </dl>
+    </section>
+
+    <section class="rhr-card" aria-labelledby="rhr-sec-employment">
+      <h2 id="rhr-sec-employment"><%= l(:label_wk_employment) %></h2>
+      <dl class="wk-kv">
+        <dt><%= l(:field_wk_employment_type) %></dt>
+        <dd><%= wk_user&.employment_type.present? ? l("label_wk_employment_type_#{wk_user.employment_type}") : blank %></dd>
+
+        <dt><%= l(:field_wk_fte) %></dt>
+        <dd><%= wk_user&.fte.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_start_date) %></dt>
+        <dd><%= wk_user&.join_date.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_probation_end) %></dt>
+        <dd><%= wk_user&.probation_end_date.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_contract_end) %></dt>
+        <dd><%= wk_user&.contract_end_date.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_job_grade) %></dt>
+        <dd><%= wk_user&.job_grade&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_cost_center) %></dt>
+        <dd><%= wk_user&.cost_center&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_redmine_login) %></dt>
+        <dd><%= link_to @user.login, { controller: 'users', action: 'show', id: @user.id } %></dd>
+      </dl>
+    </section>
+
+    <section class="rhr-card" aria-labelledby="rhr-sec-personal">
+      <h2 id="rhr-sec-personal"><%= l(:label_wk_personal_details) %></h2>
+      <dl class="wk-kv">
+        <dt><%= l(:field_wk_personal_email) %></dt>
+        <dd><%= wk_user&.address&.email.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_personal_phone) %></dt>
+        <dd><%= wk_user&.address&.home_phone.presence || blank %></dd>
+
+        <dt><%= l(:field_wk_home_address) %></dt>
+        <dd><%= wk_user&.address&.fullAddress.presence || blank %></dd>
+
+        <dt><%= l(:label_wk_emergency_contact) %></dt>
+        <dd><%= wk_user&.emergency_contact.presence || blank %></dd>
+
+        <dt><%= l(:label_emerg_contact_type) %></dt>
+        <dd><%= wk_user&.emerg_type&.name.presence || blank %></dd>
+      </dl>
+    </section>
+
+    <%# The ERPmine record keeps more than the scraped profile shows: the
+        Redmine account, payroll and device fields stay on the page. %>
+    <section class="rhr-card" aria-labelledby="rhr-sec-redmine">
+      <h2 id="rhr-sec-redmine"><%= l(:label_wk_redmine_details) %></h2>
+      <dl class="wk-kv">
+        <dt><%= l(:field_role) %></dt>
+        <dd><%= wk_user&.role&.name.presence || blank %></dd>
+
+        <dt><%= l(:field_birth_date) %></dt>
+        <dd><%= wk_user&.birth_date.presence || blank %></dd>
+
+        <dt><%= l(:field_gender) %></dt>
+        <dd><%= get_genders[@wkuser&.gender].presence || blank %></dd>
+
+        <dt><%= l(:label_marital_status) %></dt>
+        <dd><%= wk_user&.marital&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_emerg_contact_type) %></dt>
+        <dd><%= wk_user&.emerg_type&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_employee_id) %></dt>
+        <dd><%= wk_user&.employee_id.presence || blank %></dd>
+
+        <dt><%= l(:label_state_insurance) %></dt>
+        <dd><%= wk_user&.state_insurance.presence || blank %></dd>
+
+        <dt><%= l(:label_permitted_location) %></dt>
+        <dd><%= wk_user&.permitted_location&.name.presence || blank %></dd>
+
+        <dt><%= l(:label_dept_section) %></dt>
+        <dd><%= wk_user&.dept_section&.name.presence || blank %></dd>
+
+        <dt><%= l(:field_shift) %></dt>
+        <dd><%= wk_user&.shift&.name.presence || blank %></dd>
+
+        <dt><%= l(:field_is_schedulable) %></dt>
+        <dd><%= wk_user&.is_schedulable ? 'Yes' : 'No' %></dd>
+
+        <dt><%= l(:field_auto_approve_device) %></dt>
+        <dd><%= wk_user&.auto_approve_device ? 'Yes' : 'No' %></dd>
+
+        <dt><%= l(:field_allow_multi_device) %></dt>
+        <dd><%= wk_user&.allow_multi_device ? 'Yes' : 'No' %></dd>
+
+        <dt><%= l(:field_bank_name) %></dt>
+        <dd><%= wk_user&.bank_name.presence || blank %></dd>
+
+        <dt><%= l(:field_account_number) %></dt>
+        <dd>
+          <% if wk_user&.account_number.present? %>
+            <span id="wkuser_account_number"><%= wk_user.show_account %></span>
+            <%= link_to popup_svg, "javascript: show_data('#{@user&.id}', 'account_number', '#{l(:label_account_number)}');" %>
+          <% else %><%= blank %><% end %>
+        </dd>
+
+        <dt><%= l(:field_bank_code) %></dt>
+        <dd><%= wk_user&.bank_code.presence || blank %></dd>
+
+        <dt><%= l(:field_tax) %></dt>
+        <dd>
+          <% if wk_user&.tax_id.present? %>
+            <span id="wkuser_tax_id"><%= wk_user.show_tax %></span>
+            <%= link_to popup_svg, "javascript: show_data('#{@user&.id}', 'tax_id', '#{l(:field_tax)}');" %>
+          <% else %><%= blank %><% end %>
+        </dd>
+
+        <dt><%= l(:field_ss) %></dt>
+        <dd>
+          <% if wk_user&.ss_id.present? %>
+            <span id="wkuser_ss_id"><%= wk_user.show_ss %></span>
+            <%= link_to popup_svg, "javascript: show_data('#{@user&.id}', 'ss_id', '#{l(:field_ss)}');" %>
+          <% else %><%= blank %><% end %>
+        </dd>
+
+        <dt><%= l(:field_retirement_account) %></dt>
+        <dd><%= wk_user&.retirement_account.presence || blank %></dd>
+
+        <dt><%= l(:field_termination_date) %></dt>
+        <dd><%= wk_user&.termination_date.presence || blank %></dd>
+
+        <dt><%= l(:field_notes) %></dt>
+        <dd><%= wk_user&.notes.presence || blank %></dd>
+
+        <dt><%= l(:field_id1) %></dt>
+        <dd><%= wk_user&.id1.presence || blank %></dd>
+
+        <dt><%= l(:field_id2) %></dt>
+        <dd><%= wk_user&.id2.presence || blank %></dd>
+
+        <dt><%= l(:field_id3) %></dt>
+        <dd><%= wk_user&.id3.presence || blank %></dd>
+
+        <dt><%= l(:field_custom_number1) %></dt>
+        <dd><%= wk_user&.custom_number1.presence || blank %></dd>
+
+        <dt><%= l(:field_custom_number2) %></dt>
+        <dd><%= wk_user&.custom_number2.presence || blank %></dd>
+
+        <dt><%= l(:field_custom_date1) %></dt>
+        <dd><%= wk_user&.custom_date1.presence || blank %></dd>
+
+        <dt><%= l(:field_custom_date2) %></dt>
+        <dd><%= wk_user&.custom_date2.presence || blank %></dd>
+      </dl>
+    </section>
+
+    <section class="rhr-card" aria-labelledby="rhr-sec-reporting">
+      <h2 id="rhr-sec-reporting"><%= l(:label_wk_reporting_line) %></h2>
+      <dl class="wk-kv">
+        <dt><%= l(:label_wk_manager) %></dt>
+        <dd>
+          <% if @user.supervisor.present? %>
+            <%= link_to @user.supervisor.name, { controller: 'wkuser', action: 'show', id: @user.supervisor.id } %>
+          <% else %>
+            <%= l(:label_wk_no_manager) %>
+          <% end %>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="rhr-card" aria-labelledby="rhr-sec-export">
+      <h2 id="rhr-sec-export"><%= l(:label_wk_personal_data_export) %></h2>
+      <p class="rhr-muted rhr-small"><%= l(:label_wk_export_note) %></p>
+      <%= link_to l(:label_wk_download_json), { controller: 'wkuser', action: 'export', id: @user.id }, :class => 'rhr-btn' %>
+    </section>
+
+    <% if User.current.allowed_to?(:edit_users, nil, :global => true) || validateERPPermission('A_EMP') %>
+      <section class="rhr-card" aria-labelledby="rhr-sec-actions">
+        <h2 id="rhr-sec-actions"><%= l(:label_wk_record_actions) %></h2>
+        <%= form_tag({ controller: 'wkuser', action: 'terminate', id: @user.id }, :method => :post, style: 'display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;') do %>
+          <div>
+            <label for="termination_date" style="display:block; font-size:12.5px; font-weight:600; color:#444;">
+              <%= l(:field_termination_date) %>
+            </label>
+            <%= date_field_tag 'termination[termination_date]', wk_user&.termination_date, :id => 'termination_date' %>
+          </div>
+          <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
+            <%= wk_icon(:close) %><span><%= l(:label_wk_record_termination) %></span>
+          <% end %>
+        <% end %>
+        <%= form_tag({ controller: 'wkuser', action: 'destroy', id: @user.id }, :method => :delete,
+                      :style => 'display:inline; margin-left:10px;',
+                      :data => { :confirm => l(:text_are_you_sure) }) do %>
+          <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
+            <%= wk_icon(:trash) %><span><%= l(:button_delete) %></span>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+
+  <div>
+    <section class="rhr-card" aria-labelledby="rhr-sec-reports">
+      <h2 id="rhr-sec-reports"><%= l(:label_wk_direct_reports) %> (<%= @direct_reports.size %>)</h2>
+      <% if @direct_reports.any? %>
+        <table class="rhr-table">
+          <tbody>
+            <% @direct_reports.each do |report| %>
+              <tr>
+                <td style="width:60%;"><%= link_to report.name, { controller: 'wkuser', action: 'show', id: report.id } %></td>
+                <td><%= report.wk_user&.position&.name %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="rhr-muted"><%= l(:label_wk_no_direct_reports) %></p>
+      <% end %>
+    </section>
+  </div>
+</div>
+
+<%= render partial: "wkdocument/attachment_form", locals: { container: @user, container_type: "Principal", editable: false, deletable: false, hideImage: true } %>

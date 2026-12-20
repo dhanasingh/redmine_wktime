@@ -1,0 +1,70 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_improvement_plans), { controller: 'wkperformance', action: 'plans' } %> /
+      <%= @plan.new_record? ? l(:label_wk_perf_new_plan) : @plan.title %>
+    </nav>
+    <h1><%= @plan.new_record? ? l(:label_wk_perf_new_plan) : "#{l(:label_wk_edit)}: #{@plan.title}" %></h1>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkperformance', action: 'plan_save', id: @plan.persisted? ? @plan.id : nil },
+             :method => @plan.persisted? ? :patch : :post, class: 'rhr-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_improvement_plan_section) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="pip-employee"><%= l(:label_employee) %></label>
+        <%= select_tag 'plan[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @plan.employee_id || User.current.id), :id => 'pip-employee', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="pip-manager"><%= l(:label_wk_perf_plan_manager) %></label>
+        <%= select_tag 'plan[manager_employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @plan.manager_employee_id), :include_blank => true, :id => 'pip-manager' %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="pip-title"><%= l(:field_wk_document_title) %></label>
+        <%= text_field_tag 'plan[title]', @plan.title, :id => 'pip-title', :required => true, :maxlength => 200 %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="pip-reason"><%= l(:label_wk_perf_plan_reason) %></label>
+        <%= text_area_tag 'plan[reason]', @plan.reason, :id => 'pip-reason', :rows => 3 %>
+      </div>
+      <div class="rhr-field">
+        <label for="pip-start"><%= l(:label_wk_perf_start) %></label>
+        <%= date_field_tag 'plan[start_on]', @plan.start_date&.iso8601, :id => 'pip-start', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="pip-end"><%= l(:label_wk_perf_end) %></label>
+        <%= date_field_tag 'plan[end_on]', @plan.end_date&.iso8601, :id => 'pip-end', :required => true %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_perf_objectives_milestones) %></legend>
+    <% (1..2).each do |index| %>
+      <% objective = @plan.objectives[index - 1] %>
+      <div class="rhr-fields rhr-perf-objective">
+        <div class="rhr-field rhr-field--wide">
+          <label for="pip-obj-<%= index - 1 %>"><%= l(:label_wk_perf_objective) %> <%= index %></label>
+          <%= text_field_tag "plan[objectives][#{index - 1}][title]", objective&.title, :id => "pip-obj-#{index - 1}", :maxlength => 200 %>
+        </div>
+        <div class="rhr-field rhr-field--wide">
+          <label for="pip-crit-<%= index - 1 %>"><%= l(:label_wk_perf_success_criteria) %></label>
+          <%= text_area_tag "plan[objectives][#{index - 1}][success_criteria]", objective&.success_criteria, :id => "pip-crit-#{index - 1}", :rows => 2 %>
+        </div>
+        <div class="rhr-field">
+          <label for="pip-due-<%= index - 1 %>"><%= l(:label_wk_perf_milestone_date) %></label>
+          <%= date_field_tag "plan[objectives][#{index - 1}][due_on]", objective&.due_on&.iso8601, :id => "pip-due-#{index - 1}" %>
+        </div>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <%= button_tag @plan.new_record? ? l(:label_wk_create) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <%= link_to l(:button_cancel), { controller: 'wkperformance', action: 'plans' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

@@ -1,0 +1,16 @@
+<% admin = validateERPPermission('A_EMP') || validateERPPermission('M_BILL') %>
+<% current = local_assigns[:current].to_s %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_expense_claims) %>">
+  <%= link_to l(:label_wk_exp_tab_overview), { controller: 'wkexpense', action: 'index' },
+              'aria-current': (current == 'overview' ? 'page' : nil) %>
+  <% if admin %>
+    <%= link_to l(:label_wk_exp_tab_claims), { controller: 'wkexpenseadmin', action: 'claims' },
+                'aria-current': (current == 'claims' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_exp_tab_advances), { controller: 'wkexpenseadmin', action: 'advances' },
+                'aria-current': (current == 'advances' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_exp_tab_finance), { controller: 'wkexpenseadmin', action: 'finance' },
+                'aria-current': (current == 'finance' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_exp_tab_setup), { controller: 'wkexpenseadmin', action: 'index' },
+                'aria-current': (current == 'setup' ? 'page' : nil) %>
+  <% end %>
+</nav>

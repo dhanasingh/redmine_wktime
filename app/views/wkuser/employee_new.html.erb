@@ -1,0 +1,84 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<% value = lambda { |key| @employee[key.to_s] || @employee[key.to_sym] } %>
+  <div class="rhr-topbar">
+    <div>
+      <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+        <%= link_to 'Directory', { controller: 'wkuser', action: 'directory' } %> / <%= l(:label_wk_new_employee) %>
+      </nav>
+      <h1><%= l(:label_wk_new_employee) %></h1>
+    </div>
+  </div>
+  <section class="rhr-card">
+    <%= form_tag({ controller: 'wkuser', action: 'employee_create' }, :method => :post, :class => 'rhr-form') do %>
+      <fieldset class="rhr-fieldset">
+        <legend><%= l(:label_wk_identity) %></legend>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="emp_number" class="rhr-required"><%= l(:label_wk_field_employee_number) %></label>
+            <%= text_field_tag 'employee[employee_number]', value.call(:employee_number), id: 'emp_number', required: true, maxlength: 30 %></div>
+          <div class="rhr-field"><label for="emp_first" class="rhr-required"><%= l(:label_wk_first_name) %></label>
+            <%= text_field_tag 'employee[first_name]', value.call(:first_name), id: 'emp_first', required: true, maxlength: 60 %></div>
+          <div class="rhr-field"><label for="emp_last" class="rhr-required"><%= l(:label_wk_last_name) %></label>
+            <%= text_field_tag 'employee[last_name]', value.call(:last_name), id: 'emp_last', required: true, maxlength: 60 %></div>
+          <div class="rhr-field"><label for="emp_preferred"><%= l(:label_wk_preferred_name) %></label>
+            <%= text_field_tag 'employee[preferred_name]', value.call(:preferred_name), id: 'emp_preferred', maxlength: 50 %></div>
+          <div class="rhr-field"><label for="emp_mail" class="rhr-required"><%= l(:label_wk_work_email) %></label>
+            <%= email_field_tag 'employee[work_email]', value.call(:work_email), id: 'emp_mail', required: true, maxlength: 255 %></div>
+          <div class="rhr-field"><label for="emp_phone"><%= l(:label_wk_work_phone) %></label>
+            <%= text_field_tag 'employee[work_phone]', value.call(:work_phone), id: 'emp_phone', maxlength: 40 %></div>
+          <div class="rhr-field"><label for="emp_login"><%= l(:label_wk_redmine_login) %></label>
+            <%= select_tag 'employee[user_id]', options_for_select([['Create a new login', '']] + @logins.map { |u| [u.login, u.id] }, value.call(:user_id)), id: 'emp_login' %></div>
+        </div>
+      </fieldset>
+      <fieldset class="rhr-fieldset">
+        <legend><%= l(:label_wk_employment) %></legend>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="emp_dept"><%= l(:label_wk_department) %></label>
+            <%= select_tag 'employee[department_id]', options_for_select([['', '']] + @departments.map { |d| [d.name, d.id] }, value.call(:department_id)), id: 'emp_dept' %></div>
+          <div class="rhr-field"><label for="emp_position"><%= l(:label_wk_position) %></label>
+            <%= select_tag 'employee[position_id]', options_for_select([['', '']] + @positions.map { |p| [p.name, p.id] }, value.call(:position_id)), id: 'emp_position' %></div>
+          <div class="rhr-field"><label for="emp_location"><%= l(:label_wk_location) %></label>
+            <%= select_tag 'employee[location_id]', options_for_select([['', '']] + @locations.map { |l| [l.name, l.id] }, value.call(:location_id)), id: 'emp_location' %></div>
+          <div class="rhr-field"><label for="emp_manager"><%= l(:label_wk_manager) %></label>
+            <%= select_tag 'employee[manager_id]', options_for_select([['', '']] + @managers.map { |u| [u.name, u.id] }, value.call(:manager_id)), id: 'emp_manager' %></div>
+          <div class="rhr-field"><label for="emp_type"><%= l(:field_wk_employment_type) %></label>
+            <%= select_tag 'employee[employment_type]', options_for_select([['', '']] + @employment_types, value.call(:employment_type)), id: 'emp_type' %></div>
+          <div class="rhr-field"><label for="emp_fte"><%= l(:field_wk_fte) %></label>
+            <%= text_field_tag 'employee[fte]', value.call(:fte) || '1.0', id: 'emp_fte', inputmode: 'decimal', size: 6 %></div>
+          <div class="rhr-field"><label for="emp_grade"><%= l(:label_wk_job_grade) %></label>
+            <%= select_tag 'employee[job_grade_id]', options_for_select([['', '']] + @job_grades, value.call(:job_grade_id)), id: 'emp_grade' %></div>
+          <div class="rhr-field"><label for="emp_cc"><%= l(:label_wk_cost_center) %></label>
+            <%= select_tag 'employee[cost_center_id]', options_for_select([['', '']] + @cost_centers, value.call(:cost_center_id)), id: 'emp_cc' %></div>
+          <div class="rhr-field"><label for="emp_entity"><%= l(:label_wk_legal_entity) %></label>
+            <%= select_tag 'employee[legal_entity_id]', options_for_select([['', '']] + @legal_entities, value.call(:legal_entity_id)), id: 'emp_entity' %></div>
+        </div>
+      </fieldset>
+      <fieldset class="rhr-fieldset">
+        <legend><%= l(:label_wk_key_dates) %></legend>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="emp_hire"><%= l(:label_wk_start_date) %></label>
+            <%= date_field_tag 'employee[hire_date]', value.call(:hire_date), id: 'emp_hire' %></div>
+          <div class="rhr-field"><label for="emp_probation"><%= l(:label_wk_probation_end) %></label>
+            <%= date_field_tag 'employee[probation_end_date]', value.call(:probation_end_date), id: 'emp_probation' %></div>
+          <div class="rhr-field"><label for="emp_contract"><%= l(:label_wk_contract_end) %></label>
+            <%= date_field_tag 'employee[contract_end_date]', value.call(:contract_end_date), id: 'emp_contract' %></div>
+        </div>
+      </fieldset>
+      <fieldset class="rhr-fieldset">
+        <legend><%= l(:label_wk_personal_details) %></legend>
+        <div class="rhr-fields">
+          <div class="rhr-field"><label for="emp_pmail"><%= l(:label_wk_personal_email) %></label>
+            <%= email_field_tag 'employee[personal_email]', value.call(:personal_email), id: 'emp_pmail', maxlength: 255 %></div>
+          <div class="rhr-field"><label for="emp_pphone"><%= l(:label_wk_personal_phone) %></label>
+            <%= text_field_tag 'employee[personal_phone]', value.call(:personal_phone), id: 'emp_pphone', maxlength: 40 %></div>
+          <div class="rhr-field rhr-field--wide"><label for="emp_address"><%= l(:label_wk_home_address) %></label>
+            <%= text_area_tag 'employee[home_address]', value.call(:home_address), id: 'emp_address', rows: 2 %></div>
+          <div class="rhr-field rhr-field--wide"><label for="emp_emergency"><%= l(:label_wk_emergency_contact) %></label>
+            <%= text_field_tag 'employee[emergency_contact]', value.call(:emergency_contact), id: 'emp_emergency', maxlength: 50 %></div>
+        </div>
+      </fieldset>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_create) %></button>
+        <%= link_to l(:button_cancel), { controller: 'wkuser', action: 'directory' }, class: 'rhr-btn rhr-btn--ghost' %>
+      </div>
+    <% end %>
+  </section>

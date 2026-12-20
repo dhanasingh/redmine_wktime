@@ -31,12 +31,14 @@
 	end
 %>
 <tr>
-	<th align="left"><%= l(:field_type) %></th>
-	<td style="padding-left:<%=stylePadding%>px;"><%=h select_tag('related_to', options_for_select(relHash.invert, :selected => parentObject.blank? ? (parentType.blank? ? "" : parentType) : parentObject.parent_type ), :onchange => "actRelatedDd(#{User.current.id}, #{needParentProject}, #{needblankType}, 'A', 'C', false); ") %></td>
+	<th scope="row" align="left"><%= l(:field_type) %></th>
+	<td style="padding-left:<%=stylePadding%>px;"><%=h select_tag('related_to', options_for_select(relHash.invert, :selected => parentObject.blank? ? (parentType.blank? ? "" : parentType) : parentObject.parent_type ), :data => { :wk_action => 'act-related-dd', :wk_user => User.current.id, :wk_parent_project => needParentProject,
+              :wk_blank_type => needblankType, :wk_account => 'A', :wk_contact => 'C', :wk_flag => false }) %></td>
 <% if padding.blank? %>
 </tr>
 <tr>
 <% end %>
-	<th align="left"><%= l(:field_name) %></th>
-	<td style="padding-left:<%=stylePadding%>px;"><%=h select_tag('related_parent', options_for_select(parentArr, :selected => parentObject.blank? ? (parentId.blank? ? "" : parentId) : parentObject.parent_id ), :onchange => "if(#{needParentProject}) {accProjChanged(#{User.current.id}, this.id, true, #{needblankType}); }") %></td>
+	<th scope="row" align="left"><%= l(:field_name) %></th>
+	<td style="padding-left:<%=stylePadding%>px;"><%=h select_tag('related_parent', options_for_select(parentArr, :selected => parentObject.blank? ? (parentId.blank? ? "" : parentId) : parentObject.parent_id ), :data => { :wk_action => 'acc-proj-changed-cond', :wk_user => User.current.id,
+              :wk_only_if => needParentProject, :wk_blank => needblankType }) %></td>
 </tr>

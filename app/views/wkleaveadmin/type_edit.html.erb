@@ -1,0 +1,70 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @issue.present? ? @issue.subject : l(:label_wk_new_leave_type) %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_leave_type_rules) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'types' }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaveadmin', action: 'type_save' }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field">
+      <label for="leave_type_issue_id"><%= l(:field_wk_leave_type_name) %></label>
+      <%= select_tag 'leave_type[issue_id]', options_for_select(@issues.map { |i| [i.subject, i.id] }, @issue_id), :include_blank => true, :required => true %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_code"><%= l(:field_wk_leave_type_code) %></label>
+      <%= text_field_tag 'leave_type[code]', @setting.code %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_color"><%= l(:field_wk_leave_type_color) %></label>
+      <%= select_tag 'leave_type[color]', options_for_select(WkLeaveTypeSetting::COLORS.map { |c| [c, c] }, @setting.color), :include_blank => true %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_min_notice_days"><%= l(:field_wk_leave_type_min_notice) %></label>
+      <%= number_field_tag 'leave_type[min_notice_days]', @setting.min_notice_days, :min => 0 %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_max_consecutive_days"><%= l(:field_wk_leave_type_max_consecutive) %></label>
+      <%= number_field_tag 'leave_type[max_consecutive_days]', @setting.max_consecutive_days, :min => 0 %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_sort_order"><%= l(:field_wk_leave_type_sort_order) %></label>
+      <%= number_field_tag 'leave_type[sort_order]', @setting.sort_order, :min => 0 %>
+    </div>
+
+    <div class="rhr-field">
+      <label for="leave_type_status"><%= l(:field_status) %></label>
+      <%= select_tag 'leave_type[status]', options_for_select(WkLeaveTypeSetting::STATUSES.map { |s| [l("label_wk_leave_type_status_#{s}"), s] }, @setting.status) %>
+    </div>
+
+    <div class="rhr-field">
+      <label><%= l(:field_wk_leave_type_options) %></label>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <label><%= check_box_tag 'leave_type[is_paid]', '1', @setting.is_paid %> <%= l(:label_wk_rule_paid) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_paid_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[tracks_balance]', '1', @setting.tracks_balance %> <%= l(:label_wk_rule_balance) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_balance_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[allow_half_day]', '1', @setting.allow_half_day %> <%= l(:label_wk_rule_half_day) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_half_day_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[sensitive]', '1', @setting.sensitive %> <%= l(:label_wk_rule_sensitive) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_sensitive_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[requires_reason]', '1', @setting.requires_reason %> <%= l(:label_wk_rule_reason_required) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_reason_required_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[count_non_working_days]', '1', @setting.count_non_working_days %> <%= l(:label_wk_rule_calendar_days) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_calendar_days_hint) %></span></label>
+        <label><%= check_box_tag 'leave_type[allow_self_cancel_approved]', '1', @setting.allow_self_cancel_approved %> <%= l(:label_wk_rule_self_cancel) %> <span class="rhr-small rhr-muted"><%= l(:label_wk_rule_self_cancel_hint) %></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @issue_id.present? ? l(:button_save) : l(:label_wk_create) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'types' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

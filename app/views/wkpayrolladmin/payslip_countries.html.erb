@@ -1,0 +1,40 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'countries' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payslip_countries) %></h1><div class="rhr-muted rhr-small"><%= @countries.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_country), { controller: 'wkpayrolladmin', action: 'country_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_wk_country) %></th>
+        <th scope="col"><%= l(:label_wk_currency) %></th>
+        <th scope="col"><%= l(:label_wk_example) %></th>
+        <th scope="col"><%= l(:label_wk_date_format) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @countries.each do |c| %>
+        <tr>
+          <td><%= link_to c.country, { controller: 'wkpayrolladmin', action: 'country_edit', id: c.id } %></td>
+          <td><%= c.currency %></td>
+          <td><%= c.currency_symbol.present? ? "#{c.currency_symbol}1,234.56" : '' %></td>
+          <td><%= c.date_format %></td>
+          <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+          <td class="actions">
+            <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'country_edit', id: c.id }, title: l(:button_edit)) %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @countries.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,115 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'workload' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_workforce_workload) %></h1><div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'workload', fields: %i[from to period project] } %>
+
+<section class="rhr-card" aria-labelledby="wf-wl-proj">
+  <h2 id="wf-wl-proj" class="rhr-card-title"><%= l(:label_wk_project_workload) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_issue_estimates) %></th><th scope="col"><%= l(:label_wk_resource_allocation) %></th><th scope="col"><%= l(:label_wk_time_entries) %></th>
+          <th scope="col"><%= l(:label_project) %></th><th scope="col"><%= l(:label_wk_estimated_h) %></th><th scope="col"><%= l(:label_wk_spent_h) %></th>
+          <th scope="col"><%= l(:label_wk_remaining_estimate_h) %></th><th scope="col"><%= l(:label_wk_overdue_remaining_h) %></th>
+          <th scope="col"><%= l(:label_wk_completion) %></th><th scope="col"><%= l(:label_wk_spent_vs_estimated) %></th>
+          <th scope="col"><%= l(:label_wk_planned_h) %></th><th scope="col"><%= l(:label_wk_assigned_employees) %></th>
+          <th scope="col"><%= l(:label_wk_actual_h) %></th><th scope="col"><%= l(:label_wk_actual_vs_planned) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @projects_workload.each do |w| %>
+          <tr>
+            <td><%= w[:issues].size %></td>
+            <td><%= @allocation_counts[w[:project].id].to_i %></td>
+            <td><%= @time_entry_counts[w[:project].id].to_i %></td>
+            <th scope="row"><%= link_to w[:project].name, { controller: 'wkworkforce', action: 'workload_show', id: w[:project].id } %> <%= link_to l(:label_wk_open_in_redmine), project_path(w[:project]) %></th>
+            <td><%= w[:estimated] %></td><td><%= w[:spent] %></td><td><%= w[:remaining] %></td><td><%= w[:overdue] %></td>
+            <td><%= w[:completion] %>%</td><td><%= w[:ratio] %>%</td><td><%= w[:planned] %></td><td><%= w[:assigned] %></td>
+            <td><%= w[:spent] %></td><td><%= w[:actual_vs_planned] %>%</td>
+          </tr>
+        <% end %>
+        <% if @projects_workload.empty? %>
+          <tr><td colspan="14" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-wl-pva">
+  <h2 id="wf-wl-pva" class="rhr-card-title"><%= l(:label_wk_wf_planned_vs_actual) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:label_wk_planned_h) %></th><th scope="col"><%= l(:label_wk_actual_h) %></th>
+          <% @projects_workload.each do |w| %><th scope="col"><%= w[:project].name %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><%= l(:label_wk_planned_h) %></td><td></td><td></td>
+          <% @projects_workload.each do |w| %><td><%= w[:planned] %></td><% end %>
+        </tr>
+        <tr>
+          <td><%= l(:label_wk_actual_h) %></td><td></td><td></td>
+          <% @projects_workload.each do |w| %><td><%= w[:spent] %></td><% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-wl-est">
+  <h2 id="wf-wl-est" class="rhr-card-title"><%= l(:label_wk_estimated_vs_spent) %></h2>
+  <ul>
+    <% @projects_workload.each do |w| %><li><%= w[:project].name %>: <%= w[:spent] %> / <%= w[:estimated] %></li><% end %>
+  </ul>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-wl-emp">
+  <h2 id="wf-wl-emp" class="rhr-card-title"><%= l(:label_wk_employee_contribution_actual) %></h2>
+  <ul>
+    <% @employee_contributions.each do |entry| %>
+      <li><%= entry[:name] %>: <%= entry[:hours] %></li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-wl-dept">
+  <h2 id="wf-wl-dept" class="rhr-card-title"><%= l(:label_wk_department_contribution_actual) %></h2>
+  <ul>
+    <% @department_contributions.each do |entry| %>
+      <li><%= entry[:name] %>: <%= entry[:hours] %></li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="rhr-card" aria-labelledby="wf-wl-trend">
+  <h2 id="wf-wl-trend" class="rhr-card-title"><%= l(:label_wk_project_workload_trend) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_wk_category) %></th><th scope="col"><%= l(:label_wk_planned_h) %></th><th scope="col"><%= l(:label_wk_actual_h) %></th>
+          <% @trend.each do |t| %><th scope="col"><%= t[:week].strftime('%m/%d/%Y') %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><%= l(:label_wk_planned_h) %></td><td></td><td></td>
+          <% @trend.each do |t| %><td><%= t[:planned] %></td><% end %>
+        </tr>
+        <tr>
+          <td><%= l(:label_wk_actual_h) %></td><td></td><td></td>
+          <% @trend.each do |t| %><td><%= t[:actual] %></td><% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

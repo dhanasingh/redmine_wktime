@@ -1,0 +1,35 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_legal_entities) %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to url_for(controller: 'wkpayrolladmin', action: 'entity_new'), class: 'rhr-btn rhr-btn--primary' do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_new_legal_entity) %>
+      <% end %>
+    </div>
+  </div>
+  <%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { current: 'entities' } %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_legal_entities) %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:field_name) %></th>
+        <th scope="col"><%= l(:field_code) %></th>
+        <th scope="col"><%= l(:field_wk_country) %></th>
+        <th scope="col"><%= l(:field_currency) %></th>
+        <th scope="col"><%= l(:label_wk_payslip_reference_pattern) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+      </tr></thead>
+      <tbody>
+        <% @entities.each do |entity| %>
+          <tr>
+            <td><%= link_to entity.name, { controller: 'wkpayrolladmin', action: 'entity_edit', id: entity.id } %></td>
+            <td><code><%= entity.code %></code></td>
+            <td><%= entity.country_code %></td>
+            <td><%= entity.default_currency %></td>
+            <td><code><%= entity.reference_pattern %></code></td>
+            <td><span class="rhr-pill rhr-pill--<%= entity.active? ? 'success' : 'neutral' %>"><%= entity.status.capitalize %></span></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>

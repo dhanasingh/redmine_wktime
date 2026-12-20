@@ -28,7 +28,7 @@
       <label><%= l(:label_group) %></label>
       <%= select_tag 'group_id',
             content_tag('option') + options_from_collection_for_select(@groups, :id, :name, params[:group_id].to_i),
-            :onchange => "this.form.submit(); return false;" %>
+            :data => { :wk_action => 'submit-form' } %>
     </div>
   <% end %>
 

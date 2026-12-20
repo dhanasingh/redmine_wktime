@@ -6,21 +6,21 @@
 	<table class="wk-list-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
 		<thead>
 			<tr>
-				<th class="lbl-txt-align" style="<%= show_on_map ? 'width:30%' : '' %>"><%= l(:field_name) %></th>
+				<th scope="col" class="lbl-txt-align" style="<%= show_on_map ? 'width:30%' : '' %>"><%= l(:field_name) %></th>
 				<% if !show_on_map %>
-					<th class="lbl-txt-align"><%= l(:field_parent_location) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_parent_location) %></th>
 				<% end %>
-				<th class="lbl-txt-align" style="<%= show_on_map ? 'width:30%' : '' %>"><%= l(:field_type) %></th>
+				<th scope="col" class="lbl-txt-align" style="<%= show_on_map ? 'width:30%' : '' %>"><%= l(:field_type) %></th>
 				<% if !show_on_map %>
-					<th class="lbl-txt-align"><%= l(:label_account_address1)   %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_account_address1)   %></th>
 				<% end %>
-				<th class="lbl-txt-align" style="<%= show_on_map ? 'width:15%' : '' %>"><%= l(:label_city) %></th>
-				<th class="lbl-txt-align" style="<%= show_on_map ? 'width:15%' : '' %>"><%= l(:label_state) %></th>
+				<th scope="col" class="lbl-txt-align" style="<%= show_on_map ? 'width:15%' : '' %>"><%= l(:label_city) %></th>
+				<th scope="col" class="lbl-txt-align" style="<%= show_on_map ? 'width:15%' : '' %>"><%= l(:label_state) %></th>
 				<% if !show_on_map %>
-					<th class="lbl-txt-align"><%= l(:field_is_default)   %></th>
-					<th class="lbl-txt-align"><%= l(:label_main_location)   %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_is_default)   %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_main_location)   %></th>
 				<% end %>
-				<th  style='<%= show_on_map ? "width:10%" : "" %>'></th>
+				<th scope="col"  style='<%= show_on_map ? "width:10%" : "" %>'></th>
 			</tr>
 		</thead>
 		<tbody>

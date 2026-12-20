@@ -113,6 +113,22 @@ accept_api_auth :get_reports, :get_report_data, :export
 		render json: {wk_reports: reportType, headers: headers}
 	end
 
+	# The reports are the Ruby modules in app/views/wkreport. Only a module that
+	# really exists there is loaded — the request never names a path or a constant.
+	def report_module_for(report_type)
+		name = report_type.to_s
+		return nil if name.empty?
+		available = report_module_names
+		return nil unless available.include?(name)
+		require_relative "../views/wkreport/#{name}"
+		Object.new.extend(name.camelize.constantize)
+	end
+
+	def report_module_names
+		dir = File.expand_path('../views/wkreport', __dir__)
+		Dir[File.join(dir, '*.rb')].map { |file| File.basename(file, '.rb') }
+	end
+
 	def get_report_data
 		user_id = params[:user_id] || User.current.id
 		group_id = params[:group_id] || "0"
@@ -124,10 +140,8 @@ accept_api_auth :get_reports, :get_report_data, :export
 		base64Image = getBase64Image(attachment)
 		if(params[:report_type].present?)
 			report_type = params[:report_type].remove("_web")
-			begin
-				require_relative "../views/wkreport/#{report_type}"
-				report = Object.new.extend(report_type.camelize.constantize)
-			rescue LoadError
+			report = report_module_for(report_type)
+			if report.nil?
 				report_module = []
 				call_hook(:load_report_module, report_type: report_type, report_module: report_module)
 				report = report_module.first
@@ -145,13 +159,11 @@ accept_api_auth :get_reports, :get_report_data, :export
 	def export
 		set_filter_session
 		retrieve_date_range
-		report_type = params[:report_type]
+		report_type = params[:report_type].to_s
 		if report_type.present?
 			report_type.slice!("_web") if report_type.include? "_web"
-			begin
-				require_relative "../views/wkreport/#{report_type}"
-				report = Object.new.extend(report_type.camelize.constantize)
-			rescue LoadError
+			report = report_module_for(report_type)
+			if report.nil?
 				report_module = []
 				call_hook(:load_report_module, report_type: report_type, report_module: report_module)
 				report = report_module.first

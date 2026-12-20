@@ -1,0 +1,6 @@
+<% rows = @metrics.performance_department_ratings %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No final ratings in this period.</p>
+<% else %>
+  <%= rhr_bar_chart('Department performance', rows, 'Average rating') %>
+<% end %>

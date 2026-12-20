@@ -3,13 +3,15 @@
 </script>
 <%
 	onchgVal = ""
+	onchgTarget = nil
 	needRfqBlankdd = true
 	if reqQuotePoDD
-		onchgVal = " rfqTOQuoteChanged(#{User.current.id}, 'po_id');"
+		onchgVal = 'rfq-to-quote'
+		onchgTarget = 'po_id'
 		needRfqBlankdd = true
 	end
 %>
-<%= render partial: "wkquote/quoteadditionaldd", locals: { rfq_id: session[controller_name].try(:[], :rfq_id), onchngeMethodName: onchgVal, needRfqBlank: needRfqBlankdd }%>
+<%= render partial: "wkquote/quoteadditionaldd", locals: { rfq_id: session[controller_name].try(:[], :rfq_id), onchngeMethodName: onchgVal, onchngeTarget: onchgTarget, needRfqBlank: needRfqBlankdd }%>
 
 <% if reqQuotePoDD %>
 	<% rfq_arr = getRfqArray(true)
@@ -17,6 +19,6 @@
 		accountArr = options_for_wktime_account(false, controller.getOrderAccountType, controller.additionalAccountType)
 		parent_id = accountArr.blank? ? 0 : accountArr[0][1]
 	%>
-	<th align="left"><label><%= l(:label_purchase_order) %></label></th>
+	<th scope="row" align="left"><label><%= l(:label_purchase_order) %></label></th>
 	<td><%=h select_tag('po_id', options_for_rfqPO_select(((!Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].blank? && Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].to_i == 1) ? true : false), rfqId, 'WkAccount', parent_id )) %></td>
 <% end %>

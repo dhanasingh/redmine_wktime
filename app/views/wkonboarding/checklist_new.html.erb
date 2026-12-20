@@ -1,0 +1,17 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_onboarding_checklist) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_onboarding_checklists), { controller: 'wkonboarding', action: 'checklists' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkonboarding', action: 'checklist_start' }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="checklist_template"><%= l(:label_wk_template) %></label>
+      <%= select_tag 'template_id', options_for_select(@templates.map { |t| [t.name, t.id] }), :id => 'checklist_template', :required => true %></div>
+    <div class="rhr-field"><label for="checklist_employee"><%= l(:label_employee) %></label>
+      <%= select_tag 'employee_id', options_for_select(@users.map { |u| [u.name, u.id] }), :id => 'checklist_employee', :required => true %></div>
+    <div class="rhr-field"><label for="checklist_reference_date"><%= l(:label_wk_reference_date) %></label>
+      <%= date_field_tag 'reference_date', Date.current, :id => 'checklist_reference_date' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(l(:label_wk_start_checklist), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

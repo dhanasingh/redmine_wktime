@@ -1,0 +1,12 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+        <%= link_to l(:label_wk_payslips), { controller: 'wkpayrolladmin', action: 'payslips' } %> /
+        <%= link_to l(:label_wk_legal_entities), { controller: 'wkpayrolladmin', action: 'entities' } %> /
+        <%= l(:label_wk_new_legal_entity) %>
+      </nav>
+      <h1><%= l(:label_wk_new_legal_entity) %></h1>
+    </div>
+  </div>
+  <section class="rhr-card"><%= render partial: 'wkpayrolladmin/entity_form' %></section>

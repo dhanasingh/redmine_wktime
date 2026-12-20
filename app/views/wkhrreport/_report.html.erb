@@ -1,0 +1,103 @@
+<% dims = @report.dims || [] %>
+
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_reports), { controller: 'wkhrreport', action: 'index' } %> / <%= @report.title %>
+    </nav>
+    <h2><%= @report.title %></h2>
+  </div>
+  <div class="rhr-actions">
+    <%= form_tag({ controller: 'wkhrreport', action: 'export', slug: @report.slug }, :method => :post, :class => 'button_to') do %>
+      <% if @report.filters == :period %>
+        <%= hidden_field_tag 'from', @from %>
+        <%= hidden_field_tag 'to', @to %>
+      <% end %>
+      <%= hidden_field_tag 'department_id', @department_id %>
+      <%= hidden_field_tag 'location_id', @location_id %>
+      <%= button_tag(:type => 'submit', :class => 'rhr-btn') { wk_icon(:download) + l(:button_wk_export_csv) } %>
+    <% end %>
+    <%= wk_btn(l(:label_wk_hr_reports), { controller: 'wkhrreport', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkhrreport', action: 'show', slug: @report.slug }, :method => :get) do %>
+  <div class="rhr-filters">
+    <% if @report.filters == :as_of %>
+      <label for="as_of"><%= l(:label_wk_as_of) %></label>
+      <%= date_field_tag 'as_of', @as_of %>
+    <% elsif @report.filters == :period %>
+      <label for="from"><%= l(:label_wk_from) %></label>
+      <%= date_field_tag 'from', @from %>
+      <label for="to"><%= l(:label_wk_to) %></label>
+      <%= date_field_tag 'to', @to %>
+    <% end %>
+    <% if dims.include?(:department) %>
+      <label for="department_id"><%= l(:label_wk_department) %></label>
+      <%= select_tag 'department_id', options_for_select(@departments.map { |d| [d.name, d.id] }, @department_id), :include_blank => true %>
+    <% end %>
+    <% if dims.include?(:location) %>
+      <label for="location_id"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'location_id', options_for_select(@locations.map { |l| [l.name, l.id] }, @location_id), :include_blank => true %>
+    <% end %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+      <%= link_to l(:button_wk_clear), { controller: 'wkhrreport', action: 'show', slug: @report.slug }, :class => 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+<% end %>
+
+<% if @report.note.present? %>
+  <div class="flash error" style="margin-bottom:12px;"><%= @report.note %></div>
+<% end %>
+
+<section class="rhr-card" aria-labelledby="rhr-rep-meta">
+  <h2 id="rhr-rep-meta" class="rhr-visually-hidden"><%= l(:label_wk_about_this_report) %></h2>
+  <dl class="rhr-dl">
+    <% if @report.filters == :period %>
+      <dt><%= l(:label_wk_period) %></dt><dd><%= @from %> &ndash; <%= @to %></dd>
+    <% elsif @report.filters == :as_of %>
+      <dt><%= l(:label_wk_as_of) %></dt><dd><%= @as_of %></dd>
+    <% end %>
+    <% if dims.include?(:department) %>
+      <dt><%= l(:label_wk_department) %></dt><dd><%= @department_name.presence || l(:label_wk_all_in_my_scope) %></dd>
+    <% end %>
+    <% if dims.include?(:location) %>
+      <dt><%= l(:label_wk_location) %></dt><dd><%= @location_name.presence || l(:label_wk_all_in_my_scope) %></dd>
+    <% end %>
+    <dt><%= l(:label_wk_time_zone) %></dt><dd><%= Time.zone.now.strftime('(GMT%:z) %Z') %></dd>
+    <dt><%= l(:label_wk_generated_at) %></dt><dd><%= Time.zone.now.strftime('%m/%d/%Y %I:%M %p') %></dd>
+    <dt><%= l(:label_wk_scope) %></dt><dd><%= l(:label_wk_scope_note) %></dd>
+  </dl>
+</section>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <table class="rhr-table">
+    <thead>
+      <tr><% @report.columns.each do |col| %><th scope="col"><%= col %></th><% end %></tr>
+    </thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <tr><% row.each_with_index do |cell, index| %><% if index.zero? %><th scope="row"><%= cell %></th><% else %><td><%= cell %></td><% end %><% end %></tr>
+      <% end %>
+      <% if @rows.empty? %>
+        <tr><td colspan="<%= @report.columns.size %>" class="nodata"><%= l(:label_wk_no_data_for_filters) %></td></tr>
+      <% end %>
+    </tbody>
+    <% footer_cells = @report.footer.present? ? @report.footer.call(@ctx) : WkHrReport.totals(@rows, @report.columns.size, @report.footer_label) %>
+    <tfoot>
+      <tr>
+        <% footer_cells.each_with_index do |value, index| %>
+          <% if index.zero? %>
+            <th scope="row"><%= value %></th>
+          <% elsif value.to_s == WkHrReport::DASH %>
+            <th scope="col" class="rhr-num"><span class="rhr-muted"><%= value %></span></th>
+          <% else %>
+            <th scope="col"><%= value %></th>
+          <% end %>
+        <% end %>
+      </tr>
+    </tfoot>
+  </table>
+  <p style="margin-top:8px; font-size:12px; color:#64748b;"><%= @rows.size %> <%= l(:label_wk_rows) %></p>
+</div>

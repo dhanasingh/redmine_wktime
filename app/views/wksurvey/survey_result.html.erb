@@ -15,15 +15,15 @@
 	<% if @survey.recur %>
 		<table>
 			<tr>
-				<th style="text-align: left"><%= l(:label_clos_responses) %></th>
+				<th scope="row" style="text-align: left"><%= l(:label_clos_responses) %></th>
 				<td>
-					<%= select_tag('groupName', options_for_select(get_response_group_items, selected: params[:groupName]), onchange: '$("#result_form").submit()') %>
-					<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', class: 'icon icon-checked' %>
+					<%= select_tag('groupName', options_for_select(get_response_group_items, selected: params[:groupName]), data: { wk_action: 'submit-form-id', wk_form: 'result_form' }) %>
+					<%= link_to sprite_icon('checked', l(:button_apply)), '#', data: { wk_action: 'submit-form-id', wk_form: 'query_form' }, class: 'icon icon-checked' %>
 				</td>
 			</tr>
 			<% if  params[:groupName].present? && @groupClosedDate.present? %>
 				<tr>
-					<th style="text-align: left"><%= l(:label_closed_date) %></th>
+					<th scope="row" style="text-align: left"><%= l(:label_closed_date) %></th>
 					<td><%= @groupClosedDate&.to_date %></td>
 				</tr>
 			<% end %>

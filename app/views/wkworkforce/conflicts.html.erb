@@ -1,0 +1,39 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'conflicts' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_wf_conflicts) %></h1><div class="rhr-muted rhr-small"><%= @conflicts.size %> &middot; <%= @detected %> <%= l(:label_wk_wf_detected) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= render partial: 'wkworkforce/filters', locals: { action: 'conflicts',
+      fields: %i[from to department project employee conflict_status] } %>
+<%= form_tag({ controller: 'wkworkforce', action: 'conflicts_check' }, :method => :post, :class => 'rhr-filters') do %>
+  <%= hidden_field_tag 'from', @from %>
+  <%= hidden_field_tag 'to', @to %>
+  <div class="rhr-field"><label for="kind"><%= l(:label_wk_wf_conflict) %></label>
+    <%= select_tag 'kind', options_for_select(WkWorkforceConflict::KINDS.map { |k| [l("label_wk_conflict_status_#{k}"), k] }, @kind), :include_blank => true %></div>
+  <div class="rhr-field"><label for="severity"><%= l(:label_wk_wf_severity) %></label>
+    <%= select_tag 'severity', options_for_select(WkWorkforceConflict::SEVERITIES, @severity), :include_blank => true %></div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:refresh) %><span><%= l(:label_wk_check_now) %></span><% end %>
+  </div>
+<% end %>
+<section class="rhr-card" aria-labelledby="wf-conf-h">
+  <h2 id="wf-conf-h" class="rhr-card-title"><%= l(:label_wk_conflicts) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_wf_project) %></th><th scope="col"><%= l(:label_wk_wf_conflict) %></th><th scope="col"><%= l(:label_wk_wf_severity) %></th><th scope="col"><%= l(:label_wk_conflict_status) %></th><th scope="col"><%= l(:label_period) %></th><th scope="col"><%= l(:label_wk_note) %></th></tr></thead>
+      <tbody>
+        <% @conflicts.each do |c| %>
+          <tr>
+            <td><%= c.employee&.name %></td><td><%= c.project&.name %></td><td><%= l("label_wk_conflict_status_#{c.kind}") %></td>
+            <td><%= c.severity %></td><td><%= c.state %></td><td><%= c.from_date %> &ndash; <%= c.to_date %></td><td><%= c.note %></td>
+          </tr>
+        <% end %>
+        <% if @conflicts.empty? %>
+          <tr><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

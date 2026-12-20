@@ -6,10 +6,10 @@
 <table id="paymentTable" class="list time-entries">
   <thead>
          <tr>
-			<th class="lbl-txt-align"><%= l(:label_invoice_number) %>#</th>
-			<th align="center"><%= l(:field_amount) %></th>
-			<th align="center"><%= l(:wk_field_balance) %></th>
-			<th class="lbl-txt-align"><%= l(:label_txn_payment) + " " + l(:field_amount) %></th>			
+			<th scope="col" class="lbl-txt-align"><%= l(:label_invoice_number) %>#</th>
+			<th scope="col" align="center"><%= l(:field_amount) %></th>
+			<th scope="col" align="center"><%= l(:wk_field_balance) %></th>
+			<th scope="col" class="lbl-txt-align"><%= l(:label_txn_payment) + " " + l(:field_amount) %></th>			
          </tr>
   </thead>
    <tbody>
@@ -61,7 +61,7 @@
 			<td class="lbl-txt-align"><%=h invoiceObj.invoice_number  %></td>
 			<td align="right"><label align="right"><%= invoiceOrgCurrency %>&nbsp;<%=  html_hours("%.2f" % invoiceOrgAmount) unless invoiceOrgAmount.blank?  %></td></label>
 			<td align="right"><%=  html_hours("%.2f" % balanceAmount) unless balanceAmount.blank? %></td>
-			<td class="lbl-txt-align" headers="amount"><label id="payment_currency"><%= invoiceOrgCurrency %></label><%= text_field_tag "amount#{row_index}",   ("%.2f" % currentPaidAmt) ,:maxlength => 14,  :style => "width:150px;", :disabled => creditIssued, :onchange => "paymentItemTotal('paymentTable', 'amount', 'payItemtotal');"  %></td>
+			<td class="lbl-txt-align" headers="amount"><label id="payment_currency"><%= invoiceOrgCurrency %></label><%= text_field_tag "amount#{row_index}",   ("%.2f" % currentPaidAmt) ,:maxlength => 14,  :style => "width:150px;", :disabled => creditIssued, :data => { :wk_action => 'payment-item-total', :wk_table => 'paymentTable', :wk_amount => 'amount', :wk_total => 'payItemtotal' }  %></td>
 		 </tr>	
 		 <% row_index = row_index + 1 %>
 	<% end %>
@@ -76,6 +76,6 @@
 </table>
 </div>
 <%=h hidden_field_tag("totalrow",  row_index-1 )  %>
-<%= submit_tag l(:button_save), :onclick => "return submitPaymentItemForm();",  :disabled => creditIssued, :id => 'items_save' %>
+<%= submit_tag l(:button_save), :data => { :wk_action => 'submit-payment-item-form' },  :disabled => creditIssued, :id => 'items_save' %>
 <div style="float:right;">
 </div>

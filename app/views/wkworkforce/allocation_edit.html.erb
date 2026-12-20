@@ -1,0 +1,33 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'allocations' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @allocation.new_record? ? l(:label_wk_new_allocation) : l(:label_wk_wf_allocations) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkworkforce', action: 'allocations' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkworkforce', action: 'allocation_save', id: @allocation.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="allocation_project_id"><%= l(:label_wk_wf_project) %></label>
+      <%= select_tag 'allocation[project_id]', options_for_select(@projects.map { |p| [p.name, p.id] }, @allocation.project_id), :required => true %></div>
+    <div class="rhr-field"><label for="allocation_employee_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'allocation[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @allocation.employee_id), :required => true %></div>
+    <div class="rhr-field"><label for="allocation_role_name"><%= l(:label_wk_role_in_project) %></label><%= text_field_tag 'allocation[role_name]', @allocation.role_name %></div>
+    <div class="rhr-field"><label for="allocation_status"><%= l(:label_wk_allocation_status) %></label>
+      <%= select_tag 'allocation[status]', options_for_select(WkWorkforceAllocation::STATUSES.map { |s| [l("label_wk_allocation_status_#{s}"), s] }, @allocation.status) %></div>
+    <div class="rhr-field"><label for="allocation_start_on"><%= l(:label_wk_planned_start) %></label><%= date_field_tag 'allocation[start_on]', @allocation.start_on, :required => true %></div>
+    <div class="rhr-field"><label for="allocation_end_on"><%= l(:label_wk_planned_end) %></label><%= date_field_tag 'allocation[end_on]', @allocation.end_on, :required => true %></div>
+    <fieldset class="rhr-field">
+      <legend><%= l(:label_wk_allocation) %></legend>
+      <label class="rhr-radio"><%= radio_button_tag 'allocation[allocation_mode]', 'percent', @allocation.allocation_mode.to_s != 'hours' %><%= l(:label_wk_wf_allocation_percent) %></label>
+      <label class="rhr-radio"><%= radio_button_tag 'allocation[allocation_mode]', 'hours', @allocation.allocation_mode.to_s == 'hours' %><%= l(:label_wk_wf_total_hours) %></label>
+    </fieldset>
+    <div class="rhr-field"><label for="allocation_allocation_percent"><%= l(:label_wk_allocation_percent) %></label><%= number_field_tag 'allocation[allocation_percent]', @allocation.allocation_percent, :step => 'any', :min => 1, :max => 200 %></div>
+    <div class="rhr-field"><label for="allocation_allocated_hours"><%= l(:label_wk_planned_hours) %></label><%= number_field_tag 'allocation[allocated_hours]', @allocation.allocated_hours, :step => 'any', :min => 0.5 %></div>
+    <div class="rhr-field"><label for="allocation_critical"><%= check_box_tag 'allocation[critical]', '1', @allocation.critical %><%= l(:label_wk_wf_critical) %></label></div>
+    <div class="rhr-field"><label for="allocation_notes"><%= l(:label_wk_notes) %></label><%= text_area_tag 'allocation[notes]', @allocation.notes, :rows => 3, :cols => 50 %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkworkforce', action: 'allocations' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

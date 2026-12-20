@@ -1,0 +1,43 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'groups' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payroll_groups) %></h1><div class="rhr-muted rhr-small"><%= @groups.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_new_payroll_group), { controller: 'wkpayrolladmin', action: 'group_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_wk_pg_name) %></th>
+        <th scope="col"><%= l(:label_wk_pay_frequency) %></th>
+        <th scope="col"><%= l(:label_wk_format) %></th>
+        <th scope="col"><%= l(:label_wk_employees) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @groups.each do |g| %>
+        <tr>
+          <td><%= link_to g.composed_name, { controller: 'wkpayrolladmin', action: 'group_show', id: g.id } %></td>
+          <td><%= l("label_wk_payroll_frequency_#{g.frequency}") %></td>
+          <td><%= l(:label_wk_standard_columns, :kind => g.export_format.to_s.upcase) %></td>
+          <td><%= WkPayrollAssignment.where(:payroll_group_id => g.id).count %></td>
+          <td><%= g.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+          <td class="actions">
+            <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'group_edit', id: g.id }, title: l(:button_edit)) %>
+            <%= form_tag({ controller: 'wkpayrolladmin', action: 'group_destroy', id: g.id }, :method => :delete, :style => 'display:inline;') do %>
+              <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @groups.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

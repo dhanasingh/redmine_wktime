@@ -4,14 +4,13 @@
 	<%= hidden_field_tag('h_dependent_id' + compEntry[0].sc_id.to_s, compEntry[2]) %>
 	<%= hidden_field_tag('h_factor' + compEntry[0].sc_id.to_s, compEntry[3]) %>
 	<tr>
-		<td style="text-align: center"><%=h check_box_tag('is_override' + compEntry[0].sc_id.to_s, value = "1", checked = compEntry[1], options = {:onchange => "overrideSettings(this);", :disabled => (validateERPPermission('A_PAYRL') ? false : true)}) %>
+		<td style="text-align: center"><%=h check_box_tag('is_override' + compEntry[0].sc_id.to_s, value = "1", checked = compEntry[1], options = {:data => { :wk_action => 'call', :wk_fn => 'overrideSettings', :wk_arg => 'self' }, :disabled => (validateERPPermission('A_PAYRL') ? false : true)}) %>
 		<td>
 			<%=h compEntry[0].sc_name %>
 			<% showCalTax = validateERPPermission('A_PAYRL') && getTaxSettings('tax_rule').present? && (compEntry[0].sc_id == getTaxSettings('income_tax').to_i) %>
 			<% if showCalTax %>
 				<%= link_to l(:label_apply_tax), '#',
-					onclick: "javascript:calculateTax("+ compEntry[0].user_id.to_s + "," +
-							compEntry[0].sc_id.to_s + ");", style: "padding-left: 10px;", id: "applyTax" %>
+					data: { wk_action: 'call-args', wk_fn: 'calculateTax', wk_args: [compEntry[0].user_id.to_s, compEntry[0].sc_id.to_s] }, style: "padding-left: 10px;", id: "applyTax" %>
 			<% end %>
 		</td>
 		<td>

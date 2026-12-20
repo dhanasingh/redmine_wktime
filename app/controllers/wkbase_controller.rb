@@ -20,6 +20,8 @@ require 'redmine/helpers/calendar'
 class WkbaseController < ApplicationController
 
 	skip_before_action :check_if_login_required, only: [:login]
+
+	layout :rhr_app_layout
 	before_action :require_login, except: [:login]
 	before_action :clear_sort_session, :unseen
 	before_action :activate_location_scope
@@ -303,6 +305,19 @@ class WkbaseController < ApplicationController
 	def findSumBySql(query, sumfield, model)
 		result = model.find_by_sql("select sum("+sumfield+") as total " + query)
 		return result.blank? ? 0 : result[0].total&.round(2)
+	end
+
+	# A value that goes into a SQL fragment: quoted here, never spliced raw.
+	def sql_literal(value)
+		ActiveRecord::Base.connection.quote(value)
+	end
+
+	# The classes an invoice / quote / shipment can belong to.
+	ORDER_PARENT_TYPES = %w[WkAccount WkCrmContact WkLead].freeze
+
+	def order_parent_type(value)
+		type = value.to_s
+		ORDER_PARENT_TYPES.include?(type) ? type : nil
 	end
 
 	def set_filter_session(filters, filterParams={})

@@ -27,16 +27,28 @@ end
 # time_tracker submenu only if the plugin specific controllers are called
 module Redmine::MenuManager::MenuHelper
   def display_main_menu?(project)
+    return false if erpmine_hide_main_menu?
     Redmine::MenuManager.items(menu_name(project)).children.present?
   end
 
   def render_main_menu(project)
+    return if erpmine_hide_main_menu?
     if menu_name = controller.current_menu(project)
         render_menu(menu_name(project), project)
     end
   end
 
   private
+
+  # The left navigation layout is the scraped HR sidebar shell: the ERPmine
+  # module menu (Dashboards, Time & Expense, HR, ...) belongs to the top layout
+  # only, so the two layouts stay exclusive. Redmine's own header and top menu
+  # are not touched.
+  def erpmine_hide_main_menu?
+    layout = (Setting.plugin_redmine_wktime || {})['wktime_navigation_layout'].to_s
+    return false if layout == 'top'
+    Object.new.extend(WktimeHelper).rhrDesignControllers.include?(params[:controller].to_s)
+  end
 
   def menu_name(project)
     if project && !project.new_record?
@@ -54,7 +66,8 @@ module Redmine::MenuManager::MenuHelper
 	  unless externalMenus.blank?
 		controllerArr = controllerArr + externalMenus
 	  end
-      if controllerArr.include? params[:controller]
+      if controllerArr.include?(params[:controller]) ||
+         Object.new.extend(WktimeHelper).rhrDesignControllers.include?(params[:controller].to_s)
         :wktime_menu
       else
         :application_menu
@@ -69,6 +82,7 @@ end
 	User.send(:include, LoadPatch::AllowedtoUserPatch)
 	ApplicationController.send(:include, LoadPatch::AuthAppControllerPatch)
 	ContextMenus::TimeEntriesController.send(:include, LoadPatch::ContextMenusTimeEntriesControllerPatch)
+	SettingsController.send(:include, LoadPatch::SettingsControllerPatch)
 	if ActiveRecord::Base.connection.table_exists?("#{User.table_name}") &&
 		ActiveRecord::Base.connection.column_exists?("#{User.table_name}", :parent_id)
 		TimeEntryQuery.send(:include, LoadPatch::ScopeTimeEntryQueryPatch)
@@ -264,8 +278,35 @@ Redmine::Plugin.register :redmine_wktime do
 			 'wktime_enable_dashboards_module' => '0',
 			 'wktime_enable_survey_module' => '0',
 			 'wktime_pg_timeout' => '15',
-			 'wktime_pg_config' => []
+			 'wktime_pg_config' => [],
+			 'wktime_mcp_enabled' => '0',
+			 'wktime_mcp_token' => '',
+			 'wktime_ai_provider' => 'auto',
+			 'wktime_ai_mcp_url' => '',
+			 'wktime_ai_mcp_token' => '',
+			 'wktime_ai_mcp_timeout' => '',
+			 'wktime_ai_mcp_client_id' => '',
+			 'wktime_ai_mcp_client_secret' => '',
+			 'wktime_ai_mcp_token_url' => '',
+			 'wktime_ai_url' => '',
+			 'wktime_ai_api_key' => '',
+			 'wktime_ai_model' => ''
   })
+
+	# CRM entities take part in Redmine's global search and activity feed.
+	# The models carry acts_as_searchable / acts_as_event / acts_as_activity_provider
+	# and their own visible(user) check (ERPmine group permissions).
+	Redmine::Search.map do |search|
+		search.register :wk_crm_contacts
+		search.register :wk_accounts
+		search.register :wk_leads
+		search.register :wk_opportunities
+	end
+
+	activity_provider :wk_crm_contacts, :default => false, :class_name => 'WkCrmContact'
+	activity_provider :wk_accounts, :default => false, :class_name => 'WkAccount'
+	activity_provider :wk_leads, :default => false, :class_name => 'WkLead'
+	activity_provider :wk_opportunities, :default => false, :class_name => 'WkOpportunity'
 
 	menu :top_menu, :wkdashboard, { :controller => 'wkdashboard', :action => 'index' }, :caption => :label_erpmine,
 	 :if => Proc.new { ((Setting.plugin_redmine_wktime || {})['wktime_menu_location'] || 'top') == 'top' && Object.new.extend(WktimeHelper).checkViewPermission && ActiveModel::Type::Boolean.new.cast(Object.new.extend(WktimeHelper).show_plugin_name) }
@@ -273,6 +314,18 @@ Redmine::Plugin.register :redmine_wktime do
 	menu :admin_menu, :wkdashboard_admin, { :controller => 'wkdashboard', :action => 'index' }, :caption => :label_erpmine,
 	 :if => Proc.new { (Setting.plugin_redmine_wktime || {})['wktime_menu_location'] == 'admin' && Object.new.extend(WktimeHelper).checkViewPermission && ActiveModel::Type::Boolean.new.cast(Object.new.extend(WktimeHelper).show_plugin_name) },
 	 :html => {:class => 'icon icon-package'}
+
+	# Issue Planner entry: top menu, administration menu or hidden, per
+	# wktime_planner_menu. :icon is the SVG sprite name (Redmine 6/7); the legacy
+	# `icon icon-time` class is not set here - with it the item carried the raster
+	# icon and the sprite icon together and sat out of line with the other tabs.
+	menu :top_menu, :wk_issue_planner, { :controller => 'wktime', :action => 'planner' },
+	 :caption => :label_wk_issue_planner, :icon => 'time',
+	 :if => Proc.new { Object.new.extend(WktimeHelper).showIssuePlannerMenu('top') }
+
+	menu :admin_menu, :wk_issue_planner_admin, { :controller => 'wktime', :action => 'planner' },
+	 :caption => :label_wk_issue_planner, :icon => 'time',
+	 :if => Proc.new { Object.new.extend(WktimeHelper).showIssuePlannerMenu('admin') }
 
   	project_module :time_tracking do
 		permission :approve_time_entries,  {:wktime => [:update]}, :require => :member
@@ -315,6 +368,8 @@ Redmine::Plugin.register :redmine_wktime do
 end
 
 require_relative 'lib/wktime_ai_bridge'
+require_relative 'lib/wktime_ai_config_xml'
+require_relative 'lib/wktime_ai_config'
 
 class WktimeDailyLogHook < Redmine::Hook::ViewListener
   render_on :view_layouts_base_body_bottom, :partial => 'wkbase/daily_log_modal'
@@ -323,5 +378,8 @@ end
 Rails.configuration.to_prepare do
   unless ApplicationController.included_modules.include?(WktimeDailyLogGatePatch)
     ApplicationController.send(:include, WktimeDailyLogGatePatch)
+  end
+  unless ApplicationHelper.included_modules.include?(WkIconsHelper)
+    ApplicationHelper.send(:include, WkIconsHelper)
   end
 end

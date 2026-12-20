@@ -257,7 +257,12 @@ function signAttendance(str)
 		url: clkInOutUrl,
 		type: 'post',
 		data: data,
-		success: function(data){ }
+		success: function(data){
+			// The HR dock is server rendered: reload so its state and button match the top clock.
+			if (document.querySelector('[data-rhr-dock]')) {
+				window.location.reload();
+			}
+		}
 	});
 }
 

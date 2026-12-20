@@ -1,0 +1,62 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_leave_balances) %></h2>
+    <div class="rhr-muted rhr-small"><%= @employees.size %> <%= l(:label_employee) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
+    <%= form_tag({ controller: 'wkleaveadmin', action: 'generate_accruals' }, :method => :post, :style => 'display:inline;') do %>
+      <%= hidden_field_tag 'year', (@on_date.presence ? @on_date.to_date.year : Date.current.year) %>
+      <%= button_tag(:class => 'wk-btn', :name => nil) do %><%= wk_icon(:refresh) %><span><%= l(:label_wk_generate_accruals) %></span><% end %>
+    <% end %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaveadmin', action: 'balances' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="balance_search"><%= l(:label_wk_search) %></label>
+    <%= text_field_tag 'search', @search, :id => 'balance_search' %>
+    <label for="department_id"><%= l(:label_wk_department) %></label>
+    <%= select_tag 'department_id', options_for_select(
+          WkCrmEnumeration.where(:enum_type => 'DP').order(:name).map { |d| [d.name, d.id] }, @department_id), :include_blank => true %>
+    <label for="on_date"><%= l(:label_wk_on_date) %></label>
+    <%= date_field_tag 'on_date', @on_date %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="rhr-card">
+  <% if true %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_employee) %></th>
+          <% @leave_types.each do |lt| %>
+            <th scope="col" style="width:130px;"><%= lt[:issue].subject %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @employees.each do |emp| %>
+          <tr>
+            <td><%= link_to emp.name, { controller: 'wkuser', action: 'show', id: emp.id } %></td>
+            <% @leave_types.each do |lt| %>
+              <td><%= link_to(@balance_map[[emp.id, lt[:issue].id]] || 0, { controller: 'wkleaveadmin', action: 'balance_detail', user_id: emp.id, leave_type_id: lt[:issue].id }) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+        <% if @employees.empty? %>
+          <tr><td colspan="<%= @leave_types.size + 1 %>" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

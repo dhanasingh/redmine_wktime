@@ -21,32 +21,35 @@
 		salEntryByTypeHash[entry.sc_component_type] << [entry, isOverride, dependent_id, factor, salary_type] unless entry.sc_component_type.blank? || entry.sc_component_type == 'r'
 	end
 	grossVal = "%.2f" % (actualSalValHash['a'].values.sum + actualSalValHash['b'].values.sum)
+	salUser = @userSalaryEntries.first || User.find_by(:id => userId)
 %>
 
 <div>
-	<%= title "User Salary Settings" %>
+	<div class="rhr-topbar">
+		<div><h1><%= l(:label_wk_user_salary_settings) %></h1></div>
+		<div class="rhr-actions"><%= render :partial => 'sidebar' %></div>
+	</div>
+	<section class="rhr-card">
+		<h2 class="rhr-card-title"><%= l(:label_employee) %></h2>
+		<dl class="rhr-dl">
+			<dt><%= l(:field_user) %></dt>
+			<dd><%= h(salUser.present? ? "#{salUser.firstname} #{salUser.lastname}" : '') %></dd>
+		</dl>
+	</section>
 	<div>
-	<table>
-		<tr>
-			<th align="left"><%=l(:field_user)%></th>
-			<td><%=h @userSalaryEntries[0].firstname + " " + @userSalaryEntries[0].lastname %></td>
-		</tr>
-	</table>
-	<div><br/>
-
 	<% if actualSalValHash.present?%>
 		<%= form_tag({:controller => 'wkpayroll', :action => 'update_user_salary'}, :method => :post, :id => 'query_form') do %>
 			<%=h hidden_field_tag('user_id', userId) %>
 			<%= hidden_field_tag('gross', grossVal) %>
-			<fieldset style="width: 94%;margin:1px 34px 0px 1px;background-color:#F6F6F6;float:right"><legend><b><%=l(:label_basic)%></b></legend>
-				<table "width:100%; border-collapse: collapse;">
+			<fieldset class="rhr-fieldset"><legend class="rhr-card-title"><%= l(:label_basic) %></legend>
+				<table class="rhr-table">
 					<thead>
 						<tr>
-							<th class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_override_common_setting) %></th>
-							<th class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_salary_component) %></th>
-							<th class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_salary_type) %></th>
-							<th class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_factor) %></th>
-							<th class="lbl-txt-align"><%= l(:label_actual) %></th>
+							<th scope="col" class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_override_common_setting) %></th>
+							<th scope="col" class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_salary_component) %></th>
+							<th scope="col" class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_salary_type) %></th>
+							<th scope="col" class="lbl-txt-align" style="padding:0 5px 0 5px;"><%= l(:label_factor) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_actual) %></th>
 						</tr>
 					</thead>
 					<%= render :partial => 'wkpayroll/user_sal_setting_comp_row', locals: { salCompTypeValues: salEntryByTypeHash['b'], actualSalVal: actualSalValHash['b']}%>
@@ -54,64 +57,64 @@
 			</fieldset>
 				&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
 
-			<fieldset class="box tabular" style="display: inline-block; vertical-align: top; width:45%;"><legend><b><%=l(:label_allowances)%></b></legend>
-				<table style="width:100%;border-collapse: collapse;" >
+			<fieldset class="rhr-fieldset" style="display: inline-block; vertical-align: top; width:45%;"><legend class="rhr-card-title"><%= l(:label_allowances) %></legend>
+				<table class="rhr-table">
 					<thead>
 						<tr>
-							<th class="lbl-txt-align"><%= l(:label_override_common_setting) %></th>
-							<th class="lbl-txt-align"><%= l(:label_salary_component) %></th>
-							<th class="lbl-txt-align"><%= l(:label_dependent_field) %></th>
-							<th class="lbl-txt-align"><%= l(:label_factor) %></th>
-							<th class="lbl-txt-align"><%= l(:label_actual) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_override_common_setting) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_salary_component) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_dependent_field) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_factor) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_actual) %></th>
 						</tr>
 					</thead>
 					<%= render :partial => 'wkpayroll/user_sal_setting_comp_row', locals: { salCompTypeValues: salEntryByTypeHash['a'], actualSalVal: actualSalValHash['a']}%>
 					<tr>
-						<th></th>
-						<th></th>
-						<th></th>
-						<th class="lbl-txt-align"><%= l(:label_gross) %></th>
-						<th align='right' style="border-bottom: solid thin;border-top: solid thin;"><%= settingCurreny %><%= grossVal %></th>
+						<th scope="row"></th>
+						<th scope="col"></th>
+						<th scope="col"></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:label_gross) %></th>
+						<th scope="col" align='right' style="border-bottom: solid thin;border-top: solid thin;"><%= settingCurreny %><%= grossVal %></th>
 					</tr>
 				</table>
 			</fieldset>
 				&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
 
 
-			<fieldset class="box tabular" style="display: inline-block; vertical-align: top; width:45%; "><legend><b><%=l(:label_deduction)%></b></legend>
-				<table style="width:100%;border-collapse: collapse;">
+			<fieldset class="rhr-fieldset" style="display: inline-block; vertical-align: top; width:45%;"><legend class="rhr-card-title"><%= l(:label_deduction) %></legend>
+				<table class="rhr-table">
 					<thead>
 						<tr>
-							<th class="lbl-txt-align"><%= l(:label_override_common_setting) %></th>
-							<th class="lbl-txt-align"><%= l(:label_salary_component) %></th>
-							<th class="lbl-txt-align"><%= l(:label_dependent_field) %></th>
-							<th class="lbl-txt-align"><%= l(:label_factor) %></th>
-							<th class="lbl-txt-align"><%= l(:label_actual) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_override_common_setting) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_salary_component) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_dependent_field) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_factor) %></th>
+							<th scope="col" class="lbl-txt-align"><%= l(:label_actual) %></th>
 						</tr>
 					</thead>
 					<%= render :partial => 'wkpayroll/user_sal_setting_comp_row', locals: { salCompTypeValues: salEntryByTypeHash['d'], actualSalVal: actualSalValHash['d']}%>
 					<tr>
-						<th></th>
-						<th></th>
-						<th></th>
-						<th class="lbl-txt-align"><%= l(:label_deduction) %></th>
-						<th align='right' style="border-bottom: solid thin;border-top: solid thin;"><%= settingCurreny %><%=  "%.2f" % actualSalValHash['d'].values.sum %></th>
+						<th scope="row"></th>
+						<th scope="col"></th>
+						<th scope="col"></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:label_deduction) %></th>
+						<th scope="col" align='right' style="border-bottom: solid thin;border-top: solid thin;"><%= settingCurreny %><%=  "%.2f" % actualSalValHash['d'].values.sum %></th>
 					</tr>
 				</table>
 			</fieldset><br>
 			<div style="padding-right:50px;">
-				<table width="15%" align="right" style="border-collapse: collapse;border: 0px solid black;">
+				<table class="rhr-table" style="width:20%;">
 					<tr>
-						<td style="float:left;"><b><%=l(:label_net)%></b>
-						<td style="text-align:right; border-left: solid 0px black;"><b><%= settingCurreny %> <%=h "%.2f" % (actualSalValHash['b'].values.sum + actualSalValHash['a'].values.sum - actualSalValHash['d'].values.sum) %></b></td>
+						<th scope="row"><%= l(:label_net) %></th>
+						<td style="text-align:right;"><b><%= settingCurreny %> <%= h("%.2f" % (actualSalValHash['b'].values.sum + actualSalValHash['a'].values.sum - actualSalValHash['d'].values.sum)) %></b></td>
 					</tr>
 				</table>
 			</div>
 			<br>
 			<% if getTaxSettings('tax_rule').present? %>
 				<div style="width: 98%;margin:1px 34px 0px 1px;float:right">
-					<fieldset class="collapsible">
-						<legend onclick="toggleFieldset(this);" class="icon icon-collapsed"><h3><%= l(:label_income_tax_settings) %></h3></legend>
+					<fieldset class="collapsible rhr-fieldset">
+						<legend class="icon icon-collapsed" data-toggle-fieldset=""><h3 class="rhr-card-title"><%= l(:label_income_tax_settings) %></h3></legend>
     					<div style="display: none;">
 							<%= render partial: "wkrule/incometax/#{getTaxSettings('tax_rule').to_s}", locals: { action_type: "userSettings",
 									userId: params[:user_id]} %>
@@ -121,8 +124,8 @@
 			<% end %>
 			<% if validateERPPermission('A_PAYRL') %>
 				<span style="margin-left:25.0em;">
-					<%= submit_tag l(:button_save), :id => 'wk_user_sal_setting_save', :name => 'user_sal_save', :disabled => false %>
-					<%= submit_tag l(:button_save_with_tax), :id => 'wk_user_sal_setting_save_with_tax', :name => 'user_sal_save_with_tax', :disabled => false if isCalculateTax %>
+					<%= submit_tag l(:button_save), :id => 'wk_user_sal_setting_save', :name => 'user_sal_save', :disabled => false, :class => 'rhr-btn rhr-btn--primary' %>
+					<%= submit_tag l(:button_save_with_tax), :id => 'wk_user_sal_setting_save_with_tax', :name => 'user_sal_save_with_tax', :disabled => false, :class => 'rhr-btn rhr-btn--primary' if isCalculateTax %>
 				</span>
 			<% end %>
 		<% end %>

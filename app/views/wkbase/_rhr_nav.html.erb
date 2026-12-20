@@ -1,0 +1,15 @@
+<div id="rhr-nav-source" class="rhr-nav-source" hidden>
+  <div class="rhr-brand">
+    <span class="rhr-brand-name">HR</span>
+  </div>
+  <nav class="rhr-nav" id="rhr-nav" aria-label="HR navigation">
+    <ul>
+      <% WktimeHrNav.items.each do |item| %>
+      <li><a href="<%= item[:path] %>"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-<%= item[:icon] %>" /></svg><span><%= item[:label] %></span></a></li>
+      <% end %>
+      <% WktimeHrNav.module_items.each do |item| %>
+      <li><a href="<%= url_for(item[:path]) %>"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-<%= item[:icon] %>" /></svg><span><%= item[:label] %></span></a></li>
+      <% end %>
+    </ul>
+  </nav>
+</div>

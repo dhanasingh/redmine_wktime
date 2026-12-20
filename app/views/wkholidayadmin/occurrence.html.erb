@@ -1,0 +1,34 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holidays), { controller: 'wkpublicholiday', action: 'index' } %> /
+      <%= @holiday.description %>
+    </nav>
+    <h1><%= @holiday.description %></h1>
+  </div>
+</div>
+
+<section class="rhr-card">
+  <div class="rhr-hv-detail">
+    <h2 id="rhr-hv-dialog-title"><%= @holiday.description %></h2>
+    <p><span class="rhr-hv-cat rhr-hv-color--<%= @holiday.category&.color.presence || 'blue' %>"><%= @holiday.category&.name %></span></p>
+    <dl class="rhr-dl">
+      <dt><%= l(:label_wk_dates_field) %></dt>
+      <dd><%= @date.present? ? @date.strftime('%m/%d/%Y') : l(:label_wk_no_occurrence, :year => @year) %></dd>
+      <dt><%= l(:label_wk_days) %></dt>
+      <dd><%= l(:label_wk_one_day_count, :days => @holiday.days.presence || 1) %></dd>
+      <dt><%= l(:label_wk_calendar_singular) %></dt>
+      <dd><%= @calendar.present? ? @calendar.name : l(:label_wk_no_holiday_calendar) %></dd>
+      <dt><%= l(:label_wk_repeats) %></dt>
+      <dd><%= holiday_repeats_short(@holiday) %></dd>
+      <dt><%= l(:label_wk_applies_to) %></dt>
+      <dd><%= @holiday.applies_to_everyone? ? l(:label_wk_everyone_using_calendar) : l(:label_wk_only_selected_people) %></dd>
+    </dl>
+    <p class="rhr-small">
+      <%= link_to l(:label_wk_show_in_calendar), { controller: 'wkpublicholiday', action: 'index', year: @year } %> ·
+      <%= link_to l(:label_wk_open_holiday_setup), { controller: 'wkholidayadmin', action: 'holiday_detail', id: @holiday.id } %>
+    </p>
+  </div>
+</section>

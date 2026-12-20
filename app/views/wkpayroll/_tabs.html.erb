@@ -1,0 +1,9 @@
+<% admin = validateERPPermission('A_EMP') || validateERPPermission('A_ATTEND') %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_pay_tab_overview) %>">
+  <%= link_to l(:label_wk_pay_tab_overview), { controller: 'wkpayroll', action: 'index' } %>
+  <% if admin %>
+    <%= link_to l(:label_wk_pay_tab_groups), { controller: 'wkpayrolladmin', action: 'groups' } %>
+    <%= link_to l(:label_wk_pay_tab_rule_packs), { controller: 'wkpayrolladmin', action: 'rule_packs' } %>
+    <%= link_to l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' } %>
+  <% end %>
+</nav>

@@ -1,0 +1,200 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_calendars), { controller: 'wkpublicholiday', action: 'calendars' } %> /
+      <% if @calendar.present? %><%= link_to @calendar.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: @calendar.id } %> / <% end %>
+      <%= @holiday.new_record? ? l(:label_wk_new) : @holiday.description %>
+    </nav>
+    <h1><%= @holiday.new_record? ? l(:label_wk_new_holiday) : "#{l(:label_wk_edit)}: #{@holiday.description}" %></h1>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkholidayadmin', action: 'holiday_save',
+               id: @holiday.persisted? ? @holiday.id : nil,
+               calendar_id: @holiday.new_record? ? @calendar&.id : nil },
+             :method => @holiday.persisted? ? :patch : :post, :class => 'rhr-form rha-holiday-form') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_holiday_section) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="hd-name"><%= l(:label_wk_name) %></label>
+        <%= text_field_tag 'holiday[name]', @holiday.description, :id => 'hd-name', :required => true, :maxlength => 100 %>
+      </div>
+      <div class="rhr-field">
+        <label for="hd-cat"><%= l(:label_wk_category) %></label>
+        <%= select_tag 'holiday[category_id]', options_for_select(@categories.map { |c| [c.name, c.id] }, @holiday.category_id), :id => 'hd-cat', :include_blank => true %>
+      </div>
+      <div class="rhr-field rhr-field--wide">
+        <label for="hd-desc"><%= l(:label_wk_description) %></label>
+        <%= text_area_tag 'holiday[description]', nil, :id => 'hd-desc', :rows => 2, :maxlength => 5000 %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset rha-recur">
+    <legend><%= l(:label_wk_dates_section) %></legend>
+    <div class="rha-radios" role="radiogroup" aria-label="<%= l(:label_wk_repeats) %>">
+      <label class="rhr-check" for="hd-rec-once">
+        <%= radio_button_tag 'holiday[recurrence]', 'once', @holiday.recurrence.to_s == 'once', :id => 'hd-rec-once' %>
+        <span><%= l(:label_wk_one_time) %><br><span class="rhr-small rhr-muted"><%= l(:label_wk_one_time_hint) %></span></span>
+      </label>
+      <label class="rhr-check" for="hd-rec-fixed_date">
+        <%= radio_button_tag 'holiday[recurrence]', 'fixed_date', @holiday.recurrence.to_s == 'fixed_date', :id => 'hd-rec-fixed_date' %>
+        <span><%= l(:label_wk_same_date_yearly) %><br><span class="rhr-small rhr-muted"><%= l(:label_wk_same_date_yearly_hint) %></span></span>
+      </label>
+      <label class="rhr-check" for="hd-rec-nth_weekday">
+        <%= radio_button_tag 'holiday[recurrence]', 'nth_weekday', @holiday.recurrence.to_s == 'nth_weekday', :id => 'hd-rec-nth_weekday' %>
+        <span><%= l(:label_wk_weekday_rule_hint_label) %></span>
+      </label>
+      <label class="rhr-check" for="hd-rec-per_year">
+        <%= radio_button_tag 'holiday[recurrence]', 'per_year', @holiday.recurrence.to_s == 'per_year', :id => 'hd-rec-per_year' %>
+        <span><%= l(:label_wk_dates_change_yearly_label) %></span>
+      </label>
+    </div>
+
+    <div class="rha-r rha-r-once">
+      <h3 class="rha-subhead"><%= l(:label_wk_one_time) %></h3>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="hd-start"><%= l(:label_wk_start_date) %></label>
+          <%= date_field_tag 'holiday[start_on]', @holiday.holiday_date&.iso8601, :id => 'hd-start' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-end"><%= l(:label_wk_end_date) %></label>
+          <%= date_field_tag 'holiday[end_on]', nil, :id => 'hd-end' %>
+        </div>
+      </div>
+    </div>
+
+    <div class="rha-r rha-r-fixed_date">
+      <h3 class="rha-subhead"><%= l(:label_wk_same_date_yearly) %></h3>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="hd-fd-month"><%= l(:label_wk_month) %></label>
+          <%= select_tag 'holiday[month_no]', options_for_select(month_names.each_with_index.map { |n, i| [n, i + 1] }, @holiday.month.presence || @holiday.holiday_date&.month), :include_blank => true, :id => 'hd-fd-month' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-fd-day"><%= l(:label_wk_day_of_month) %></label>
+          <%= number_field_tag 'holiday[day_no]', @holiday.day_of_month.presence || @holiday.holiday_date&.day, :id => 'hd-fd-day', :min => 1, :max => 31 %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-policy"><%= l(:label_wk_if_date_missing) %></label>
+          <%= select_tag 'holiday[invalid_date_policy]', options_for_select([[l(:label_wk_no_holiday_that_year), 'skip'],
+            [l(:label_wk_use_day_before), 'previous_day'], [l(:label_wk_use_day_after), 'next_day']], @holiday.day_rule.presence || 'skip'), :id => 'hd-policy' %>
+        </div>
+      </div>
+    </div>
+
+    <div class="rha-r rha-r-nth_weekday">
+      <h3 class="rha-subhead"><%= l(:label_wk_weekday_rule_yearly) %></h3>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="hd-ord"><%= l(:label_wk_which_week) %></label>
+          <%= select_tag 'holiday[week_ordinal]', options_for_select([[l(:label_wk_first), 1], [l(:label_wk_second), 2],
+            [l(:label_wk_third), 3], [l(:label_wk_fourth), 4], [l(:label_wk_fifth), 5], [l(:label_wk_last), -1]], @holiday.which_week), :include_blank => true, :id => 'hd-ord' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-wd"><%= l(:label_wk_weekday) %></label>
+          <%= select_tag 'holiday[weekday_no]', options_for_select(WkHolidayCalendar.day_names.each_with_index.map { |n, i| [n, i] }, @holiday.weekday), :include_blank => true, :id => 'hd-wd' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-nw-month"><%= l(:label_wk_month) %></label>
+          <%= select_tag 'holiday[nth_month_no]', options_for_select(month_names.each_with_index.map { |n, i| [n, i + 1] }, @holiday.month.presence || @holiday.holiday_date&.month), :include_blank => true, :id => 'hd-nw-month' %>
+        </div>
+      </div>
+    </div>
+
+    <div class="rha-r rha-r-per_year">
+      <p class="rhr-alert rhr-alert--info"><%= l(:label_wk_save_then_add_dates) %></p>
+    </div>
+
+    <div class="rha-r rha-r-recurring">
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="hd-dur"><%= l(:label_wk_number_of_days) %></label>
+          <%= number_field_tag 'holiday[duration_days]', @holiday.days.presence || 1, :id => 'hd-dur', :min => 1, :max => 31 %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-from"><%= l(:label_wk_first_year) %></label>
+          <%= number_field_tag 'holiday[valid_from_year]', @holiday.first_year, :id => 'hd-from', :min => 1901, :max => 2199 %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-to"><%= l(:label_wk_last_year) %></label>
+          <%= number_field_tag 'holiday[valid_to_year]', @holiday.last_year, :id => 'hd-to', :min => 1901, :max => 2199 %>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_length_and_free_days) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="hd-portion"><%= l(:label_wk_length) %></label>
+        <%= select_tag 'holiday[portion]', options_for_select([[l(:label_wk_full_day), 'full'], [l(:label_wk_half_day), 'half']], @holiday.length.presence || 'full'), :id => 'hd-portion' %>
+      </div>
+      <div class="rhr-field">
+        <label for="hd-obs"><%= l(:label_wk_free_day_rule) %></label>
+        <%= select_tag 'holiday[observance]', options_for_select([[l(:label_wk_not_moved), 'none'],
+          [l(:label_wk_next_working_day), 'next_working_day'], [l(:label_wk_nearest_working_day), 'nearest_working_day'],
+          [l(:label_wk_previous_working_day), 'previous_working_day']], @holiday.free_day_rule.presence || 'none'), :id => 'hd-obs' %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset rha-audience">
+    <legend><%= l(:label_wk_who_gets_this_holiday) %></legend>
+    <div class="rha-radios" role="radiogroup" aria-label="<%= l(:label_wk_who_gets_this_holiday) %>">
+      <label class="rhr-check" for="hd-aud-all">
+        <%= radio_button_tag 'holiday[audience]', 'all', @holiday.applies_to_everyone?, :id => 'hd-aud-all' %>
+        <span><%= l(:label_wk_everyone_using_calendar) %></span>
+      </label>
+      <label class="rhr-check" for="hd-aud-selected">
+        <%= radio_button_tag 'holiday[audience]', 'selected', !@holiday.applies_to_everyone?, :id => 'hd-aud-selected' %>
+        <span><%= l(:label_wk_only_selected_people) %></span>
+      </label>
+    </div>
+    <div class="rha-a-selected">
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="hd-t-dept"><%= l(:label_wk_departments) %></label>
+          <%= select_tag 'holiday[department_ids][]', options_for_select(@departments.map { |d| [d.name, d.id] }, @holiday.audience_department_ids.to_s.split(',')), :multiple => true, :size => 5, :id => 'hd-t-dept' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-t-loc"><%= l(:label_wk_locations) %></label>
+          <%= select_tag 'holiday[location_ids][]', options_for_select(@locations.map { |loc| [loc.name, loc.id] }, @holiday.audience_location_ids.to_s.split(',')), :multiple => true, :size => 5, :id => 'hd-t-loc' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-t-type"><%= l(:label_wk_employment_type) %></label>
+          <%= select_tag 'holiday[employment_types][]', options_for_select([[l(:label_wk_full_time), 'full_time'],
+            [l(:label_wk_part_time), 'part_time'], [l(:label_wk_contractor), 'contractor'], [l(:label_wk_intern), 'intern'],
+            [l(:label_wk_temporary), 'temporary']], @holiday.audience_employment_types.to_s.split(',')), :multiple => true, :size => 5, :id => 'hd-t-type' %>
+        </div>
+        <div class="rhr-field">
+          <label for="hd-t-group"><%= l(:label_wk_hr_groups) %></label>
+          <%= select_tag 'holiday[group_ids][]', options_for_select(@groups.map { |g| [g.name, g.id] }, @holiday.audience_group_ids.to_s.split(',')), :multiple => true, :size => 5, :id => 'hd-t-group' %>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_publication) %></legend>
+    <div class="rhr-field">
+      <label for="hd-pub"><%= l(:label_wk_publish_at) %></label>
+      <%= text_field_tag 'holiday[publish_at]', nil, :id => 'hd-pub', :type => 'datetime-local' %>
+    </div>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <%= button_tag @holiday.new_record? ? l(:label_wk_save_as_draft) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <% if @holiday.persisted? %>
+      <%= link_to l(:button_cancel), { controller: 'wkholidayadmin', action: 'holiday_detail', id: @holiday.id }, class: 'rhr-btn rhr-btn--ghost' %>
+    <% else %>
+      <%= link_to l(:button_cancel), { controller: 'wkpublicholiday', action: 'calendar_show', id: @calendar&.id }, class: 'rhr-btn rhr-btn--ghost' %>
+    <% end %>
+  </div>
+<% end %>

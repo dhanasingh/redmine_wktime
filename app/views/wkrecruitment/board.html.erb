@@ -1,0 +1,35 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_rec_job_board) %></h2><div class="rhr-muted rhr-small"><%= @requisitions.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <% if @requisitions.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_job_title) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_department) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_location) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_rec_hiring_manager) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @requisitions.each do |r| %>
+          <tr>
+            <td><%= r.title %></td>
+            <td><%= r.department&.name %></td>
+            <td><%= r.location&.name %></td>
+            <td><%= r.hiring_manager&.name %></td>
+            <td class="actions">
+              <% if @applied.include?(r.id) %>
+                <span class="erpmine-badge erpmine-badge-draft"><%= l(:label_wk_applied) %></span>
+              <% else %>
+                <%= form_tag({ controller: 'wkrecruitment', action: 'board_apply', id: r.id }, :method => :post, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_apply) %></span><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

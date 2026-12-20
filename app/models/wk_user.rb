@@ -25,7 +25,11 @@ class WkUser < ApplicationRecord
   'billing_rate', 'billing_currency', 'location_id', 'perm_location', 'department_id', 'address_id', 'shift_id', 'created_by_user_id', 'updated_by_user_id',
   'source_id', 'source_type', 'retirement_account', 'marital_id', 'state_insurance','employee_id', 'emerg_type_id',
   'emergency_contact', 'dept_section_id', 'notes', 'auto_approve_device', 'allow_multi_device',
-  'position_id', 'job_grade_id', 'cost_center_id'
+  'position_id', 'job_grade_id', 'cost_center_id', 'employment_type', 'fte', 'probation_end_date',
+  'contract_end_date', 'legal_entity_id'
+
+  TERMINATION_REASONS = %w[resignation end_of_contract retirement dismissal redundancy other].freeze
+  EMPLOYMENT_TYPES = %w[full_time part_time contract intern temporary].freeze
 
   belongs_to :user
   belongs_to :role
@@ -41,6 +45,7 @@ class WkUser < ApplicationRecord
   belongs_to :position, :class_name => 'WkCrmEnumeration', :foreign_key => 'position_id', :optional => true
   belongs_to :job_grade, :class_name => 'WkCrmEnumeration', :foreign_key => 'job_grade_id', :optional => true
   belongs_to :cost_center, :class_name => 'WkCrmEnumeration', :foreign_key => 'cost_center_id', :optional => true
+  belongs_to :legal_entity, :class_name => 'WkCrmEnumeration', :foreign_key => 'legal_entity_id', :optional => true
   has_many :training_assignments, :class_name => 'WkTrainingAssignment', :foreign_key => 'user_id', :dependent => :destroy
   has_many :onboarding_tasks, :class_name => 'WkOnboardingTask', :foreign_key => 'user_id', :dependent => :destroy
   before_save :encrypt_user_credentials

@@ -1,0 +1,9 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+<%= render partial: "wkbase/rhr_hub", locals: {
+      title: l(:label_wk_leave_admin), subtitle: l(:label_wk_leave_admin_sub),
+      rows: [[l(:label_wk_leave_types), @type_count, { controller: 'wkleaveadmin', action: 'types' }],
+             [l(:label_wk_leave_policies), @policy_count, { controller: 'wkleaveadmin', action: 'policies' }],
+             [l(:label_wk_leave_flows), @flow_count, { controller: 'wkleaveadmin', action: 'flows' }],
+             [l(:label_wk_leave_calendars), @calendar_count, { controller: 'wkleaveadmin', action: 'calendars' }],
+             [l(:label_wk_leave_balances), '–', { controller: 'wkleaveadmin', action: 'balances' }]] } %>

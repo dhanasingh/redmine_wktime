@@ -1,0 +1,39 @@
+<% links = contact.contact_issues.includes(:issue).to_a.select { |l| l.issue.present? && l.issue.visible?(User.current) } %>
+<div class="wk-crm-contact-issues" id="crm-contact-issues">
+  <h3 class="wk-card-title"><%= l(:label_wk_crm_linked_issues) %></h3>
+  <% if links.any? %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_issue) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col"><%= l(:label_project) %></th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% links.each do |link| %>
+          <tr>
+            <td><%= link_to "##{link.issue.id} #{link.issue.subject}", issue_path(link.issue) %></td>
+            <td><%= link.issue.status&.name %></td>
+            <td><%= link.issue.project&.name %></td>
+            <td>
+              <%= link_to l(:button_delete), { :controller => 'wkcrmcontactissues', :action => 'destroy', :id => link.id },
+                          :method => :delete, :data => { :confirm => l(:text_are_you_sure) } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <%= form_tag({ :controller => 'wkcrmcontactissues', :action => 'create' }, :method => :post) do %>
+    <%= hidden_field_tag 'contact_id', contact.id %>
+    <p>
+      <label for="crm_issue_id"><%= l(:label_wk_crm_issue_number) %></label>
+      <%= text_field_tag 'issue_id', '', :size => 10, :id => 'crm_issue_id', :required => true %>
+      <%= submit_tag l(:button_add), :class => 'wk-btn' %>
+    </p>
+  <% end %>
+</div>

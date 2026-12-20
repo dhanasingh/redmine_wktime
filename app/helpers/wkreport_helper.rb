@@ -51,7 +51,7 @@ module WkreportHelper
 		ret = true
 		if reportName == 'report_profit_loss' || reportName == 'report_balance_sheet' || reportName == 'report_trial_balance' || reportName == 'report_cash_flow'
 			ret = validateERPPermission("B_ACC_PRVLG") || validateERPPermission("A_ACC_PRVLG")
-		elsif reportName == 'report_lead_conversion' || reportName == 'report_sales_activity'
+		elsif reportName == 'report_lead_conversion' || reportName == 'report_sales_activity' || reportName == 'report_sales_funnel'
 			ret = (validateERPPermission("B_CRM_PRVLG") || validateERPPermission("A_CRM_PRVLG") ) && isChecked('wktime_enable_crm_module')
 		elsif reportName == 'report_order_to_cash' || reportName == 'report_project_profitability' || reportName == 'report_account_payable'
 			ret = validateERPPermission("M_BILL")

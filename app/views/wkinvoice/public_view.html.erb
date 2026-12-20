@@ -14,15 +14,15 @@
   <table style="width:100%; border-collapse:collapse;">
     <tbody>
       <tr>
-        <th style="text-align:left; padding:6px 0; width:40%;"><%= l(:label_invoice_date) %></th>
+        <th scope="row" style="text-align:left; padding:6px 0; width:40%;"><%= l(:label_invoice_date) %></th>
         <td style="padding:6px 0;"><%= format_date(@invoice.invoice_date) if @invoice.invoice_date %></td>
       </tr>
       <tr>
-        <th style="text-align:left; padding:6px 0;"><%= l(:field_status) %></th>
+        <th scope="row" style="text-align:left; padding:6px 0;"><%= l(:field_status) %></th>
         <td style="padding:6px 0;"><%= status_label %></td>
       </tr>
       <tr>
-        <th style="text-align:left; padding:6px 0;"><%= l(:label_total) %></th>
+        <th scope="row" style="text-align:left; padding:6px 0;"><%= l(:label_total) %></th>
         <td style="padding:6px 0;"><%= currency %> <%= number_with_precision(total, precision: 2) %></td>
       </tr>
     </tbody>

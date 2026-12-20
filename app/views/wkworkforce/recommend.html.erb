@@ -1,0 +1,50 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkworkforce/tabs', locals: { :active => 'planning' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_wf_recommend) %></h1><div class="rhr-muted rhr-small"><%= @candidates.size %> <%= l(:label_wk_wf_candidates) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_workforce), { controller: 'wkworkforce', action: 'index' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkworkforce', action: 'recommend' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field"><label for="wf_project"><%= l(:label_wk_wf_project) %></label>
+    <%= select_tag 'project_id', options_for_select([[l(:label_wk_all), '']] + @projects.map { |x| [x.name, x.id] }, @project_id), :id => 'wf_project' %></div>
+  <div class="rhr-field"><label for="wf_from"><%= l(:label_wk_planned_start) %></label><%= date_field_tag 'from', @from, :id => 'wf_from' %></div>
+  <div class="rhr-field"><label for="wf_to"><%= l(:label_wk_planned_end) %></label><%= date_field_tag 'to', @to, :id => 'wf_to' %></div>
+  <fieldset class="rhr-field">
+    <legend><%= l(:label_wk_allocation) %></legend>
+    <label class="rhr-radio"><%= radio_button_tag 'allocation_mode', 'percent', true %><%= l(:label_wk_wf_allocation_percent) %></label>
+    <label class="rhr-radio"><%= radio_button_tag 'allocation_mode', 'hours', false %><%= l(:label_wk_wf_total_hours) %></label>
+  </fieldset>
+  <div class="rhr-field"><label for="wf_alloc_percent"><%= l(:label_wk_allocation_percent) %></label><%= number_field_tag 'allocation_percent', params[:allocation_percent], :id => 'wf_alloc_percent', :step => 'any' %></div>
+  <div class="rhr-field"><label for="wf_alloc_hours"><%= l(:label_wk_planned_hours) %></label><%= number_field_tag 'allocated_hours', params[:allocated_hours], :id => 'wf_alloc_hours', :step => 'any' %></div>
+  <div class="rhr-field"><label for="wf_skill"><%= l(:label_wk_skills) %></label>
+    <%= select_tag 'skill_id', options_for_select([[l(:label_wk_all), '']] + @skills.map { |s| [s.name, s.id] }, @skill_id), :id => 'wf_skill' %></div>
+  <div class="rhr-field"><label for="wf_department"><%= l(:label_wk_department) %></label>
+    <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'wf_department' %></div>
+  <div class="rhr-field"><label for="wf_designation"><%= l(:label_wk_designation) %></label>
+    <%= select_tag 'designation_id', options_for_select([[l(:label_wk_all), '']] + @roles.map { |r| [r.name, r.id] }, @role_id), :id => 'wf_designation' %></div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:search) %><span><%= l(:label_wk_find_people) %></span><% end %>
+  </div>
+<% end %>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_position) %></th><th scope="col"><%= l(:label_wk_department) %></th><th scope="col"><%= l(:label_wk_wf_available) %></th><th scope="col"><%= l(:label_wk_wf_match_score) %></th><th scope="col"><%= l(:label_wk_wf_match_detail) %></th></tr></thead>
+    <tbody>
+      <% @candidates.each do |row| %>
+        <% emp = row[:employee] %>
+        <tr>
+          <td><%= emp.name %></td>
+          <td><%= emp.wk_user&.position&.name %></td>
+          <td><%= emp.wk_user&.department&.name %></td>
+          <td><%= row[:availability] %></td>
+          <td><%= row[:score] %></td>
+          <td><%= [('position' if row[:position_match]), ('skills' if row[:has_skills])].compact.join(', ') %></td>
+        </tr>
+      <% end %>
+      <% if @candidates.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

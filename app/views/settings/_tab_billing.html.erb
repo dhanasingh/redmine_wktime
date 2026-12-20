@@ -169,35 +169,35 @@ lblInvCompVal = "<%=l(:field_value) %>";
 <div id="pgconfig-dlg" title="<%= l(:label_pg_config) %>" style="display:none;">
 	<table class="pg-config-table">
 		<tr>
-			<th align="left"><label><%= l(:field_name) %></label></th>
+			<th scope="row" align="left"><label><%= l(:field_name) %></label></th>
 			<td><%= text_field_tag 'pg_config_name','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:field_currency) %></label></th>
+			<th scope="row" align="left"><label><%= l(:field_currency) %></label></th>
 			<td><%= text_field_tag 'pg_currency','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_merchant_id) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_merchant_id) %></label></th>
 			<td><%= text_field_tag 'pg_merchant_id','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_work_key) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_work_key) %></label></th>
 			<td><%= text_field_tag 'pg_work_key','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_access_code) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_access_code) %></label></th>
 			<td><%= text_field_tag 'pg_access_code','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_redirect_url) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_redirect_url) %></label></th>
 			<td><%= text_field_tag 'pg_redirect_url','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_cancel_url) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_cancel_url) %></label></th>
 			<td><%= text_field_tag 'pg_cancel_url','', :class => "pg-config-input" %></td>
 		</tr>
 		<tr>
-			<th align="left"><label><%= l(:label_pg_url) %></label></th>
+			<th scope="row" align="left"><label><%= l(:label_pg_url) %></label></th>
 			<td><%= text_field_tag 'pg_url','', :class => "pg-config-input" %></td>
 		</tr>
 	</table>

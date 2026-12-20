@@ -1,0 +1,58 @@
+<%= title l(:label_wk_crm_reminders) %>
+<%= render partial: "wkcrm/render_crm_tabs" %>
+
+<div class="wk-crm-reminders" id="wk-crm-reminders">
+  <h3><%= l(:label_wk_crm_reminders_due) %></h3>
+  <% if @due.any? %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:field_subject) %></th>
+          <th scope="col"><%= l(:field_assigned_to) %></th>
+          <th scope="col"><%= l(:label_wk_crm_reminder_on) %></th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @due.each do |activity| %>
+          <tr>
+            <td><%= activity.name %></td>
+            <td><%= activity.assigned_user&.name %></td>
+            <td><%= activity.reminder_on %></td>
+            <td>
+              <%= form_tag({ :controller => 'wkcrmreminders', :action => 'done', :id => activity.id }, :method => :post, :style => 'display:inline;') do %>
+                <%= submit_tag l(:button_wk_crm_reminder_done), :class => 'wk-btn wk-btn-sm' %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+  <h3><%= l(:label_wk_crm_reminders_upcoming) %></h3>
+  <% if @upcoming.any? %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:field_subject) %></th>
+          <th scope="col"><%= l(:field_assigned_to) %></th>
+          <th scope="col"><%= l(:label_wk_crm_reminder_on) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @upcoming.each do |activity| %>
+          <tr>
+            <td><%= activity.name %></td>
+            <td><%= activity.assigned_user&.name %></td>
+            <td><%= activity.reminder_on %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

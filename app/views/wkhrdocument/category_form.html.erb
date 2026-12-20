@@ -1,0 +1,22 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= @category.new_record? ? l(:label_wk_new_category) : @category.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_document_categories), { controller: 'wkhrdocument', action: 'categories' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkhrdocument', action: 'category_save', id: @category.id }, :method => :post) do %>
+  <%= hidden_field_tag 'id', @category.id %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="category_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'category[name]', @category.name, :id => 'category_name', :required => true %></div>
+    <div class="rhr-field"><label for="category_code"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'category[code]', @category.code, :id => 'category_code' %></div>
+    <div class="rhr-field"><label for="category_confidentiality"><%= l(:label_wk_default_confidentiality) %></label>
+      <%= select_tag 'category[confidentiality]', options_for_select(WkHrDocumentCategory::CONFIDENTIALITY.map { |c| [l("label_wk_confidentiality_#{c}"), c] }, @category.confidentiality), :id => 'category_confidentiality' %></div>
+    <div class="rhr-field"><label for="category_validity"><%= l(:label_wk_default_validity_months) %></label><%= number_field_tag 'category[default_validity_months]', @category.default_validity_months, :min => 0, :id => 'category_validity' %></div>
+    <div class="rhr-field"><label for="category_sort"><%= l(:label_wk_sort_order) %></label><%= number_field_tag 'category[sort_order]', @category.sort_order, :id => 'category_sort' %></div>
+    <div class="rhr-field"><label for="category_retention"><%= l(:label_wk_retention_note) %></label><%= text_area_tag 'category[retention_note]', @category.retention_note, :rows => 2, :cols => 60, :id => 'category_retention' %></div>
+    <div class="rhr-field"><label for="category_visible"><%= check_box_tag 'category[visible_to_employee]', '1', @category.visible_to_employee, :id => 'category_visible' %> <%= l(:field_wk_visible_to_employee) %></label></div>
+    <div class="rhr-field"><label for="category_status"><%= l(:field_status) %></label>
+      <%= select_tag 'category[status]', options_for_select([[l(:label_wk_leave_type_status_active), 'active'], [l(:label_wk_archived), 'archived']], @category.active? ? 'active' : 'archived'), :id => 'category_status' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(@category.new_record? ? l(:button_create) : l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

@@ -1,0 +1,15 @@
+<% rows = @metrics.leave_today_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">Nobody is on leave today.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">From</th><th scope="col">To</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td class="rhr-num"><%= row[:from] %></td><td class="rhr-num"><%= row[:to] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

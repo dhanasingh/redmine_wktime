@@ -1,0 +1,27 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= @announcement.title %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_acknowledgement_status) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_announcements), { controller: 'wkannouncement', action: 'index', t_tab: 'manage' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_acknowledged) %> (<%= @acknowledged_users.size %>)</h3>
+  <% if @acknowledged_users.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:180px;"><%= l(:label_wk_acknowledged_on) %></th></tr></thead>
+      <tbody><% @acknowledged_users.each do |u| %><tr><td><%= u.name %></td><td><%= @acknowledgements[u.id].acknowledged_at %></td></tr><% end %></tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_pending) %> (<%= @pending_users.size %>)</h3>
+  <% if @pending_users.any? %>
+    <table class="rhr-table">
+      <tbody><% @pending_users.each do |u| %><tr><td><%= u.name %></td></tr><% end %></tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

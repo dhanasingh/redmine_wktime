@@ -1,0 +1,20 @@
+<div class="wk-crm-photo" id="crm-photo">
+  <h3 class="wk-card-title"><%= l(:label_wk_crm_photo) %></h3>
+  <% if contact.photo? %>
+    <p>
+      <%= image_tag(url_for(:controller => 'wkcrmphotos', :action => 'show', :id => contact.id),
+                    :alt => contact.name, :class => 'wk-crm-photo-img', :width => 120) %>
+    </p>
+    <p class="wk-crm-photo-name"><%= contact.photo_file_name %></p>
+    <%= link_to l(:button_delete), { :controller => 'wkcrmphotos', :action => 'destroy', :id => contact.id },
+                :method => :delete, :data => { :confirm => l(:text_are_you_sure) }, :class => 'wk-crm-photo-del' %>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <%= form_tag({ :controller => 'wkcrmphotos', :action => 'create' }, :method => :post, :multipart => true) do %>
+    <%= hidden_field_tag 'contact_id', contact.id %>
+    <p><%= file_field_tag 'photo', :accept => 'image/png,image/jpeg,image/gif', :required => true %>
+    <%= submit_tag l(:button_wk_crm_photo_upload), :class => 'wk-btn' %></p>
+  <% end %>
+  <p class="wk-planner-muted"><%= l(:label_wk_crm_photo_hint) %></p>
+</div>

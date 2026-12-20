@@ -1,0 +1,30 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<% chosen = @course.prerequisite_ids %>
+<div class="rhr-topbar">
+  <div><h1><%= @course.new_record? ? l(:label_wk_new_course) : @course.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_training_catalog), { controller: 'wktraining', action: 'catalog' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wktraining', action: 'course_save', id: @course.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="course_name"><%= l(:label_wk_title) %></label><%= text_field_tag 'course[name]', @course.name, :id => 'course_name', :required => true %></div>
+    <div class="rhr-field"><label for="course_code"><%= l(:label_wk_code) %></label><%= text_field_tag 'course[code]', @course.code, :id => 'course_code' %></div>
+    <div class="rhr-field"><label for="course_category"><%= l(:label_wk_category) %></label><%= text_field_tag 'course[category]', @course.category, :id => 'course_category' %></div>
+    <div class="rhr-field"><label for="course_delivery"><%= l(:label_wk_delivery) %></label>
+      <%= select_tag 'course[delivery]', options_for_select([[l(:label_wk_all), '']] + WkTraining::DELIVERIES.map { |d| [l("label_wk_delivery_#{d}"), d] }, @course.delivery), :id => 'course_delivery' %></div>
+    <div class="rhr-field"><label for="course_duration"><%= l(:label_wk_duration_hours) %></label><%= number_field_tag 'course[duration_hours]', @course.duration_hours, :step => 0.5, :min => 0, :id => 'course_duration' %></div>
+    <div class="rhr-field"><label for="course_provider"><%= l(:label_wk_provider) %></label><%= text_field_tag 'course[provider]', @course.provider, :id => 'course_provider' %></div>
+    <div class="rhr-field"><label for="course_valid"><%= l(:label_wk_valid_for_months) %></label><%= number_field_tag 'course[valid_months]', @course.valid_months, :min => 0, :id => 'course_valid' %></div>
+    <div class="rhr-field"><label for="course_description"><%= l(:label_wk_description) %></label><%= text_area_tag 'course[description]', @course.description, :rows => 3, :cols => 60, :id => 'course_description' %></div>
+    <div class="rhr-field"><label for="course_mandatory"><%= check_box_tag 'course[is_mandatory]', '1', @course.is_mandatory?, :id => 'course_mandatory' %> <%= l(:label_wk_mandatory) %></label></div>
+    <div class="rhr-field"><label for="course_approval"><%= check_box_tag 'course[approval_required]', '1', @course.approval_required?, :id => 'course_approval' %> <%= l(:label_wk_enrolment_needs_approval) %></label></div>
+    <% @prerequisites.each do |p| %>
+      <div class="rhr-field"><label for="course_prereq_<%= p.id %>"><%= check_box_tag 'course[prerequisite_ids][]', p.id, chosen.include?(p.id), :id => "course_prereq_#{p.id}" %> <%= p.name %></label></div>
+    <% end %>
+    <div class="rhr-field"><label for="course_cost"><%= l(:label_wk_cost_per_participant) %></label><%= text_field_tag 'course[cost_per_participant]', @course.cost_per_participant, :id => 'course_cost' %></div>
+    <div class="rhr-field"><label for="course_currency"><%= l(:label_wk_currency) %></label><%= text_field_tag 'course[currency]', @course.currency, :id => 'course_currency', :size => 6 %></div>
+    <div class="rhr-field"><label for="course_active"><%= check_box_tag 'course[active]', '1', @course.active, :id => 'course_active' %> <%= l(:label_wk_leave_type_status_active) %></label></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + (@course.new_record? ? l(:button_create) : l(:button_save)) } %></div>
+<% end %>

@@ -9,7 +9,7 @@
 		decSeparator = '<%=l(:general_csv_decimal_separator) %>';
 		issueField = '<%= l(:field_issue) %>';
 		submissionack="<%= Setting.plugin_redmine_wktime['wktime_submission_ack'] %>";
-		editUrl = '<%=raw(url_for(:controller => controller.controller_name, :action => "edit", :startday => @startday, :user_id => params[:user_id], :sheet_view => params[:sheet_view], :project_id => params[:project_id]))%>';
+		editUrl = '<%= j(url_for(:controller => controller.controller_name, :action => "edit", :startday => @startday, :user_id => params[:user_id], :sheet_view => params[:sheet_view], :project_id => params[:project_id])) %>';
 		leavingMsg = '<%= l(:warning_leaving_message) %>';
 
 		<% if !Setting.plugin_redmine_wktime['wktime_allow_blank_issue'].blank? &&
@@ -30,7 +30,7 @@
 		<span id="_edit_comm_proj_">project</span>,
 		<span id="_edit_comm_iss_">issue</span>,
 		<span id="_edit_comm_act_">activity)</span>
-		<fieldset>
+		<fieldset class="rhr-fieldset">
 		<% if Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? ||
 			Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 0 %>
 			<p> <label><%= l(:field_comments) %></label>
@@ -40,7 +40,7 @@
 	</div>
 
 	<div id="notes-dlg">
-		<fieldset>
+		<fieldset class="rhr-fieldset">
 			<p> <label><%= l(:label_wk_reject_reason) %><span style="color: red;">*</span></label>
 			<textarea name="_edit_notes_" id="_edit_notes_" value="" cols="25" rows="2"> </textarea> </p>
 		</fieldset>
@@ -50,16 +50,18 @@
 
 <%= form_tag({:controller => 'wkexpense', :action => 'update'}, :method => :post, :id => 'wktime_edit') do %>
 <%=h hidden_field_tag('tab', "#{controller_name}") %>
-<h2><%= l(:label_wkexpense) %></h2>
+<div class="rhr-topbar">
+	<div><h1><%= l(:label_wkexpense) %></h1></div>
+</div>
 
-<div>
+<div class="rhr-card">
 	<table id="wktimeHeader">
 		<tr valign="top"><td>
-			<table id="wktimeStatus" class="list nowrap">
+			<table id="wktimeStatus" class="rhr-table nowrap">
 			<%= render :partial => 'wktime/edit_header' %>
 			<% if !@wktime.blank? && @wktime.status == 'r' && !@wktime.notes.blank? %>
 				<tr>
-				<th align="left"><%=l(:label_wk_reject_reason)%></th>
+				<th scope="row" align="left"><%=l(:label_wk_reject_reason)%></th>
 				<td><%=h @wktime.notes %>
 				</td>
 				</tr>
@@ -103,7 +105,7 @@
 <% @entries.each{|e| count += 1 if e.present? && e.attachments.any?} %>
 <% if count > 0 %>
 	<div>
-		<fieldset id="<%= 'attachment_' + @row.to_s() + '_' + @wday_index.to_s %>" class="attachment">
+		<fieldset id="<%= 'attachment_' + @row.to_s() + '_' + @wday_index.to_s %>" class="attachment rhr-fieldset">
 			<legend><%=l(:label_attachment)%></legend>
 			<% @entries.each do |entry| %>
 				<% if entry.present? && entry.attachments.any? && (controller.check_approvable_status && @approvable_projects.pluck(:id).include?(entry.project_id) || (@wktime.nil? || ['n'].include?(@wktime.status)) || (['s', 'a'].include?(@wktime.status) && !controller.check_approvable_status && entry.user_id == params[:user_id].to_i)) %>

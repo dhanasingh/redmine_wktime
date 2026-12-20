@@ -1,0 +1,87 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' } %> /
+      <%= link_to l(:label_wk_rec_requisitions), { controller: 'wkrecruitment', action: 'requisitions' } %> /
+      <%= @requisition.new_record? ? l(:label_wk_new_requisition) : @requisition.title %>
+    </nav>
+    <h1><%= @requisition.new_record? ? l(:label_wk_new_requisition) : @requisition.title %></h1>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkrecruitment', action: 'requisition_save', id: @requisition.id }, :method => :post, :class => 'rhr-form rhr-card') do %>
+  <fieldset class="rhr-fieldset">
+    <legend><%= l(:label_wk_rec_requisition) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field rhr-field--wide"><label for="req_title" class="rhr-required"><%= l(:field_wk_job_title) %></label>
+        <%= text_field_tag 'requisition[title]', @requisition.title, :id => 'req_title', :required => true, :maxlength => 150 %></div>
+      <div class="rhr-field"><label for="req_reference"><%= l(:label_wk_reference) %></label>
+        <%= text_field_tag 'requisition[reference]', @requisition.reference, :id => 'req_reference', :maxlength => 30 %>
+        <div class="rhr-hint"><%= l(:label_wk_rec_reference_hint) %></div></div>
+      <div class="rhr-field"><label for="req_dept"><%= l(:label_wk_department) %></label>
+        <%= select_tag 'requisition[department_id]', options_for_select(@departments.map { |d| [d.name, d.id] }, @requisition.department_id), :include_blank => true, :id => 'req_dept' %></div>
+      <div class="rhr-field"><label for="req_position"><%= l(:label_position) %></label>
+        <%= select_tag 'requisition[position_id]', options_for_select(@positions.map { |d| [d.name, d.id] }, @requisition.position_id), :include_blank => true, :id => 'req_position' %></div>
+      <div class="rhr-field"><label for="req_location"><%= l(:label_wk_location) %></label>
+        <%= select_tag 'requisition[location_id]', options_for_select(@locations.map { |l| [l.name, l.id] }, @requisition.location_id), :include_blank => true, :id => 'req_location' %></div>
+      <div class="rhr-field"><label for="req_type"><%= l(:field_wk_employment_type) %></label>
+        <%= select_tag 'requisition[employment_type]', options_for_select(WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }, @requisition.employment_type), :id => 'req_type' %></div>
+      <div class="rhr-field"><label for="req_headcount" class="rhr-required"><%= l(:label_wk_rec_openings) %></label>
+        <%= number_field_tag 'requisition[headcount]', @requisition.headcount || 1, :id => 'req_headcount', :min => 1, :max => 999, :required => true %></div>
+      <div class="rhr-field"><label for="req_target"><%= l(:label_wk_rec_target_start) %></label>
+        <%= date_field_tag 'requisition[target_start]', @requisition.target_start, :id => 'req_target' %></div>
+      <div class="rhr-field"><label for="req_hiring_manager"><%= l(:label_wk_rec_hiring_manager) %></label>
+        <%= select_tag 'requisition[hiring_manager_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @requisition.hiring_manager_id), :include_blank => true, :id => 'req_hiring_manager' %></div>
+      <div class="rhr-field"><label for="req_recruiters"><%= l(:label_wk_rec_recruiters) %></label>
+        <%= select_tag 'requisition[recruiter_ids][]', options_for_select(@users.map { |u| [u.name, u.id] }, @requisition.recruiter_id_list), :multiple => true, :size => 5, :id => 'req_recruiters' %>
+        <%= hidden_field_tag 'requisition[recruiter_ids][]', '' %>
+        <div class="rhr-hint"><%= l(:label_wk_rec_recruiters_hint) %></div></div>
+      <div class="rhr-field rhr-field--wide"><label for="req_description"><%= l(:label_wk_rec_job_description) %></label>
+        <%= text_area_tag 'requisition[description]', @requisition.description, :id => 'req_description', :rows => 14, :maxlength => 20000 %>
+        <div class="rhr-hint"><%= l(:label_wk_rec_description_hint) %></div></div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rhr-fieldset" id="req-posting">
+    <legend><%= l(:label_wk_rec_internal_job_board) %></legend>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_rec_posting_hint) %></p>
+    <div class="rhr-fields">
+      <div class="rhr-field rhr-field--wide"><label class="rhr-check">
+        <%= hidden_field_tag 'requisition[internal_posting]', '0' %>
+        <%= check_box_tag 'requisition[internal_posting]', '1', @requisition.internal_posting?, :id => 'req_posting' %>
+        <span><%= l(:label_wk_rec_post_this_job) %></span></label></div>
+      <div class="rhr-field rhr-field--wide"><label class="rhr-check">
+        <%= hidden_field_tag 'requisition[posting_everyone]', '0' %>
+        <%= check_box_tag 'requisition[posting_everyone]', '1', @requisition.posting_everyone?, :id => 'req_post_everyone' %>
+        <span><%= l(:label_wk_rec_posting_everyone) %></span></label></div>
+      <div class="rhr-field"><label for="req_post_groups"><%= l(:label_wk_hr_groups) %></label>
+        <%= select_tag 'requisition[posting_group_ids][]', options_for_select(@groups.map { |g| [g.name, g.id] }, @requisition.posting_group_ids.to_s.split(',').map(&:to_i)), :multiple => true, :size => 5, :id => 'req_post_groups' %>
+        <%= hidden_field_tag 'requisition[posting_group_ids][]', '' %></div>
+      <div class="rhr-field"><label for="req_post_users"><%= l(:label_wk_rec_people) %></label>
+        <%= select_tag 'requisition[posting_user_ids][]', options_for_select(@users.map { |u| [u.name, u.id] }, @requisition.posting_user_ids.to_s.split(',').map(&:to_i)), :multiple => true, :size => 5, :id => 'req_post_users' %>
+        <%= hidden_field_tag 'requisition[posting_user_ids][]', '' %></div>
+      <div class="rhr-field"><label for="req_post_projects"><%= l(:label_wk_rec_project_members) %></label>
+        <%= select_tag 'requisition[posting_project_ids][]', options_for_select(@projects.map { |p| [p.name, p.id] }, @requisition.posting_project_ids.to_s.split(',').map(&:to_i)), :multiple => true, :size => 5, :id => 'req_post_projects' %>
+        <%= hidden_field_tag 'requisition[posting_project_ids][]', '' %>
+        <div class="rhr-hint"><%= l(:label_wk_rec_posting_project_hint) %></div></div>
+      <div class="rhr-field"><label for="req_post_depts"><%= l(:label_wk_departments) %></label>
+        <%= select_tag 'requisition[posting_department_ids][]', options_for_select(@departments.map { |d| [d.name, d.id] }, @requisition.posting_department_ids.to_s.split(',').map(&:to_i)), :multiple => true, :size => 5, :id => 'req_post_depts' %>
+        <%= hidden_field_tag 'requisition[posting_department_ids][]', '' %>
+        <div class="rhr-hint"><%= l(:label_wk_rec_including_subdepartments) %></div></div>
+      <div class="rhr-field"><label class="rhr-check">
+        <%= hidden_field_tag 'requisition[allow_referrals]', '0' %>
+        <%= check_box_tag 'requisition[allow_referrals]', '1', @requisition.allow_referrals?, :id => 'req_allow_ref' %>
+        <span><%= l(:label_wk_rec_may_refer) %></span></label></div>
+      <div class="rhr-field"><label class="rhr-check">
+        <%= hidden_field_tag 'requisition[allow_internal_applications]', '0' %>
+        <%= check_box_tag 'requisition[allow_internal_applications]', '1', @requisition.allow_internal_applications?, :id => 'req_allow_apply' %>
+        <span><%= l(:label_wk_rec_allow_apply) %></span></label></div>
+    </div>
+  </fieldset>
+
+  <div class="rhr-form-actions">
+    <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= @requisition.new_record? ? l(:label_wk_rec_save_draft) : l(:button_save) %></button>
+    <%= link_to l(:button_cancel), { controller: 'wkrecruitment', action: 'requisitions' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>

@@ -1,0 +1,55 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'templates' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @template.name %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_payslip_templates), { controller: 'wkpayrolladmin', action: 'payslip_templates' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_template_save', id: @template.id }, :method => :post) do %>
+  <section class="rhr-card" aria-labelledby="tpl-v1">
+    <h2 id="tpl-v1" class="rhr-card-title"><%= l(:label_wk_tpl_version, :n => 1) %></h2>
+    <div class="rhr-field"><label for="tpl_name"><%= l(:label_wk_tpl_name) %></label><%= text_field_tag 'template[name]', @template.name, :id => 'tpl_name' %></div>
+    <div class="rhr-field"><label for="tpl_layout"><%= l(:label_wk_tpl_layout) %></label><%= text_field_tag 'template[layout]', @template.layout, :id => 'tpl_layout' %></div>
+    <div class="rhr-field"><label for="tpl_paper_size"><%= l(:label_wk_tpl_paper_size) %></label><%= text_field_tag 'template[paper_size]', @template.paper_size, :id => 'tpl_paper_size' %></div>
+    <div class="rhr-field"><label for="tpl_logo_position"><%= l(:label_wk_tpl_logo_position) %></label><%= text_field_tag 'template[logo_position]', @template.logo_position, :id => 'tpl_logo_position' %></div>
+    <div class="rhr-field"><label for="tpl_accent_colour"><%= l(:label_wk_tpl_accent_colour) %></label><%= text_field_tag 'template[accent_colour]', @template.accent_colour, :id => 'tpl_accent_colour' %></div>
+  </section>
+  <section class="rhr-card" aria-labelledby="tpl-labels">
+    <h2 id="tpl-labels" class="rhr-card-title"><%= l(:label_wk_tpl_labels) %></h2>
+    <% %i[tpl_company tpl_employee tpl_statutory_information tpl_period_and_payment_date tpl_earnings tpl_deductions
+          tpl_gross_deductions_net tpl_employer_contributions tpl_ytd_totals tpl_days_and_hours tpl_payment_details
+          tpl_custom_fields tpl_footer_notes].each do |key| %>
+      <div class="rhr-field"><label for="tpl_block_<%= key %>"><%= l("label_wk_#{key}") %></label>
+        <%= text_field_tag "template[blocks][#{key}]", params.dig(:template, :blocks, key), :id => "tpl_block_#{key}" %></div>
+    <% end %>
+  </section>
+  <section class="rhr-card" aria-labelledby="tpl-payslip-labels">
+    <h2 id="tpl-payslip-labels" class="rhr-card-title"><%= l(:label_wk_tpl_payslip) %></h2>
+    <div class="rhr-field"><label for="tpl_payslip_doc"><%= l(:label_wk_tpl_payslip) %></label><%= text_field_tag 'template[document_title]', params.dig(:template, :document_title), :id => 'tpl_payslip_doc' %></div>
+    <% %i[tpl_company tpl_employee tpl_pay_period tpl_payment_date tpl_earnings tpl_deductions tpl_gross_pay
+          tpl_total_deductions tpl_net_pay tpl_employer_contributions tpl_year_to_date tpl_days_and_hours tpl_payment
+          tpl_description tpl_quantity tpl_rate tpl_amount tpl_year_to_date tpl_employee_number tpl_department
+          tpl_position tpl_location tpl_date_of_joining tpl_days_paid tpl_unpaid_leave_days tpl_overtime_hours
+          tpl_method tpl_reference tpl_paid_on tpl_notes tpl_page tpl_quantity tpl_rate tpl_year_to_date tpl_footer_note].each_with_index do |key, idx| %>
+      <div class="rhr-field"><label for="tpl_line_<%= idx %>"><%= l("label_wk_#{key}") %></label>
+        <%= text_field_tag "template[lines][#{idx}]", params.dig(:template, :lines, idx), :id => "tpl_line_#{idx}" %></div>
+    <% end %>
+  </section>
+  <section class="rhr-card" aria-labelledby="tpl-custom">
+    <h2 id="tpl-custom" class="rhr-card-title"><%= l(:label_wk_tpl_custom_fields) %></h2>
+    <% [0, 1].each do |idx| %>
+      <div class="rhr-field"><label for="tpl_cf_label_<%= idx %>"><%= l(:label_wk_tpl_label) %></label><%= text_field_tag "template[custom_fields][#{idx}][label]", params.dig(:template, :custom_fields, idx, :label), :id => "tpl_cf_label_#{idx}" %></div>
+      <div class="rhr-field"><label for="tpl_cf_value_<%= idx %>"><%= l(:label_wk_tpl_value_from_data) %></label><%= text_field_tag "template[custom_fields][#{idx}][value]", params.dig(:template, :custom_fields, idx, :value), :id => "tpl_cf_value_#{idx}" %></div>
+      <div class="rhr-field"><label for="tpl_cf_fixed_<%= idx %>"><%= l(:label_wk_tpl_or_fixed_text) %></label><%= text_field_tag "template[custom_fields][#{idx}][fixed]", params.dig(:template, :custom_fields, idx, :fixed), :id => "tpl_cf_fixed_#{idx}" %></div>
+    <% end %>
+  </section>
+  <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + l(:button_save) } %></div>
+<% end %>
+<section class="rhr-card" aria-labelledby="tpl-versions">
+  <h2 id="tpl-versions" class="rhr-card-title"><%= l(:label_wk_tpl_versions) %></h2>
+  <p class="rhr-muted rhr-small"><%= l(:label_wk_tpl_version, :n => @template.published_version.presence || 1) %></p>
+</section>
+<section class="rhr-card" aria-labelledby="tpl-preview">
+  <h2 id="tpl-preview" class="rhr-card-title"><%= l(:label_wk_tpl_preview_language) %></h2>
+  <p class="rhr-muted rhr-small"><%= l(:label_wk_tpl_preview_hint) %></p>
+</section>

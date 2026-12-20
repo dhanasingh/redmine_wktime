@@ -31,4 +31,10 @@
 	<div>
 		<%= render partial: "wkcrm/accordion_section", locals: { currentObj: @accountEntry }%>
 	</div>
+	<div>
+		<%= render partial: "wkcrmnotes/notes", locals: { noteable: @accountEntry }%>
+	</div>
+	<div>
+		<%= render partial: "wkcrmtags/tags", locals: { taggable: @accountEntry }%>
+	</div>
 <% end %>

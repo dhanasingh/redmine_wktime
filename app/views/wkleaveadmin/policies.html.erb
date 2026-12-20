@@ -1,0 +1,54 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_leave_policies) %></h1>
+    <div class="rhr-muted rhr-small"><%= @policies.size %> <%= l(:label_wk_policy_plural) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_policy), { controller: 'wkleaveadmin', action: 'policy_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+<% @policies_by_type.each do |issue, list| %>
+  <section class="rhr-card" aria-labelledby="wk-pol-<%= issue&.id || 'none' %>">
+    <h2 id="wk-pol-<%= issue&.id || 'none' %>" class="rhr-card-title"><%= issue.present? ? issue.subject : l(:label_wk_all_leave_types) %></h2>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:field_wk_policy_name) %></th>
+            <th scope="col"><%= l(:field_wk_policy_valid) %></th>
+            <th scope="col"><%= l(:field_wk_policy_entitlement) %></th>
+            <th scope="col"><%= l(:field_wk_policy_accrual) %></th>
+            <th scope="col"><%= l(:field_wk_policy_carry_forward) %></th>
+            <th scope="col"><%= l(:field_wk_policy_priority) %></th>
+            <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% list.each do |p| %>
+            <tr>
+              <td><%= p.name %></td>
+              <td><%= p.effective_from %> &ndash; <%= p.effective_to.presence || l(:label_wk_open_ended) %></td>
+              <td><%= p.entitlement_days %></td>
+              <td><%= p.accrual_method %></td>
+              <td><%= p.carry_forward_max %></td>
+              <td><%= p.priority %></td>
+              <td class="actions">
+                <%= wk_icon_btn(:edit, { controller: 'wkleaveadmin', action: 'policy_edit', id: p.id }, title: l(:button_edit)) %>
+                <%= form_tag({ controller: 'wkleaveadmin', action: 'policy_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+          <% if list.empty? %>
+            <tr><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% end %>

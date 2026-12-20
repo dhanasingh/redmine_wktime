@@ -1,0 +1,74 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkplanner/section_nav' %>
+
+<div class="rhr-actions">
+  <%= wk_btn(l(:button_export), { :controller => 'wkplanner', :action => 'dashboard', :format => :csv, :start => @from.to_s, :end => @to.to_s }.merge(@link_params), icon: :download) %>
+</div>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_planner_dashboard) %></h1>
+    <div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %></div>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkplanner', action: 'dashboard' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="project_id"><%= l(:label_project) %></label>
+    <%= select_tag 'project_id', options_for_select(@projects.map { |p| [p.name, p.id] }, @project_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="group_id"><%= l(:label_group) %></label>
+    <%= select_tag 'group_id', options_for_select(@groups.map { |g| [g.name, g.id] }, @group_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="start"><%= l(:label_wk_planner_start_date) %></label><%= date_field_tag 'start', @from %>
+    <label for="end"><%= l(:label_wk_planner_due_date) %></label><%= date_field_tag 'end', @to %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @available_widgets.any? %>
+  <div class="wk-planner-widget-manage">
+    <%= form_tag({ controller: 'wkplanner', action: 'widget_add' }, :method => :post, :class => 'wk-planner-inline-form') do %>
+      <%= hidden_field_tag 'start', @from.to_s %>
+      <%= hidden_field_tag 'end', @to.to_s %>
+      <%= hidden_field_tag 'project_id', @project_id if @project_id.present? %>
+      <%= hidden_field_tag 'group_id', @group_id if @group_id.present? %>
+      <%= hidden_field_tag 'user_id', @user_id if @user_id.present? %>
+      <label for="widget_key"><%= l(:label_wk_planner_add_widget) %></label>
+      <%= select_tag 'widget_key', options_for_select(@available_widgets.map { |key| [l("label_wk_planner_widget_#{key}"), key] }) %>
+      <%= submit_tag l(:label_wk_planner_add), :class => 'wk-planner-btn-sm' %>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="wk-planner-widgets">
+    <% @widget_keys.each do |key| %>
+      <div class="wk-planner-widget">
+        <div class="wk-planner-widget-head">
+          <span class="wk-planner-widget-title"><%= l("label_wk_planner_widget_#{key}") %></span>
+          <span class="wk-planner-widget-tools">
+            <%= button_to "\u2191", { controller: 'wkplanner', action: 'widget_move', key: key, direction: 'up',
+                                       start: @from.to_s, end: @to.to_s },
+                          :method => :post, :class => 'wk-planner-btn-sm', :title => l(:label_wk_planner_move_up),
+                          :form_class => 'wk-planner-inline-form' %>
+            <%= button_to "\u2193", { controller: 'wkplanner', action: 'widget_move', key: key, direction: 'down',
+                                       start: @from.to_s, end: @to.to_s },
+                          :method => :post, :class => 'wk-planner-btn-sm', :title => l(:label_wk_planner_move_down),
+                          :form_class => 'wk-planner-inline-form' %>
+            <% if @widget_keys.size > 1 %>
+              <%= button_to "\u00d7", { controller: 'wkplanner', action: 'widget_remove', key: key,
+                                         start: @from.to_s, end: @to.to_s },
+                            :method => :delete, :class => 'wk-planner-btn-sm', :title => l(:label_wk_planner_remove_widget),
+                            :form_class => 'wk-planner-inline-form' %>
+            <% end %>
+          </span>
+        </div>
+        <div class="wk-planner-widget-body">
+          <%= render partial: 'wkplanner/widget', locals: { key: key, data: @widget_data[key], from: @from, to: @to } %>
+        </div>
+      </div>
+    <% end %>
+</div>

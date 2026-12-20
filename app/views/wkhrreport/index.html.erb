@@ -1,0 +1,24 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_reports_heading) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_records_count, count: @report_count) %></div>
+    </div>
+  </div>
+
+  <% @groups.each do |category, reports| %>
+    <section class="rhr-card">
+      <h2 class="rhr-card-title"><%= category %></h2>
+      <div class="rhr-grid">
+        <% reports.each do |r| %>
+          <section class="rhr-card" aria-labelledby="rhr-rep-<%= r.slug %>">
+            <h3 id="rhr-rep-<%= r.slug %>"><%= link_to r.title, { controller: 'wkhrreport', action: 'show', slug: r.slug } %></h3>
+            <% if r.note.present? %>
+              <p class="rhr-small rhr-muted"><%= r.note %></p>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
+    </section>
+  <% end %>

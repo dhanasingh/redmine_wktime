@@ -1,0 +1,108 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_attendance_admin) %></h1></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_attendance_corrections), { controller: 'wkattendanceadmin', action: 'corrections' }, icon: :check) %>
+    <%= wk_btn(l(:label_wk_team_attendance), { controller: 'wkattendanceadmin', action: 'team' }, icon: :users) %>
+  </div>
+</div>
+
+<section class="rhr-card" aria-labelledby="rhr-att-pol-h">
+  <h2 id="rhr-att-pol-h" class="rhr-card-title"><%= l(:label_wk_attendance_policies) %></h2>
+  <% if @policies.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:field_wk_policy_name) %></th>
+            <th scope="col" style="width:150px;"><%= l(:label_wk_timesheet_period) %></th>
+            <th scope="col" style="width:160px;"><%= l(:label_wk_round_clock_times) %></th>
+            <th scope="col" style="width:170px;"><%= l(:label_wk_overtime_after) %></th>
+            <th scope="col" style="width:140px;"><%= l(:label_wk_redmine_time_entries) %></th>
+            <th scope="col" style="width:90px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @policies.each do |p| %>
+            <tr>
+              <td><%= p.name %></td>
+              <td><%= p.timesheet_period %></td>
+              <td><%= p.round_to_minutes %></td>
+              <td><%= p.overtime_after_hours %></td>
+              <td><%= p.redmine_time_entries ? l(:general_text_Yes) : l(:general_text_No) %></td>
+              <td><%= p.status %></td>
+              <td class="actions">
+                <%= wk_icon_btn(:edit, { controller: 'wkattendanceadmin', action: 'policies' }, title: l(:button_edit)) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="rhr-small rhr-muted"><%= l(:label_wk_no_policy_default_rules) %></p>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rhr-att-asg-h">
+  <h2 id="rhr-att-asg-h" class="rhr-card-title"><%= l(:label_wk_where_policies_apply) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_where_policies_apply_hint) %></p>
+  <% if @policies.any? %>
+    <ul class="rhr-list">
+      <% @policies.each do |p| %>
+        <li>
+          <span><strong><%= p.name %></strong> &rarr;
+            <%= p.location_id_list.empty? ? l(:label_wk_whole_organization) : WkLocation.where(:id => p.location_id_list).pluck(:name).join(', ') %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+    <% if @assignments.any? %>
+    <ul class="rhr-list">
+      <% @assignments.each do |a| %>
+        <li>
+          <span><strong><%= a.policy&.name %></strong> &rarr; <%= a.target_label %>
+            <% if a.effective_from.present? %> &middot; <%= a.effective_from.strftime('%d/%m/%Y') %><% end %></span>
+          <%= form_tag({ controller: 'wkattendanceadmin', action: 'policy_end', id: a.id }, :method => :post, :class => 'rhr-inline-form') do %>
+            <%= button_tag(:class => 'rhr-btn rhr-btn--ghost rhr-btn--sm', :name => nil) do %><span><%= l(:label_wk_end) %></span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h3><%= l(:label_wk_assign_a_policy) %></h3>
+  <%= form_tag({ controller: 'wkattendanceadmin', action: 'policy_assign' }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="asg_policy"><%= l(:label_wk_policy) %></label>
+        <%= select_tag 'policy_id', options_from_collection_for_select(@policies, :id, :name), :id => 'asg_policy' %>
+      </div>
+      <div class="rhr-field">
+        <label for="asg_kind"><%= l(:label_wk_applies_to) %></label>
+        <%= select_tag 'assignment[target_kind]', options_for_select([[l(:label_wk_whole_organization), 'organization'], [l(:field_department), 'department'], [l(:field_location), 'location']]), :id => 'asg_kind' %>
+      </div>
+      <div class="rhr-field">
+        <label for="asg_dept"><%= l(:field_department) %></label>
+        <%= select_tag 'assignment[department_id]', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }), :id => 'asg_dept' %>
+      </div>
+      <div class="rhr-field">
+        <label for="asg_loc"><%= l(:field_location) %></label>
+        <%= select_tag 'assignment[location_id]', options_for_select([[l(:label_wk_all), '']] + @locations.map { |x| [x.name, x.id] }), :id => 'asg_loc' %>
+      </div>
+      <div class="rhr-field">
+        <label for="asg_from"><%= l(:label_wk_from) %></label>
+        <%= date_field_tag 'assignment[effective_from]', nil, :id => 'asg_from' %>
+      </div>
+    </div>
+    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_assign) %></span><% end %>
+  <% end %>
+</section>

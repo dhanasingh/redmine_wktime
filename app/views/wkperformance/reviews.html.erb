@@ -1,0 +1,26 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_perf_reviews) %></h2><div class="rhr-muted rhr-small"><%= @reviews.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
+</div>
+<div class="rhr-card">
+  <% if @reviews.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_perf_cycle) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_perf_due) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @reviews.each do |r| %>
+          <tr>
+            <td><%= link_to r.employee&.name, { controller: 'wkperformance', action: 'review', id: r.id } %></td>
+            <td><%= r.cycle&.name %></td>
+            <td><%= r.due_on %></td>
+            <td><%= r.status %></td>
+            <td class="actions"><%= wk_icon_btn(:edit, { controller: 'wkperformance', action: 'review', id: r.id }, title: l(:button_edit)) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

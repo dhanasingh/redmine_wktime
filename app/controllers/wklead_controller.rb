@@ -92,6 +92,7 @@ class WkleadController < WkcrmController
 		@lead = nil
 		if params[:lead_id].present?
 			@lead = WkLead.find(params[:lead_id])
+			WkCrmRecentView.record(User.current, @lead)
 			@accountproject = formPagination(accountProjctList)
 			@invoiceEntries = formPagination(salesQuoteList(params[:lead_id], 'WkLead'))
 		end

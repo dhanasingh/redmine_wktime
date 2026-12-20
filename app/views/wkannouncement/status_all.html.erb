@@ -1,0 +1,37 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_acknowledgement_status) %></h1></div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_announcements), { controller: 'wkannouncement', action: 'index', t_tab: 'manage' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+<section class="rhr-card">
+  <% if @rows.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:field_wk_document_title) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_acknowledged) %></th>
+          <th scope="col" style="width:120px;"><%= l(:label_wk_pending) %></th>
+          <th scope="col" class="actions"></th>
+        </tr></thead>
+        <tbody>
+          <% @rows.each do |row| %>
+            <tr>
+              <td><%= link_to row[:announcement].title, { controller: 'wkannouncement', action: 'show', id: row[:announcement].id }, class: 'rhr-person-name' %></td>
+              <td><%= row[:acknowledged] %> / <%= row[:total] %></td>
+              <td><span class="rhr-pill rhr-pill--<%= row[:pending].zero? ? 'success' : 'warning' %>"><%= row[:pending] %></span></td>
+              <td class="actions">
+                <%= link_to url_for(controller: 'wkannouncement', action: 'status', id: row[:announcement].id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                  <%= l(:label_wk_open) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

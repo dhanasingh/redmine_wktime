@@ -1,0 +1,100 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @flow.new_record? ? l(:label_wk_new_flow) : @flow.name %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_leave_flows) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'flows' }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaveadmin', action: 'flow_save', id: @flow.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_flow_general) %></h3>
+
+    <div class="rhr-field">
+      <label for="flow_name"><%= l(:field_wk_flow_name) %></label>
+      <%= text_field_tag 'flow[name]', @flow.name, :required => true %>
+    </div>
+    <div class="rhr-field">
+      <label for="flow_purpose"><%= l(:label_wk_used_for) %></label>
+      <%= select_tag 'flow[purpose]', options_for_select(WkLeaveFlow::PURPOSES.map { |p| [l("label_wk_flow_purpose_#{p}"), p] }, @flow.purpose) %>
+    </div>
+    <div class="rhr-field">
+      <label for="flow_priority"><%= l(:field_wk_flow_priority) %></label>
+      <%= number_field_tag 'flow[priority]', @flow.priority, :min => 0 %>
+    </div>
+    <div class="rhr-field">
+      <label for="flow_status"><%= l(:field_status) %></label>
+      <%= select_tag 'flow[status]', options_for_select(WkLeaveFlow::STATUSES.map { |s| [l("label_wk_leave_type_status_#{s}"), s] }, @flow.status) %>
+    </div>
+    <div class="rhr-field">
+      <label><%= l(:label_wk_employees_may_approve_own) %></label>
+      <%= check_box_tag 'flow[allow_self_approval]', '1', @flow.allow_self_approval %>
+    </div>
+  </div>
+
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_flow_conditions) %></h3>
+
+    <div class="rhr-field">
+      <label for="conditions_leave_type_ids"><%= l(:label_wk_only_for_leave_types) %></label>
+      <%= select_tag 'conditions[leave_type_ids][]', options_for_select(@leave_types, @flow.leave_type_id_list), :multiple => true, :size => 5 %>
+    </div>
+    <div class="rhr-field">
+      <label for="conditions_min_days"><%= l(:label_wk_only_from_this_many_days) %></label>
+      <%= number_field_tag 'conditions[min_days]', @flow.min_days, :min => 0 %>
+    </div>
+  </div>
+
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_flow_steps) %></h3>
+    <% steps = (@flow.steps.to_a + Array.new(5) { WkLeaveFlowStep.new }).first(5) %>
+    <% steps.each_with_index do |step, idx| %>
+      <div style="border-top:1px solid #eef1f5; padding-top:10px; margin-top:10px;">
+        <div style="font-weight:600; font-size:12.5px; color:#3c6ea6; margin-bottom:6px;"><%= l(:label_wk_flow_step) %> <%= idx + 1 %></div>
+        <div class="rhr-field">
+          <label><%= l(:field_wk_step_approver_kind) %></label>
+          <%= select_tag "steps[#{idx}][approver_kind]", options_for_select(WkLeaveFlowStep::APPROVER_KINDS.map { |k| [l("label_wk_approver_kind_#{k}"), k] }, step.approver_kind), :include_blank => true %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:field_role) %></label>
+          <%= select_tag "steps[#{idx}][role_id]", options_for_select(@roles, step.role_id), :include_blank => true %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:label_wk_redmine_login) %></label>
+          <%= select_tag "steps[#{idx}][user_id]", options_for_select(@users, step.user_id), :include_blank => true %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:label_wk_decision) %></label>
+          <%= select_tag "steps[#{idx}][decision_rule]", options_for_select(WkLeaveFlowStep::DECISION_RULES.map { |r| [l("label_wk_decision_rule_#{r}"), r] }, step.decision_rule) %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:field_wk_step_escalate_after) %></label>
+          <%= number_field_tag "steps[#{idx}][escalate_after_hours]", step.escalate_after_hours, :min => 0 %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:field_wk_step_escalate_to) %></label>
+          <%= select_tag "steps[#{idx}][escalate_to_kind]", options_for_select(WkLeaveFlowStep::APPROVER_KINDS.map { |k| [l("label_wk_approver_kind_#{k}"), k] }, step.escalate_to_kind), :include_blank => true %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:label_wk_escalation_role) %></label>
+          <%= select_tag "steps[#{idx}][escalate_role_id]", options_for_select(@roles, step.escalate_role_id), :include_blank => true %>
+        </div>
+        <div class="rhr-field">
+          <label><%= l(:label_wk_escalation_user) %></label>
+          <%= select_tag "steps[#{idx}][escalate_user_id]", options_for_select(@users, step.escalate_user_id), :include_blank => true %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @flow.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'flows' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

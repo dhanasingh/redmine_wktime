@@ -1,0 +1,52 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= l(:label_wk_qualifications) %></h2><div class="rhr-muted rhr-small"><%= @qualifications.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_employment_changes), { controller: 'wkemploymentchange', action: 'index' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_qualification) %></h3>
+  <%= form_tag({ controller: 'wkqualification', action: 'save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="qualification_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'qualification[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @user&.id), :required => true %></div>
+    <div class="rhr-field"><label for="qualification_name"><%= l(:field_wk_qualification) %></label><%= text_field_tag 'qualification[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="qualification_kind"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'qualification[kind]', options_for_select(WkEmployeeQualification::KINDS.map { |k| [l("label_wk_qualification_kind_#{k}"), k] }, 'certification') %></div>
+    <div class="rhr-field"><label for="qualification_institution"><%= l(:label_wk_institution) %></label><%= text_field_tag 'qualification[institution]', nil %></div>
+    <div class="rhr-field"><label for="qualification_field_of_study"><%= l(:label_wk_field_of_study) %></label><%= text_field_tag 'qualification[field_of_study]', nil %></div>
+    <div class="rhr-field"><label for="qualification_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'qualification[issued_on]', nil %></div>
+    <div class="rhr-field"><label for="qualification_expires_on"><%= l(:label_wk_expires_on) %></label><%= date_field_tag 'qualification[expires_on]', nil %></div>
+    <div class="rhr-field"><label for="qualification_registration_number"><%= l(:label_wk_registration_number) %></label><%= text_field_tag 'qualification[registration_number]', nil %></div>
+    <div class="rhr-field"><label for="qualification_notes"><%= l(:field_wk_description) %></label><%= text_area_tag 'qualification[notes]', nil, :rows => 2, :cols => 50 %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @qualifications.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_qualification) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_type) %></th><th scope="col"><%= l(:label_wk_institution) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_issued_on) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_expires_on) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @qualifications.each do |q| %>
+          <tr>
+            <td><%= @names[q.user_id] || q.user&.name %></td>
+            <td><%= q.name %></td>
+            <td><%= q.kind %></td>
+            <td><%= q.institution %></td>
+            <td><%= q.issued_on %></td>
+            <td><%= q.expires_on %></td>
+            <td><%= q.status_label %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkqualification', action: 'destroy', id: q.id, user_id: q.user_id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

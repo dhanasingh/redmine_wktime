@@ -1,0 +1,45 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_holiday_change_log) %></h1>
+      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_change_log_hint) %></div>
+    </div>
+    <div class="rhr-actions">
+      <%= link_to l(:label_all), { controller: 'wkholidayadmin', action: 'changes' }, class: "rhr-btn#{@status.blank? ? ' rhr-btn--primary' : ''}" %>
+      <% %w[queued done failed].each do |st| %>
+        <%= link_to l(:"label_wk_change_#{st}"), { controller: 'wkholidayadmin', action: 'changes', status: st },
+                    class: "rhr-btn#{@status == st ? ' rhr-btn--primary' : ''}" %>
+      <% end %>
+    </div>
+  </div>
+  <%= render partial: "wkholidayadmin/tabs" %>
+  <section class="rhr-card">
+    <% if @changes.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_wk_queued_at) %></th>
+            <th scope="col"><%= l(:label_wk_reason) %></th>
+            <th scope="col"><%= l(:label_wk_applies_to) %></th>
+            <th scope="col"><%= l(:label_wk_dates) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+            <th scope="col" style="width:90px;"><%= l(:label_wk_attempts) %></th>
+          </tr></thead>
+          <tbody>
+            <% @changes.each do |c| %>
+              <tr>
+                <td><%= c.queued_at&.strftime('%d/%m/%Y %H:%M') %></td>
+                <td><%= c.reason %></td>
+                <td><%= c.user&.name %></td>
+                <td><%= c.date_from %> &ndash; <%= c.date_to %></td>
+                <td><span class="rhr-pill rhr-pill--<%= c.status == 'done' ? 'success' : (c.status == 'failed' ? 'danger' : 'warning') %>"><%= l(:"label_wk_change_#{c.status}") %></span></td>
+                <td><%= c.attempts %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

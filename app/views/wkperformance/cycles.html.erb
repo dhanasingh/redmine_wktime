@@ -1,0 +1,46 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+      <div><h1><%= l(:label_wk_perf_cycles) %></h1><div class="rhr-muted rhr-small"><%= @cycles.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
+</div>
+<% if validateERPPermission('A_EMP') %>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_cycle) %></h3>
+  <%= form_tag({ controller: 'wkperformance', action: 'cycle_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="cycle_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'cycle[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="cycle_starts_on"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'cycle[starts_on]', nil %></div>
+    <div class="rhr-field"><label for="cycle_ends_on"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'cycle[ends_on]', nil %></div>
+    <div class="rhr-field"><label for="cycle_status"><%= l(:field_status) %></label>
+      <%= select_tag 'cycle[status]', options_for_select(WkPerformanceCycle::STATUSES, 'draft') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<% end %>
+<div class="rhr-card">
+  <% if @cycles.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:190px;"><%= l(:label_period) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_perf_reviews) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_perf_assessed) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @cycles.each do |c| %>
+          <tr>
+            <td><%= link_to c.name, { controller: 'wkperformance', action: 'cycle', id: c.id } %></td>
+            <td><%= c.starts_on %> &ndash; <%= c.ends_on %></td>
+            <td><%= @review_counts[c.id].to_i %></td>
+            <td><%= @assessed_counts[c.id].to_i %></td>
+            <td><%= c.status %></td>
+            <td class="actions">
+              <% if validateERPPermission('A_EMP') %>
+                <%= form_tag({ controller: 'wkperformance', action: 'cycle_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                <% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

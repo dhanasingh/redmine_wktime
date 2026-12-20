@@ -11,25 +11,25 @@
 	<div class="autoscroll">
 
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
-		<table class="wk-list-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
+		<table class="rhr-table" style="width:<%= !show_on_map ? "100%" : "35%" %>; float:left;">
 			<thead>
 				<tr>
 					<%= sort_header_tag('name', :caption => l(:field_user), class: "lbl-txt-align", style:(show_on_map ? "width:55%" : "")) %>
 					<%= sort_header_tag('start_date', :caption => l(:field_start_date), class: "lbl-txt-align", style:(show_on_map ? "width:25%" : "")) %>
 					<% if !show_on_map %>
-						<th class="lbl-txt-align"><label style="padding-right: 10px;"><%= l(:label_clock_in) %></label>
+						<th scope="col" class="lbl-txt-align"><label style="padding-right: 10px;"><%= l(:label_clock_in) %></label>
 							<% if validateERPPermission('A_ATTEND') %>
-								<%= link_to_function sprite_icon('edit'), "bulkEdit()", class: "icon icon-edit", id: "editIcon", style: "cursor: pointer;", action: 'Edit' %>
-								<%= link_to_function sprite_icon('save'), "bulkEdit()", class: "icon icon-save", id: "saveIcon", style: "cursor: pointer;display: none;" %>
+								<%= link_to sprite_icon('edit'), '#', data: { wk_action: 'call', wk_fn: 'bulkEdit' }, class: "icon icon-edit", id: "editIcon", style: "cursor: pointer;", action: 'Edit' %>
+								<%= link_to sprite_icon('save'), '#', data: { wk_action: 'call', wk_fn: 'bulkEdit' }, class: "icon icon-save", id: "saveIcon", style: "cursor: pointer;display: none;" %>
 							<% end %>
 						</th>
-						<th class="lbl-txt-align"><%= l(:label_clock_out) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:label_clock_out) %></th>
 					<% end %>
 					<%= sort_header_tag('hours', caption: l(:field_hours), class: "lbl-txt-align", style:(show_on_map ? "width:10%" : "")) %>
 					<% if !show_on_map %>
-						<th class="lbl-txt-align"><%= l(:label_device_id) %></th>
+						<th scope="col" class="lbl-txt-align"><%= l(:label_device_id) %></th>
 					<% end %>
-					<th style="<%= show_on_map ? "width:10%" : "" %>"></th>
+					<th scope="col" style="<%= show_on_map ? "width:10%" : "" %>"></th>
 				</tr>
 			</thead>
 			<tbody>

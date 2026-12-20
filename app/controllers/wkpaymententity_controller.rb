@@ -53,13 +53,13 @@ class WkpaymententityController < WkbillingController
 			" where pmi.payment_amount > 0 and pmi.payment_original_amount > 0" + get_comp_condition('p')
 		sqlHook = call_hook :payment_additional_where_query if getInvoiceType == 'I'
 		if filter_type == '2' && !contact_id.blank?
-			sqlwhere = sqlwhere + " and p.parent_id = '#{contact_id}'  and p.parent_type = 'WkCrmContact' and ((#{getPersonTypeSql}) = '#{getOrderContactType}' " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
+			sqlwhere = sqlwhere + " and p.parent_id = #{sql_literal(contact_id)}  and p.parent_type = 'WkCrmContact' and ((#{getPersonTypeSql}) = '#{getOrderContactType}' " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
 		elsif filter_type == '2' && contact_id.blank?
 			sqlwhere = sqlwhere + " and p.parent_type = 'WkCrmContact' and ((#{getPersonTypeSql}) = '#{getOrderContactType}'  " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
 		end
 
 		if filter_type == '3' && !account_id.blank?
-			sqlwhere = sqlwhere + " and p.parent_id = '#{account_id}'  and p.parent_type = 'WkAccount' and ((#{getPersonTypeSql}) = '#{getOrderAccountType}' " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
+			sqlwhere = sqlwhere + " and p.parent_id = #{sql_literal(account_id)}  and p.parent_type = 'WkAccount' and ((#{getPersonTypeSql}) = '#{getOrderAccountType}' " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
 		elsif filter_type == '3' && account_id.blank?
 			sqlwhere = sqlwhere + " and p.parent_type = 'WkAccount' and ((#{getPersonTypeSql}) = '#{getOrderAccountType}' " + (sqlHook.blank? ? " )" : sqlHook[0] + ")" )
 		end

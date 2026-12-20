@@ -1,35 +1,116 @@
-<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 
-<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-  <h2 style="margin:0;">Employee Directory</h2>
-  <div style="display:flex; gap:8px;">
-    <%= link_to 'Org Chart', { controller: 'wkuser', action: 'org_chart' }, class: 'button' %>
+  <div class="rhr-topbar">
+    <div>
+      <h1><%= l(:label_wk_directory) %></h1>
+    </div>
+    <div class="rhr-actions">
+      <a class="rhr-btn" href="<%= url_for(controller: 'wkuser', action: 'directory', q: @q, format: :csv) %>">
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-download" /></svg><%= l(:label_wk_export_csv) %></a>
+      <% if validateERPPermission('A_EMP') %>
+        <a class="rhr-btn rhr-btn--primary" href="<%= url_for(controller: 'wkuser', action: 'employee_new') %>">
+          <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-user-plus" /></svg><%= l(:label_wk_new_employee) %></a>
+      <% end %>
+      <a class="rhr-btn" href="<%= url_for(controller: 'wkuser', action: 'org_chart') %>">
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-org" /></svg><%= l(:label_org_chart) %></a>
+    </div>
   </div>
-</div>
 
-<%= form_tag({ controller: 'wkuser', action: 'directory' }, method: :get, class: 'wk-filter-bar') do %>
-  <label for="q">Search</label>
-  <%= text_field_tag 'q', @q, size: 30, placeholder: 'Name or login...' %>
-  <%= submit_tag l(:button_apply), class: 'small', name: nil %>
-  <%= link_to l(:button_clear), { controller: 'wkuser', action: 'directory' }, class: 'icon icon-reload' %>
-<% end %>
+  <%= form_tag({ controller: 'wkuser', action: 'directory' }, method: :get, class: 'rhr-filters', role: 'search') do %>
+    <div class="rhr-field rhr-field--search">
+      <label for="rhr-q"><%= l(:label_search) %></label>
+      <%= text_field_tag 'q', @q, id: 'rhr-q', type: 'search', placeholder: l(:label_wk_directory_search_hint) %>
+    </div>
+    <div class="rhr-field">
+      <label for="rhr-department"><%= l(:field_department) %></label>
+      <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), id: 'rhr-department' %>
+    </div>
+    <div class="rhr-field">
+      <label for="rhr-location"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'location_id', options_for_select([[l(:label_wk_all), '']] + @locations.map { |x| [x.name, x.id] }, @location_id), id: 'rhr-location' %>
+    </div>
+    <div class="rhr-field">
+      <label for="rhr-status"><%= l(:field_status) %></label>
+      <%= select_tag 'status', options_for_select([[l(:label_wk_all), '']] + [[l(:label_wk_status_active), 'current'], [l(:label_wk_locked), 'locked']], @directory_status), id: 'rhr-status' %>
+    </div>
+    <div class="rhr-field">
+      <label for="rhr-employment-type"><%= l(:field_wk_employment_type) %></label>
+      <%= select_tag 'employment_type', options_for_select([[l(:label_wk_all), '']] + WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }, @employment_type), id: 'rhr-employment-type' %>
+    </div>
+    <div class="rhr-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary">
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-filter" /></svg><%= l(:button_apply) %></button>
+      <a class="rhr-btn rhr-btn--ghost" href="<%= url_for(controller: 'wkuser', action: 'directory') %>"><%= l(:button_clear) %></a>
+    </div>
+  <% end %>
 
-<% if @employees.present? %>
-  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px;">
-    <% @employees.each do |u| %>
-      <div class="wk-settings-card" style="margin:0; display:flex; flex-direction:column; gap:6px;">
-        <div style="font-weight:700; font-size:14px;">
-          <%= link_to u.name, { controller: 'wkuser', action: 'profile', user_id: u.id } %>
+  <p class="rhr-muted rhr-small" role="status"><%= l(:label_wk_records_count, count: @employee_count) %></p>
+
+  <% if @employees.present? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_employee_directory) %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_wk_name_asc) %></th>
+            <th scope="col"><%= l(:field_employee_number) %></th>
+            <th scope="col"><%= l(:label_position) %></th>
+            <th scope="col"><%= l(:label_wk_department) %></th>
+            <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_manager) %></th>
+            <th scope="col"><%= l(:label_wk_location) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% status_labels = { 1 => [l(:status_active), 'success'], 2 => [l(:status_registered), 'info'], 3 => [l(:status_locked), 'neutral'] } %>
+          <% @employees.each do |u| %>
+            <% wk_user = u.wk_user %>
+            <% label, tone = status_labels[u.status] || [l(:status_locked), 'neutral'] %>
+            <% initials = "#{u.firstname.to_s[0]}#{u.lastname.to_s[0]}".upcase %>
+            <tr>
+              <td>
+                <span class="rhr-person">
+                  <span class="rhr-avatar rhr-avatar--sm" aria-hidden="true"><%= initials %></span>
+                  <span>
+                    <a class="rhr-person-name" href="<%= url_for(controller: 'wkuser', action: 'profile', user_id: u.id) %>"><%= u.name %></a>
+                    <br><span class="rhr-muted rhr-small"><%= u.mail %></span>
+                  </span>
+                </span>
+              </td>
+              <td><%= wk_user&.employee_id %></td>
+              <td><%= wk_user&.position&.name.presence || content_tag(:span, '—', class: 'rhr-muted') %></td>
+              <td><%= wk_user&.department&.name.presence || content_tag(:span, '—', class: 'rhr-muted') %></td>
+              <td class="rhr-hide-sm"><%= u.supervisor&.name.presence || content_tag(:span, '—', class: 'rhr-muted') %></td>
+              <td><%= wk_user&.location&.name.presence || content_tag(:span, '—', class: 'rhr-muted') %></td>
+              <td><span class="rhr-pill rhr-pill--<%= tone %>"><%= label %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <details class="rhr-card" style="margin-top:16px">
+      <summary><%= l(:label_wk_save_filters_as_view) %></summary>
+      <%= form_tag({ controller: 'wkuser', action: 'directory_view_save' }, :method => :post, :class => 'rhr-form') do %>
+        <%= hidden_field_tag 'q', @q %>
+        <%= hidden_field_tag 'department_id', @department_id %>
+        <%= hidden_field_tag 'location_id', @location_id %>
+        <%= hidden_field_tag 'status', @directory_status %>
+        <%= hidden_field_tag 'employment_type', @employment_type %>
+        <div class="rhr-fields">
+          <div class="rhr-field">
+            <label for="rhr-view-name"><%= l(:field_name) %></label>
+            <%= text_field_tag 'view[name]', nil, :id => 'rhr-view-name', :required => true, :maxlength => 100 %>
+          </div>
+          <div class="rhr-field">
+            <label class="rhr-check"><%= check_box_tag 'view[shared]', '1', false, :id => 'view_shared' %> <%= l(:label_wk_share_view) %></label>
+          </div>
         </div>
-        <div style="font-size:12px; color:#64748b;"><%= u.mail %></div>
-        <div style="font-size:12px; color:#475569;">
-          <%= u.wk_user&.role&.name.presence || 'Employee' %>
+        <div class="rhr-form-actions">
+          <%= button_tag(:class => 'rhr-btn', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
         </div>
-      </div>
-    <% end %>
-  </div>
-  <span class="pagination"><%= pagination_links_full @employee_pages, @employee_count %></span>
-<% else %>
-  <p class="nodata"><%= l(:label_no_data) %></p>
-<% end %>
+      <% end %>
+    </details>
+    <span class="pagination"><%= pagination_links_full @employee_pages, @employee_count %></span>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>

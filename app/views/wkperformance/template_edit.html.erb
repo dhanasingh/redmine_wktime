@@ -1,0 +1,39 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h2><%= @template.new_record? ? l(:label_wk_new_template) : @template.name %></h2><div class="rhr-muted rhr-small"><%= l(:label_wk_perf_templates) %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkperformance', action: 'templates' }, icon: :close, variant: 'ghost') %></div>
+</div>
+<%= form_tag({ controller: 'wkperformance', action: 'template_save', id: @template.id }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="template_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'template[name]', @template.name, :required => true %></div>
+    <div class="rhr-field"><label for="template_description"><%= l(:field_wk_description) %></label><%= text_area_tag 'template[description]', @template.description, :rows => 2, :cols => 50 %></div>
+    <div class="rhr-field"><label for="template_max_rating"><%= l(:label_wk_perf_max_rating) %></label><%= number_field_tag 'template[max_rating]', @template.max_rating, :min => 1 %></div>
+    <div class="rhr-field"><label for="template_rating_labels"><%= l(:label_wk_perf_rating_labels) %></label><%= text_field_tag 'template[rating_labels]', @template.rating_labels, :size => 50 %></div>
+    <div class="rhr-field"><label><%= l(:label_wk_perf_self) %></label><%= check_box_tag 'template[include_self]', '1', @template.include_self %></div>
+    <div class="rhr-field"><label><%= l(:label_wk_perf_manager) %></label><%= check_box_tag 'template[include_manager]', '1', @template.include_manager %></div>
+    <div class="rhr-field"><label><%= l(:label_wk_perf_peers) %></label><%= check_box_tag 'template[include_peers]', '1', @template.include_peers %></div>
+  </div>
+  <div class="rhr-card">
+    <h3 class="rhr-card-title"><%= l(:label_wk_perf_questions) %></h3>
+    <% (@template.questions.to_a + Array.new(4) { WkPerformanceTemplateQuestion.new }).first(6).each_with_index do |q, idx| %>
+      <div style="border-top:1px solid #eef1f5; padding-top:10px; margin-top:10px;">
+        <div class="rhr-field"><label><%= l(:label_wk_perf_section) %></label><%= text_field_tag "questions[#{idx}][section_title]", q.section_title, :size => 40 %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_perf_question) %></label><%= text_field_tag "questions[#{idx}][prompt]", q.prompt, :size => 60 %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_perf_answer_type) %></label>
+          <%= select_tag "questions[#{idx}][kind]", options_for_select(WkPerformanceTemplateQuestion::KINDS, q.kind) %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_perf_answered_by) %></label>
+          <%= select_tag "questions[#{idx}][answered_by]", options_for_select(WkPerformanceTemplateQuestion::ANSWERED_BY, q.answered_by) %></div>
+        <div class="rhr-field"><label><%= l(:label_wk_perf_weight) %></label><%= number_field_tag "questions[#{idx}][weight]", q.weight, :min => 1 %></div>
+        <div class="rhr-field">
+          <label class="rhr-check" for="q<%= idx %>-required"><%= check_box_tag "questions[#{idx}][required]", '1', q.required, :id => "q#{idx}-required" %> <%= l(:label_wk_perf_required) %></label>
+          <label class="rhr-check" for="q<%= idx %>-remove"><%= check_box_tag "questions[#{idx}][_destroy]", '1', false, :id => "q#{idx}-remove" %> <%= l(:label_wk_remove) %></label>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @template.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkperformance', action: 'templates' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

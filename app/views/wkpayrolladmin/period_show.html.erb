@@ -1,0 +1,57 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'groups' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @period.name %></h1><div class="rhr-muted rhr-small"><%= @period.starts_on %> &ndash; <%= @period.ends_on %> &middot; <%= @period.status %></div></div>
+  <div class="rhr-actions">
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_lock', id: @period.id }, :method => :post, :style => 'display:inline;') do %>
+      <%= button_tag(:type => 'submit', :class => 'rhr-btn') { wk_icon(:lock) + l(:label_wk_lock_period) } %>
+    <% end %>
+  </div>
+</div>
+<section class="rhr-card" aria-labelledby="pp-runs">
+  <h2 id="pp-runs" class="rhr-card-title"><%= l(:label_wk_payroll_runs) %></h2>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_wk_period) %></th><th scope="col"><%= l(:field_status) %></th><th scope="col"><%= l(:label_wk_employees) %></th><th scope="col"><%= l(:label_wk_gross) %></th><th scope="col"><%= l(:label_wk_net) %></th></tr></thead>
+    <tbody>
+      <% @runs.each do |run| %>
+        <tr>
+          <td><%= link_to run.period&.name, { controller: 'wkpayrolladmin', action: 'run_show', id: run.id } %></td>
+          <td><%= run.status %></td>
+          <td><%= run.employee_count %></td>
+          <td><%= run.total_gross %></td>
+          <td><%= run.total_net %></td>
+        </tr>
+      <% end %>
+      <% if @runs.empty? %>
+        <tr><td colspan="5" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="pp-inputs">
+  <h2 id="pp-inputs" class="rhr-card-title"><%= l(:label_wk_payroll_inputs) %></h2>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_show', id: @period.id }, :method => :get, :class => 'rhr-filters') do %>
+    <div class="rhr-field"><label for="pp_search"><%= l(:label_wk_search) %></label><%= text_field_tag 'q', @q, :id => 'pp_search' %></div>
+    <div class="rhr-field"><label for="pp_code"><%= l(:label_wk_pg_code) %></label>
+      <%= select_tag 'code', options_for_select([[l(:label_wk_all), '']] + @codes.map { |c| [c, c] }, @code), :id => 'pp_code' %></div>
+    <div class="rhr-field"><label for="pp_source"><%= l(:label_wk_source) %></label>
+      <%= select_tag 'source', options_for_select([[l(:label_wk_all), '']] + @sources.map { |s| [s, s] }, @source), :id => 'pp_source' %></div>
+    <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:filter) + l(:button_apply) } %></div>
+  <% end %>
+  <table class="rhr-table">
+    <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_pg_code) %></th><th scope="col"><%= l(:label_wk_source) %></th><th scope="col"><%= l(:label_wk_quantity) %></th><th scope="col"><%= l(:label_wk_dates) %></th><th scope="col"><%= l(:label_wk_details) %></th></tr></thead>
+    <tbody>
+      <% @inputs.each do |i| %>
+        <tr><td><%= i[:employee] %></td><td><%= i[:code] %></td><td><%= i[:source] %></td><td><%= i[:quantity] %></td><td><%= i[:dates] %></td><td><%= i[:details] %></td></tr>
+      <% end %>
+      <% if @inputs.empty? %>
+        <tr><td colspan="6" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<section class="rhr-card" aria-labelledby="pp-exports">
+  <h2 id="pp-exports" class="rhr-card-title"><%= l(:label_wk_exports) %></h2>
+  <p class="rhr-muted rhr-small"><%= l(:label_wk_exports_hint) %></p>
+</section>

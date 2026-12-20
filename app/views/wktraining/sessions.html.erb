@@ -1,0 +1,51 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_training_sessions) %></h1><div class="rhr-muted rhr-small"><%= @sessions.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_training_completions), { controller: 'wktraining', action: 'completions' }, icon: :check) %>
+    <%= wk_btn(l(:label_wk_training), { controller: 'wktraining', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_session) %></h3>
+  <%= form_tag({ controller: 'wktraining', action: 'save_session' }, :method => :post) do %>
+    <div class="rhr-field"><label for="training_id"><%= l(:label_wk_course) %></label>
+      <%= select_tag 'training_id', options_for_select(@courses.map { |c| [c.name, c.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="starts_at"><%= l(:label_wk_starts_at) %></label><%= datetime_field_tag 'starts_at', nil, :required => true %></div>
+    <div class="rhr-field"><label for="ends_at"><%= l(:label_wk_ends_at) %></label><%= datetime_field_tag 'ends_at', nil %></div>
+    <div class="rhr-field"><label for="location"><%= l(:label_wk_location) %></label><%= text_field_tag 'location', nil %></div>
+    <div class="rhr-field"><label for="capacity"><%= l(:label_wk_capacity) %></label><%= number_field_tag 'capacity', nil, :min => 0 %></div>
+    <div class="rhr-field"><label for="session_status"><%= l(:field_status) %></label>
+      <%= select_tag 'session_status', options_for_select(WkTrainingSession::STATUSES, 'scheduled') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @sessions.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_starts_at) %></th><th scope="col" style="width:160px;"><%= l(:label_wk_ends_at) %></th><th scope="col"><%= l(:label_wk_location) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_capacity) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @sessions.each do |s| %>
+          <tr>
+            <td><%= s.training&.name %></td>
+            <td><%= s.starts_at&.strftime('%d/%m/%Y %H:%M') %></td>
+            <td><%= s.ends_at&.strftime('%d/%m/%Y %H:%M') %></td>
+            <td><%= s.location %></td>
+            <td><%= s.capacity %></td>
+            <td><%= s.status %></td>
+            <td class="actions">
+              <%= wk_btn(l(:label_wk_attendees), { controller: 'wktraining', action: 'session_attendees', id: s.id }, icon: :users) %>
+              <%= form_tag({ controller: 'wktraining', action: 'destroy_session', id: s.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

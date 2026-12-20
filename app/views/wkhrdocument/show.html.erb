@@ -1,0 +1,75 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="<%= l(:label_wk_breadcrumbs) %>">
+      <%= link_to @document.user&.name, { controller: 'wkuser', action: 'profile', user_id: @document.user_id } %> / <%= l(:label_wk_hr_documents) %>
+    </nav>
+    <h1><%= @document.title %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_download), { controller: 'wkhrdocument', action: 'download', id: @document.id }, icon: :download, variant: 'primary') %>
+  </div>
+</div>
+<section class="rhr-card" aria-labelledby="doc-meta">
+  <h2 id="doc-meta" class="rhr-card-title"><%= l(:label_wk_document_details) %></h2>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_employee) %></dt><dd><%= link_to @document.user&.name, { controller: 'wkuser', action: 'profile', user_id: @document.user_id } %></dd>
+    <dt><%= l(:label_wk_category) %></dt><dd><%= @category&.name %></dd>
+    <dt><%= l(:field_status) %></dt><dd><span class="rhr-pill rhr-pill--<%= @document.expires_on.present? && @document.expires_on < Date.current ? 'danger' : 'success' %>"><%= l("label_wk_document_status_#{@document.status_key}") %></span></dd>
+    <dt><%= l(:field_wk_confidentiality) %></dt><dd><%= l("label_wk_confidentiality_#{@document.confidentiality}") %></dd>
+    <dt><%= l(:field_wk_visible_to_employee) %></dt><dd><%= @document.visible_to_employee? ? l(:general_text_Yes) : l(:general_text_No) %></dd>
+    <dt><%= l(:label_wk_issued_on) %></dt><dd><%= @document.issued_on %></dd>
+    <dt><%= l(:label_wk_expires_on) %></dt><dd><%= @document.expires_on.presence || l(:label_wk_not_set) %></dd>
+    <dt><%= l(:label_wk_file) %></dt><dd><%= @document.file_name %> (<%= number_to_human_size(@attachment&.filesize.to_i) %>)</dd>
+    <dt><%= l(:field_wk_requires_acknowledgement) %></dt><dd><%= l(:label_wk_not_acknowledged) %></dd>
+  </dl>
+</section>
+<details class="rhr-card">
+  <summary><%= l(:label_wk_edit_details) %></summary>
+  <%= form_tag({ controller: 'wkhrdocument', action: 'save', id: @document.id }, :method => :post, :class => 'rhr-form') do %>
+    <%= hidden_field_tag 'id', @document.id %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="m-title"><%= l(:label_wk_title) %></label><%= text_field_tag 'document[title]', @document.title, :id => 'm-title', :required => true %></div>
+      <div class="rhr-field"><label for="m-issued"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'document[issued_on]', @document.issued_on, :id => 'm-issued' %></div>
+      <div class="rhr-field"><label for="m-expires"><%= l(:label_wk_expires_on) %></label><%= date_field_tag 'document[expires_on]', @document.expires_on, :id => 'm-expires' %></div>
+      <div class="rhr-field"><label for="m-conf"><%= l(:field_wk_confidentiality) %></label>
+        <%= select_tag 'document[confidentiality]', options_for_select(WkHrDocument::CONFIDENTIALITY.map { |c| [l("label_wk_confidentiality_#{c}"), c] }, @document.confidentiality), :id => 'm-conf' %></div>
+      <div class="rhr-field">
+        <label class="rhr-check" for="m-vis"><%= check_box_tag 'document[visible_to_employee]', '1', @document.visible_to_employee?, :id => 'm-vis' %> <%= l(:field_wk_visible_to_employee) %></label>
+        <label class="rhr-check" for="m-ack"><%= check_box_tag 'document[requires_acknowledgement]', '1', @document.requires_acknowledgement?, :id => 'm-ack' %> <%= l(:field_wk_requires_acknowledgement) %></label>
+      </div>
+      <div class="rhr-field rhr-field--wide"><label for="m-desc"><%= l(:label_wk_description) %></label><%= text_area_tag 'document[description]', @document.description, :rows => 2, :id => 'm-desc' %></div>
+    </div>
+    <div class="rhr-form-actions"><%= button_tag(l(:button_save), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+  <% end %>
+</details>
+<section class="rhr-card" aria-labelledby="doc-newver">
+  <h2 id="doc-newver" class="rhr-card-title"><%= l(:label_wk_upload_new_version) %></h2>
+  <%= form_tag({ controller: 'wkhrdocument', action: 'save', id: @document.id }, :method => :post, :multipart => true, :class => 'rhr-form') do %>
+    <%= hidden_field_tag 'id', @document.id %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="v1-file"><%= l(:label_wk_file) %></label><%= file_field_tag 'document[file]', :id => 'v1-file', :required => true %></div>
+      <div class="rhr-field"><label for="v1-title"><%= l(:label_wk_title) %></label><%= text_field_tag 'document[title]', @document.title, :id => 'v1-title' %></div>
+      <div class="rhr-field"><label for="v1-issued"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'document[issued_on]', @document.issued_on, :id => 'v1-issued' %></div>
+      <div class="rhr-field"><label for="v1-expires"><%= l(:label_wk_expires_on) %></label><%= date_field_tag 'document[expires_on]', @document.expires_on, :id => 'v1-expires' %></div>
+    </div>
+    <div class="rhr-form-actions"><%= button_tag(l(:label_wk_upload_new_version), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+  <% end %>
+</section>
+<section class="rhr-card" aria-labelledby="doc-versions">
+  <h2 id="doc-versions" class="rhr-card-title"><%= l(:label_wk_versions) %></h2>
+  <ol class="rhr-timeline">
+    <% @versions.each_with_index do |v, index| %>
+      <li>
+        <time datetime="<%= v.uploaded_on %>"><%= v.uploaded_on %></time>
+        <div><strong><%= l(:label_wk_version_word) %> <%= v.version %></strong>
+          <% if index.zero? %><span class="rhr-small rhr-muted">(<%= l(:label_wk_this_version) %>)</span><% end %></div>
+        <div class="rhr-small"><%= v.file_name %></div>
+      </li>
+    <% end %>
+    <% if @versions.empty? %>
+      <li><%= l(:label_wk_no_versions) %></li>
+    <% end %>
+  </ol>
+</section>

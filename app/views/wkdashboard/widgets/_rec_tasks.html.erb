@@ -1,0 +1,15 @@
+<% rows = @metrics.recruitment_stale_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">Nothing waiting in the pipeline.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Candidate</th><th scope="col">Task</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:candidate] %></td><td><%= row[:stage] %> for <%= row[:days] %> days without change – <%= row[:requisition] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

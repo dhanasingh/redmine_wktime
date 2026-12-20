@@ -1,0 +1,8 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= @role.name %></h1></div>
+    <div class="rhr-actions">
+      <%= link_to l(:label_wk_hr_access), { controller: 'wkaccess', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </div>
+  <section class="rhr-card"><%= render partial: "wkaccess/role_form" %></section>

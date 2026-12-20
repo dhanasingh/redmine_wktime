@@ -1,0 +1,34 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'mandatory' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_new_training_requirement) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_mandatory_training), { controller: 'wktraining', action: 'requirements' }, icon: :chevron) %></div>
+</div>
+<%= form_tag({ controller: 'wktraining', action: 'requirement_save' }, :method => :post) do %>
+  <div class="rhr-card">
+    <div class="rhr-field"><label for="requirement_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'requirement[name]', nil, :id => 'requirement_name', :required => true %></div>
+    <div class="rhr-field"><label for="requirement_training_id"><%= l(:label_wk_course) %></label>
+      <%= select_tag 'requirement[training_id]', options_for_select(@courses.map { |c| [c.name, c.id] }), :id => 'requirement_training_id', :required => true %></div>
+    <div class="rhr-field"><label for="requirement_due_kind"><%= l(:label_wk_due) %></label>
+      <%= select_tag 'requirement[due_kind]', options_for_select(WkTrainingRequirementRule::DUE_KINDS.map { |k| [l("label_wk_due_kind_#{k}"), k] }, 'none'), :id => 'requirement_due_kind' %></div>
+    <div class="rhr-field"><label for="requirement_due_days"><%= l(:label_wk_days_after_hire) %></label>
+      <%= number_field_tag 'requirement[due_days]', nil, :min => 0, :id => 'requirement_due_days' %></div>
+    <div class="rhr-field"><label for="requirement_due_on"><%= l(:label_wk_due_date) %></label>
+      <%= date_field_tag 'requirement[due_on]', nil, :id => 'requirement_due_on' %></div>
+    <div class="rhr-field"><label for="requirement_recurring"><%= check_box_tag 'requirement[recurring]', '1', false, :id => 'requirement_recurring' %> <%= l(:label_wk_repeat_when_expires) %></label></div>
+    <h3 class="rhr-card-title"><%= l(:label_wk_scope) %></h3>
+    <div class="rhr-field"><label for="requirement_department_ids"><%= l(:label_wk_department) %></label>
+      <%= select_tag 'requirement[department_ids][]', options_for_select(@departments.map { |d| [d.name, d.id] }), :id => 'requirement_department_ids', :multiple => true, :size => 4 %></div>
+    <div class="rhr-field"><label for="requirement_subdepartments"><%= check_box_tag 'requirement[include_subdepartments]', '1', false, :id => 'requirement_subdepartments' %> <%= l(:label_wk_including_subdepartments) %></label></div>
+    <div class="rhr-field"><label for="requirement_position_ids"><%= l(:label_wk_position) %></label>
+      <%= select_tag 'requirement[position_ids][]', options_for_select(@positions.map { |p| [p.name, p.id] }), :id => 'requirement_position_ids', :multiple => true, :size => 4 %></div>
+    <div class="rhr-field"><label for="requirement_location_ids"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'requirement[location_ids][]', options_for_select(@locations.map { |l| [l.name, l.id] }), :id => 'requirement_location_ids', :multiple => true, :size => 4 %></div>
+    <div class="rhr-field"><label for="requirement_employment_type"><%= l(:label_wk_employment_type) %></label>
+      <%= select_tag 'requirement[employment_type]', options_for_select(WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }), :id => 'requirement_employment_type', :include_blank => true %></div>
+    <div class="rhr-field"><label for="requirement_target_kind"><%= l(:label_wk_scope) %></label>
+      <%= select_tag 'requirement[target_kind]', options_for_select(WkTrainingRequirementRule::TARGET_KINDS.map { |k| [l("label_wk_target_kind_#{k}"), k] }, 'global'), :id => 'requirement_target_kind' %></div>
+  </div>
+  <div class="rhr-actions"><%= button_tag(l(:button_create), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+<% end %>

@@ -1,0 +1,118 @@
+<% if WktimeHrNav.shell_controller?(params[:controller]) %>
+<%= stylesheet_link_tag 'rhr/rhr', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_attendance', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_dashboard', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_expenses', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_holiday_admin', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_holidays', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_leave', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_onboarding', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_payroll', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_payslips', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_performance', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_recruitment', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_training', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_workforce', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_workforce_admin', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_workforce_analytics', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_workforce_planning', :plugin => 'redmine_wktime' %>
+<%= stylesheet_link_tag 'rhr/rhr_bridge', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_attendance', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_dashboard', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_expenses', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_holidays', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_recruitment', :plugin => 'redmine_wktime' %>
+<%= javascript_include_tag 'rhr/rhr_workforce', :plugin => 'redmine_wktime' %>
+<script>
+  // The HR app shell (sidebar + main.rhr-main) is rendered by layouts/rhr_app.
+  // What is left for the browser: legacy views that carry no .rhr-topbar get
+  // one built around their own heading, and every topbar gets the colour theme
+  // toggle.
+  document.addEventListener('DOMContentLoaded', function() {
+    var hrTokens = <%= raw WktimeHrNav::SHELL_PATH_TOKENS.to_json %>;
+    var path = window.location.pathname || '';
+    var segments = path.split('/');
+    var isHr = hrTokens.some(function(t) {
+      return path === '/' + t || path.indexOf('/' + t + '/') === 0 || segments.indexOf(t) !== -1;
+    });
+    if (!isHr) return;
+    var app = document.querySelector('.rhr-app');
+    var main = document.querySelector('main.rhr-main');
+    if (!app || !main) return;
+
+    var here = path.replace(/\/$/, '');
+    document.querySelectorAll('.rhr-sidebar .rhr-nav a').forEach(function(a) {
+      var href = (a.getAttribute('href') || '').replace(/\/$/, '');
+      if (href === here || (href !== '' && here.indexOf(href + '/') === 0)) a.setAttribute('aria-current', 'page');
+    });
+
+    // Legacy views that still start with an h1/h2 and carry no topbar: move the
+    // heading into a topbar so every HR page has one.
+    var topbar = main.querySelector('.rhr-topbar');
+    if (!topbar) {
+      var heading = main.querySelector('h1, h2');
+      topbar = document.createElement('div');
+      topbar.className = 'rhr-topbar';
+      var left = document.createElement('div');
+      if (heading) {
+        var h1 = document.createElement('h1');
+        h1.innerHTML = heading.innerHTML;
+        left.appendChild(h1);
+        heading.parentNode.removeChild(heading);
+      }
+      topbar.appendChild(left);
+      var actionsEmpty = document.createElement('div');
+      actionsEmpty.className = 'rhr-actions';
+      topbar.appendChild(actionsEmpty);
+      main.insertBefore(topbar, main.firstChild);
+    }
+    var actions = topbar.querySelector('.rhr-actions');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'rhr-actions';
+      topbar.appendChild(actions);
+    }
+    if (actions.querySelector('.rhr-theme-toggle')) return;
+
+    // Colour theme toggle: light / dark / auto, stored per browser.
+    var group = document.createElement('div');
+    group.className = 'rhr-theme-toggle';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Colour theme');
+    [['light', 'rhr-i-sun', 'Light theme'], ['dark', 'rhr-i-moon', 'Dark theme'], ['system', '', 'Auto']].forEach(function(entry) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-rhr-theme', entry[0]);
+      b.setAttribute('aria-pressed', 'false');
+      if (entry[1]) {
+        b.innerHTML = '<svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#' + entry[1] + '" /></svg><span class="rhr-visually-hidden">' + entry[2] + '</span>';
+      } else {
+        b.textContent = entry[2];
+      }
+      group.appendChild(b);
+    });
+    actions.appendChild(group);
+
+    function applyTheme(pref) {
+      var dark = pref === 'dark' || (pref === 'system' && window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+      app.setAttribute('data-theme', dark ? 'dark' : 'light');
+      group.querySelectorAll('[data-rhr-theme]').forEach(function(b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-rhr-theme') === pref ? 'true' : 'false');
+      });
+    }
+
+    var saved = 'light';
+    try { saved = window.localStorage.getItem('rhr-theme') || 'light'; } catch (e) { saved = 'light'; }
+    applyTheme(saved);
+    group.querySelectorAll('[data-rhr-theme]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var pref = b.getAttribute('data-rhr-theme');
+        try { window.localStorage.setItem('rhr-theme', pref); } catch (e) { /* storage off */ }
+        applyTheme(pref);
+      });
+    });
+  });
+</script>
+<% end %>

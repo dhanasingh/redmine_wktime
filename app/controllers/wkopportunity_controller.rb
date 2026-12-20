@@ -127,6 +127,7 @@ class WkopportunityController < WkcrmController
 		@oppEditEntry = nil
 		unless params[:opp_id].blank?
 			@oppEditEntry = WkOpportunity.where(:id => params[:opp_id].to_i)
+			WkCrmRecentView.record(User.current, @oppEditEntry.first)
 		end
 		isError = params[:isError].blank? ? false : to_boolean(params[:isError])
 		if !$tempOpportunity.blank?  && isError

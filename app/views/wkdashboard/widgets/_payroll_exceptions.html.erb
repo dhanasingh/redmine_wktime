@@ -1,0 +1,15 @@
+<% rows = @metrics.payroll_exception_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No payslip with a zero or negative amount.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Period</th><th scope="col">Gross</th><th scope="col">Net</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:period] %></td><td class="rhr-num"><%= row[:gross] %></td><td class="rhr-num"><%= row[:net] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

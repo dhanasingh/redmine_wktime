@@ -10,7 +10,8 @@
     <%= select_tag 'settings[wktime_ai_provider]',
           options_for_select([
             [l(:label_ai_auto_detect), 'auto'],
-            *statuses.map { |s| [s[:name], s[:key]] },
+            [l(:label_ai_global), 'global'],
+            [l(:label_ai_local), 'local'],
             [l(:label_ai_disabled), 'disabled']
           ], selected),
           id: 'settings_wktime_ai_provider' %>
@@ -22,25 +23,86 @@
   <table class="wk-list-table" style="max-width:760px;">
     <thead>
       <tr>
-        <th><%= l(:label_ai_plugin) %></th>
-        <th style="width:110px;"><%= l(:label_ai_installed) %></th>
-        <th style="width:110px;"><%= l(:label_ai_enabled) %></th>
-        <th style="width:120px;"><%= l(:label_ai_configured) %></th>
-        <th style="width:160px;"><%= l(:label_ai_model) %></th>
+        <th scope="col"><%= l(:label_ai_plugin) %></th>
+        <th scope="col" style="width:120px;"><%= l(:label_ai_address_set) %></th>
+        <th scope="col" style="width:130px;"><%= l(:label_ai_token_set) %></th>
+        <th scope="col" style="width:120px;"><%= l(:label_ai_configured) %></th>
+        <th scope="col" style="width:160px;"><%= l(:label_ai_model) %></th>
       </tr>
     </thead>
     <tbody>
       <% statuses.each do |s| %>
         <tr>
           <td><%= s[:name] %></td>
-          <td><%= s[:installed] ? '✓' : '—' %></td>
-          <td><%= s[:enabled] ? '✓' : '—' %></td>
+          <td><%= s[:address_set] ? '✓' : '—' %></td>
+          <td><%= s[:token_set] ? '✓' : '—' %></td>
           <td><%= s[:configured] ? '✓' : '—' %></td>
           <td><%= s[:model].presence || '—' %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_ai_global) %></legend>
+  <p>
+    <label for="settings_wktime_ai_mcp_url"><%= l(:label_setting_wk_mcp_url) %></label>
+    <%= text_field_tag 'settings[wktime_ai_mcp_url]', @settings['wktime_ai_mcp_url'], :size => 60,
+                       :id => 'settings_wktime_ai_mcp_url' %>
+    <em><%= l(:text_ai_mcp_url_help) %></em>
+  </p>
+  <p>
+    <label for="settings_wktime_ai_mcp_token"><%= l(:label_setting_wk_mcp_token) %></label>
+    <%= text_field_tag 'settings[wktime_ai_mcp_token]', @settings['wktime_ai_mcp_token'], :size => 40,
+                       :autocomplete => 'off', :id => 'settings_wktime_ai_mcp_token' %>
+    <em><%= l(:text_ai_mcp_token_help) %></em>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_ai_local) %></legend>
+  <p>
+    <label for="settings_wktime_ai_url"><%= l(:label_setting_wk_mcp_url) %></label>
+    <%= text_field_tag 'settings[wktime_ai_url]', @settings['wktime_ai_url'], :size => 60,
+                       :id => 'settings_wktime_ai_url' %>
+    <em><%= l(:text_ai_local_url_help) %></em>
+  </p>
+  <p>
+    <label for="settings_wktime_ai_api_key"><%= l(:label_ai_api_key) %></label>
+    <%= password_field_tag 'settings[wktime_ai_api_key]', '', :size => 40,
+                           :autocomplete => 'new-password', :id => 'settings_wktime_ai_api_key' %>
+    <% if WktimeAiLocalClient.api_key.present? %>
+      <label class="inline" style="margin-left:10px;">
+        <%= check_box_tag 'settings[wk_ai_api_key_clear]', '1', false, :id => 'settings_wk_ai_api_key_clear' %>
+        <%= l(:label_ai_api_key_clear) %>
+      </label>
+    <% end %>
+    <em><%= l(:text_ai_local_key_help) %></em>
+  </p>
+  <p>
+    <label for="settings_wktime_ai_model"><%= l(:label_ai_model) %></label>
+    <%= text_field_tag 'settings[wktime_ai_model]', @settings['wktime_ai_model'], :size => 40,
+                       :id => 'settings_wktime_ai_model' %>
+    <em><%= l(:text_ai_local_model_help) %></em>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_ai_import) %></legend>
+  <p style="padding-left:0;">
+    <em class="info"><%= l(:text_ai_import_hint) %></em>
+  </p>
+  <p>
+    <label for="wk-ai-import-xml"><%= l(:label_ai_import_xml) %></label>
+    <%= text_area_tag 'wk_ai_import_xml', '', :rows => 10, :id => 'wk-ai-import-xml',
+                      :style => 'width:100%; max-width:760px; font-family:monospace;' %>
+  </p>
+  <p style="padding-left:0;">
+    <button type="button" class="small" id="wk-ai-import-preview"><%= l(:button_ai_import_preview) %></button>
+    <button type="button" class="small" id="wk-ai-import-apply" disabled="disabled"><%= l(:button_ai_import_apply) %></button>
+  </p>
+  <div id="wk-ai-import-result" style="display:none; max-width:760px;"></div>
 </fieldset>
 
 <fieldset class="box tabular wk-settings-card">
@@ -55,15 +117,44 @@
 </fieldset>
 
 <fieldset class="box tabular wk-settings-card">
+  <legend><%= l(:label_wk_mcp_access) %></legend>
+  <p>
+    <label for="settings_wktime_mcp_enabled"><%= l(:label_setting_wk_mcp_enabled) %></label>
+    <%= hidden_field_tag 'settings[wktime_mcp_enabled]', '0' %>
+    <%= check_box_tag 'settings[wktime_mcp_enabled]', '1', WktimeMcp.enabled?,
+                      :id => 'settings_wktime_mcp_enabled' %>
+    <em><%= l(:text_wk_mcp_enabled_help) %></em>
+  </p>
+  <p>
+    <label><%= l(:label_setting_wk_mcp_url) %></label>
+    <%= text_field_tag 'wk_mcp_url', "#{request.base_url}#{wk_mcp_path}", :readonly => true,
+                       :id => 'wk_mcp_url', :size => 60, :data => { :wk_action => 'select-self' } %>
+    <em><%= l(:text_wk_mcp_url_help) %></em>
+  </p>
+  <p>
+    <label for="settings_wktime_mcp_token"><%= l(:label_setting_wk_mcp_token) %></label>
+    <%= text_field_tag 'settings[wktime_mcp_token]', WktimeMcp.token, :size => 40,
+                       :autocomplete => 'off', :id => 'settings_wktime_mcp_token' %>
+    <%= button_tag l(:label_wk_mcp_generate_token), :type => 'button',
+                   :id => 'wk_mcp_generate_token', :class => 'icon icon-reload',
+                   :data => { :url => wk_mcp_token_path,
+                              :failed => l(:text_wk_mcp_token_failed) } %>
+    <span id="wk_mcp_token_status" class="wk-mcp-token-status"
+          data-message="<%= l(:text_wk_mcp_token_generated) %>"></span>
+    <em><%= l(:text_wk_mcp_token_help) %></em>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular wk-settings-card">
   <legend><%= l(:label_mcp_integration) %></legend>
   <table class="wk-list-table" style="max-width:760px;">
     <tbody>
       <tr>
-        <th style="width:240px;"><%= l(:label_mcp_plugin) %></th>
+        <th scope="row" style="width:240px;"><%= l(:label_mcp_plugin) %></th>
         <td><%= mcp[:installed] ? l(:label_ai_installed) : l(:label_mcp_not_installed) %></td>
       </tr>
       <tr>
-        <th><%= l(:label_mcp_tools_registered) %></th>
+        <th scope="row"><%= l(:label_mcp_tools_registered) %></th>
         <td><%= mcp[:tools] %></td>
       </tr>
     </tbody>
@@ -80,7 +171,7 @@
   var box = document.getElementById('wk-ai-verify-result');
 
   function row(label, value) {
-    return '<tr><th style="width:170px; text-align:left;">' + label + '</th><td>' + (value == null ? '—' : String(value)) + '</td></tr>';
+    return '<tr><th scope="row" style="width:170px; text-align:left;">' + label + '</th><td>' + (value == null ? '—' : String(value)) + '</td></tr>';
   }
 
   btn.addEventListener('click', function() {
@@ -106,6 +197,113 @@
     }).catch(function() {
       box.innerHTML = '<p style="color:#dc2626;"><%= j l(:label_ai_verify_failed) %></p>';
       btn.disabled = false;
+    });
+  });
+})();
+
+(function() {
+  var preview = document.getElementById('wk-ai-import-preview');
+  if (!preview) return;
+  var applyBtn = document.getElementById('wk-ai-import-apply');
+  var box = document.getElementById('wk-ai-import-result');
+  var xmlField = document.getElementById('wk-ai-import-xml');
+
+  function escapeHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function post(apply) {
+    var token = document.querySelector('meta[name="csrf-token"]');
+    var body = new URLSearchParams();
+    body.append('xml', xmlField.value);
+    if (apply) { body.append('apply', '1'); }
+    return fetch('<%= wkaitest_ai_config_path %>', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': token ? token.content : '', 'Accept': 'application/json',
+                 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    }).then(function(r) { return r.json(); });
+  }
+
+  function showPreview(d) {
+    var p = d.preview;
+    var html = '<table class="wk-list-table"><tbody>';
+    html += '<tr><th scope="row" style="width:170px;">' + '<%= j l(:label_ai_plugin) %>' + '</th><td>' + escapeHtml(p.endpoint) + '</td></tr>';
+    html += '<tr><th scope="row">' + '<%= j l(:label_ai_auth_kind) %>' + '</th><td>' + escapeHtml(p.auth_kind) + '</td></tr>';
+    if (p.client_id) {
+      html += '<tr><th scope="row">' + '<%= j l(:label_ai_oauth_client) %>' + '</th><td>' + escapeHtml(p.client_id) + ' — ' + escapeHtml(p.token_url) + '</td></tr>';
+    } else {
+      html += '<tr><th scope="row">' + '<%= j l(:label_ai_api_key) %>' + '</th><td>' + escapeHtml(p.api_key_masked) + '</td></tr>';
+    }
+    html += '<tr><th scope="row">' + '<%= j l(:label_ai_timeout) %>' + '</th><td>' + escapeHtml(p.request_timeout) + ' s</td></tr>';
+    html += '<tr><th scope="row">' + '<%= j l(:label_ai_tools) %>' + '</th><td>' + escapeHtml((p.tools || []).join(', ') || '—') + '</td></tr>';
+    html += '<tr><th scope="row">' + '<%= j l(:label_ai_model) %>' + '</th><td>' + escapeHtml(p.model || '—') + '</td></tr>';
+    html += '</tbody></table>';
+    (d.warnings || []).forEach(function(w) {
+      html += '<p class="info" style="color:#b45309; margin:6px 0 0 0;">' + escapeHtml(w) + '</p>';
+    });
+    if (d.applied) {
+      html += '<p style="color:#16a34a; font-weight:600;"><%= j l(:notice_ai_import_applied) %></p>';
+    }
+    box.innerHTML = html;
+    box.style.display = 'block';
+  }
+
+  function showErrors(errors) {
+    box.innerHTML = '<ul style="color:#dc2626; margin:0;">' + (errors || []).map(function(e) {
+      return '<li>' + escapeHtml(e) + '</li>';
+    }).join('') + '</ul>';
+    box.style.display = 'block';
+    applyBtn.disabled = true;
+  }
+
+  preview.addEventListener('click', function() {
+    preview.disabled = true;
+    post(false).then(function(d) {
+      preview.disabled = false;
+      if (d.ok) { showPreview(d); applyBtn.disabled = false; } else { showErrors(d.errors); }
+    }).catch(function() {
+      preview.disabled = false;
+      showErrors(['<%= j l(:label_ai_verify_failed) %>']);
+    });
+  });
+
+  applyBtn.addEventListener('click', function() {
+    applyBtn.disabled = true;
+    post(true).then(function(d) {
+      if (d.ok) { showPreview(d); applyBtn.disabled = true; } else { showErrors(d.errors); }
+    }).catch(function() {
+      applyBtn.disabled = false;
+      showErrors(['<%= j l(:label_ai_verify_failed) %>']);
+    });
+  });
+})();
+
+(function() {
+  var button = document.getElementById('wk_mcp_generate_token');
+  if (!button) return;
+  var status = document.getElementById('wk_mcp_token_status');
+  var field = document.getElementById('settings_wktime_mcp_token');
+
+  button.addEventListener('click', function() {
+    button.disabled = true;
+    var csrf = document.querySelector('meta[name="csrf-token"]');
+    fetch(button.dataset.url, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-Token': csrf ? csrf.content : '',
+        'Accept': 'application/json'
+      }
+    }).then(function(r) { return r.json(); }).then(function(data) {
+      field.value = data.token;
+      status.textContent = status.dataset.message;
+      status.classList.remove('wk-mcp-token-failed');
+      button.disabled = false;
+    }).catch(function() {
+      status.textContent = button.dataset.failed;
+      status.classList.add('wk-mcp-token-failed');
+      button.disabled = false;
     });
   });
 })();

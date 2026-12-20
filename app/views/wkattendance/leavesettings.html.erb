@@ -66,31 +66,31 @@
 	<div id="leave-dlg" title="<%= l(:label_wk_leave) %>">
 		<table>
 			<tr>
-				<th align="left"><label><%= l(:label_project) %></label></th>
-				<td class="project" align="left"><%=h select_tag('leave_project', options_for_select(projArr),:onchange => "projectChanged(this,-1);") %></td>
+				<th scope="row" align="left"><label><%= l(:label_project) %></label></th>
+				<td class="project" align="left"><%=h select_tag('leave_project', options_for_select(projArr),:data => { :wk_action => 'call-json', :wk_fn => 'projectChanged', :wk_args => ['@self', -1].to_json }) %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_wk_leave_issue) %></label><span style="margin-left:0.8em;"></span></th>
+				<th scope="row" align="left"><label><%= l(:label_wk_leave_issue) %></label><span style="margin-left:0.8em;"></span></th>
 				<td class="issue" align="left"><%=h select_tag('leave_issue', options_for_select(issueslist)) %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_wk_leave_short_name) %></label></th>
+				<th scope="row" align="left"><label><%= l(:label_wk_leave_short_name) %></label></th>
 				<td><%= text_field_tag 'wk_leave_short_name','', :size => 4, :maxlength => 4 %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_wk_leave_accrual) %></label></th>
+				<th scope="row" align="left"><label><%= l(:label_wk_leave_accrual) %></label></th>
 				<td><%= text_field_tag('leave_accrual','', :size => 2.5, :maxlength => 6) %>&nbsp<%= l(:label_hours_per_month) %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_accrual_multiplier) %></label></th>
+				<th scope="row" align="left"><label><%= l(:label_accrual_multiplier) %></label></th>
 				<td><%= text_field_tag 'leave_accrual_multiplier','1', :size => 2.5, :maxlength => 6 %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_wk_leave_accrual_after) %></label></th>
+				<th scope="row" align="left"><label><%= l(:label_wk_leave_accrual_after) %></label></th>
 				<td><%= text_field_tag 'leave_accrual_after','', :size => 2.5, :maxlength => 6 %>&nbsp<%= l(:label_year) %></td>
 			</tr>
 			<tr>
-				<th align="left"><label><%= l(:label_reset_month) %></label></th>
+				<th scope="row" align="left"><label><%= l(:label_reset_month) %></label></th>
 				<td><%=h select_tag('wk_attn_leave_reset_month', options_for_select(l('date.month_names').collect.with_index.to_a)) %></td>
 			</tr>
 			<tr>

@@ -1,0 +1,132 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_holiday_setup), { controller: 'wkholidayadmin', action: 'index' } %> /
+      <%= link_to l(:label_wk_holiday_groups), { controller: 'wkholidayadmin', action: 'groups' } %> /
+      <%= @group.name %>
+    </nav>
+    <h1><%= @group.name %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_edit), { controller: 'wkholidayadmin', action: 'group_edit', id: @group.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<div class="rha-headline">
+  <span class="rhr-pill rhr-pill--success"><%= @group.active? ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></span>
+  <span class="rhr-small rhr-muted"><%= @group.code %></span>
+</div>
+<p><%= @group.description %></p>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_members) %></h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_employee_singular) %></th>
+        <th scope="col"><%= l(:label_wk_effective_from) %></th>
+        <th scope="col"><%= l(:label_wk_effective_to) %></th>
+        <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+      </tr></thead>
+      <tbody>
+        <% @members.each do |member| %>
+          <tr>
+            <td><%= link_to member.user&.name, { controller: 'wkholidayadmin', action: 'employee_settings', user_id: member.user_id } %></td>
+            <td><%= member.start_date.present? ? member.start_date.strftime('%d/%m/%Y') : '' %></td>
+            <td><%= member.end_date.present? ? member.end_date.strftime('%d/%m/%Y') : '' %></td>
+            <td class="rhr-num">
+              <%= form_tag({ controller: 'wkholidayadmin', action: 'member_end', id: member.id }, class: 'rha-inline-form') do %>
+                <label for="mem-end-<%= member.id %>"><%= l(:label_wk_end_date) %></label>
+                <%= date_field_tag 'end_on', Date.current.iso8601, :id => "mem-end-#{member.id}" %>
+                <%= button_tag l(:label_wk_end_membership), :class => 'rhr-btn rhr-btn--sm', :name => nil %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_add_member) %></h3>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'member_add', id: @group.id }, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="mem-emp"><%= l(:label_wk_employee_singular) %></label>
+        <%= select_tag 'member[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :include_blank => true, :id => 'mem-emp' %>
+      </div>
+      <div class="rhr-field">
+        <label for="mem-from"><%= l(:label_wk_effective_from) %></label>
+        <%= date_field_tag 'member[effective_from]', Date.current.iso8601, :id => 'mem-from', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="mem-to"><%= l(:label_wk_effective_to) %></label>
+        <%= date_field_tag 'member[effective_to]', nil, :id => 'mem-to' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_add_member_btn), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card" id="rha-group-holidays">
+  <h2><%= l(:label_wk_holidays_for_this_group) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_group_holidays_hint) %></p>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_calendars_assigned_to_group) %></h3>
+  <% if @group_assignments.any? %>
+    <ul class="rhr-list">
+      <% @group_assignments.each do |assignment| %>
+        <li><span><%= assignment.holiday_calendar&.name %></span><span class="rhr-small rhr-muted"><%= assignment.role_label %></span></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_calendar_assigned_to_group) %></p>
+  <% end %>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'group_calendar_assign', id: @group.id }, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="ga-cal"><%= l(:label_wk_holiday_calendar) %></label>
+        <%= select_tag 'assignment[calendar_id]', options_for_select(@calendars.map { |c| [c.name, c.id] }), :include_blank => true, :id => 'ga-cal', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="ga-role"><%= l(:label_wk_type) %></label>
+        <%= select_tag 'assignment[assignment_role]', options_for_select([[l(:label_wk_main_calendar), 'primary'],
+          [l(:label_wk_additional), 'additional']], 'primary'), :id => 'ga-role' %>
+      </div>
+      <div class="rhr-field">
+        <label for="ga-from"><%= l(:label_wk_effective_from) %></label>
+        <%= date_field_tag 'assignment[effective_from]', Date.current.iso8601, :id => 'ga-from', :required => true %>
+      </div>
+      <div class="rhr-field">
+        <label for="ga-to"><%= l(:label_wk_effective_to) %></label>
+        <%= date_field_tag 'assignment[effective_to]', nil, :id => 'ga-to' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_assign_calendar), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    </div>
+  <% end %>
+
+  <h3 class="rha-subhead"><%= l(:label_wk_holidays_only_for_group) %></h3>
+  <% if @group_holidays.any? %>
+    <ul class="rhr-list">
+      <% @group_holidays.each do |holiday| %>
+        <li><span><%= link_to holiday.description, { controller: 'wkholidayadmin', action: 'holiday_detail', id: holiday.id } %></span>
+            <span class="rhr-small rhr-muted"><%= holiday.holiday_date.present? ? holiday.holiday_date.strftime('%d/%m/%Y') : '' %></span></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_holiday_for_group) %></p>
+  <% end %>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'holiday_new' }, :method => :get, class: 'rhr-form rha-inline-form') do %>
+    <div class="rhr-field">
+      <label for="gh-cal"><%= l(:label_wk_holiday_calendar) %></label>
+      <%= select_tag 'calendar_id', options_for_select(@calendars.map { |c| [c.name, c.id] }), :id => 'gh-cal' %>
+    </div>
+    <%= hidden_field_tag 'group_id', @group.id %>
+    <%= button_tag l(:label_wk_add_holiday_for_group), :class => 'rhr-btn', :name => nil %>
+  <% end %>
+</section>

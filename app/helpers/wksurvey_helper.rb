@@ -248,30 +248,41 @@ module WksurveyHelper
       }
     else
 
+      surveyBinds = []
       if params[:surveyForID].blank? && params[:surveyForType].blank?
         surveyForQry = " AND SR.survey_for_type IS NULL AND SR.survey_for_id IS NULL "
       elsif params[:surveyForType].present? && params[:surveyForID].blank? || params[:surveyForType] == 'User'
-        surveyForQry = " AND SR.survey_for_type = '#{params[:surveyForType]}' "
+        surveyForQry = " AND SR.survey_for_type = ? "
+        surveyBinds << params[:surveyForType].to_s
       else
-        surveyForQry = " AND SR.survey_for_type = '#{params[:surveyForType]}' AND SR.survey_for_id = #{params[:surveyForID]} "
+        surveyForQry = " AND SR.survey_for_type = ? AND SR.survey_for_id = ? "
+        surveyBinds << params[:surveyForType].to_s
+        surveyBinds << params[:surveyForID].to_i
       end
 
       groupNameCond = ""
       if @survey.recur?
         if params[:groupName].present?
-          groupNameCond = " AND group_name = '#{params[:groupName]}' "
+          groupNameCond = " AND group_name = ? "
+          surveyBinds << params[:groupName].to_s
         elsif params[:groupName].blank? && (@survey_perm)
           groupNameCond = " AND group_name IS NULL "
         else
-          groupNameCond = " AND group_name = '#{getResponseGroup.last}' "
+          groupNameCond = " AND group_name = ? "
+          surveyBinds << getResponseGroup.last.to_s
         end
+      end
+      parentChoiceCond = ""
+      if params[:parent_choice_id].present?
+        parentChoiceCond = " AND SCC.choice_text = ? "
+        surveyBinds << params[:parent_choice_id].to_i.to_s
       end
 
       question_choices = WkSurvey.find_by_sql("SELECT SC.name, SC.id
         FROM wk_surveys AS S
         INNER JOIN wk_survey_questions AS SQ ON S.id = SQ.survey_id
         INNER JOIN wk_survey_choices AS SC ON SC.survey_question_id = SQ.id
-        WHERE SQ.id = #{question_id} " + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SC') + " ORDER BY SC.id")
+        WHERE SQ.id = ? " + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SC') + " ORDER BY SC.id", question_id.to_i)
 
       if question_choices.length > 0
         surveyed_employees_per_choice = WkSurvey.find_by_sql("SELECT COUNT(DISTINCT SR.user_id) AS emp_count, SC.id
@@ -280,19 +291,19 @@ module WksurveyHelper
           INNER JOIN wk_survey_choices AS SC ON SQ.id = SC.survey_question_id
           INNER JOIN wk_survey_answers AS SCC ON SC.id = SCC.survey_choice_id
           INNER JOIN wk_survey_responses AS SR ON SR.survey_id = S.id AND SR.id = SCC.survey_response_id " +
-          " WHERE SQ.id = #{question_id} "+ surveyForQry + groupNameCond + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SC') + get_comp_cond('SCC') + get_comp_cond('SR') +
-          (params[:parent_choice_id].present? ? " AND SCC.choice_text = '#{params[:parent_choice_id].to_i}' " : "") +
+          " WHERE SQ.id = ? "+ surveyForQry + groupNameCond + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SC') + get_comp_cond('SCC') + get_comp_cond('SR') +
+          parentChoiceCond +
           " GROUP BY S.id, SQ.id, SC.id
-          ORDER BY SC.id")
+          ORDER BY SC.id", question_id.to_i, *surveyBinds)
       else
         surveyed_employees_per_choice = WkSurvey.find_by_sql("SELECT COUNT(DISTINCT SR.user_id) AS emp_count, SQ.id
         FROM wk_surveys AS S
         INNER JOIN wk_survey_questions AS SQ ON S.id = SQ.survey_id
         INNER JOIN wk_survey_answers AS SCC ON SQ.id = SCC.survey_question_id
         INNER JOIN wk_survey_responses AS SR ON SR.survey_id = S.id AND SR.id = SCC.survey_response_id " +
-        " WHERE SQ.id = #{question_id} "+ surveyForQry + groupNameCond + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SCC') + get_comp_cond('SR') +
-        (params[:parent_choice_id].present? ? " AND SCC.choice_text = '#{params[:parent_choice_id].to_i}' " : "") +
-        " GROUP BY S.id, SQ.id")
+        " WHERE SQ.id = ? "+ surveyForQry + groupNameCond + get_comp_cond('S') + get_comp_cond('SQ') + get_comp_cond('SCC') + get_comp_cond('SR') +
+        parentChoiceCond +
+        " GROUP BY S.id, SQ.id", question_id.to_i, *surveyBinds)
       end
 
       fields = Array.new
@@ -348,8 +359,10 @@ module WksurveyHelper
     survey_points_data = call_hook(:survey_points, params: params)
     if survey_points_data.present?
       points = survey_points_data.is_a?(Array) ? survey_points_data.first : survey_points_data
-      survey_points[:id] = eval(points) if points.is_a?(String)
-      survey_points[:show_points] = true if points.is_a?(String)
+      if points.is_a?(String)
+        survey_points[:id] = points.strip.to_i if points.strip.match?(/\A\d+\z/)
+        survey_points[:show_points] = true
+      end
     end
 
     if survey_points[:id].blank? && survey_id.present?
@@ -364,8 +377,8 @@ module WksurveyHelper
     survey_label = {}
     label = call_hook(:get_survey_label, {params: params})
 		unless label.blank?
-      mergeHash = eval(label)
-      survey_label =  survey_label.merge(mergeHash)
+      mergeHash = hook_hash(label)
+      survey_label =  survey_label.merge(mergeHash) if mergeHash.present?
 		end
     survey_label
   end

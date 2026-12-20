@@ -1,0 +1,79 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_compensation), { controller: 'wkcompensation', action: 'index' } %> /
+      <%= link_to l(:label_wk_comp_components), { controller: 'wkcompensation', action: 'components' } %> /
+      <%= @component.new_record? ? l(:label_wk_new_component) : @component.code %>
+    </nav>
+    <h1><%= @component.new_record? ? l(:label_wk_new_component) : @component.name %></h1>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkcompensation', action: 'component_save', id: @component.id }, :method => :post, :class => 'rhr-form') do %>
+  <section class="rhr-card">
+    <fieldset class="rhr-fieldset">
+      <legend><%= l(:label_wk_component_legend) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="pc_code" class="rhr-required"><%= l(:label_wk_code) %></label>
+          <%= text_field_tag 'component[code]', @component.code, :id => 'pc_code', :required => true, :maxlength => 30 %>
+          <div class="rhr-hint"><%= l(:label_wk_component_code_hint) %></div></div>
+        <div class="rhr-field"><label for="pc_name" class="rhr-required"><%= l(:field_wk_policy_name) %></label>
+          <%= text_field_tag 'component[name]', @component.name, :id => 'pc_name', :required => true, :maxlength => 100 %></div>
+        <div class="rhr-field"><label for="pc_kind"><%= l(:label_wk_comp_kind) %></label>
+          <%= select_tag 'component[kind]', options_for_select(WkCompensationComponent::KINDS.map { |k| [l("label_wk_comp_kind_#{k}"), k] }, @component.kind), :id => 'pc_kind' %></div>
+        <div class="rhr-field"><label for="pc_calc"><%= l(:label_wk_comp_calculation) %></label>
+          <%= select_tag 'component[calculation]', options_for_select(WkCompensationComponent::CALCULATIONS.map { |k| [l("label_wk_comp_calc_#{k}"), k] }, @component.calculation), :id => 'pc_calc' %></div>
+        <div class="rhr-field"><label for="pc_amount"><%= l(:field_wk_comp_default_amount) %></label>
+          <%= text_field_tag 'component[default_amount]', @component.default_amount, :id => 'pc_amount', :inputmode => 'decimal' %></div>
+        <div class="rhr-field"><label for="pc_percent"><%= l(:field_wk_comp_percent) %></label>
+          <%= text_field_tag 'component[percent]', @component.percent, :id => 'pc_percent', :inputmode => 'decimal' %></div>
+        <div class="rhr-field"><label for="pc_percent_of"><%= l(:field_wk_comp_percent_of) %></label>
+          <%= text_field_tag 'component[percent_of]', @component.percent_of, :id => 'pc_percent_of', :maxlength => 60 %>
+          <div class="rhr-hint"><%= l(:label_wk_component_percent_of_hint) %></div></div>
+        <div class="rhr-field rhr-field--wide"><label for="pc_formula"><%= l(:field_wk_comp_formula) %></label>
+          <%= text_area_tag 'component[formula]', @component.formula, :id => 'pc_formula', :rows => 2, :maxlength => 4000 %>
+          <div class="rhr-hint"><%= l(:label_wk_component_formula_hint) %></div></div>
+        <div class="rhr-field"><label for="pc_input"><%= l(:field_wk_comp_input_code) %></label>
+          <%= text_field_tag 'component[input_code]', @component.input_code, :id => 'pc_input', :maxlength => 60 %>
+          <div class="rhr-hint"><%= l(:label_wk_component_input_hint) %></div></div>
+        <div class="rhr-field"><label for="pc_rate"><%= l(:field_wk_comp_rate) %></label>
+          <%= text_field_tag 'component[rate]', @component.rate, :id => 'pc_rate', :inputmode => 'decimal' %></div>
+        <div class="rhr-field"><label for="pc_tags"><%= l(:label_wk_tags) %></label>
+          <%= text_field_tag 'component[tags]', @component.tags, :id => 'pc_tags', :maxlength => 255 %>
+          <div class="rhr-hint"><%= l(:label_wk_component_tags_hint) %></div></div>
+        <div class="rhr-field"><label for="pc_rounding"><%= l(:field_wk_comp_rounding) %></label>
+          <%= select_tag 'component[rounding]', options_for_select(WkCompensationComponent::ROUNDINGS, @component.rounding), :id => 'pc_rounding' %></div>
+        <div class="rhr-field"><label for="pc_precision"><%= l(:field_wk_comp_decimals) %></label>
+          <%= number_field_tag 'component[rounding_precision]', @component.rounding_precision, :id => 'pc_precision', :min => 0, :max => 4 %></div>
+        <div class="rhr-field"><label for="pc_sort"><%= l(:label_wk_comp_order_payslip) %></label>
+          <%= number_field_tag 'component[sort_order]', @component.sort_order, :id => 'pc_sort', :min => 0 %></div>
+        <div class="rhr-field"><label for="pc_country"><%= l(:field_wk_country) %></label>
+          <%= text_field_tag 'component[country_code]', @component.country_code, :id => 'pc_country', :maxlength => 2 %></div>
+        <div class="rhr-field"><label for="pc_from"><%= l(:label_wk_valid_from) %></label>
+          <%= date_field_tag 'component[effective_from]', @component.effective_from, :id => 'pc_from' %></div>
+        <div class="rhr-field"><label for="pc_to"><%= l(:label_wk_valid_to) %></label>
+          <%= date_field_tag 'component[valid_to]', @component.valid_to, :id => 'pc_to' %></div>
+        <div class="rhr-field"><label for="pc_status"><%= l(:field_status) %></label>
+          <%= select_tag 'component[status]', options_for_select([['Active', 'active'], ['Archived', 'archived']], @component.status.presence || 'active'), :id => 'pc_status' %></div>
+      </div>
+      <div class="rhr-field"><label for="pc_recurring">
+        <%= hidden_field_tag 'component[recurring]', '0' %>
+        <%= check_box_tag 'component[recurring]', '1', @component.new_record? ? true : @component.recurring?, :id => 'pc_recurring' %>
+        <%= l(:label_wk_comp_recurring) %></label></div>
+      <div class="rhr-field"><label for="pc_prorate">
+        <%= hidden_field_tag 'component[prorate]', '0' %>
+        <%= check_box_tag 'component[prorate]', '1', @component.new_record? ? true : @component.prorate?, :id => 'pc_prorate' %>
+        <%= l(:label_wk_comp_prorate_days) %></label></div>
+      <div class="rhr-field rhr-field--wide"><label for="pc_labels"><%= l(:label_wk_comp_payslip_labels) %></label>
+        <%= text_area_tag 'component[labels]', @component.labels, :id => 'pc_labels', :rows => 2 %>
+        <div class="rhr-hint"><%= l(:label_wk_component_labels_hint) %></div></div>
+      <div class="rhr-field rhr-field--wide"><label for="pc_note"><%= l(:label_wk_note) %></label>
+        <%= text_area_tag 'component[note]', @component.note, :id => 'pc_note', :rows => 2 %></div>
+    </fieldset>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary" name=""><%= l(:button_save) %></button>
+      <%= link_to l(:button_cancel), { controller: 'wkcompensation', action: 'components' }, class: 'rhr-btn rhr-btn--ghost' %>
+    </div>
+  </section>
+<% end %>

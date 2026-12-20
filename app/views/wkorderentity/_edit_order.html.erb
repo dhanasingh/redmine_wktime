@@ -21,7 +21,7 @@
 	<%=h hidden_field_tag("saved_field_status",  @invoice&.status )  %>
 	<%=h hidden_field_tag("field_status",  @invoice&.status )  %>
 	<table>
-		<tr><th align="left"><%= controller.getLabelInvNum %></th>
+		<tr><th scope="row" align="left"><%= controller.getLabelInvNum %></th>
 			<td style="width: 200px;">
 				<%= ": " %>
 				<% if !@invoice.blank? %>
@@ -35,10 +35,10 @@
 
 				<% end %>
 			</td>
-			<th align="left"><%= controller.getDateLbl %></th>
+			<th scope="col" align="left"><%= controller.getDateLbl %></th>
 			<td style="width: 200px;"><%= ": "%> <%=h date_field_tag('inv_date', (@invoice.blank? ? Date.today.to_s : @invoice.invoice_date.to_s), :size => 10, :required => true, :disabled => @preBilling) %> <%= calendar_for('inv_date') %></td>
 			<% unless @invoice&.new_record? %>
-				<th align="left" style="width:20px;"><%= l(:field_status) %></th>
+				<th scope="col" align="left" style="width:20px;"><%= l(:field_status) %></th>
 				<td><%= ": "%>
 				<%=h select_tag('field_status',options_for_select(hash_status.invert, :selected => @invoice.blank? ? hash_status.invert : @invoice.status ), :disabled => @preBilling) %>  </td>
 			<% end %>
@@ -49,41 +49,41 @@
 		<!--	<th align="left"><%#= l(:label_project_name) %></th>
 			<td style="width: 200px;"> <%#= ': ' + projectName  %> </td> -->
 
-			<th align="left"><%= controller.getAccountLbl %></th>
+			<th scope="row" align="left"><%= controller.getAccountLbl %></th>
 			<td style="width: 200px;"> <%= ': ' + (@invoice.blank? ? '' : @invoice.parent.name) %> </td>
 
-			<th align="left" style="width:80px;"><%= l(:field_status_modified_by) %></th>
+			<th scope="col" align="left" style="width:80px;"><%= l(:field_status_modified_by) %></th>
 			<td> <%= ': ' + (@invoice.blank? ? User.current.to_s : @invoice&.modifier&.name.to_s) %> </td>
 
 			<% if controller.getInvoiceType == 'PO' %>
-				<th align="left" style="width:80px;"><%= l(:label_confirmation_number) %></th>
+				<th scope="col" align="left" style="width:80px;"><%= l(:label_confirmation_number) %></th>
 				<td> <%= ": " %><%= text_field_tag "confirm_num", @invoice&.confirm_num || '', :style => "width:150px;" %> </td>
 			<% end %>
 		</tr>
 		<% if controller.addQuoteFields %>
 			<tr>
-				<th align="left"><%= l(:label_rfq_name) %></th>
+				<th scope="row" align="left"><%= l(:label_rfq_name) %></th>
 				<td style="width: 200px;"> <%= ': ' + (@rfqObj.blank? ? (@invoice.blank? ? '' : @invoice.rfq_quote.rfq.name) : @rfqObj.name) %> </td>
 				<% unless @invoice&.new_record? %>
-					<th align="left" ><label  id="lbl_winning_note" style="display:none;"><%= l(:label_won_note) %></label></th>
+					<th scope="col" align="left" ><label  id="lbl_winning_note" style="display:none;"><%= l(:label_won_note) %></label></th>
 					<td rowspan= "2" colspan="8" align="left" ><%= text_area_tag 'winning_note', (@rfgQuoteEntry.blank? ? (@invoice.blank? ? '' : (@invoice.rfq_quote.blank? ? '' : @invoice.rfq_quote.winning_note)) : @rfgQuoteEntry.winning_note), :maxlength => 255, :style => "width:605px; height:80px;display:none;" %></td>
 				<% end %>
 			</tr>
 			<% unless @invoice&.new_record? %>
 				<tr>
-					<th align="left"><label><%= l(:label_winning_quote) %></label></th>
-					<td><%= check_box_tag('quote_won', 1, (@invoice.blank? ? false : (@invoice.rfq_quote.blank? ? false : @invoice.rfq_quote.is_won)), :onchange => "showWinningNote();" ) %></td>
+					<th scope="row" align="left"><label><%= l(:label_winning_quote) %></label></th>
+					<td><%= check_box_tag('quote_won', 1, (@invoice.blank? ? false : (@invoice.rfq_quote.blank? ? false : @invoice.rfq_quote.is_won)), :data => { :wk_action => 'call', :wk_fn => 'showWinningNote', :wk_arg => 'none' } ) %></td>
 				</tr>
 			<% end %>
 		<% end %>
 		<% if controller.getInvoiceType == 'I' %>
 			<tr>
-				<th align="left"><%= l(:label_recurring_invoice) %></th>
+				<th scope="row" align="left"><%= l(:label_recurring_invoice) %></th>
 				<td style="width: 200px;">
 					<%= hidden_field_tag('is_recurring', '0') %>
 					<%= check_box_tag('is_recurring', '1', (!@invoice.blank? && @invoice.is_recurring)) %>
 				</td>
-				<th align="left"><%= l(:label_recurrence_interval) %></th>
+				<th scope="col" align="left"><%= l(:label_recurrence_interval) %></th>
 				<td>
 					<%= select_tag('recurrence_interval', options_for_select(WkInvoice::RECURRENCE_INTERVALS.map { |i| [l(:"label_recurrence_#{i}"), i] }, @invoice&.recurrence_interval)) %>
 				</td>
@@ -91,7 +91,7 @@
 		<% end %>
 		<% if controller.addDescription %>
 			<tr>
-				<th align="left"><label><%= l(:field_description) %></label></th>
+				<th scope="row" align="left"><label><%= l(:field_description) %></label></th>
 				<td rowspan="1" colspan="8"><%= text_area_tag 'description', @invoice&.description || '', maxlength: 255, style: "width:600px; height:75px;" %></td>
 			</tr>
 		<% end %>

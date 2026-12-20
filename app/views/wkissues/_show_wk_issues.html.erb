@@ -37,13 +37,13 @@
 	<table>
 		<% if wktime_helper.showBilling %>
 			<tr>
-				<th align="left"><%= l(:label_rate) %></th>
+				<th scope="row" align="left"><%= l(:label_rate) %></th>
 				<td style="padding-left:40px;"><%= @issue.erpmineissues.currency %> <%= @issue.erpmineissues.rate%> <%= rateHash[@issue.erpmineissues.rate_per] %></td>
 
 			</tr>
 		<% end %>
 			<tr>
-				<th align="left"><%= l(:label_additional_assignee) %></th>
+				<th scope="row" align="left"><%= l(:label_additional_assignee) %></th>
 				<td style="padding-left:40px;">
 					<% @issue.assignees.each do | issue | %>
 						<table>
@@ -56,11 +56,11 @@
 			</tr>
 		<% if @issue.erpmineissues.respond_to?(:crm_contact) && (@issue.erpmineissues.crm_contact.present? || @issue.erpmineissues.crm_account.present?) %>
 			<tr>
-				<th align="left"><%= l(:label_contact) %></th>
+				<th scope="row" align="left"><%= l(:label_contact) %></th>
 				<td style="padding-left:40px;"><%= @issue.erpmineissues.crm_contact&.name %></td>
 			</tr>
 			<tr>
-				<th align="left"><%= l(:label_accounts) %></th>
+				<th scope="row" align="left"><%= l(:label_accounts) %></th>
 				<td style="padding-left:40px;"><%= @issue.erpmineissues.crm_account&.name %></td>
 			</tr>
 		<% end %>

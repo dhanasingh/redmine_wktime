@@ -102,7 +102,7 @@
               <td align="left" ><em><%= entry.header %></em></td>
             </tr>
             <tr id="tr_question_<%= unique_q_id %>">
-              <th align="left" style="padding-left:10px;">
+              <th scope="row" align="left" style="padding-left:10px;">
                 <b><%= parent_index %></b>&nbsp;<%= entry.name %><%= isMandatory ? content_tag(:span, "*", class: "required") : nil %>
               </th>
             </tr>
@@ -136,7 +136,7 @@
                         <%= hidden_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}" + (choice_entry.id).to_s, choice_entry.id || entry.id, data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }) if isChecked %>
                       <% else %>
                         <%= check_box_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}" + (choice_entry.id).to_s, choice_entry.id || entry.id, isChecked,
-                          data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }, onchange: "updateTotalPoints(); handleFollowUpVisibility();",
+                          data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id, wk_action: 'survey-points-changed' },
                           disabled: disableAnswer, required: isMandatory,
                           class: "survey_sel_choice_"+ (entry.id).to_s) %>
                       <% end %>
@@ -147,7 +147,7 @@
                         <%= hidden_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_entry.id || entry.id, data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }) if isChecked %>
                       <% else %>
                         <%= radio_button_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_entry.id || entry.id, isChecked,
-                          data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }, onchange: "updateTotalPoints(); handleFollowUpVisibility();",
+                          data: { points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id, wk_action: 'survey-points-changed' },
                           disabled: disableAnswer, required: isMandatory) %>
                       <% end %>
                       <span class="survey_sel_choice_<%= entry.id %>__<%= choice_entry.id %> choice-text"><%= choice_entry.name %>&nbsp;<% if points[:show_points].present? %><span style="font-size: 10px;">&nbsp;(<%= survey_points %>)</span><% end %></span>
@@ -193,7 +193,7 @@
                        <span><%= choice_text %></span>
                        <%= hidden_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }) %>
                     <% else %>
-                       <%= text_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }, oninput: "updateTotalPoints(); handleFollowUpVisibility();", size: 60,
+                       <%= text_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id, wk_action: 'survey-points-changed' }, size: 60,
                         disabled: disableAnswer, required: isMandatory, style: "outline: none;") %>
                     <% end %>
                     <% if points[:show_points].present? %><span style="font-size: 10px;">&nbsp;(<%= survey_points %>)<% end %></span>
@@ -202,7 +202,7 @@
                        <span><%= choice_text %></span>
                        <%= hidden_field_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }) %>
                     <% else %>
-                      <%= text_area_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id }, oninput: "updateTotalPoints(); handleFollowUpVisibility();", rows: 5, cols: 60,
+                      <%= text_area_tag("survey_sel_choice_"+ (entry.id).to_s + "_#{p_suffix}", choice_text, data: { points_field: true, points: survey_points, followup_id: followup_id, followup_block_id: followup_block_id, wk_action: 'survey-points-changed' }, rows: 5, cols: 60,
                         disabled: disableAnswer, required: isMandatory) %>
                     <% end %>
                     <% if points[:show_points].present? %><span style="font-size: 10px;">&nbsp;(<%= survey_points %>)<% end %></span>
@@ -222,7 +222,7 @@
 
             <% if (@isReview || @isReviewed) && !isReviewerOnly %>
               <tr>
-                <th style="float:left;"><%= l(:label_review_comment) %></th>
+                <th scope="row" style="float:left;"><%= l(:label_review_comment) %></th>
               </tr>
               <tr>
                 <td style="padding-left:30px;">
@@ -233,7 +233,7 @@
               </tr>
               <% if reviewerName.present? %>
                 <tr>
-                  <th style="float:left;"><%= l(:label_reviewed_by) %></th>
+                  <th scope="row" style="float:left;"><%= l(:label_reviewed_by) %></th>
                   <td style="float:left;padding-left: 10px;"><%= reviewerName %></td>
                 </tr>
               <% end %>
@@ -286,8 +286,8 @@
   <% if @survey.status == "O" && !@isReviewed && (!isPrint && (@response.blank? || @response.status == "O" || @isReview)) %>
     <div>
       <div>
-        <%= button_tag(l(:button_save), type: 'button', onclick: 'survey_submit();') if @survey.save_allowed %>
-        <%= button_tag(l(:button_submit), type: 'button', id: 'survey-submit-btn', onclick: 'validationWithEffectiveDate();') %>
+        <%= button_tag(l(:button_save), type: 'button', data: { wk_action: 'call', wk_fn: 'survey_submit' }) if @survey.save_allowed %>
+        <%= button_tag(l(:button_submit), type: 'button', id: 'survey-submit-btn', data: { wk_action: 'call', wk_fn: 'validationWithEffectiveDate' }) %>
         <%= hidden_field_tag("commit", "") %>
       </div>
       <% if points[:show_points].present? %>

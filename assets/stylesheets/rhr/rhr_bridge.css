@@ -1,0 +1,166 @@
+/* Bridge: existing ERPmine markup inside the HR app shell adopts the rhr
+   design (tables, buttons, fields, headings) without editing every view.
+   Scoped under .rhr-app so no other page is touched. */
+
+.rhr-app h1,
+.rhr-app .rhr-app h2 { font-size: var(--rhr-text-xl); font-weight: 650; margin: 0 0 var(--rhr-space-3); }
+.rhr-app h3 { font-size: var(--rhr-text-lg); font-weight: 620; margin: var(--rhr-space-4) 0 var(--rhr-space-2); }
+
+.rhr-app table.list,
+.rhr-app .wk-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--rhr-surface);
+  border: 1px solid var(--rhr-border);
+  border-radius: var(--rhr-radius);
+  overflow: hidden;
+  font-size: var(--rhr-text-sm);
+  box-shadow: var(--rhr-shadow);
+}
+.rhr-app table.list th,
+.rhr-app .wk-list-table th {
+  text-align: left;
+  font-weight: 620;
+  color: var(--rhr-text-muted);
+  background: var(--rhr-surface-2);
+  border-bottom: 1px solid var(--rhr-border);
+  padding: var(--rhr-space-2) var(--rhr-space-3);
+}
+.rhr-app table.list td,
+.rhr-app .wk-list-table td {
+  padding: var(--rhr-space-2) var(--rhr-space-3);
+  border-bottom: 1px solid var(--rhr-border);
+  vertical-align: middle;
+}
+.rhr-app table.list tr:last-child td,
+.rhr-app .wk-list-table tr:last-child td { border-bottom: 0; }
+.rhr-app table.list tr:hover td,
+.rhr-app .wk-list-table tr:hover td { background: var(--rhr-surface-hover); }
+
+.rhr-app input[type="text"],
+.rhr-app input[type="search"],
+.rhr-app input[type="date"],
+.rhr-app input[type="number"],
+.rhr-app input[type="email"],
+.rhr-app input[type="password"],
+.rhr-app select,
+.rhr-app textarea {
+  font-family: var(--rhr-font);
+  font-size: var(--rhr-text-md);
+  color: var(--rhr-text);
+  background: var(--rhr-surface);
+  border: 1px solid var(--rhr-border-strong);
+  border-radius: var(--rhr-radius-sm);
+  padding: 6px 10px;
+  min-height: 32px;
+}
+.rhr-app input:focus,
+.rhr-app select:focus,
+.rhr-app textarea:focus {
+  outline: 2px solid var(--rhr-focus);
+  outline-offset: 1px;
+}
+
+.rhr-app .button,
+.rhr-app input[type="submit"],
+.rhr-app .wk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--rhr-font);
+  font-size: var(--rhr-text-sm);
+  font-weight: 600;
+  color: var(--rhr-text);
+  background: var(--rhr-surface);
+  border: 1px solid var(--rhr-border-strong);
+  border-radius: var(--rhr-radius-sm);
+  padding: 6px 12px;
+  min-height: 32px;
+  text-decoration: none;
+}
+.rhr-app .button:hover,
+.rhr-app input[type="submit"]:hover,
+.rhr-app .wk-btn:hover { background: var(--rhr-surface-hover); }
+.rhr-app input[type="submit"].primary,
+.rhr-app .wk-btn-primary { background: var(--rhr-primary); border-color: var(--rhr-primary); color: var(--rhr-on-primary); }
+
+.rhr-app .pagination,
+.rhr-app .pagination a { font-size: var(--rhr-text-sm); color: var(--rhr-text-muted); }
+.rhr-app .pagination a { border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-sm); padding: 2px 8px; text-decoration: none; }
+.rhr-app .nodata { color: var(--rhr-text-muted); padding: var(--rhr-space-4); background: var(--rhr-surface); border: 1px dashed var(--rhr-border-strong); border-radius: var(--rhr-radius); }
+
+.rhr-app .wk-filter-bar { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); align-items: end; }
+
+/* wktime page-head / card / toolbar classes map onto the rhr design */
+.rhr-app .wk-page-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--rhr-space-3); margin: 0 0 var(--rhr-space-4);
+}
+.rhr-app .wk-page-head h2 { font-size: var(--rhr-text-xl); font-weight: 650; margin: 0; }
+.rhr-app .wk-page-sub { color: var(--rhr-text-muted); font-size: var(--rhr-text-sm); }
+.rhr-app .wk-toolbar { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); }
+
+.rhr-app .wk-settings-card {
+  background: var(--rhr-surface);
+  border: 1px solid var(--rhr-border);
+  border-radius: var(--rhr-radius);
+  box-shadow: var(--rhr-shadow);
+  padding: var(--rhr-space-4);
+  margin: 0 0 var(--rhr-space-4);
+}
+.rhr-app .wk-card-title { font-size: var(--rhr-text-lg); font-weight: 620; margin: 0 0 var(--rhr-space-3); }
+
+.rhr-app .wk-btn-primary { background: var(--rhr-primary); border-color: var(--rhr-primary); color: var(--rhr-on-primary); }
+.rhr-app .wk-btn-danger { background: var(--rhr-danger-bg); border-color: var(--rhr-border-strong); color: var(--rhr-danger-fg); }
+.rhr-app .wk-btn-sm { min-height: 26px; padding: 2px 8px; font-size: var(--rhr-text-xs); }
+
+.rhr-app .wk-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rhr-space-3); margin: 0 0 var(--rhr-space-3); }
+.rhr-app .wk-edit-row label { min-width: 160px; color: var(--rhr-text-muted); font-size: var(--rhr-text-sm); }
+.rhr-app .wk-filter-bar { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); align-items: end; margin: 0 0 var(--rhr-space-3); }
+.rhr-app .wk-filter-actions { display: flex; gap: var(--rhr-space-2); }
+
+.rhr-app .wk-stats, .rhr-app .wk-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--rhr-space-3); }
+.rhr-app .wk-stat, .rhr-app .rhr-stat { font-size: var(--rhr-text-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
+.rhr-app .wk-muted, .rhr-app .rhr-muted { color: var(--rhr-text-muted); }
+
+.rhr-app .flash { border-radius: var(--rhr-radius-sm); padding: var(--rhr-space-2) var(--rhr-space-3); margin-bottom: var(--rhr-space-3); }
+
+/* classes the converted HR views use that the design styles in page-specific
+   sheets rather than the core one */
+.rhr-app .rhr-card-title { font-size: var(--rhr-text-lg); font-weight: 620; margin: 0 0 var(--rhr-space-3); }
+.rhr-app .rhr-field { display: flex; flex-direction: column; gap: 4px; }
+.rhr-app .rhr-field label { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); font-weight: 600; }
+.rhr-app .rhr-table-wrap { overflow-x: auto; }
+.rhr-app .rhr-person-name { font-weight: 620; text-decoration: none; }
+
+/* legacy Redmine fieldset / contextual blocks inside the HR app shell */
+.rhr-app fieldset.box,
+.rhr-app fieldset.tabular,
+.rhr-app fieldset {
+  background: var(--rhr-surface);
+  border: 1px solid var(--rhr-border);
+  border-radius: var(--rhr-radius);
+  box-shadow: var(--rhr-shadow);
+  padding: var(--rhr-space-4);
+  margin: 0 0 var(--rhr-space-4);
+}
+.rhr-app fieldset legend {
+  font-size: var(--rhr-text-lg);
+  font-weight: 620;
+  color: var(--rhr-text);
+  padding: 0 var(--rhr-space-2);
+}
+.rhr-app .contextual a,
+.rhr-app .contextual a.icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--rhr-text-sm);
+  font-weight: 600;
+  color: var(--rhr-primary);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: var(--rhr-radius-sm);
+}
+.rhr-app .contextual a:hover { background: var(--rhr-primary-soft); }
+.rhr-app table.list.files td.filename { font-weight: 600; }

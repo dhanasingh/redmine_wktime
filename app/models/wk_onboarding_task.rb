@@ -1,5 +1,5 @@
 class WkOnboardingTask < ApplicationRecord
-  STATUSES = %w[pending in_progress completed].freeze
+  STATUSES = %w[pending in_progress completed skipped cancelled].freeze
 
   belongs_to :user
   belongs_to :created_by, :class_name => 'User', :foreign_key => 'created_by_user_id', :optional => true

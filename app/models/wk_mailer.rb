@@ -103,6 +103,28 @@ include Redmine::I18n
 		end
 	end
 
+	def announcement_published(user, announcement)
+		set_language_if_valid(user.language)
+		body = "#{announcement.title}\n\n#{announcement.body}\n"
+		mail :from => Setting.mail_from, :to => user.mail, :subject => announcement.title.to_s, :body => body
+	end
+
+	def leave_approval_escalated(user, leave_req, step_position)
+		set_language_if_valid(user.language)
+		subject = "#{l(:label_leave_request)} - #{l(:label_wk_escalated)}"
+		body = "#{leave_req.user.name}: #{leave_req.start_date} - #{leave_req.end_date}\n"
+		body += "#{l(:label_wk_flow_step)} #{step_position}\n"
+		mail :from => Setting.mail_from, :to => user.mail, :subject => subject, :body => body
+	end
+
+	def workforce_conflict(user, conflict)
+		set_language_if_valid(user.language)
+		subject = "#{l(:label_wk_wf_conflicts)} - #{conflict.kind}"
+		body = "#{user.name}: #{conflict.from_date} - #{conflict.to_date}\n"
+		body += "#{conflict.note}\n"
+		mail :from => Setting.mail_from, :to => user.mail, :subject => subject, :body => body
+	end
+
 	def send_verification_code(email, code)
 		subject = l(:label_payment_verification_code)
 		body = l(:text_verification_code_body, code: code)

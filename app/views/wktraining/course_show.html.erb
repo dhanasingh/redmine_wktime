@@ -1,0 +1,79 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<div class="rhr-topbar">
+  <div><h1><%= @course.name %></h1></div>
+  <div class="rhr-actions">
+    <% if validateERPPermission('A_EMP') %>
+      <%= wk_btn(l(:button_edit), { controller: 'wktraining', action: 'course_edit', id: @course.id }, icon: :edit) %>
+      <%= form_tag({ controller: 'wktraining', action: 'course_archive', id: @course.id }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(l(:label_wk_archive), :class => 'rhr-btn', :name => nil, :disabled => @course.archived?) %>
+      <% end %>
+    <% end %>
+    <%= wk_btn(l(:label_wk_training_catalog), { controller: 'wktraining', action: 'catalog' }, icon: :chevron) %>
+  </div>
+</div>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_upcoming_sessions) %></h2>
+  <% if @upcoming_sessions.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_starts) %></th>
+          <th scope="col"><%= l(:label_wk_location) %></th>
+          <th scope="col"><%= l(:label_wk_seats) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @upcoming_sessions.each do |s| %>
+            <tr>
+              <td><%= link_to s.starts_at, { controller: 'wktraining', action: 'session_show', id: s.id } %></td>
+              <td><%= s.location %></td>
+              <td><%= s.capacity %></td>
+              <td><%= s.status %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <% if validateERPPermission('A_EMP') %>
+    <div class="rhr-actions">
+      <%= wk_btn(l(:label_wk_new_session), { controller: 'wktraining', action: 'session_new', id: @course.id }, icon: :plus) %>
+    </div>
+  <% end %>
+</section>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_about_this_course) %></h2>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_code) %></dt><dd><%= @course.code %></dd>
+    <dt><%= l(:label_wk_delivery) %></dt><dd><%= @course.delivery %></dd>
+    <dt><%= l(:label_wk_duration_hours) %></dt><dd><%= @course.duration_hours %></dd>
+    <dt><%= l(:label_wk_validity) %></dt><dd><%= @course.valid_months %></dd>
+    <dt><%= l(:label_wk_enrolment_needs_approval) %></dt><dd><%= @course.approval_required? ? l(:general_text_Yes) : l(:general_text_No) %></dd>
+  </dl>
+  <p><%= @course.description %></p>
+</section>
+<section class="rhr-card">
+  <h2 class="rhr-card-title"><%= l(:label_wk_assignments) %></h2>
+  <% if @assignments.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_employee) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col"><%= l(:label_wk_due) %></th>
+        </tr></thead>
+        <tbody>
+          <% @assignments.each do |row| %>
+            <tr><td><%= row.user&.name %></td><td><%= row.status %></td><td><%= row.due_date %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

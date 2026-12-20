@@ -1,0 +1,110 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'claims' } %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="<%= l(:label_wk_breadcrumbs) %>">
+      <%= link_to l(:label_wk_expenses), { controller: 'wkexpense', action: 'index' } %> /
+      <%= link_to l(:label_wk_expense_claims), { controller: 'wkexpenseadmin', action: 'claims' } %> /
+      <%= @report.reference.presence || "##{@report.id}" %>
+    </nav>
+    <h1><%= @report.reference.presence || "##{@report.id}" %> &middot; <%= @report.title %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_claim_lines), { controller: 'wkexpenseadmin', action: 'claim_lines', id: @report.id }, icon: :file) %>
+  </div>
+</div>
+<section class="rhr-card" aria-labelledby="rexp-summary">
+  <div class="rhr-card-head">
+    <h2 id="rexp-summary" class="rhr-card-title"><%= l(:label_wk_summary) %></h2>
+    <span class="rhr-pill rhr-pill--success"><%= l("label_wk_expense_claim_status_#{@report.status}") %></span>
+  </div>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_wk_employee) %></dt><dd><%= link_to @report.user&.name, { controller: 'wkuser', action: 'profile', user_id: @report.user_id } %></dd>
+    <dt><%= l(:label_wk_total) %></dt><dd><strong><%= @report.total %> <%= l(:label_wk_eur) %></strong></dd>
+    <dt><%= l(:label_wk_paid) %></dt><dd><%= @report.paid_total %> <%= l(:label_wk_eur) %></dd>
+    <dt><%= l(:label_wk_revision) %></dt><dd><%= @report.revision %></dd>
+    <dt><%= l(:label_wk_submitted) %></dt><dd><%= @report.submitted_at %></dd>
+  </dl>
+  <% if @findings.positive? %>
+    <div class="rhr-callout rhr-callout--warning" role="note"><%= l(:label_wk_expense_findings_note, :count => @findings) %></div>
+  <% end %>
+</section>
+<section class="rhr-card" aria-labelledby="rexp-history">
+  <h2 id="rexp-history" class="rhr-card-title"><%= l(:label_wk_approval_and_history) %></h2>
+  <ol class="rhr-timeline">
+    <% if %w[approved paid].include?(@report.status.to_s) %>
+      <li><strong><%= l(:label_wk_approval_round, :n => 1) %></strong>
+        <ul class="rhr-small">
+          <li><%= l(:label_wk_step) %> 1 &middot; <%= @report.user&.parent_id.present? ? User.where(:id => @report.user.parent_id).pluck(:firstname, :lastname).map { |f, l| "#{f} #{l}" }.first : '' %> &middot; <%= l(:label_wk_expense_approved) %></li>
+        </ul>
+      </li>
+    <% end %>
+    <li class="rhr-small"><%= @report.created_at %> &middot; <%= @report.user&.name %> &middot; <%= l(:label_wk_claim_created) %></li>
+    <% @lines.each do |line| %>
+      <li class="rhr-small"><%= line.created_at %> &middot; <%= @report.user&.name %> &middot; <%= l(:label_wk_expense_line_added) %></li>
+    <% end %>
+    <% if @report.submitted_at.present? %>
+      <li class="rhr-small"><%= @report.submitted_at %> &middot; <%= @report.user&.name %> &middot; <%= l(:label_wk_claim_submitted) %></li>
+    <% end %>
+    <% if %w[paid partially_paid].include?(@report.status.to_s) %>
+      <li class="rhr-small"><%= @report.updated_at %> &middot; <%= l(:label_wk_payment_recorded) %></li>
+    <% end %>
+  </ol>
+</section>
+<section class="rhr-card" id="rexp-items" aria-labelledby="rexp-items-h">
+  <h2 id="rexp-items-h" class="rhr-card-title"><%= l(:label_wk_items) %> (<%= @lines.size %>)</h2>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col">#</th>
+        <th scope="col"><%= l(:label_wk_date) %></th>
+        <th scope="col"><%= l(:label_wk_category) %></th>
+        <th scope="col"><%= l(:label_wk_merchant) %></th>
+        <th scope="col" class="rhr-num"><%= l(:label_wk_amount) %></th>
+        <th scope="col" class="rhr-num"><%= l(:label_wk_amount_in_eur) %></th>
+        <th scope="col"><%= l(:label_wk_project) %></th>
+        <th scope="col"><%= l(:label_wk_receipts) %></th>
+        <th scope="col"><%= l(:label_wk_policy) %></th>
+      </tr></thead>
+      <tbody>
+        <% @lines.each_with_index do |line, index| %>
+          <% finding = line.policy_finding(@policy) %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= line.spent_on %></td>
+            <td><%= line.category&.name %></td>
+            <td><%= line.merchant.presence || line.description %></td>
+            <td class="rhr-num"><%= line.amount %> <%= line.currency %></td>
+            <td class="rhr-num"><%= line.amount_eur %></td>
+            <td><%= line.project_id.present? ? Project.where(:id => line.project_id).pluck(:name).first : '–' %></td>
+            <td><%= line.receipts %></td>
+            <td>
+              <% if finding.present? %>
+                <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_expense_check) %></span>
+                <ul class="rhr-small"><li><%= finding %></li></ul>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="5"><%= l(:label_wk_total) %></th>
+          <td class="rhr-num"><strong><%= @report.total %> <%= l(:label_wk_eur) %></strong></td>
+          <td colspan="3"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+<section class="rhr-card" aria-labelledby="rexp-pay">
+  <h2 id="rexp-pay" class="rhr-card-title"><%= l(:label_wk_payments) %></h2>
+  <% if @report.paid_total.to_f.positive? %>
+    <ul class="rhr-list">
+      <li><span><%= @report.updated_at %> &middot; <%= l(:label_wk_expense_bank_transfer) %> &middot; <%= @report.reference.presence || "##{@report.id}" %></span><span><%= @report.paid_total %> <%= l(:label_wk_eur) %></span></li>
+    </ul>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

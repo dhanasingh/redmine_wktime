@@ -1,0 +1,28 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @announcement.title %></h2>
+    <div class="rhr-muted rhr-small"><%= @announcement.publish_at.present? ? @announcement.publish_at.strftime('%d/%m/%Y %H:%M') : '' %></div>
+  </div>
+  <div class="rhr-actions">
+    <% if @is_hr_admin %>
+      <%= wk_btn(l(:button_edit), { controller: 'wkannouncement', action: 'edit', id: @announcement.id }, icon: :edit) %>
+    <% end %>
+    <%= wk_btn(l(:label_wk_announcements), { controller: 'wkannouncement', action: 'index' }, icon: :chevron) %>
+  </div>
+</div>
+<div class="rhr-card">
+  <p style="white-space:pre-wrap; font-size:13px;"><%= @announcement.body %></p>
+  <% if @announcement.requires_acknowledgement %>
+    <div style="margin-top:16px;">
+      <% if @acknowledged %>
+        <span class="erpmine-badge erpmine-badge-paid"><%= l(:label_wk_acknowledged) %></span>
+      <% else %>
+        <%= form_tag({ controller: 'wkannouncement', action: 'acknowledge', id: @announcement.id }, :method => :post) do %>
+          <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_acknowledge) %></span><% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

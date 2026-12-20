@@ -1,0 +1,33 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_organization) %></h1></div>
+  <div class="rhr-actions"><%= link_to l(:label_wk_new), { controller: 'wkorg', action: 'location_new' }, class: 'rhr-btn rhr-btn--primary' %></div>
+</div>
+<%= render partial: 'wkorg/tabs' %>
+<div class="rhr-card">
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_name) %></th>
+        <th scope="col"><%= l(:label_wk_code) %></th>
+        <th scope="col"><%= l(:label_wk_country_code_field) %></th>
+        <th scope="col"><%= l(:label_wk_time_zone) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+        <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+      </tr></thead>
+      <tbody>
+        <% @locations.each do |loc| %>
+          <tr>
+            <td><%= loc.name %></td>
+            <td><%= loc.code %></td>
+            <td><%= loc.country_code %></td>
+            <td><%= loc.time_zone %></td>
+            <td><span class="rhr-pill rhr-pill--<%= loc.active? ? 'success' : 'warning' %>"><%= loc.active? ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></span></td>
+            <td class="rhr-num"><%= link_to l(:label_wk_edit), { controller: 'wkorg', action: 'location_edit', id: loc.id }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

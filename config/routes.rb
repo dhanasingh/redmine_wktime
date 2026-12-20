@@ -6,7 +6,13 @@ post 'wkdailylog', :to => 'wkdailylog#create'
 
 # AI Integration (settings verification)
 post 'wkaitest/verify', :to => 'wkaitest#verify'
+post 'wkaitest/ai_config', :to => 'wkaitest#ai_config'
 get 'wkaitest/diagnostics', :to => 'wkaitest#diagnostics'
+
+# AI access (MCP): universal JSON-RPC 2.0 read-only endpoint for any MCP client
+post 'wk_mcp', :to => 'wkmcp#handle'
+get 'wk_mcp', :to => 'wkmcp#show'
+post 'wk_mcp/token', :to => 'wkmcp_token#create', :as => 'wk_mcp_token'
 
 # For Dashboard
 
@@ -203,9 +209,488 @@ post 'wkpublicholiday/update', :to => 'wkpublicholiday#update'
 #For HR Leave Request
 
 get 'wkleaverequest', :to => 'wkleaverequest#index'
+get 'wkleaverequest/my_leave', :to => 'wkleaverequest#my_leave'
+get 'wkleaverequest/approvals', :to => 'wkleaverequest#approvals'
+get 'wkleaverequest/delegations', :to => 'wkleaverequest#delegations'
+# Leave administration
+
+# Attendance administration
+get 'wkattendanceadmin', :to => 'wkattendanceadmin#index'
+post 'wkattendanceadmin/policies/assign', :to => 'wkattendanceadmin#policy_assign'
+post 'wkattendanceadmin/policies/:id/end', :to => 'wkattendanceadmin#policy_end'
+get 'wkattendanceadmin/policies', :to => 'wkattendanceadmin#policies'
+post 'wkattendanceadmin/policies', :to => 'wkattendanceadmin#policy_save'
+delete 'wkattendanceadmin/policies/:id', :to => 'wkattendanceadmin#policy_destroy'
+get 'wkattendanceadmin/corrections', :to => 'wkattendanceadmin#corrections'
+post 'wkattendanceadmin/corrections/:id/decide', :to => 'wkattendanceadmin#correction_decide'
+get 'wkattendanceadmin/team', :to => 'wkattendanceadmin#team'
+
+# Payroll administration
+get 'wkpayrolladmin', :to => 'wkpayrolladmin#index'
+get 'wkpayrolladmin/groups', :to => 'wkpayrolladmin#groups'
+post 'wkpayrolladmin/groups', :to => 'wkpayrolladmin#group_save'
+delete 'wkpayrolladmin/groups/:id', :to => 'wkpayrolladmin#group_destroy'
+get 'wkpayrolladmin/identifiers', :to => 'wkpayrolladmin#employee_identifiers'
+post 'wkpayrolladmin/identifiers', :to => 'wkpayrolladmin#identifier_save'
+delete 'wkpayrolladmin/identifiers/:id', :to => 'wkpayrolladmin#identifier_destroy'
+get 'wkpayrolladmin/periods', :to => 'wkpayrolladmin#periods'
+post 'wkpayrolladmin/periods', :to => 'wkpayrolladmin#period_save'
+delete 'wkpayrolladmin/periods/:id', :to => 'wkpayrolladmin#period_destroy'
+get 'wkpayrolladmin/runs', :to => 'wkpayrolladmin#runs'
+post 'wkpayrolladmin/runs', :to => 'wkpayrolladmin#run_create'
+post 'wkpayrolladmin/runs/:id', :to => 'wkpayrolladmin#run_update'
+get 'wkpayrolladmin/payslips', :to => 'wkpayrolladmin#payslips'
+post 'wkpayrolladmin/payslips', :to => 'wkpayrolladmin#payslip_save'
+get 'wkpayrolladmin/payslips/:id/download', :to => 'wkpayrolladmin#payslip_download'
+post 'wkpayrolladmin/payslips/:id/reissue', :to => 'wkpayrolladmin#payslip_reissue'
+post 'wkpayrolladmin/payslips/:id/withdraw', :to => 'wkpayrolladmin#payslip_withdraw'
+delete 'wkpayrolladmin/payslips/:id', :to => 'wkpayrolladmin#payslip_destroy'
+get 'wkpayrolladmin/payslip_templates', :to => 'wkpayrolladmin#payslip_templates'
+post 'wkpayrolladmin/payslip_templates', :to => 'wkpayrolladmin#payslip_template_save'
+delete 'wkpayrolladmin/payslip_templates/:id', :to => 'wkpayrolladmin#payslip_template_destroy'
+get 'wkpayrolladmin/payslip_countries', :to => 'wkpayrolladmin#payslip_countries'
+get 'wkpayrolladmin/entities', :to => 'wkpayrolladmin#entities'
+get 'wkpayrolladmin/entities/new', :to => 'wkpayrolladmin#entity_new'
+get 'wkpayrolladmin/entities/:id/edit', :to => 'wkpayrolladmin#entity_edit'
+post 'wkpayrolladmin/entities/:id', :to => 'wkpayrolladmin#entity_save'
+post 'wkpayrolladmin/entities', :to => 'wkpayrolladmin#entity_save'
+delete 'wkpayrolladmin/entities/:id', :to => 'wkpayrolladmin#entity_destroy'
+post 'wkpayrolladmin/payslip_countries', :to => 'wkpayrolladmin#payslip_country_save'
+delete 'wkpayrolladmin/payslip_countries/:id', :to => 'wkpayrolladmin#payslip_country_destroy'
+
+# Training sessions
+get 'wktraining/catalog', :to => 'wktraining#catalog'
+get 'wktraining/team', :to => 'wktraining#team'
+get 'wktraining/employees', :to => 'wktraining#employees'
+get 'wktraining/sessions', :to => 'wktraining#sessions'
+post 'wktraining/sessions', :to => 'wktraining#save_session'
+delete 'wktraining/sessions/:id', :to => 'wktraining#destroy_session'
+
+# Onboarding templates
+get 'wkonboarding/checklists', :to => 'wkonboarding#checklists'
+get 'wkonboarding/checklists/new', :to => 'wkonboarding#checklist_new'
+get 'wkonboarding/checklists/:user_id', :to => 'wkonboarding#checklist'
+post 'wkonboarding/checklists/:user_id/cancel', :to => 'wkonboarding#checklist_cancel'
+get 'wkonboarding/templates', :to => 'wkonboarding#templates'
+post 'wkonboarding/templates', :to => 'wkonboarding#save_template'
+delete 'wkonboarding/templates/:id', :to => 'wkonboarding#destroy_template'
+
+# Holiday calendars & categories
+get 'wkpublicholiday/calendars', :to => 'wkpublicholiday#calendars'
+post 'wkpublicholiday/calendars', :to => 'wkpublicholiday#calendar_save'
+delete 'wkpublicholiday/calendars/:id', :to => 'wkpublicholiday#calendar_destroy'
+get 'wkpublicholiday/categories', :to => 'wkpublicholiday#categories'
+post 'wkpublicholiday/categories', :to => 'wkpublicholiday#category_save'
+delete 'wkpublicholiday/categories/:id', :to => 'wkpublicholiday#category_destroy'
+
+
+# HR documents
+get 'wkhrdocument', :to => 'wkhrdocument#index'
+get 'wkhrdocument/new', :to => 'wkhrdocument#new'
+get 'wkhrdocument/categories', :to => 'wkhrdocument#categories'
+post 'wkhrdocument/categories', :to => 'wkhrdocument#category_save'
+delete 'wkhrdocument/categories/:id', :to => 'wkhrdocument#category_destroy'
+get 'wkhrdocument/:id/edit', :to => 'wkhrdocument#edit'
+post 'wkhrdocument/save', :to => 'wkhrdocument#save'
+delete 'wkhrdocument/:id', :to => 'wkhrdocument#destroy'
+
+# Expense administration
+get 'wkexpenseadmin', :to => 'wkexpenseadmin#index'
+get 'wkexpenseadmin/categories', :to => 'wkexpenseadmin#categories'
+post 'wkexpenseadmin/categories', :to => 'wkexpenseadmin#category_save'
+delete 'wkexpenseadmin/categories/:id', :to => 'wkexpenseadmin#category_destroy'
+get 'wkexpenseadmin/policies', :to => 'wkexpenseadmin#policies'
+post 'wkexpenseadmin/policies', :to => 'wkexpenseadmin#policy_save'
+delete 'wkexpenseadmin/policies/:id', :to => 'wkexpenseadmin#policy_destroy'
+get 'wkexpenseadmin/claims', :to => 'wkexpenseadmin#claims'
+post 'wkexpenseadmin/claims', :to => 'wkexpenseadmin#claim_save'
+delete 'wkexpenseadmin/claims/:id', :to => 'wkexpenseadmin#claim_destroy'
+get 'wkexpenseadmin/advances', :to => 'wkexpenseadmin#advances'
+post 'wkexpenseadmin/advances', :to => 'wkexpenseadmin#advance_save'
+post 'wkexpenseadmin/rates', :to => 'wkexpenseadmin#rate_save'
+delete 'wkexpenseadmin/rates/:id', :to => 'wkexpenseadmin#rate_destroy'
+delete 'wkexpenseadmin/advances/:id', :to => 'wkexpenseadmin#advance_destroy'
+get 'wkexpenseadmin/finance', :to => 'wkexpenseadmin#finance'
+
+# Announcements
+get 'wkannouncement', :to => 'wkannouncement#index'
+get 'wkannouncement/new', :to => 'wkannouncement#new'
+post 'wkannouncement', :to => 'wkannouncement#create'
+get 'wkannouncement/status', :to => 'wkannouncement#status'
+get 'wkannouncement/:id', :to => 'wkannouncement#show'
+get 'wkannouncement/:id/edit', :to => 'wkannouncement#edit'
+post 'wkannouncement/:id', :to => 'wkannouncement#update'
+delete 'wkannouncement/:id', :to => 'wkannouncement#destroy'
+post 'wkannouncement/:id/acknowledge', :to => 'wkannouncement#acknowledge'
+get 'wkannouncement/:id/acks', :to => 'wkannouncement#acks'
+
+# Payroll identifier assignments
+get 'wkpayrolladmin/employee_identifiers', :to => 'wkpayrolladmin#employee_identifiers'
+get 'wkpayrolladmin/countries/new', :to => 'wkpayrolladmin#country_edit'
+get 'wkpayrolladmin/countries/:id/edit', :to => 'wkpayrolladmin#country_edit'
+get 'wkpayrolladmin/groups/new', :to => 'wkpayrolladmin#group_edit'
+get 'wkpayrolladmin/groups/:id/edit', :to => 'wkpayrolladmin#group_edit'
+post 'wkpayrolladmin/groups/:id/mappings', :to => 'wkpayrolladmin#group_mapping_save'
+delete 'wkpayrolladmin/mappings/:id', :to => 'wkpayrolladmin#group_mapping_destroy'
+get 'wkpayrolladmin/groups/:id', :to => 'wkpayrolladmin#group_show'
+get 'wkpayrolladmin/identifiers/import', :to => 'wkpayrolladmin#identifier_import'
+post 'wkpayrolladmin/identifiers/import', :to => 'wkpayrolladmin#identifier_import_save'
+get 'wkpayrolladmin/identifiers/employees/:user_id', :to => 'wkpayrolladmin#employee_identifiers_detail'
+get 'wkpayrolladmin/periods/:id', :to => 'wkpayrolladmin#period_show'
+post 'wkpayrolladmin/periods/:id/lock', :to => 'wkpayrolladmin#period_lock'
+get 'wkpayrolladmin/runs/:id', :to => 'wkpayrolladmin#run_show'
+get 'wkpayrolladmin/runs/:id/employees/:employee_id', :to => 'wkpayrolladmin#run_employee'
+get 'wkpayrolladmin/templates', :to => 'wkpayrolladmin#payslip_templates'
+get 'wkpayrolladmin/templates/new', :to => 'wkpayrolladmin#payslip_template_new'
+get 'wkpayrolladmin/templates/:id', :to => 'wkpayrolladmin#payslip_template_show'
+get 'wkpayrolladmin/employee_identifiers/:user_id', :to => 'wkpayrolladmin#employee_identifiers_detail'
+post 'wkpayrolladmin/employee_identifiers/:user_id', :to => 'wkpayrolladmin#assignment_save'
+
+
+# Performance
+get 'wkperformance', :to => 'wkperformance#index'
+get 'wkperformance/cycles', :to => 'wkperformance#cycles'
+get 'wkperformance/cycles/new', :to => 'wkperformance#cycle_new'
+get 'wkperformance/cycles/:id', :to => 'wkperformance#cycle'
+post 'wkperformance/cycles', :to => 'wkperformance#cycle_save'
+post 'wkperformance/cycles/:id', :to => 'wkperformance#cycle_save'
+delete 'wkperformance/cycles/:id', :to => 'wkperformance#cycle_destroy'
+post 'wkperformance/review_add', :to => 'wkperformance#review_add'
+get 'wkperformance/reviews', :to => 'wkperformance#reviews'
+get 'wkperformance/reviews/:id', :to => 'wkperformance#review'
+post 'wkperformance/reviews/:id', :to => 'wkperformance#review_save'
+get 'wkperformance/goals', :to => 'wkperformance#goals'
+get 'wkperformance/goals/new', :to => 'wkperformance#goal_edit'
+get 'wkperformance/goals/:id', :to => 'wkperformance#goal'
+get 'wkperformance/goals/:id/edit', :to => 'wkperformance#goal_edit'
+post 'wkperformance/goals', :to => 'wkperformance#goal_save'
+post 'wkperformance/goals/:id', :to => 'wkperformance#goal_save'
+post 'wkperformance/goals/:id/checkin', :to => 'wkperformance#goal_checkin'
+get 'wkperformance/templates', :to => 'wkperformance#templates'
+get 'wkperformance/templates/new', :to => 'wkperformance#template_edit'
+get 'wkperformance/templates/:id/edit', :to => 'wkperformance#template_edit'
+post 'wkperformance/templates', :to => 'wkperformance#template_save'
+post 'wkperformance/templates/:id', :to => 'wkperformance#template_save'
+delete 'wkperformance/templates/:id', :to => 'wkperformance#template_destroy'
+get 'wkperformance/plans', :to => 'wkperformance#plans'
+post 'wkperformance/plans', :to => 'wkperformance#plan_save'
+delete 'wkperformance/plans/:id', :to => 'wkperformance#plan_destroy'
+get 'wkperformance/recommendations', :to => 'wkperformance#recommendations'
+post 'wkperformance/recommendations', :to => 'wkperformance#recommendation_save'
+delete 'wkperformance/recommendations/:id', :to => 'wkperformance#recommendation_destroy'
+
+# Recruitment
+get 'wkrecruitment', :to => 'wkrecruitment#index'
+get 'wkrecruitment/requisitions', :to => 'wkrecruitment#requisitions'
+get 'wkrecruitment/requisitions/new', :to => 'wkrecruitment#requisition_edit'
+get 'wkrecruitment/requisitions/:id', :to => 'wkrecruitment#requisition'
+get 'wkrecruitment/requisitions/:id/edit', :to => 'wkrecruitment#requisition_edit'
+post 'wkrecruitment/requisitions', :to => 'wkrecruitment#requisition_save'
+post 'wkrecruitment/requisitions/:id', :to => 'wkrecruitment#requisition_save'
+delete 'wkrecruitment/requisitions/:id', :to => 'wkrecruitment#requisition_destroy'
+get 'wkrecruitment/candidates', :to => 'wkrecruitment#candidates'
+get 'wkrecruitment/candidates/new', :to => 'wkrecruitment#candidate_edit'
+get 'wkrecruitment/candidates/:id/edit', :to => 'wkrecruitment#candidate_edit'
+post 'wkrecruitment/candidates', :to => 'wkrecruitment#candidate_save'
+post 'wkrecruitment/candidates/:id', :to => 'wkrecruitment#candidate_save'
+delete 'wkrecruitment/candidates/:id', :to => 'wkrecruitment#candidate_destroy'
+post 'wkrecruitment/candidates/:id/anonymize', :to => 'wkrecruitment#candidate_anonymize'
+post 'wkrecruitment/applications', :to => 'wkrecruitment#application_add'
+post 'wkrecruitment/applications/:id', :to => 'wkrecruitment#application_update'
+post 'wkrecruitment/applications/:id/move', :to => 'wkrecruitment#application_move'
+post 'wkrecruitment/applications/:id/reject', :to => 'wkrecruitment#application_reject'
+post 'wkrecruitment/applications/:id/withdraw', :to => 'wkrecruitment#application_withdraw'
+post 'wkrecruitment/applications/:id/interviews', :to => 'wkrecruitment#application_interview_save'
+post 'wkrecruitment/applications/:id/offers', :to => 'wkrecruitment#application_offer_save'
+post 'wkrecruitment/offers/:id/transition', :to => 'wkrecruitment#application_offer_event'
+post 'wkrecruitment/requisitions/:id/close', :to => 'wkrecruitment#requisition_close'
+get 'wkrecruitment/stages', :to => 'wkrecruitment#stages'
+get 'wkrecruitment/interviews', :to => 'wkrecruitment#interviews'
+get 'wkrecruitment/interviews/new', :to => 'wkrecruitment#interviews'
+get 'wkrecruitment/interviews/:id/edit', :to => 'wkrecruitment#interviews'
+post 'wkrecruitment/interviews', :to => 'wkrecruitment#interview_save'
+post 'wkrecruitment/interviews/:id', :to => 'wkrecruitment#interview_save'
+post 'wkrecruitment/interviews/:id/delete', :to => 'wkrecruitment#interview_destroy'
+get 'wkrecruitment/jobs', :to => 'wkrecruitment#jobs'
+post 'wkrecruitment/jobs/:id/post', :to => 'wkrecruitment#job_post'
+post 'wkrecruitment/jobs/:id/apply', :to => 'wkrecruitment#job_apply'
+post 'wkrecruitment/stages', :to => 'wkrecruitment#stage_save'
+delete 'wkrecruitment/stages/:id', :to => 'wkrecruitment#stage_destroy'
+get 'wkrecruitment/approvals', :to => 'wkrecruitment#approvals'
+post 'wkrecruitment/approvals/:id', :to => 'wkrecruitment#approval_decide'
+
+# Compensation
+get 'wkcompensation', :to => 'wkcompensation#index'
+get 'wkcompensation/components', :to => 'wkcompensation#components'
+post 'wkcompensation/components/load_examples', :to => 'wkcompensation#load_example_components'
+get 'wkcompensation/components/new', :to => 'wkcompensation#component_edit'
+get 'wkcompensation/components/:id/edit', :to => 'wkcompensation#component_edit'
+post 'wkcompensation/components', :to => 'wkcompensation#component_save'
+post 'wkcompensation/components/:id', :to => 'wkcompensation#component_save'
+delete 'wkcompensation/components/:id', :to => 'wkcompensation#component_destroy'
+get 'wkcompensation/structures', :to => 'wkcompensation#structures'
+get 'wkcompensation/structures/new', :to => 'wkcompensation#structure_edit'
+get 'wkcompensation/structures/:id/edit', :to => 'wkcompensation#structure_edit'
+post 'wkcompensation/structures', :to => 'wkcompensation#structure_save'
+post 'wkcompensation/structures/:id', :to => 'wkcompensation#structure_save'
+delete 'wkcompensation/structures/:id', :to => 'wkcompensation#structure_destroy'
+get 'wkcompensation/employees', :to => 'wkcompensation#employees'
+get 'wkcompensation/employees/:employee_id', :to => 'wkcompensation#employee_revisions'
+post 'wkcompensation/employees/:employee_id', :to => 'wkcompensation#revision_save'
+get 'wkcompensation/revisions', :to => 'wkcompensation#revisions'
+post 'wkcompensation/revisions/:id', :to => 'wkcompensation#revision_decide'
+
+# Workforce
+get 'wkworkforce', :to => 'wkworkforce#index'
+get 'wkworkforce/allocations', :to => 'wkworkforce#allocations'
+get 'wkworkforce/allocations/new', :to => 'wkworkforce#allocation_edit'
+get 'wkworkforce/allocations/:id/edit', :to => 'wkworkforce#allocation_edit'
+post 'wkworkforce/allocations', :to => 'wkworkforce#allocation_save'
+post 'wkworkforce/allocations/:id', :to => 'wkworkforce#allocation_save'
+delete 'wkworkforce/allocations/:id', :to => 'wkworkforce#allocation_destroy'
+get 'wkworkforce/availability', :to => 'wkworkforce#availability'
+get 'wkworkforce/conflicts', :to => 'wkworkforce#conflicts'
+post 'wkworkforce/conflicts/check', :to => 'wkworkforce#conflicts_check'
+get 'wkworkforce/planning', :to => 'wkworkforce#planning'
+get 'wkworkforce/workload', :to => 'wkworkforce#workload'
+get 'wkworkforce/departments', :to => 'wkworkforce#departments'
+get 'wkworkforce/projects', :to => 'wkworkforce#projects'
+get 'wkworkforce/recommend', :to => 'wkworkforce#recommend'
+get 'wkworkforce/settings', :to => 'wkworkforce#settings'
+post 'wkworkforce/settings', :to => 'wkworkforce#settings_save'
+get 'wkworkforce/timesheets', :to => 'wkworkforce#timesheets'
+
+
+# HR reports (wave 5)
+get 'wkhrreport', :to => 'wkhrreport#index'
+get 'wkhrreport/export/:slug', :to => 'wkhrreport#export'
+get 'wkhrreport/:slug', :to => 'wkhrreport#show'
+
+# HR imports (wave 5)
+get 'wkhrimport', :to => 'wkhrimport#index'
+get 'wkaudit', :to => 'wkaudit#index'
+get 'wkdashboard/executive', :to => 'wkdashboard#executive'
+get 'wkdashboard/finance', :to => 'wkdashboard#finance'
+get 'wkdashboard/hr_admin', :to => 'wkdashboard#hr_admin'
+get 'wkdashboard/hr_operations', :to => 'wkdashboard#hr_operations'
+get 'wkdashboard/manager', :to => 'wkdashboard#manager'
+get 'wkdashboard/my_dashboard', :to => 'wkdashboard#my_dashboard'
+get 'wkdashboard/home', :to => 'wkdashboard#home'
+get 'wkdashboard/workforce', :to => 'wkdashboard#workforce'
+get 'wkdashboard/performance', :to => 'wkdashboard#performance'
+get 'wkdashboard/recruitment', :to => 'wkdashboard#recruitment'
+get 'wkdashboard/widgets/:dashboard/:widget', :to => 'wkdashboard#widget'
+get 'wkdashboard/widgets/:dashboard/:widget/export', :to => 'wkdashboard#widget_export'
+get 'wkdashboard/admin', :to => 'wkdashboard#dashboard_admin'
+post 'wkdashboard/admin', :to => 'wkdashboard#dashboard_admin_save'
+post 'wkdashboard/layout', :to => 'wkdashboard#layout_save'
+post 'wkdashboard/layout/reset', :to => 'wkdashboard#layout_reset'
+post 'wkdashboard/layout/toggle', :to => 'wkdashboard#layout_toggle'
+post 'wkdashboard/filters', :to => 'wkdashboard#filters_save'
+get 'wkbranding', :to => 'wkbranding#index'
+post 'wkbranding/save', :to => 'wkbranding#save'
+get 'wkbranding/logo', :to => 'wkbranding#logo'
+get 'wkaccess', :to => 'wkaccess#index'
+get 'wkwebhooks', :to => 'wkwebhooks#index'
+get 'wkwebhooks/new', :to => 'wkwebhooks#new'
+get 'wkwebhooks/:id/edit', :to => 'wkwebhooks#edit'
+post 'wkwebhooks/:id', :to => 'wkwebhooks#save'
+post 'wkwebhooks', :to => 'wkwebhooks#save'
+delete 'wkwebhooks/:id', :to => 'wkwebhooks#destroy'
+get 'wkaccess/roles/new', :to => 'wkaccess#role_new'
+get 'wkaccess/roles/:id/edit', :to => 'wkaccess#role_edit'
+post 'wkaccess/roles', :to => 'wkaccess#role_save'
+delete 'wkaccess/roles/:id', :to => 'wkaccess#role_destroy'
+post 'wkaccess/assignments', :to => 'wkaccess#assignment_save'
+delete 'wkaccess/assignments/:id', :to => 'wkaccess#assignment_destroy'
+get 'wkhrimport/:slug', :to => 'wkhrimport#show'
+get 'wkhrimport/:slug/template', :to => 'wkhrimport#template'
+post 'wkhrimport/:slug/upload', :to => 'wkhrimport#upload'
+post 'wkhrimport/:slug/confirm', :to => 'wkhrimport#confirm'
+
+
+# Employee qualifications (phase 1)
+get 'wkqualifications', :to => 'wkqualification#index'
+post 'wkqualifications', :to => 'wkqualification#save'
+delete 'wkqualifications/:id', :to => 'wkqualification#destroy'
+
+# Employment change history (phase 1)
+get 'wkemploymentchanges', :to => 'wkemploymentchange#index'
+post 'wkemploymentchanges', :to => 'wkemploymentchange#save'
+delete 'wkemploymentchanges/:id', :to => 'wkemploymentchange#destroy'
+
+# Holiday assignments, overrides, selections and employee working weeks (phase 1)
+get 'wkholidayadmin/assignments', :to => 'wkholidayadmin#assignments'
+post 'wkholidayadmin/assignments', :to => 'wkholidayadmin#assignment_save'
+delete 'wkholidayadmin/assignments/:id', :to => 'wkholidayadmin#assignment_destroy'
+get 'wkholidayadmin/overrides', :to => 'wkholidayadmin#overrides'
+post 'wkholidayadmin/overrides', :to => 'wkholidayadmin#override_save'
+delete 'wkholidayadmin/overrides/:id', :to => 'wkholidayadmin#override_destroy'
+get 'wkholidayadmin/selections', :to => 'wkholidayadmin#selections'
+post 'wkholidayadmin/selections', :to => 'wkholidayadmin#selection_save'
+delete 'wkholidayadmin/selections/:id', :to => 'wkholidayadmin#selection_destroy'
+get 'wkholidayadmin/work_calendars', :to => 'wkholidayadmin#work_calendars'
+post 'wkholidayadmin/work_calendars', :to => 'wkholidayadmin#work_calendar_save'
+delete 'wkholidayadmin/work_calendars/:id', :to => 'wkholidayadmin#work_calendar_destroy'
+get 'wkholidayadmin', :to => 'wkholidayadmin#index'
+get 'wkholidayadmin/groups', :to => 'wkholidayadmin#groups'
+get 'wkholidayadmin/groups/new', :to => 'wkholidayadmin#group_new'
+get 'wkholidayadmin/groups/:id/edit', :to => 'wkholidayadmin#group_edit'
+post 'wkholidayadmin/groups', :to => 'wkholidayadmin#group_save'
+delete 'wkholidayadmin/groups/:id', :to => 'wkholidayadmin#group_destroy'
+post 'wkholidayadmin/group_members', :to => 'wkholidayadmin#member_save'
+delete 'wkholidayadmin/group_members/:id', :to => 'wkholidayadmin#member_destroy'
+get 'wkholidayadmin/approvals', :to => 'wkholidayadmin#approvals'
+post 'wkholidayadmin/approvals/:id/decide', :to => 'wkholidayadmin#approval_decide'
+get 'wkholidayadmin/changes', :to => 'wkholidayadmin#changes'
+get 'wkholidayadmin/recalculations', :to => 'wkholidayadmin#recalculations'
+post 'wkholidayadmin/recalculations/:id/decide', :to => 'wkholidayadmin#recalculation_decide'
+get 'wkholidayadmin/employees', :to => 'wkholidayadmin#employees'
+get 'wkholidayadmin/employees/:user_id', :to => 'wkholidayadmin#employee_settings'
+get 'wkholidayadmin/holidays', :to => 'wkholidayadmin#holidays'
+get 'wkholidayadmin/calendars', :to => 'wkpublicholiday#calendars'
+get 'wkholidayadmin/calendars/new', :to => 'wkpublicholiday#calendar_new'
+get 'wkholidayadmin/calendars/:id', :to => 'wkpublicholiday#calendar_show'
+get 'wkholidayadmin/calendars/:id/edit', :to => 'wkpublicholiday#calendar_edit'
+get 'wkholidayadmin/calendars/:id/holidays/new', :to => 'wkholidayadmin#holiday_new'
+get 'wkholidayadmin/categories', :to => 'wkpublicholiday#categories'
+get 'wkholidayadmin/categories/new', :to => 'wkpublicholiday#category_new'
+get 'wkholidayadmin/categories/:id/edit', :to => 'wkpublicholiday#category_edit'
+get 'wkholidayadmin/groups/:id', :to => 'wkholidayadmin#group_show'
+get 'wkholidayadmin/import', :to => 'wkholidayadmin#import'
+get 'wkholidayadmin/occurrences/:id', :to => 'wkholidayadmin#occurrence'
+get 'wkholidayadmin/holidays/:id', :to => 'wkholidayadmin#holiday_detail'
+
+# Mandatory training rules (phase 1)
+get 'wktraining/requirements', :to => 'wktraining#requirements'
+post 'wktraining/requirements', :to => 'wktraining#requirement_save'
+delete 'wktraining/requirements/:id', :to => 'wktraining#requirement_destroy'
+
+
+# My attendance and correction requests (phase 2)
+get 'wkmyattendance', :to => 'wkmyattendance#index'
+post 'wkmyattendance/punch', :to => 'wkmyattendance#punch_create'
+post 'wkmyattendance/clock_in', :to => 'wkmyattendance#clock_in'
+post 'wkmyattendance/clock_out', :to => 'wkmyattendance#clock_out'
+get 'wkmyattendance/corrections', :to => 'wkmyattendance#corrections'
+get 'wkattendance/requests', :to => 'wkattendancerequests#requests'
+post 'wkattendance/periods/submit', :to => 'wkattendancerequests#period_submit'
+post 'wkattendance/requests/:id/withdraw', :to => 'wkattendancerequests#withdraw'
+get 'wkattendance/records/new', :to => 'wkattendancerequests#records_new'
+post 'wkattendance/records', :to => 'wkattendancerequests#record_create'
+post 'wkmyattendance/corrections', :to => 'wkmyattendance#correction_create'
+
+# Employee assets (phase 2)
+get 'wkemployeeassets', :to => 'wkemployeeasset#index'
+post 'wkemployeeassets', :to => 'wkemployeeasset#save'
+delete 'wkemployeeassets/:id', :to => 'wkemployeeasset#destroy'
+
+# Training attendees and completions (phase 2)
+get 'wktraining/sessions/:id/attendees', :to => 'wktraining#session_attendees'
+post 'wktraining/sessions/:id/attendees', :to => 'wktraining#attendee_add'
+delete 'wktraining/attendees/:id', :to => 'wktraining#attendee_destroy'
+get 'wktraining/completions', :to => 'wktraining#completions'
+
+# HR document download (phase 2)
+get 'wkhrdocument/:id/download', :to => 'wkhrdocument#download'
+
+# Claim lines (phase 2)
+get 'wkexpenseadmin/claims/:id/lines', :to => 'wkexpenseadmin#claim_lines'
+post 'wkexpenseadmin/claims/:report_id/lines', :to => 'wkexpenseadmin#claim_line_save'
+delete 'wkexpenseadmin/claim_lines/:id', :to => 'wkexpenseadmin#claim_line_destroy'
+
+# Recruitment job board, CV and approvals (phase 2)
+get 'wkrecruitment/board', :to => 'wkrecruitment#board'
+post 'wkrecruitment/board/:id/apply', :to => 'wkrecruitment#board_apply'
+get 'wkrecruitment/candidates/:id/cv', :to => 'wkrecruitment#candidate_cv'
+
+# Compensation revision apply (phase 2)
+post 'wkcompensation/revisions/:id/apply', :to => 'wkcompensation#revision_apply'
+
+
+# My payslips and payslip PDF (phase 3)
+get 'wkmypayslip', :to => 'wkmypayslip#index'
+get 'wkpayrolladmin/payslips/:id/pdf', :to => 'wkpayrolladmin#payslip_pdf'
+
+
+# Payroll engine: rule packs and calculation (payroll engine phase)
+get 'wkpayrolladmin/rule_packs', :to => 'wkpayrolladmin#rule_packs'
+get 'wkpayrolladmin/rule_packs/new', :to => 'wkpayrolladmin#rule_pack_edit'
+get 'wkpayrolladmin/rule_packs/:id/edit', :to => 'wkpayrolladmin#rule_pack_edit'
+post 'wkpayrolladmin/rule_packs', :to => 'wkpayrolladmin#rule_pack_save'
+post 'wkpayrolladmin/rule_packs/:id', :to => 'wkpayrolladmin#rule_pack_save'
+delete 'wkpayrolladmin/rule_packs/:id', :to => 'wkpayrolladmin#rule_pack_destroy'
+get 'wkpayrolladmin/payslips/:id', :to => 'wkpayrolladmin#payslip_show'
+post 'wkpayrolladmin/payslips/:id/calculate', :to => 'wkpayrolladmin#payslip_calculate'
+post 'wkpayrolladmin/runs/:id/calculate', :to => 'wkpayrolladmin#run_calculate'
+
+
+# Manual payslip lines (rule refinements)
+post 'wkpayrolladmin/payslips/:id/lines', :to => 'wkpayrolladmin#payslip_line_save'
+delete 'wkpayrolladmin/payslip_lines/:id', :to => 'wkpayrolladmin#payslip_line_destroy'
+
+
+# Resource planner grid (P3)
+get 'wkplanner', :to => 'wkplanner#index'
+get 'wkplanner/capacity', :to => 'wkplanner#capacity'
+get 'wkplanner/forecast', :to => 'wkplanner#forecast'
+get 'wkplanner/balancing', :to => 'wkplanner#balancing'
+post 'wkplanner/balancing/apply', :to => 'wkplanner#balancing_apply'
+get 'wkplanner/dashboard', :to => 'wkplanner#dashboard'
+get 'wkplanner/dashboards', :to => 'wkplanner#dashboard'
+# The Resource Planner instance of the scrap serves the same screens on these URLs.
+get 'resource_planner', :to => 'wkplanner#index'
+get 'resource_planner/capacity', :to => 'wkplanner#capacity'
+get 'resource_planner/forecast', :to => 'wkplanner#forecast'
+get 'resource_planner/balancing', :to => 'wkplanner#balancing'
+get 'resource_planner/dashboards', :to => 'wkplanner#dashboard'
+get 'resource_planner/leave', :to => 'wkleaverequest#my_leave'
+get 'resource_planner/leave/approvals', :to => 'wkleaverequest#approvals'
+get 'resource_planner/leave/new', :to => 'wkleaverequest#edit'
+post 'wkplanner/dashboard/widgets', :to => 'wkplanner#widget_add'
+post 'wkplanner/dashboard/widgets/:key/move', :to => 'wkplanner#widget_move'
+delete 'wkplanner/dashboard/widgets/:key', :to => 'wkplanner#widget_remove'
+post 'wkplanner/bookings', :to => 'wkplanner#booking_save'
+post 'wkplanner/bookings/:id', :to => 'wkplanner#booking_save'
+delete 'wkplanner/bookings/:id', :to => 'wkplanner#booking_destroy'
+
+get 'wkleaveadmin', :to => 'wkleaveadmin#index'
+get 'wkleaveadmin/types', :to => 'wkleaveadmin#types'
+get 'wkleaveadmin/types/new', :to => 'wkleaveadmin#type_edit'
+get 'wkleaveadmin/types/:id/edit', :to => 'wkleaveadmin#type_edit'
+post 'wkleaveadmin/types', :to => 'wkleaveadmin#type_save'
+delete 'wkleaveadmin/types/:id', :to => 'wkleaveadmin#type_destroy'
+get 'wkleaveadmin/policies', :to => 'wkleaveadmin#policies'
+get 'wkleaveadmin/policies/new', :to => 'wkleaveadmin#policy_edit'
+get 'wkleaveadmin/policies/:id/edit', :to => 'wkleaveadmin#policy_edit'
+post 'wkleaveadmin/policies', :to => 'wkleaveadmin#policy_save'
+delete 'wkleaveadmin/policies/:id', :to => 'wkleaveadmin#policy_destroy'
+get 'wkleaveadmin/flows', :to => 'wkleaveadmin#flows'
+get 'wkleaveadmin/flows/new', :to => 'wkleaveadmin#flow_edit'
+get 'wkleaveadmin/flows/:id/edit', :to => 'wkleaveadmin#flow_edit'
+post 'wkleaveadmin/flows', :to => 'wkleaveadmin#flow_save'
+delete 'wkleaveadmin/flows/:id', :to => 'wkleaveadmin#flow_destroy'
+get 'wkleaveadmin/calendars', :to => 'wkleaveadmin#calendars'
+get 'wkleaveadmin/calendars/new', :to => 'wkleaveadmin#calendar_edit'
+get 'wkleaveadmin/calendars/:id', :to => 'wkleaveadmin#calendar_edit', :constraints => { :id => /[0-9]+/ }
+get 'wkleaveadmin/calendars/:id/edit', :to => 'wkleaveadmin#calendar_edit'
+post 'wkleaveadmin/calendars', :to => 'wkleaveadmin#calendar_save'
+delete 'wkleaveadmin/calendars/:id', :to => 'wkleaveadmin#calendar_destroy'
+get 'wkleaveadmin/balances', :to => 'wkleaveadmin#balances'
+post 'wkleaveadmin/balances/adjust', :to => 'wkleaveadmin#balance_adjust'
+post 'wkleaveadmin/balances/generate', :to => 'wkleaveadmin#generate_accruals'
+get 'wkleaveadmin/balances/:user_id/:leave_type_id', :to => 'wkleaveadmin#balance_detail'
+get 'wkleaveadmin/balances/:id', :to => 'wkleaveadmin#balance_show', :constraints => { :id => /[0-9]+/ }
+get 'wkleaverequest/calendar', :to => 'wkleaverequest#calendar'
+
+post 'wkleaverequest/delegations', :to => 'wkleaverequest#delegation_save'
+delete 'wkleaverequest/delegations/:id', :to => 'wkleaverequest#delegation_destroy'
 
 get 'wkleaverequest/:id/edit', :to => 'wkleaverequest#edit'
+get 'wkleaverequest/:id', :to => 'wkleaverequest#show', :constraints => { :id => /[0-9]+/ }
+post 'wkleaverequest/:id/cancel', :to => 'wkleaverequest#cancel'
 
+get 'wkleaverequest/new', :to => 'wkleaverequest#new'
 get 'wkleaverequest/edit', :to => 'wkleaverequest#edit'
 
 post 'wkleaverequest/save', :to => 'wkleaverequest#save'
@@ -213,6 +698,7 @@ post 'wkleaverequest/save', :to => 'wkleaverequest#save'
 get 'wkleaverequest/get_leave_available_hours', :to => 'wkleaverequest#get_leave_available_hours'
 
 get 'wkleaverequest/get_leave_options', :to => 'wkleaverequest#get_leave_options'
+get 'wkleaverequest/:id', :to => 'wkleaverequest#show'
 
 #For HR payroll
 
@@ -300,6 +786,10 @@ get 'wkreferrals/get_emp_details', to: 'wkreferrals#get_emp_details'
 
 get 'wkuser', :to => 'wkuser#index'
 get 'wkuser/directory', :to => 'wkuser#directory'
+delete 'wkuser/:id/delete', :to => 'wkuser#destroy'
+post 'wkuser/directory/views', :to => 'wkuser#directory_view_save'
+get 'wkuser/new', :to => 'wkuser#employee_new'
+post 'wkuser/create', :to => 'wkuser#employee_create'
 get 'wkuser/org_chart', :to => 'wkuser#org_chart'
 get 'wkuser/organization', :to => 'wkuser#organization'
 get 'wkuser/profile', :to => 'wkuser#profile'
@@ -329,7 +819,17 @@ post 'wkonboarding/seed_template', :to => 'wkonboarding#seed_template'
 
 get 'wkuser/:id/edit', :to => 'wkuser#edit'
 
+get 'wkuser/:id/employment', :to => 'wkuser#employment'
+post 'wkuser/:id/employment', :to => 'wkuser#employment_save'
+post 'wkuser/:id/terminate', :to => 'wkuser#terminate'
+get 'wkuser/:id/rehire', :to => 'wkuser#rehire'
+post 'wkuser/:id/rehire', :to => 'wkuser#rehire_save'
+get 'wkuser/:id/export', :to => 'wkuser#export'
+
 post 'wkuser/:id/save', :to => 'wkuser#save'
+patch 'wkuser/:id/save', :to => 'wkuser#save'
+
+get 'wkuser/:id', :to => 'wkuser#show'
 
 #For CRM Lead
 
@@ -370,6 +870,36 @@ get 'wkopportunity/:id/edit', :to => 'wkopportunity#edit'
 get 'wkopportunity/update', :to => 'wkopportunity#update'
 
 delete 'wkopportunity/:id', :to => 'wkopportunity#destroy'
+
+# CRM notes, contact links, saved filters, duplicates
+post 'wkcrmnotes', :to => 'wkcrmnotes#create'
+delete 'wkcrmnotes/:id', :to => 'wkcrmnotes#destroy'
+
+post 'wkcrmcontactissues', :to => 'wkcrmcontactissues#create'
+delete 'wkcrmcontactissues/:id', :to => 'wkcrmcontactissues#destroy'
+
+post 'wkcrmqueries', :to => 'wkcrmqueries#create'
+get 'wkcrmqueries/:id/apply', :to => 'wkcrmqueries#apply'
+delete 'wkcrmqueries/:id', :to => 'wkcrmqueries#destroy'
+
+get 'wkcrmduplicates', :to => 'wkcrmduplicates#index'
+post 'wkcrmduplicates/merge', :to => 'wkcrmduplicates#merge'
+
+post 'wkcrmbulk', :to => 'wkcrmbulk#update'
+get 'wkcrmreminders', :to => 'wkcrmreminders#index'
+post 'wkcrmreminders/:id/done', :to => 'wkcrmreminders#done'
+get 'wkcrmimport', :to => 'wkcrmimport#index'
+post 'wkcrmimport', :to => 'wkcrmimport#create'
+
+get 'wkcrmtags', :to => 'wkcrmtags#index'
+post 'wkcrmtags', :to => 'wkcrmtags#create'
+delete 'wkcrmtags/:id', :to => 'wkcrmtags#destroy'
+post 'wkcrmphotos', :to => 'wkcrmphotos#create'
+get 'wkcrmphotos/:id', :to => 'wkcrmphotos#show'
+delete 'wkcrmphotos/:id', :to => 'wkcrmphotos#destroy'
+get 'wkcrmrecentviews', :to => 'wkcrmrecentviews#index'
+get 'wkcrmprojectsettings', :to => 'wkcrmprojectsettings#index'
+post 'wkcrmprojectsettings', :to => 'wkcrmprojectsettings#update'
 
 # For CRM
 
@@ -902,7 +1432,6 @@ delete 'wkcrmenumeration/:id', :to => 'wkcrmenumeration#destroy'
 
 get 'wkcrmenumeration/get_crm_enumerations', to: 'wkcrmenumeration#get_crm_enumerations'
 
-get 'wkcrmenumeration/get_crm_enumerations', :to => 'wkcrmenumeration#get_crm_enumerations'
 
 # For Settings Location
 
@@ -918,7 +1447,6 @@ delete 'wklocation/:id', :to => 'wklocation#destroy'
 
 get 'wklocation/getlocations', to: 'wklocation#getlocations'
 
-get 'wklocation/getlocations', :to => 'wklocation#getlocations'
 
 # For Settings Tax
 
@@ -1050,3 +1578,156 @@ end
 post 'wkcrm/bulk_email', to: 'wkcrm#bulk_email'
 
 get 'wkinvoice/public/:token', to: 'wkinvoice#public_view'
+# The scrap offers a separate URL for each new/edit form; our forms live on the list
+# page, so these routes open that page.
+get 'wkpublicholiday/calendars/new', :to => 'wkpublicholiday#calendar_new'
+get 'wkpublicholiday/calendars/:id/edit', :to => 'wkpublicholiday#calendar_edit'
+get 'wkpublicholiday/calendars/:id/holidays/new', :to => 'wkpublicholiday#index'
+get 'wkpublicholiday/categories/new', :to => 'wkpublicholiday#category_new'
+get 'wkpublicholiday/categories/:id/edit', :to => 'wkpublicholiday#category_edit'
+get 'wkholidayadmin/holidays/:id/edit', :to => 'wkholidayadmin#holiday_edit'
+get 'wkattendanceadmin/policies/new', :to => 'wkattendanceadmin#policies'
+get 'wkattendanceadmin/policies/:id/edit', :to => 'wkattendanceadmin#policies'
+get 'wkmyattendance/corrections/new', :to => 'wkmyattendance#corrections'
+get 'wkuser/:id/termination/new', :to => 'wkuser#termination_new'
+get 'wkexpenseadmin/categories/new', :to => 'wkexpenseadmin#category_new'
+get 'wkexpenseadmin/categories/:id/edit', :to => 'wkexpenseadmin#category_edit'
+get 'wkexpenseadmin/policies/new', :to => 'wkexpenseadmin#policy_new'
+get 'wkexpenseadmin/policies/:id/edit', :to => 'wkexpenseadmin#policy_edit'
+get 'wkexpenseadmin/advances/new', :to => 'wkexpenseadmin#advance_new'
+get 'wkexpenseadmin/config/categories/new', :to => 'wkexpenseadmin#category_new'
+get 'wkexpenseadmin/config/categories/:id/edit', :to => 'wkexpenseadmin#category_edit'
+get 'wkexpenseadmin/config/policies/new', :to => 'wkexpenseadmin#policy_new'
+get 'wkexpenseadmin/config/policies/:id/edit', :to => 'wkexpenseadmin#policy_edit'
+get 'wkexpenseadmin/claims/new', :to => 'wkexpenseadmin#claim_new'
+get 'wkexpenseadmin/claims/:id', :to => 'wkexpenseadmin#claim_show'
+get 'wkpayrolladmin/payslip_countries/new', :to => 'wkpayrolladmin#payslip_countries'
+get 'wkpayrolladmin/payslip_countries/:id/edit', :to => 'wkpayrolladmin#payslip_countries'
+get 'wkpayrolladmin/payslip_templates/new', :to => 'wkpayrolladmin#payslip_templates'
+get 'wkperformance/cycles/:id/edit', :to => 'wkperformance#cycle_edit'
+get 'wkperformance/plans/new', :to => 'wkperformance#plan_new'
+get 'wkperformance/plans/:id/edit', :to => 'wkperformance#plan_edit'
+get 'wktraining/admin', :to => 'wktraining#index', :defaults => { :t_tab => 'admin' }
+get 'wktraining/requirements/new', :to => 'wktraining#requirement_new'
+get 'wktraining/catalog/new', :to => 'wktraining#course_new'
+get 'wktraining/catalog/:id/edit', :to => 'wktraining#course_edit'
+get 'wktraining/catalog/:id/sessions/new', :to => 'wktraining#session_new'
+get 'wktraining/completions/new', :to => 'wktraining#completion_new'
+get 'wktraining/sessions/:id/edit', :to => 'wktraining#session_edit'
+get 'wktraining/employees/:id', :to => 'wktraining#employees'
+post 'wktraining/course_save', :to => 'wktraining#course_save'
+post 'wktraining/course_save/:id', :to => 'wktraining#course_save'
+post 'wktraining/course_archive/:id', :to => 'wktraining#course_archive'
+post 'wktraining/session_status/:id', :to => 'wktraining#session_status'
+post 'wktraining/attendee_save/:id', :to => 'wktraining#attendee_save'
+post 'wktraining/completion_save', :to => 'wktraining#completion_save'
+get 'wkonboarding/templates/new', :to => 'wkonboarding#template_new'
+get 'wkonboarding/templates/:id/edit', :to => 'wkonboarding#template_edit'
+post 'wkonboarding/template_task_save', :to => 'wkonboarding#template_task_save'
+post 'wkonboarding/template_task_add', :to => 'wkonboarding#template_task_add'
+post 'wkonboarding/checklists', :to => 'wkonboarding#checklist_start'
+post 'wkonboarding/task_update', :to => 'wkonboarding#task_update'
+get 'wkhrdocument/categories/new', :to => 'wkhrdocument#category_new'
+get 'wkhrdocument/categories/:id/edit', :to => 'wkhrdocument#category_edit'
+get 'wkworkforce/allocations/:id', :to => 'wkworkforce#allocation_show'
+get 'wkworkforce/workload/:id', :to => 'wkworkforce#workload_show'
+
+get 'wkpublicholiday/calendars/:id', :to => 'wkpublicholiday#calendar_show'
+get 'wkhrdocument/:id', :to => 'wkhrdocument#show'
+get 'wkworkforce/projects/:id', :to => 'wkworkforce#project_show'
+get 'wkworkforce/reports', :to => 'wkworkforce#reports'
+get 'wkworkforce/reports/:slug', :to => 'wkworkforce#report_show'
+get 'wktraining/catalog/:id', :to => 'wktraining#course_show'
+get 'wkperformance/plans/:id', :to => 'wkperformance#plan_show'
+get 'wkpayrolladmin/payslip_templates/:id', :to => 'wkpayrolladmin#payslip_template_show'
+get 'wkrecruitment/candidates/:id', :to => 'wkrecruitment#candidate_show'
+get 'wkrecruitment/applications/:id', :to => 'wkrecruitment#application_show'
+
+# Organisation master data screens (departments, job grades, positions, cost centers).
+get 'wkorg/departments', :to => 'wkorg#index', :defaults => { :type => 'DP' }
+get 'wkorg/departments/new', :to => 'wkorg#new', :defaults => { :type => 'DP' }
+get 'wkorg/departments/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'DP' }
+post 'wkorg/departments', :to => 'wkorg#save', :defaults => { :type => 'DP' }
+post 'wkorg/departments/:id', :to => 'wkorg#save', :defaults => { :type => 'DP' }
+post 'wkorg/departments/:id/delete', :to => 'wkorg#destroy', :defaults => { :type => 'DP' }
+get 'wkorg/job_grades', :to => 'wkorg#index', :defaults => { :type => 'JG' }
+get 'wkorg/job_grades/new', :to => 'wkorg#new', :defaults => { :type => 'JG' }
+get 'wkorg/job_grades/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'JG' }
+post 'wkorg/job_grades', :to => 'wkorg#save', :defaults => { :type => 'JG' }
+post 'wkorg/job_grades/:id', :to => 'wkorg#save', :defaults => { :type => 'JG' }
+post 'wkorg/job_grades/:id/delete', :to => 'wkorg#destroy', :defaults => { :type => 'JG' }
+get 'wkorg/positions', :to => 'wkorg#index', :defaults => { :type => 'PS' }
+get 'wkorg/positions/new', :to => 'wkorg#new', :defaults => { :type => 'PS' }
+get 'wkorg/positions/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'PS' }
+post 'wkorg/positions', :to => 'wkorg#save', :defaults => { :type => 'PS' }
+post 'wkorg/positions/:id', :to => 'wkorg#save', :defaults => { :type => 'PS' }
+post 'wkorg/positions/:id/delete', :to => 'wkorg#destroy', :defaults => { :type => 'PS' }
+get 'wkorg/cost_centers', :to => 'wkorg#index', :defaults => { :type => 'CC' }
+get 'wkorg/cost_centers/new', :to => 'wkorg#new', :defaults => { :type => 'CC' }
+get 'wkorg/cost_centers/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'CC' }
+post 'wkorg/cost_centers', :to => 'wkorg#save', :defaults => { :type => 'CC' }
+post 'wkorg/cost_centers/:id', :to => 'wkorg#save', :defaults => { :type => 'CC' }
+post 'wkorg/cost_centers/:id/delete', :to => 'wkorg#destroy', :defaults => { :type => 'CC' }
+get 'wkorg/legal_entities', :to => 'wkorg#index', :defaults => { :type => 'LE' }
+get 'wkorg/locations', :to => 'wkorg#locations'
+get 'wkorg/locations/new', :to => 'wkorg#location_new'
+get 'wkorg/locations/:id/edit', :to => 'wkorg#location_edit'
+get 'wkorg/skills', :to => 'wkorg#skills'
+get 'wkorg/skills/new', :to => 'wkorg#new', :defaults => { :type => 'SK' }
+get 'wkorg/skills/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'SK' }
+post 'wkorg/skills', :to => 'wkorg#save', :defaults => { :type => 'SK' }
+post 'wkorg/skills/:id', :to => 'wkorg#save', :defaults => { :type => 'SK' }
+get 'wkorg/legal_entities/new', :to => 'wkorg#new', :defaults => { :type => 'LE' }
+get 'wkorg/legal_entities/:id/edit', :to => 'wkorg#edit', :defaults => { :type => 'LE' }
+post 'wkorg/legal_entities', :to => 'wkorg#save', :defaults => { :type => 'LE' }
+post 'wkorg/legal_entities/:id', :to => 'wkorg#save', :defaults => { :type => 'LE' }
+post 'wkorg/legal_entities/:id/delete', :to => 'wkorg#destroy', :defaults => { :type => 'LE' }
+get 'wkpayrolladmin/:id', :to => 'wkpayrolladmin#payslip_show'
+get 'wkannouncement/:id/status', :to => 'wkannouncement#status'
+get 'wkonboarding/tasks', :to => 'wkonboarding#index'
+get 'wktraining/sessions/:id', :to => 'wktraining#session_show'
+get 'wktraining/admin/requirements', :to => 'wktraining#requirements'
+get 'wktraining/admin/requirements/new', :to => 'wktraining#requirement_new'
+get 'wkpublicholiday/selections', :to => 'wkpublicholiday#selections'
+post 'wkpublicholiday/selections/close', :to => 'wkpublicholiday#selections_close'
+get 'wkmyattendance/import', :to => 'wkhrimport#attendance_new'
+post 'wkmyattendance/import', :to => 'wkhrimport#upload', :slug => 'attendance'
+get 'wkmyattendance/records/new', :to => 'wkattendancerequests#records_new'
+
+# Holiday setup: calendar page, holiday forms, occurrences and per-person settings.
+post 'wkholidayadmin/calendars', :to => 'wkpublicholiday#calendar_save'
+patch 'wkholidayadmin/calendars/:id', :to => 'wkpublicholiday#calendar_save'
+post 'wkholidayadmin/calendars/:id/archive', :to => 'wkpublicholiday#calendar_archive'
+post 'wkholidayadmin/calendars/:id/assignments', :to => 'wkpublicholiday#calendar_assign'
+post 'wkholidayadmin/assignments/:id/end', :to => 'wkpublicholiday#assignment_end'
+post 'wkholidayadmin/categories', :to => 'wkpublicholiday#category_save'
+patch 'wkholidayadmin/categories/:id', :to => 'wkpublicholiday#category_save'
+post 'wkholidayadmin/calendars/:calendar_id/holidays', :to => 'wkholidayadmin#holiday_save'
+patch 'wkholidayadmin/holidays/:id', :to => 'wkholidayadmin#holiday_save'
+post 'wkholidayadmin/holidays/:id/deactivate', :to => 'wkholidayadmin#holiday_deactivate'
+post 'wkholidayadmin/holidays/:id/archive', :to => 'wkholidayadmin#holiday_archive'
+post 'wkholidayadmin/holidays/:id/duplicate', :to => 'wkholidayadmin#holiday_duplicate'
+post 'wkholidayadmin/holidays/:id/occurrences', :to => 'wkholidayadmin#occurrence_create'
+patch 'wkholidayadmin/occurrences/:id', :to => 'wkholidayadmin#occurrence_update'
+post 'wkholidayadmin/occurrences/:id/cancel', :to => 'wkholidayadmin#occurrence_cancel'
+post 'wkholidayadmin/employees/:user_id/overrides', :to => 'wkholidayadmin#employee_override_save'
+post 'wkholidayadmin/employees/:user_id/work_calendars', :to => 'wkholidayadmin#employee_work_calendar_save'
+post 'wkholidayadmin/groups/:id/members', :to => 'wkholidayadmin#member_add'
+post 'wkholidayadmin/group_members/:id/end', :to => 'wkholidayadmin#member_end'
+post 'wkholidayadmin/groups/:id/calendars', :to => 'wkholidayadmin#group_calendar_assign'
+get 'wkholidayadmin/groups/:id/holidays/new', :to => 'wkholidayadmin#holiday_new'
+post 'wkperformance/cycles/:id/complete', :to => 'wkperformance#cycle_complete'
+post 'wkperformance/cycles/:id/cancel', :to => 'wkperformance#cycle_cancel'
+post 'wkperformance/reviews/:id/request_feedback', :to => 'wkperformance#review_request_feedback'
+post 'wkperformance/templates/standard', :to => 'wkperformance#template_standard'
+post 'wkperformance/plan_objectives/:id/status', :to => 'wkperformance#plan_objective_status'
+post 'wkperformance/plans/:id/checkpoints', :to => 'wkperformance#plan_add_checkpoint'
+post 'wkperformance/plans/:id/extend', :to => 'wkperformance#plan_extend'
+post 'wkperformance/plans/:id/close', :to => 'wkperformance#plan_close'
+post 'wkperformance/plans/:id/cancel', :to => 'wkperformance#plan_cancel'
+post 'wkperformance/reviews/:id/reassign', :to => 'wkperformance#review_reassign'
+post 'wkorg/locations', :to => 'wkorg#location_save'
+post 'wkorg/locations/:id', :to => 'wkorg#location_save'
+get 'wkaccess/webhooks', :to => 'wkwebhooks#index'
+get 'wkaccess/webhooks/new', :to => 'wkwebhooks#new'
+post 'wkaccess/webhooks', :to => 'wkwebhooks#save'

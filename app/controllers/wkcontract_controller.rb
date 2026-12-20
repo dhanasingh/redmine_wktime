@@ -41,7 +41,7 @@ accept_api_auth :index, :edit
 
 		if filter_type == '2' && !contact_id.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-			sqlwhere = sqlwhere + " parent_id = '#{contact_id}'  and parent_type = 'WkCrmContact'  "
+			sqlwhere = sqlwhere + " parent_id = #{sql_literal(contact_id)}  and parent_type = 'WkCrmContact'  "
 		elsif filter_type == '2' && contact_id.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
 			sqlwhere = sqlwhere + " parent_type = 'WkCrmContact'  "
@@ -49,7 +49,7 @@ accept_api_auth :index, :edit
 
 		if filter_type == '3' && !account_id.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-			sqlwhere = sqlwhere + " parent_id = '#{account_id}'  and parent_type = 'WkAccount'  "
+			sqlwhere = sqlwhere + " parent_id = #{sql_literal(account_id)}  and parent_type = 'WkAccount'  "
 		elsif filter_type == '3' && account_id.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
 			sqlwhere = sqlwhere + " parent_type = 'WkAccount'  "
@@ -57,7 +57,7 @@ accept_api_auth :index, :edit
 
 		unless projectId.blank?
 			sqlwhere = sqlwhere + " and "  unless sqlwhere.blank?
-			sqlwhere = sqlwhere + " project_id = '#{projectId}' "
+			sqlwhere = sqlwhere + " project_id = #{sql_literal(projectId)} "
 		end
 		entries = WkContract.joins("LEFT JOIN (
 			SELECT id, name

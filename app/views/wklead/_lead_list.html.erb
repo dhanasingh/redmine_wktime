@@ -4,33 +4,35 @@
 	<table class="wk-list-table">
 		<thead>
 			<tr>
+				<th scope="col" class="lbl-txt-align"><input type="checkbox" id="wk_crm_bulk_all" title="<%= l(:label_wk_crm_select_all) %>" /></th>
 				<% if controller.is_referral %>
 					<% activityHeaders = getReferralHeaders(entries) || [] %>
 					<%= sort_header_tag('location_name', :caption => l(:field_location), class: "lbl-txt-align") %>
 					<%= sort_header_tag('lead_name', :caption => l(:field_name), class: "lbl-txt-align") %>
 					<%= sort_header_tag('status', :caption => l(:field_status), class: "lbl-txt-align") %>
-					<th class="lbl-txt-align"><%= l(:label_degree) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_degree) %></th>
 					<%= sort_header_tag('pass_out', :caption => l(:label_pass_out), class: "lbl-txt-align") %>
 					<%= sort_header_tag('referred_by', :caption => l(:label_referred_by), class: "lbl-txt-align") %>
 					<% activityHeaders.map do |col| %>
-						<th class="lbl-txt-align"><%= col %></th>
+						<th scope="col" class="lbl-txt-align"><%= col %></th>
 					<% end %>
 				<% else %>
 					<%= sort_header_tag('lead_name', :caption => l(:field_name), class: "lbl-txt-align") %>
 					<%= sort_header_tag('status', :caption => l(:field_status), class: "lbl-txt-align") %>
 					<%= sort_header_tag('acc_name', :caption => l(:label_account_name), class: "lbl-txt-align") %>
 					<%= sort_header_tag('location_name', :caption => l(:field_location), class: "lbl-txt-align") %>
-					<th class="lbl-txt-align"><%= l(:label_work_phone) %></th>
-					<th class="lbl-txt-align"><%= l(:field_mail) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:label_work_phone) %></th>
+					<th scope="col" class="lbl-txt-align"><%= l(:field_mail) %></th>
 					<%= sort_header_tag('updated_by_user_id', :caption => l(:field_status_modified_by), class: "lbl-txt-align") %>
 					<%= sort_header_tag('updated_at', :caption => l(:field_updated_on), class: "lbl-txt-align") %>
 				<% end %>
-				<th></th>
+				<th scope="col"></th>
 			</tr>
 		</thead>
 		<tbody>
 			<% entries.each do |entry| %>
 				<tr>
+					<td class="lbl-txt-align"><input type="checkbox" class="wk-crm-bulk-cb" name="ids[]" value="<%= entry.id %>" /></td>
 					<% if controller.is_referral %>
 						<td class="lbl-txt-align"><%=h entry.contact.location_id.blank? ? "" : entry.contact&.location&.name %></td>
 						<td class="lbl-txt-align"><%= link_to entry.contact&.name, {:action => 'edit', :lead_id => entry.id, :address_id => entry&.address&.id, id: entry.id}, :title => l(:button_edit) %></td>

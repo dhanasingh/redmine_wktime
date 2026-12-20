@@ -1,0 +1,54 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<% day_names = { 1 => l(:label_wk_day_mon), 2 => l(:label_wk_day_tue), 3 => l(:label_wk_day_wed), 4 => l(:label_wk_day_thu), 5 => l(:label_wk_day_fri), 6 => l(:label_wk_day_sat), 7 => l(:label_wk_day_sun) } %>
+<% selected_days = @calendar.new_record? ? [1, 2, 3, 4, 5] : @calendar.working_day_numbers %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= @calendar.new_record? ? l(:label_wk_new_calendar) : @calendar.name %></h2>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_leave_calendars) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'calendars' }, icon: :close, variant: 'ghost') %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaveadmin', action: 'calendar_save', id: @calendar.id }, :method => :post) do %>
+  <section class="rhr-card" aria-labelledby="wk-cal-settings">
+    <h2 id="wk-cal-settings" class="rhr-card-title"><%= l(:label_wk_settings) %></h2>
+    <div class="rhr-field">
+      <label for="calendar_name"><%= l(:field_wk_calendar_name) %></label>
+      <%= text_field_tag 'calendar[name]', @calendar.name, :required => true %>
+    </div>
+    <div class="rhr-field">
+      <label for="calendar_hours_per_day"><%= l(:field_wk_calendar_hours) %></label>
+      <%= number_field_tag 'calendar[hours_per_day]', @calendar.hours_per_day, :step => '0.01', :min => 0 %>
+    </div>
+    <div class="rhr-field">
+      <label><%= l(:field_wk_calendar_working_days) %></label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <% day_names.each do |num, lbl| %>
+          <label><%= check_box_tag 'calendar[working_days][]', num, selected_days.include?(num), :id => "wd_#{num}" %> <%= lbl %></label>
+        <% end %>
+      </div>
+    </div>
+    <div class="rhr-field">
+      <label for="calendar_active"><%= l(:field_status) %></label>
+      <%= check_box_tag 'calendar[active]', '1', @calendar.active %> <%= l(:label_wk_leave_type_status_active) %>
+    </div>
+  </section>
+  <section class="rhr-card" aria-labelledby="wk-cal-locations">
+    <h2 id="wk-cal-locations" class="rhr-card-title"><%= l(:label_wk_used_by_locations) %></h2>
+    <div class="rhr-field">
+      <label for="calendar_location_ids"><%= l(:label_wk_location) %></label>
+      <%= select_tag 'calendar[location_ids][]', options_for_select(@locations.map { |l| [l.name, l.id] }, @calendar.location_id_list), :multiple => true, :size => 5 %>
+    </div>
+  </section>
+
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= @calendar.new_record? ? l(:label_wk_create) : l(:button_save) %></span><% end %>
+    <%= wk_btn(l(:button_cancel), { controller: 'wkleaveadmin', action: 'calendars' }, icon: :close, variant: 'ghost') %>
+  </div>
+<% end %>

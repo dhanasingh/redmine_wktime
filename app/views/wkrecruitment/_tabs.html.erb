@@ -1,0 +1,13 @@
+<% setup = validateERPPermission('A_EMP') %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_rec_tab_requisitions) %>">
+  <%= link_to l(:label_wk_rec_tab_requisitions), { controller: 'wkrecruitment', action: 'requisitions' },
+              :'aria-current' => (local_assigns[:active] == 'requisitions' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_rec_tab_candidates), { controller: 'wkrecruitment', action: 'candidates' },
+              :'aria-current' => (local_assigns[:active] == 'candidates' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_rec_tab_approvals), { controller: 'wkrecruitment', action: 'approvals' },
+              :'aria-current' => (local_assigns[:active] == 'approvals' ? 'page' : nil) %>
+  <% if setup %>
+    <%= link_to l(:label_wk_rec_tab_setup), { controller: 'wkrecruitment', action: 'stages' },
+                :'aria-current' => (local_assigns[:active] == 'stages' ? 'page' : nil) %>
+  <% end %>
+</nav>

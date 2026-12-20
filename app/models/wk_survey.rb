@@ -30,7 +30,12 @@ class WkSurvey < ApplicationRecord
   accepts_nested_attributes_for :wk_survey_questions, allow_destroy: true
   accepts_nested_attributes_for :wk_survey_que_groups, allow_destroy: true
 
+  # The classes a survey can be attached to: the type is constantized, so it
+  # must be one of these.
+  SURVEY_FOR_TYPES = %w[User Issue Project WkCrmContact WkAccount].freeze
+
   validates_presence_of :name
+  validates_inclusion_of :survey_for_type, :in => SURVEY_FOR_TYPES, :allow_blank => true
   attr_accessor :survey_attributes_from_params
   after_save :survey_notification, :process_follow_up_linkage_and_nested_set
 
@@ -94,7 +99,7 @@ class WkSurvey < ApplicationRecord
     end
 
     WkSurvey.joins(wk_survey_questions: { wk_survey_choices: { wk_survey_answers: :survey_response } })
-    .where("wk_surveys.id = #{survey_id} and wk_survey_questions.id = #{question_id} ")
+    .where("wk_surveys.id = ? and wk_survey_questions.id = ?", survey_id.to_i, question_id.to_i)
     .select("SUM(CAST(wk_survey_choices.name AS #{castFormat}))/count(wk_survey_responses.user_id) AS questionavg, wk_survey_questions.id AS question_id, wk_surveys.id AS survey_id, CASE WHEN wk_survey_responses.group_name IS NULL THEN 'Current' ELSE wk_survey_responses.group_name END AS grpname")
     .group("wk_surveys.id, wk_survey_questions.id, wk_survey_responses.group_date, wk_survey_responses.group_name")
   end

@@ -1,6 +1,6 @@
 <% isProjSkill = params[:project_id].present? %>
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
-<table class="wk-list-table">
+<table class="rhr-table">
 	<thead>
 		<tr>
 			<%= sort_header_tag('user_name', :caption => l(:field_user), class: "lbl-txt-align") if !isProjSkill %>
@@ -10,7 +10,7 @@
 			<%= sort_header_tag('last_used', :caption => l(:label_last_used), class: "lbl-txt-align") if !isProjSkill  %>
 			<%= sort_header_tag('experience', :caption => l(isProjSkill ? :label_min_exp_req : :label_years_of_exp), class: "lbl-txt-align") %>
 			<%= sort_header_tag('user_name', :caption => l(:field_status_modified_by), class: "lbl-txt-align") if isProjSkill %>
-			<th></th>
+			<th scope="col"></th>
 		</tr>
 	</thead>
 	<tbody>

@@ -1,0 +1,43 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkpayrolladmin/payroll_tabs', locals: { :current => 'identifiers' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_payroll_ids) %></h1><div class="rhr-muted rhr-small"><%= @users.size %></div></div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_import_payroll_ids), { controller: 'wkpayrolladmin', action: 'identifier_import' }, icon: :upload) %>
+  </div>
+</div>
+<%= form_tag({ controller: 'wkpayrolladmin', action: 'employee_identifiers' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field"><label for="id_search"><%= l(:label_wk_search) %></label><%= text_field_tag 'q', @q, :id => 'id_search' %></div>
+  <div class="rhr-field"><label for="id_missing"><%= check_box_tag 'missing', '1', @only_missing, :id => 'id_missing' %> <%= l(:label_wk_only_missing_data) %></label></div>
+  <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:filter) + l(:button_apply) } %></div>
+<% end %>
+<div class="rhr-card">
+  <table class="rhr-table">
+    <thead>
+      <tr>
+        <th scope="col"><%= l(:label_employee) %></th>
+        <th scope="col"><%= l(:label_wk_payroll_group) %></th>
+        <th scope="col"><%= l(:label_wk_payroll_id) %></th>
+        <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |u| %>
+        <% assignment = @current_map[u.id] %>
+        <% next if @only_missing && assignment.present? && assignment.payroll_ref.present? %>
+        <tr>
+          <td><%= link_to u.name, { controller: 'wkpayrolladmin', action: 'employee_identifiers_detail', user_id: u.id } %></td>
+          <td><%= assignment&.payroll_group&.composed_name %></td>
+          <td><%= assignment&.payroll_ref %></td>
+          <td class="actions">
+            <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'employee_identifiers_detail', user_id: u.id }, title: l(:button_edit)) %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @users.empty? %>
+        <tr><td colspan="4" class="nodata"><%= l(:label_no_data) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

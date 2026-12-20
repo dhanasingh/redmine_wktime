@@ -12,13 +12,13 @@
     <span class="required-star">*</span><span class="ed-sec-name group-name-editable"
           contenteditable="false"
           spellcheck="false"
-          onclick="event.stopPropagation(); activateGroupNameEdit(this)">Group-__GROUP_INDEX_NO__</span>
+          data-wk-action="group-name-edit">Group-__GROUP_INDEX_NO__</span>
     <span class="ed-sec-count"><span class="ed-q-count"></span></span>
     <span class="ed-spacer"></span>
     <% unless isDisable %>
-      <span class="ed-sec-actions group-header-actions" onclick="event.stopPropagation()">
+      <span class="ed-sec-actions group-header-actions" data-wk-action="stop-propagation">
         <button type="button" class="ed-iconbtn ed-danger group-header-del"
-                onclick="DeleteGroup(this)"
+                data-wk-action="delete-group"
                 title="<%= l(:button_delete_group) %>">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
         </button>
@@ -48,7 +48,7 @@
         <div class="add-question-link">
           <%= link_to sprite_icon('add', l(:button_add_question)),
                             'javascript:void(0)',
-                            onclick: 'addQuestions(this)', class: 'icon icon-add' %>
+                            data: { wk_action: 'call', wk_fn: 'addQuestions', wk_arg: 'self' }, class: 'icon icon-add' %>
         </div>
       <% end %>
     </div>

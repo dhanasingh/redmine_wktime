@@ -1,0 +1,58 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'claims' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_expense_claims) %></h1></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_new_expense_claim), { controller: 'wkexpenseadmin', action: 'claim_new' }, icon: :plus, variant: 'primary') %></div>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wkexpenseadmin', action: 'claims' }, :method => :get, :class => 'rhr-filters') do %>
+    <div class="rhr-field"><label for="rexp-scope"><%= l(:label_wk_show) %></label>
+      <%= select_tag 'scope', options_for_select([[l(:label_wk_scope_mine), 'mine'], [l(:label_wk_scope_team), 'team'], [l(:label_wk_scope_all), 'all']], @scope), :id => 'rexp-scope' %></div>
+    <div class="rhr-field"><label for="rexp-status"><%= l(:field_status) %></label>
+      <%= select_tag 'status', options_for_select([[l(:label_wk_any), '']] + WkExpenseReport::STATUSES.map { |s| [l("label_wk_expense_claim_status_#{s}"), s] }, @status), :id => 'rexp-status' %></div>
+    <div class="rhr-field"><label for="rexp-q"><%= l(:label_wk_search) %></label>
+      <%= search_field_tag 'q', @q, :id => 'rexp-q', :placeholder => l(:label_wk_reference_or_title) %></div>
+    <div class="rhr-actions"><%= button_tag(l(:button_apply), :class => 'rhr-btn', :name => nil) %></div>
+  <% end %>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_claim_count, :count => @claims.size) %></p>
+</div>
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_expense_claim) %></h3>
+  <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="report_user_id"><%= l(:label_employee) %></label>
+      <%= select_tag 'report[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }, User.current.id), :required => true %></div>
+    <div class="rhr-field"><label for="report_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'report[title]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="report_purpose"><%= l(:field_wk_purpose) %></label><%= text_area_tag 'report[purpose]', nil, :rows => 2, :cols => 50 %></div>
+    <div class="rhr-field"><label for="report_total"><%= l(:label_wk_total) %></label><%= number_field_tag 'report[total]', 0, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="report_outstanding"><%= l(:label_wk_outstanding) %></label><%= number_field_tag 'report[outstanding]', 0, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="report_status"><%= l(:field_status) %></label>
+      <%= select_tag 'report[status]', options_for_select(WkExpenseReport::STATUSES, 'draft') %></div>
+    <div class="rhr-field"><label for="report_advance_id"><%= l(:label_wk_expense_advances) %></label>
+      <%= select_tag 'report[advance_id]', options_for_select(@advances.map { |a| ["##{a.id} #{a.purpose} (#{a.amount})", a.id] }, nil), :include_blank => true %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <% if @claims.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_total) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_outstanding) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @claims.each do |c| %>
+          <tr>
+            <td><%= link_to(c.reference.presence || "##{c.id}", { controller: 'wkexpenseadmin', action: 'claim_show', id: c.id }) %></td><td><%= c.user&.name %></td><td><%= c.title %></td>
+            <td><%= c.total %></td><td><%= c.outstanding %></td><td><%= c.status %></td>
+            <td class="actions">
+              <%= wk_btn(l(:label_wk_claim_lines), { controller: 'wkexpenseadmin', action: 'claim_lines', id: c.id }, icon: :file) %>
+              <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_wk_expense_no_claims) %></p>
+  <% end %>
+</div>

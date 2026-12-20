@@ -1,0 +1,15 @@
+<% rows = @metrics.performance_pending_recommendations %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No recommendations waiting for a decision.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Outcome</th></tr></thead>
+      <tbody>
+        <% rows.each do |rec| %>
+          <tr><td><%= rec.employee&.name %></td><td><%= rec.outcome %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

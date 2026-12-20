@@ -54,4 +54,50 @@ module WkdashboardHelper
 		!Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].blank? &&
 			Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].to_i == 1
   end
+
+  # Currency figure for the dashboard cards (the old view-local lambda).
+  def rhr_money(value)
+    number_with_precision(value.to_f, :precision => 2, :delimiter => ',')
+  end
+
+  # The action that renders a dashboard kind; "employee" is my_dashboard.
+  def role_dashboard_action(kind)
+    kind.to_s == 'employee' ? 'my_dashboard' : kind.to_s
+  end
+
+  # Whether a card shows on the dashboard: every card does until a layout has
+  # been saved for it, then only the cards the layout lists.
+  def rhr_card_visible?(key, dashboard)
+    keys = @layout_visible_keys
+    return true if keys.nil?
+    keys.include?(key.to_s)
+  end
+
+  # The cards of the dashboard that the current layout hides, for the
+  # edit-mode widget library.
+  def rhr_hidden_cards(dashboard)
+    keys = @layout_visible_keys
+    return [] if keys.nil?
+    (WkDashboardLayout::WIDGETS[dashboard.to_s] || []) - keys
+  end
+
+  # The role dashboards the current user may open, in the switcher order.
+  def role_dashboard_kinds
+    WkDashboardLayout::DASHBOARDS.select do |kind|
+      kind == 'employee' || kind == 'manager' || validateERPPermission('A_EMP')
+    end
+  end
+
+  LEAVE_STATUS_LABELS = { 'N' => :label_wk_leave_status_new, 'A' => :label_wk_leave_status_approved,
+                          'R' => :label_wk_leave_status_rejected, 'C' => :label_wk_leave_status_cancelled }.freeze
+
+  # The scraped leave request status words.
+  def leave_status_label(status)
+    I18n.t(LEAVE_STATUS_LABELS[status.to_s] || :label_wk_leave_status_new)
+  end
+
+  # The stage a review is in, in the scraped words ('Self review', ...).
+  def review_stage_label(review)
+    I18n.t(WkDashboardMetrics::REVIEW_KIND_LABELS[review.kind.to_s] || :label_wk_review_kind_self)
+  end
 end

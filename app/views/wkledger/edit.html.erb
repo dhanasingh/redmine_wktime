@@ -8,19 +8,19 @@
 		<%=h hidden_field_tag('ledger_id', @ledgersDetail[0].blank? ? "" : @ledgersDetail[0].id) %>
 		<table >
 			<tr>
-				<th align="left"><%= l(:field_name) %></th>
+				<th scope="row" align="left"><%= l(:field_name) %></th>
 				<td align="left" style="padding-left:40px;"><%=h text_field_tag("name", (@ledgersDetail[0].blank? ? "" : @ledgersDetail[0].name),:size => 20) %> </td>
 			</tr>
 			<% if @ledgersDetail[0].blank? || @ledgersDetail[0].ledger_type != 'SY' %>
 				<tr>
-					<th align="left"><%= l(:field_type) %></th>
+					<th scope="row" align="left"><%= l(:field_type) %></th>
 					<td align="left" style="padding-left:40px;">
 						<%=h select_tag("ledger_type", options_for_select(ledgerType.invert,:selected => (@ledgersDetail[0].blank? ? "" : @ledgersDetail[0].ledger_type) ), :style => "width:160px; float:left;") %>
 					</td>			   
 				</tr>
 			<% end %>
 			<tr>
-				<th align="left"><%= l(:label_opening_balance)  %></th>
+				<th scope="row" align="left"><%= l(:label_opening_balance)  %></th>
 				<td align="left" style="padding-left:40px;"><%= (@ledgersDetail[0].blank? || @ledgersDetail[0].currency.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : @ledgersDetail[0].currency) + " "  %><%=h text_field_tag("opening_balance", (@ledgersDetail[0].blank? ? "" : @ledgersDetail[0].opening_balance),:size => 20, :maxlength => 14) %> </td>			   
 			</tr>
 		</table>	

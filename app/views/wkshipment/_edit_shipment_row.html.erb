@@ -1,4 +1,4 @@
-<tr onclick="  row_id  = this.rowIndex ">
+<tr data-wk-action="row-index">
 	<%
 		productItem = entry.product_item
 		isDisable = isUsedInventoryItem(entry)
@@ -40,7 +40,7 @@
 		<%=h select_tag("invoice_item_id_#{row_index.to_s}", options_for_select(notesArr, :selected => entry.invoice_item_id), :disabled => isDisable, :style => "width: 100px;") %>
 	</td>
 	<td class="lbl-txt-align" headers="product_id">
-		<%=h select_tag("product_id_#{row_index.to_s}", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productItem.blank? ? nil :productItem.product_id, false), :onchange => "productChanged(this.id, 'product_item_id_#{row_index.to_s}', #{User.current.id}, false, false, null, null);productChanged(this.id, 'product_attribute_id_#{row_index.to_s}', #{User.current.id}, false, false, null, null);productChanged(this.id, 'product_type_#{row_index.to_s}', #{User.current.id}, false, false, null, null);setUOMValue(this.id)", :disabled => isDisable, :style => "width: 100px;") %>
+		<%=h select_tag("product_id_#{row_index.to_s}", generic_options_for_select(WkProduct, nil, 'name', 'name', 'id', productItem.blank? ? nil :productItem.product_id, false), :data => { :wk_action => 'product-changed-fields', :wk_user => User.current.id, :wk_uom => true, :wk_fields => [["product_item_id_#{row_index.to_s}", false, false], ["product_attribute_id_#{row_index.to_s}", false, false], ["product_type_#{row_index.to_s}", false, false]] }, :disabled => isDisable, :style => "width: 100px;") %>
 	</td>
 	<td class="lbl-txt-align" headers="product_type">
 		<%=h select_tag("product_type_#{row_index.to_s}",options_for_select(productTypeArr, :selected => entry.blank? ? productTypeArr : entry.product_type ), :disabled => isDisable, :required => true, :style => "width: 100px;") %>
@@ -57,7 +57,7 @@
 	</td>
   <td headers="running_serial_number" style="display:inline-block;margin-top: 18px;width: 150px;">
 		<%= text_field_tag "running_sn_#{row_index}",  entry&.running_sn || '', disabled: isDisable, style: "width: 85%;" %>
-		<span><%= image_tag("withoutcommant.png", plugin: "redmine_wktime", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer;", onclick: "getReceiptAssignedSNs(this.id);") %></span>
+		<span><%= image_tag("withoutcommant.png", plugin: "redmine_wktime", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer;", data: { wk_action: 'call-args', wk_fn: 'getReceiptAssignedSNs', wk_args: ['$id'] }) %></span>
 		<p style="text-align: center;color: grey;"><%= l(:label_running) %></p>
   </td>
 	<td class="lbl-txt-align" headers="notes">

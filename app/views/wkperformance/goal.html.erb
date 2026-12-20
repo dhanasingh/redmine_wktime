@@ -1,0 +1,80 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_perf_goals), { controller: 'wkperformance', action: 'goals' } %> /
+      <%= @goal.title %>
+    </nav>
+    <h1><%= @goal.title %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_edit), { controller: 'wkperformance', action: 'goal_edit', id: @goal.id }, class: 'rhr-btn' %>
+  </div>
+</div>
+
+<div class="rhr-split">
+  <section class="rhr-card">
+    <div class="rhr-card-head">
+      <h2><%= l(:label_wk_perf_goal_section) %></h2>
+      <span class="rhr-pill rhr-pill--success"><%= @goal.status_label %></span>
+    </div>
+    <div class="rhr-perf-progress" role="progressbar" aria-valuenow="<%= @goal.progress.to_i %>" aria-valuemin="0" aria-valuemax="100">
+      <span style="width:<%= @goal.progress.to_i %>%"></span><em><%= @goal.progress.to_i %>%</em>
+    </div>
+    <dl class="rhr-dl">
+      <dt><%= l(:label_employee) %></dt>
+      <dd><%= link_to @goal.employee&.name, { controller: 'wkuser', action: 'edit', id: @goal.employee_id } %></dd>
+      <dt><%= l(:label_wk_perf_type) %></dt><dd><%= @goal.scope_label %></dd>
+      <dt><%= l(:label_wk_perf_period) %></dt>
+      <dd><%= @goal.period_start.present? ? @goal.period_start.strftime('%m/%d/%Y') : '' %> – <%= @goal.period_end.present? ? @goal.period_end.strftime('%m/%d/%Y') : '' %></dd>
+      <dt><%= l(:label_wk_perf_measured_by) %></dt><dd><%= @goal.measurement_label %></dd>
+      <dt><%= l(:label_wk_perf_target_actual) %></dt>
+      <dd><%= @goal.target_value %> / <%= @goal.actual_value %> <span class="rhr-small rhr-muted">(<%= @goal.progress.to_i %> %)</span></dd>
+      <dt><%= l(:label_wk_perf_weightage) %></dt><dd><%= @goal.weightage %></dd>
+    </dl>
+  </section>
+
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_perf_checkins) %></h2>
+    <%= form_tag({ controller: 'wkperformance', action: 'goal_checkin', id: @goal.id }, :method => :post, class: 'rhr-form') do %>
+      <div class="rhr-fields">
+        <div class="rhr-field">
+          <label for="ci-progress"><%= l(:label_wk_perf_progress_pct) %></label>
+          <%= number_field_tag 'checkin[progress]', @goal.progress.to_i, :id => 'ci-progress', :min => 0, :max => 100 %>
+        </div>
+        <div class="rhr-field">
+          <label for="ci-status"><%= l(:field_status) %></label>
+          <%= select_tag 'checkin[status]', options_for_select(WkPerformanceGoalCheckin.status_options, 'on_track'), :id => 'ci-status' %>
+        </div>
+        <div class="rhr-field rhr-field--wide">
+          <label for="ci-note"><%= l(:label_wk_note) %></label>
+          <%= text_area_tag 'checkin[note]', nil, :id => 'ci-note', :rows => 2 %>
+        </div>
+      </div>
+      <div class="rhr-form-actions">
+        <%= button_tag l(:label_wk_perf_add_checkin), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+      </div>
+    <% end %>
+    <% if @checkins.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_date) %></th>
+            <th scope="col"><%= l(:label_wk_perf_progress_pct) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+            <th scope="col"><%= l(:label_wk_note) %></th>
+          </tr></thead>
+          <tbody>
+            <% @checkins.each do |c| %>
+              <tr><td><%= c.created_at.strftime('%d/%m/%Y') %></td><td><%= c.progress.to_i %>%</td>
+                  <td><%= c.status_label %></td><td><%= c.note %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+    <% end %>
+  </section>
+</div>

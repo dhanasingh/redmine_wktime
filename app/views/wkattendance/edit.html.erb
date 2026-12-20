@@ -10,11 +10,11 @@
 	<h2><%= l(:label_leave_summary) %></h2>
 	<table>
 		<tr>
-			<th align="left"><%=l(:field_user)%></th>
+			<th scope="row" align="left"><%=l(:field_user)%></th>
 			<td><%=h user_name %></td>
 		</tr>
 		<tr>
-			<th align="left"><%=l(:label_wk_attn_for)%></th>
+			<th scope="row" align="left"><%=l(:label_wk_attn_for)%></th>
 			<td><%=h accrualOnStr %></td>
 		</tr>
 		<tr>
@@ -35,11 +35,11 @@
 	<table class="list time-entries">
 	<thead>
 		<tr>
-		<th class="lbl-txt-align"><%= l(:label_wk_leave) %></th>
-		<th class="lbl-txt-align"><%= l(:wk_label_opening) %><br><%= "(" + l(:field_hours) + ")" %></th>
-		<th class="lbl-txt-align"><%= l(:label_wk_leave_accrual) %><br><%= "(" + l(:field_hours) + ")" %></th>
-		<th class="lbl-txt-align"><%= l(:wk_field_used) %><br><%= "(" + l(:field_hours) + ")" %></th>
-		<th class="lbl-txt-align"><%= l(:wk_label_closing) %><br><%= "(" + l(:field_hours) + ")" %></th>
+		<th scope="col" class="lbl-txt-align"><%= l(:label_wk_leave) %></th>
+		<th scope="col" class="lbl-txt-align"><%= l(:wk_label_opening) %><br><%= "(" + l(:field_hours) + ")" %></th>
+		<th scope="col" class="lbl-txt-align"><%= l(:label_wk_leave_accrual) %><br><%= "(" + l(:field_hours) + ")" %></th>
+		<th scope="col" class="lbl-txt-align"><%= l(:wk_field_used) %><br><%= "(" + l(:field_hours) + ")" %></th>
+		<th scope="col" class="lbl-txt-align"><%= l(:wk_label_closing) %><br><%= "(" + l(:field_hours) + ")" %></th>
 		</tr>
 	</thead>
 	<%
@@ -83,7 +83,7 @@
 	</div>
 	</div>
 	<%else%>
-		<th><b><%= l(:label_no_leaves_configured) %></b></th>
+		<th scope="row"><b><%= l(:label_no_leaves_configured) %></b></th>
 	<%end%>
 	<%=h hidden_field_tag('user_id', userId) %>
 

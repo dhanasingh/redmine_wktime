@@ -1,0 +1,15 @@
+<% rows = @metrics.anniversary_rows(:join, nil, @metrics.team_user_ids) %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No team anniversary this month.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Joining date</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:date] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

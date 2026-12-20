@@ -1,0 +1,41 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'catalog' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_training_catalog) %></h1></div>
+  <% if validateERPPermission('A_EMP') %>
+    <div class="rhr-actions"><%= wk_btn(l(:label_wk_new_course), { controller: 'wktraining', action: 'course_new' }, icon: :plus) %></div>
+  <% end %>
+</div>
+<div class="rhr-card">
+  <%= form_tag({ controller: 'wktraining', action: 'catalog' }, :method => :get) do %>
+    <div class="rhr-field"><label for="catalog_q"><%= l(:label_wk_search) %></label><%= text_field_tag 'q', @q, :id => 'catalog_q' %></div>
+    <div class="rhr-field"><label for="catalog_category"><%= l(:label_wk_category) %></label>
+      <%= select_tag 'category', options_for_select([[l(:label_wk_all), '']] + @categories.map { |c| [c, c] }, @category), :id => 'catalog_category' %></div>
+    <div class="rhr-field"><label for="catalog_delivery"><%= l(:label_wk_delivery) %></label>
+      <%= select_tag 'delivery', options_for_select([[l(:label_wk_all), '']] + @deliveries.map { |c| [c, c] }, @delivery), :id => 'catalog_delivery' %></div>
+    <div class="rhr-field"><label for="catalog_archived"><%= check_box_tag 'archived', '1', @show_archived, :id => 'catalog_archived' %> <%= l(:label_wk_show_archived_courses) %></label></div>
+    <%= button_tag(l(:button_apply), :class => 'rhr-btn', :name => nil) %>
+  <% end %>
+</div>
+<% if @courses.any? %>
+  <% @courses.each do |c| %>
+    <section class="rhr-card">
+      <h2 class="rhr-card-title"><%= link_to c.name, { controller: 'wktraining', action: 'course_show', id: c.id } %></h2>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <tbody>
+            <tr><th scope="row"><%= l(:label_wk_code) %></th><td><%= c.code %></td></tr>
+            <tr><th scope="row"><%= l(:label_wk_category) %></th><td><%= c.category %></td></tr>
+            <tr><th scope="row"><%= l(:label_wk_delivery) %></th><td><%= c.delivery %></td></tr>
+            <tr><th scope="row"><%= l(:label_wk_duration_hours) %></th><td><%= c.duration_hours %></td></tr>
+            <tr><th scope="row"><%= l(:label_wk_assigned) %></th><td><%= @assigned_counts[c.id].to_i %></td></tr>
+            <tr><th scope="row"><%= l(:label_wk_completed) %></th><td><%= @completed_counts[c.id].to_i %></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+<% else %>
+  <div class="rhr-card"><p class="nodata"><%= l(:label_no_data) %></p></div>
+<% end %>

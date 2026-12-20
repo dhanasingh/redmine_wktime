@@ -1,0 +1,7 @@
+<% current = local_assigns[:current].to_s %>
+<nav class="rhr-tabs" aria-label="Planner">
+  <%= link_to l(:label_wk_issue_planner), { controller: 'wktime', action: 'planner' },
+              'aria-current': (current == 'issue' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_resource_planner), { controller: 'wkplanner', action: 'index' },
+              'aria-current': (current == 'resource' ? 'page' : nil) %>
+</nav>

@@ -1,0 +1,61 @@
+<%= render partial: "wkattendance/render_hr_tabs" %>
+  <div class="rhr-topbar">
+    <div><h1><%= l(:label_wk_onboarding_checklists) %></h1></div>
+  </div>
+  <%= form_tag({ controller: 'wkonboarding', action: 'checklists' }, :method => :get, :class => 'rhr-filters') do %>
+    <div class="rhr-field">
+      <label for="chk_status"><%= l(:field_status) %></label>
+      <%= select_tag 'status', options_for_select([[l(:label_wk_all), ''], [l(:label_wk_done), 'complete'], [l(:label_wk_in_progress), 'in_progress']], @status), :id => 'chk_status' %>
+    </div>
+    <div class="rhr-field">
+      <label for="chk_type"><%= l(:label_wk_type) %></label>
+      <%= select_tag 'type', options_for_select([[l(:label_wk_all), '']] + @types.map { |t| [t, t] }, @type), :id => 'chk_type' %>
+    </div>
+    <div class="rhr-field">
+      <label for="chk_department"><%= l(:field_department) %></label>
+      <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'chk_department' %>
+    </div>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  <% end %>
+
+  <section class="rhr-card">
+    <% if @by_user.any? %>
+      <div class="rhr-table-wrap">
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_employee) %></th>
+            <th scope="col"><%= l(:label_wk_checklist) %></th>
+            <th scope="col" style="width:130px;"><%= l(:label_wk_reference_date) %></th>
+            <th scope="col" style="width:120px;"><%= l(:label_wk_complete) %></th>
+            <th scope="col" style="width:130px;"><%= l(:label_wk_overdue_tasks) %></th>
+            <th scope="col" style="width:120px;"><%= l(:field_status) %></th>
+            <th scope="col" class="actions"></th>
+          </tr></thead>
+          <tbody>
+            <% @by_user.each do |user_id, tasks| %>
+              <% user = @users[user_id] %>
+              <% done = tasks.count { |t| t.status == 'completed' } %>
+              <% overdue = tasks.count { |t| t.status != 'completed' && t.due_date.present? && t.due_date < Date.current } %>
+              <tr>
+                <td><%= user&.name %></td>
+                <td><%= tasks.map(&:category).compact.uniq.join(', ').presence || tasks.map(&:name).first.to_s %></td>
+                <td><%= user&.wk_user&.join_date %></td>
+                <td><%= done %> / <%= tasks.size %></td>
+                <td><%= overdue %></td>
+                <td><span class="rhr-pill rhr-pill--<%= done == tasks.size ? 'success' : 'info' %>"><%= done == tasks.size ? l(:label_wk_done) : l(:label_wk_in_progress) %></span></td>
+                <td class="actions">
+                  <%= link_to url_for(controller: 'wkonboarding', action: 'checklist', user_id: user_id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
+                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-arrow-right" /></svg><%= l(:label_wk_open) %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="nodata"><%= l(:label_no_data) %></p>
+    <% end %>
+  </section>

@@ -20,27 +20,27 @@ th{
 		<table>
 			<tr>
 				<% if !isProjSkill %>
-					<th><%= l(:label_user_name) %></th>
+					<th scope="row"><%= l(:label_user_name) %></th>
 					<td>
 						<% if validateERPPermission("A_SKILL") %>
-							<%= f.select(:user_id, options_from_collection_for_select(users, "id", "name", selected: user_id), {}, onchange: "$('#source_id').val(this.value)", disabled: disable) %>
+							<%= f.select(:user_id, options_from_collection_for_select(users, "id", "name", selected: user_id), {}, data: { wk_action: 'set-value', wk_target: 'source_id' }, disabled: disable) %>
 						<% else %>
 							<%= userName %><%= f.hidden_field :user_id, value: user_id %>
 						<% end %>
 					</td>
 				<% else %>
-					<th><%= l(:label_project_name) %></th><th><%= @skills&.source&.name %></th>
+					<th scope="col"><%= l(:label_project_name) %></th><th scope="col"><%= @skills&.source&.name %></th>
 					<%= f.hidden_field :user_id, value: user_id %>
 				<% end %>
 			<tr>
 			<tr>
-				<th><%= l(:label_skill_set) %></th>
+				<th scope="row"><%= l(:label_skill_set) %></th>
 				<td>
 					<%= f.select :skill_set_id, options_for_select(options_for_enum_select('SK', @skills.try(:skill_set_id), false)), {}, disabled: disable %>
 				</td>
 			<tr>
 			<tr>
-				<th><%= l(isProjSkill ? :label_min_rating_req : :label_rating) %></th>
+				<th scope="row"><%= l(isProjSkill ? :label_min_rating_req : :label_rating) %></th>
 				<td>
 					<%= f.select :rating, (1..5).to_a, {}, disabled: disable %>
 				</td>
@@ -48,7 +48,7 @@ th{
 
 			<% unless isProjSkill %>
 				<tr>
-					<th><%= l(:label_interest_level) %></th>
+					<th scope="row"><%= l(:label_interest_level) %></th>
 					<td>
 						<%= f.select :interest_level, (1..5).to_a, {}, disabled: disable %>
 					</td>
@@ -57,14 +57,14 @@ th{
 
 			<% if !isProjSkill %>
 				<tr>
-					<th><%= l(:label_last_used) %></th>
+					<th scope="row"><%= l(:label_last_used) %></th>
 					<td>
 						<%= f.select :last_used, (1970..Time.now.year).to_a.reverse, {}, disabled: disable %>
 					</td>
 				</tr>
 			<% end %>
 			<tr>
-				<th>
+				<th scope="row">
 					<% if isProjSkill %>
 						<%= l(:label_min_exp_req) %>
 					<% else %>

@@ -11,12 +11,12 @@
 <table class="wk-list-table" id="commit-keywords">
   <thead>
     <tr>
-	<th></th>
-      <th><%= l(:label_from_currency) %></th>
-      <th><%= l(:label_to_currency) %></th>
-      <th><%= l(:label_exchange_rate) %></th>
-      <th>Mode (Manual Override)</th>
-      <th class="buttons"></th>
+	<th scope="col"></th>
+      <th scope="col"><%= l(:label_from_currency) %></th>
+      <th scope="col"><%= l(:label_to_currency) %></th>
+      <th scope="col"><%= l(:label_exchange_rate) %></th>
+      <th scope="col">Mode (Manual Override)</th>
+      <th scope="col" class="buttons"></th>
     </tr>
   </thead>
   <tbody>
@@ -39,7 +39,7 @@
 			  <td>
 				<% is_man = entry.respond_to?(:is_manual) && entry.is_manual %>
 				<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-				  <%= check_box_tag "is_manual[ex_#{entry.id}]", '1', is_man, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+				  <%= check_box_tag "is_manual[ex_#{entry.id}]", '1', is_man, :class => 'manual-flag', data: { wk_action: 'next-sibling-flag', wk_on: 'Manual', wk_off: 'Auto' } %>
 				  <span class="manual-label"><%= is_man ? 'Manual' : 'Auto' %></span>
 				</label>
 			  </td>
@@ -69,7 +69,7 @@
 		  </td>
 		  <td>
 			<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-			  <%= check_box_tag "is_manual[new_0]", '1', false, :class => 'manual-flag', onchange: "this.nextElementSibling.textContent = this.checked ? 'Manual' : 'Auto';" %>
+			  <%= check_box_tag "is_manual[new_0]", '1', false, :class => 'manual-flag', data: { wk_action: 'next-sibling-flag', wk_on: 'Manual', wk_off: 'Auto' } %>
 			  <span class="manual-label">Auto</span>
 			</label>
 		  </td>

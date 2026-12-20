@@ -1,50 +1,55 @@
-<%= title l(:label_leave_request) %>
-<%= render partial: "wkattendance/render_hr_tabs" %>
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
 
 <% 	group_id =session[controller_name].try(:[], :group_id)
 	userID =session[controller_name].try(:[], :user_id)
 	statusList = {'' => ''}.merge(getLeaveStatus)
 %>
-<div class="wk-filter-bar" style="display:block;">
-	<div style="float:right">
-		<%= link_to sprite_icon('add', l(:label_new_leave_request)), url_for(controller: controller_name, action: 'edit'), :class => 'icon icon-add' %>
-	</div>
-	<%= form_tag({controller: controller_name, action: 'index'}, method: :get) do %>
-		<%= hidden_field_tag("searchlist", controller_name) %>
-		<%= hidden_field_tag('tab', controller_name) %>
-		<% period = session[:wkleaverequest].try(:[], :period) %>
-		<div style="display:flex; flex-wrap:wrap;">
-			<% if isLeaveReqAdmin %>
-			<div>
-				<label><%=l(:label_group_plural)%></label>&nbsp;
-				<%= select_tag('group_id', options_for_select( [["", 0]] + (@groups.collect {|p| [p.name, p.id ]}),
-							:selected => group_id), :onchange => "grpChanged(this, #{User.current.id}, true);", :style=> "width:300px;") %>&nbsp;
-			</div>
-			<div>
-				<label><%=l(:label_member)%></label>&nbsp;
-				<%= select_tag('user_id', options_for_select( [[l(:all_users_for_select), 0]] + @members, :selected => userID),
-							:style=> "width:200px;") %>&nbsp;
-			</div>
-			<% end %>
-			<div>
-				<label><%= l(:label_leave_type) %></label>&nbsp;
-				<%= select_tag('leave_type', options_for_select(get_leave_type.unshift(['','']), session[controller_name].try(:[], :leave_type))) %>&nbsp;
-			</div>
-			<div>
-				<label><%= l(:field_status) %></label>&nbsp;
-				<%= select_tag('lveStatus', options_for_select(statusList.invert, session[controller_name].try(:[], :lveStatus))) %>&nbsp;
-		  </div>
-		</div>
-		<div style="display: flex; align-items: center; gap: 10px;padding-top: 5px;">
-				<%= render :partial => 'wktime/date_range' %>
-		</div>
-		<div>
-			<%= submit_tag l(:button_apply), class: "small", name: nil %>
-			<%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-		</div>
-	<% end %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_leave_request) %></h2>
+    <div class="rhr-muted rhr-small"><%= @leave_count.to_i %> <%= l(:label_leave_request) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_my_leave), { controller: 'wkleaverequest', action: 'my_leave' }, icon: :calendar) %>
+    <%= wk_btn(l(:label_wk_leave_calendar), { controller: 'wkleaverequest', action: 'calendar' }, icon: :calendar) %>
+    <% if isLeaveReqAdmin %>
+      <%= wk_btn(l(:label_wk_leave_approvals), { controller: 'wkleaverequest', action: 'approvals' }, icon: :check) %>
+      <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :settings) %>
+    <% end %>
+    <%= wk_btn(l(:button_wk_export_csv), url_for(controller: controller_name, action: 'index', format: 'csv'), icon: :download) %>
+    <%= wk_btn(l(:label_new_leave_request), url_for(controller: controller_name, action: 'new'), icon: :plus, variant: 'primary') %>
+  </div>
 </div>
+
+<%= form_tag({controller: controller_name, action: 'index'}, method: :get) do %>
+<div class="rhr-filters">
+  <%= hidden_field_tag("searchlist", controller_name) %>
+  <%= hidden_field_tag('tab', controller_name) %>
+  <% period = session[:wkleaverequest].try(:[], :period) %>
+  <% if isLeaveReqAdmin %>
+    <label><%= l(:label_group_plural) %></label>
+    <%= select_tag('group_id', options_for_select([["", 0]] + (@groups.collect { |p| [p.name, p.id] }),
+          :selected => group_id), :data => { :wk_action => 'grp-changed', :wk_user => User.current.id }, :style => "width:220px;") %>
+    <label><%= l(:label_member) %></label>
+    <%= select_tag('user_id', options_for_select([[l(:all_users_for_select), 0]] + @members, :selected => userID), :style => "width:180px;") %>
+  <% end %>
+  <label><%= l(:label_leave_type) %></label>
+  <%= select_tag('leave_type', options_for_select(get_leave_type.unshift(['', '']), session[controller_name].try(:[], :leave_type))) %>
+  <label><%= l(:field_status) %></label>
+  <%= select_tag('lveStatus', options_for_select(statusList.invert, session[controller_name].try(:[], :lveStatus))) %>
+  <div style="display:flex; align-items:center; gap:6px;">
+    <%= render :partial => 'wktime/date_range' %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %>
+      <%= wk_icon(:filter) %><span><%= l(:button_apply) %></span>
+    <% end %>
+    <%= wk_btn(l(:button_clear), { tab: controller_name, clear: true }, icon: :refresh, variant: 'ghost') %>
+  </div>
+</div>
+<% end %>
 
 <% if @leaveReqEntires.present? %>
 	<%= render :partial => 'leaverequest_list'%>

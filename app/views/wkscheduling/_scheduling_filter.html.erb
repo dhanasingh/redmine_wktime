@@ -11,25 +11,25 @@
 %>
 <% scheduleasHash = {'' => "", 'W' => l(:label_work), 'O' => l(:label_day_off)} %>
 <%= render partial: "wklocation/multi_lvl_loc_dropdown",
-	locals: { layout: "horizontal", field_name: "location_id", selected_value: locationId } %>&nbsp;
+	locals: { layout: "horizontal", field_name: "location_id", selected_value: locationId } %>
 
-<label> <%= l(:field_department) %></label>&nbsp;
-<%=h select_tag('department_id', options_for_select(options_for_enum_select('DP', depId, true)), :style => "width:120px;") %>&nbsp;
+<label for="department_id"><%= l(:field_department) %></label>
+<%=h select_tag('department_id', options_for_select(options_for_enum_select('DP', depId, true)), id: 'department_id') %>
 
-<label><%= l(:label_user) %></label>&nbsp;
-<%= text_field_tag 'name', params[:name], :size => 30 %>&nbsp;
+<label for="name"><%= l(:label_user) %></label>
+<%= text_field_tag 'name', params[:name], :size => 20, id: 'name' %>
 
-<label><%= l(:field_shift) %></label>&nbsp;
-<%=h select_tag('shift_id', options_for_select(shiftArr, :selected => shiftId.blank? ? shiftArr : shiftId), :style => "width:120px;") %>&nbsp;<br><br>
+<label for="shift_id"><%= l(:field_shift) %></label>
+<%=h select_tag('shift_id', options_for_select(shiftArr, :selected => shiftId.blank? ? shiftArr : shiftId), id: 'shift_id') %>
 
-<label><%= l(:label_day_off) %></label>&nbsp;
-<%=h select_tag('day_off', options_for_select(scheduleasHash.invert, :selected => dayOff), :style => "width:120px;") %>&nbsp;
+<label for="day_off"><%= l(:label_day_off) %></label>
+<%=h select_tag('day_off', options_for_select(scheduleasHash.invert, :selected => dayOff), id: 'day_off') %>
 
 <% if isApply %>
-	<label><%= l(:field_spent_on) %></label>&nbsp;
-	<%= date_field_tag('date', dateVal.blank? ? Date.today.to_s : dateVal,:size => 15, :required => true, :maxlength => 15) %><%= calendar_for('date') %>&nbsp;
-	<p>
-		<%= submit_tag l(:button_apply), :class => "small", :name => nil %>&nbsp;
-		<%= link_to_function sprite_icon('reload', l(:button_clear)), '$("#schedule_form").submit(); return false;', class: 'icon icon-reload' %>
-	</p>
+	<label for="date"><%= l(:field_spent_on) %></label>
+	<%= date_field_tag('date', dateVal.blank? ? Date.today.to_s : dateVal, :size => 15, :required => true, :maxlength => 15, id: 'date') %><%= calendar_for('date') %>
+	<div class="rhr-actions">
+		<%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+		<%= wk_btn(l(:button_clear), 'javascript:$("#schedule_form").submit(); return false;', icon: :refresh, variant: 'ghost') %>
+	</div>
 <% end %>

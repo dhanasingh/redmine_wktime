@@ -1,0 +1,15 @@
+<% rows = @metrics.team_pending_expense_rows %>
+<% if rows.empty? %>
+  <p class="rhr-muted">No expense claim waiting.</p>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col">Employee</th><th scope="col">Title</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr><td><%= row[:employee] %></td><td><%= row[:title] %></td><td class="rhr-num"><%= row[:total] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

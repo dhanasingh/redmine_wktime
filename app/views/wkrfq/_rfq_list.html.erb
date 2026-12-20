@@ -4,12 +4,12 @@
 <table class="wk-list-table">
   <thead>
          <tr>
-				<th class="lbl-txt-align">#</th>
+				<th scope="col" class="lbl-txt-align">#</th>
 				<%= sort_header_tag('name', :caption => l(:field_name), class: "lbl-txt-align") %>
 				<%= sort_header_tag('status', :caption => l(:field_status), class: "lbl-txt-align") %>
 				<%= sort_header_tag('start_date', :caption => l(:label_start_date), class: "lbl-txt-align") %>
 				<%= sort_header_tag('end_date', :caption => l(:label_end_date), class: "lbl-txt-align") %>
-				<th></th>
+				<th scope="col"></th>
          </tr>
   </thead>
   <tbody>

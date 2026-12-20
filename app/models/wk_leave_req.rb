@@ -59,9 +59,13 @@ class WkLeaveReq < ApplicationRecord
     joins(:user).where("wk_leave_reqs.user_id =  ? ", id )
   }
 
-  scope :getEntry, ->(id){
+  # One leave request by id, or nil. A class method rather than a scope: a scope
+  # body that returns a single record yields nil on a miss, which ActiveRecord
+  # replaces with `all`, handing the caller a relation for an unknown id.
+  def self.getEntry(id)
+    return nil if id.blank?
     get_all.where(id: id).first
-  }
+  end
 
   scope :dateFilter, ->(from, to){
     where(" wk_leave_reqs.start_date between ? and ? ", getFromDateTime(from), getToDateTime(to) )

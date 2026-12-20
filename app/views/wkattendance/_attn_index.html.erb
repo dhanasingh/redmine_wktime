@@ -6,37 +6,52 @@
 
 <% wktime_helper = Object.new.extend(WktimeHelper) %>
 
-
 <% if (wktime_helper.validateERPPermission('A_ATTEND')) %>
+<div class="rhr-card">
 <%= form_tag({}, :method => :get) do %>
-<fieldset>
-    <legend><%= l(:label_filter_plural) %></legend>
-    <div style='float:right'>
-        <%= link_to sprite_icon('document', l(:"label_title_end_process")), "javascript:runperiodDatePicker()" %>&nbsp;
-        <%= render :partial => "wkattendance/sidebar" %>
-    </div>
+  <div class="rhr-filters">
+    <%= hidden_field_tag("tab", "leave") %>
+    <%= hidden_field_tag("searchlist", controller_name) %>
+    <%= hidden_field_tag "back_url", url_for(:controller => controller_name, :action => action_name) %>
     <label for='status'><%= l(:field_status) %></label>
-    <%= select_tag 'status', users_status_options_for_select(@status), :class => "small", :onchange => "this.form.submit(); return false;"  %>
-    <label for='group_id'><%= l(:label_group) %></label>
-    <%= select_tag 'group_id', content_tag('option') + options_from_collection_for_select(@groups, :id, :name, controller.getSession(:group_id).to_i),
-					:onchange => "this.form.submit(); return false;" if @groups.present? %>
+    <%= select_tag 'status', users_status_options_for_select(@status), :class => "small" %>
+    <% if @groups.present? %>
+      <label for='group_id'><%= l(:label_group) %></label>
+      <%= select_tag 'group_id', content_tag('option') + options_from_collection_for_select(@groups, :id, :name, controller.getSession(:group_id).to_i),
+            :data => { :wk_action => 'submit-form' } %>
+    <% end %>
     <label for='name'><%= l(:label_user) %></label>
-    <%= text_field_tag 'name', controller.getSession(:name), :size => 30 %>
-    <%= submit_tag l(:button_apply), :class => "small", :name => nil %>
-    <%= link_to sprite_icon('reload', l(:button_clear)), {tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-</fieldset>
-<%= hidden_field_tag("tab", "leave") %>
-<%= hidden_field_tag("searchlist", controller_name) %>
-<%= hidden_field_tag "back_url", url_for(:controller => controller_name, :action => action_name) %>
-<% end %>&nbsp;
+    <%= text_field_tag 'name', controller.getSession(:name), :size => 20 %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+      <%= wk_btn(l(:button_clear), {tab: controller_name, clear: true}, icon: :refresh, variant: 'ghost') %>
+      <%= wk_btn(l(:"label_title_end_process"), "javascript:runperiodDatePicker()", icon: :refresh) %>
+    </div>
+  </div>
+<% end %>
+</div>
 <% end %>
 
 <% if @leave_entries.present? %>
-<%= render :partial => "wkattendance/list"%>
+<div class="rhr-card">
+  <%= render :partial => "wkattendance/list" %>
+</div>
 <span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 <% other_formats_links do |f| %>
 <%= f.link_to_with_query_parameters "CSV", {} %>
 <% end %>
 <% else %>
 <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<div id="myDialog" title="<%= l(:label_title_end_process) %>">
+	<%= content_tag(:p, l(:label_period_end_confirmation)) %>
+	<%= content_tag(:p, l(:label_chose_process_date)) do %>
+		<%= date_field_tag('start_date', "", {:id => 'start_date', :size => 12, :style => "width:130px; "}) + calendar_for('start_date') %>
+
+		<% end %>
+	<%= content_tag(:p, l(:label_period_end_note)) %>
+</div>
+
+<%= content_tag :div, class: "label_select_date_text", data: {select: l(:label_select_date_text)} do%>
 <% end %>

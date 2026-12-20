@@ -1,0 +1,21 @@
+<% over = @metrics.workforce_overallocated %>
+<% if over.any? %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_wf_utilization) %></th><th scope="col"><%= l(:label_wk_wf_planned_hours) %></th><th scope="col"><%= l(:label_wk_wf_capacity_hours) %></th></tr></thead>
+      <tbody>
+        <% over.each do |row| %>
+          <tr>
+            <th scope="row"><%= row[:name] %></th>
+            <td class="rhr-num"><%= row[:utilization] %>%</td>
+            <td class="rhr-num"><%= row[:planned] %></td>
+            <td class="rhr-num"><%= row[:available] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="rhr-muted"><%= l(:label_wk_wf_nothing_to_show) %></p>
+<% end %>
+<p><%= link_to l(:label_wk_workforce), { controller: 'wkworkforce', action: 'planning' }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %></p>

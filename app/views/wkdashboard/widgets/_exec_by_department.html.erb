@@ -1,0 +1,3 @@
+<% rows, total = @metrics.workforce_by_department %>
+<%= rhr_bar_chart('Workforce by department', rows, 'Employees') %>
+<p class="rhr-small rhr-muted">Groups smaller than 6 people are combined. Total <%= total %>.</p>

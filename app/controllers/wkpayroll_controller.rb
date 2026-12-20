@@ -30,6 +30,9 @@ class WkpayrollController < WkbaseController
 	accept_api_auth :index, :edit
 
 	def index
+		@payroll_groups = WkPayrollGroup.order(:name).to_a
+		@late_changes = WkPayrollPeriod.late_changes
+		flash.now[:notice] = l(:notice_wk_late_changes_checked, :count => @late_changes.size) if params[:check_late_changes].present?
 		payrollEntries()
 		payrollEntriesArr = @payrollEntries.to_a
 		@entry_count = @payrollEntries.length()
@@ -247,12 +250,12 @@ class WkpayrollController < WkbaseController
 	end
 
 	def user_salary_settings
-		userId = params[:user_id]
+		userId = params[:user_id].to_i
 		sqlStr = getUserSalaryQueryStr
-		sqlStr = sqlStr + "Where u.id = #{userId} and u.type = 'User'" + get_comp_condition('u') + 
+		sqlStr = sqlStr + "Where u.id = ? and u.type = 'User'" + get_comp_condition('u') + 
 		"order by u.id, sc.component_type"
 		@userSalHash = getUserSalaryHash(userId, Date.today.at_end_of_month + 1, 'userSetting')
-		@userSalaryEntries = WkUserSalaryComponents.find_by_sql(sqlStr)
+		@userSalaryEntries = WkUserSalaryComponents.find_by_sql([sqlStr, userId])
 	end
 
 	def saveUsrSalCompHistory(userSalCompHash)
@@ -425,7 +428,8 @@ class WkpayrollController < WkbaseController
 			sqlStr = sqlStr + " and gu.group_id = #{group_id}"
 		end
 		if !session[controller_name][:name].blank?
-			sqlStr = sqlStr + " and (LOWER(u.firstname) like LOWER('%#{session[controller_name][:name]}%') or LOWER(u.lastname) like LOWER('%#{session[controller_name][:name]}%'))"
+			like = "%#{ActiveRecord::Base.sanitize_sql_like(session[controller_name][:name].to_s)}%"
+			sqlStr = sqlStr + " and (LOWER(u.firstname) like LOWER(#{sql_literal(like)}) or LOWER(u.lastname) like LOWER(#{sql_literal(like)}))"
 		end
 		orderStr = " order by u.id"
 		findBySql(selectStr, sqlStr, orderStr)

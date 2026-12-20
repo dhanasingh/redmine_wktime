@@ -1,0 +1,49 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkexpense/tabs', locals: { :current => 'claims' } %>
+<div class="rhr-topbar">
+  <div><h2><%= @report.title %></h2><div class="rhr-muted rhr-small"><%= @report.user&.name %> &middot; <%= l(:label_wk_total) %> <%= @report.total %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_expense_claims), { controller: 'wkexpenseadmin', action: 'claims' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_claim_line) %></h3>
+  <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_line_save', report_id: @report.id }, :method => :post) do %>
+    <div class="rhr-field"><label for="line_category_id"><%= l(:label_wk_expense_categories) %></label>
+      <%= select_tag 'line[category_id]', options_for_select(@categories.map { |c| [c.name, c.id] }), :include_blank => true %></div>
+    <div class="rhr-field"><label for="line_description"><%= l(:field_wk_description) %></label><%= text_field_tag 'line[description]', nil, :size => 50 %></div>
+    <div class="rhr-field"><label for="line_spent_on"><%= l(:label_date) %></label><%= date_field_tag 'line[spent_on]', Date.current %></div>
+    <div class="rhr-field"><label for="line_amount"><%= l(:field_wk_amount) %></label><%= number_field_tag 'line[amount]', 0, :step => '0.01' %></div>
+    <div class="rhr-field"><label for="line_currency"><%= l(:field_currency) %></label><%= text_field_tag 'line[currency]', nil, :size => 8 %></div>
+    <div class="rhr-field"><label for="line_receipt_no"><%= l(:label_wk_receipt_no) %></label><%= text_field_tag 'line[receipt_no]', nil %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @lines.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col" style="width:110px;"><%= l(:label_date) %></th><th scope="col"><%= l(:label_wk_expense_categories) %></th><th scope="col"><%= l(:field_wk_description) %></th><th scope="col" style="width:110px;"><%= l(:field_wk_amount) %></th><th scope="col" style="width:70px;"><%= l(:field_currency) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_receipt_no) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @lines.each do |line| %>
+          <tr>
+            <td><%= line.spent_on %></td>
+            <td><%= line.category&.name %></td>
+            <td><%= line.description %></td>
+            <td><%= line.amount %></td>
+            <td><%= line.currency %></td>
+            <td><%= line.receipt_no %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_line_destroy', id: line.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <tr><td></td><td></td><td><strong><%= l(:label_wk_total) %></strong></td><td colspan="4"><strong><%= @report.total %></strong></td></tr>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

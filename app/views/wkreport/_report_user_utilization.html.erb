@@ -20,11 +20,11 @@
         <%= userReport[:from] + " " + l(:label_date_to) + " " + userReport[:to]%>
         <thead style="background-color:#e6e6e6;">
             <tr>
-                <th style="text-align: center;" width="10%"><%= l(:field_user) %></th>
+                <th scope="col" style="text-align: center;" width="10%"><%= l(:field_user) %></th>
                     <% userReport[:periods].each do |monthVal| %>
-                        <th style="text-align:center;"><%= monthVal[0]%><br/><%= I18n.t("date.abbr_month_names")[monthVal[1]]%></th>
+                        <th scope="col" style="text-align:center;"><%= monthVal[0]%><br/><%= I18n.t("date.abbr_month_names")[monthVal[1]]%></th>
                     <% end %>
-                    <th style="text-align: center;" width="10%"><%= l(:label_average) %></th>
+                    <th scope="col" style="text-align: center;" width="10%"><%= l(:label_average) %></th>
             </tr>
         </thead>
 
@@ -47,7 +47,7 @@
                 </tr>
             <% end %>
             <tr>
-                <th class="lbl-txt-align"><%= l(:label_average) %></th>
+                <th scope="row" class="lbl-txt-align"><%= l(:label_average) %></th>
                 <% @overall_avg = 0 %>
                 <% userReport[:periods].each do |monthVal| %>
                     <% user_count = userReport[:users].length%>

@@ -1,0 +1,51 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_leave_calendars) %></h2>
+    <div class="rhr-muted rhr-small"><%= @calendars.size %> <%= l(:label_wk_calendar_plural) %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
+    <%= wk_btn(l(:label_wk_new_calendar), { controller: 'wkleaveadmin', action: 'calendar_edit' }, icon: :plus, variant: 'primary') %>
+  </div>
+</div>
+
+<div class="rhr-card">
+  <% if true %>
+    <table class="rhr-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:field_wk_calendar_name) %></th>
+          <th scope="col"><%= l(:field_wk_calendar_working_days) %></th>
+          <th scope="col" style="width:110px;"><%= l(:field_wk_calendar_hours) %></th>
+          <th scope="col"><%= l(:label_wk_locations) %></th>
+          <th scope="col" style="width:90px;"><%= l(:field_status) %></th>
+          <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @calendars.each do |c| %>
+          <tr>
+            <td><%= c.name %></td>
+            <td><%= c.working_days %></td>
+            <td><%= c.hours_per_day %></td>
+            <td><%= WkLocation.where(:id => c.location_id_list).pluck(:name).join(', ') %></td>
+            <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
+            <td class="actions">
+              <%= wk_icon_btn(:edit, { controller: 'wkleaveadmin', action: 'calendar_edit', id: c.id }, title: l(:button_edit)) %>
+              <%= form_tag({ controller: 'wkleaveadmin', action: 'calendar_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @calendars.empty? %>
+          <tr><td colspan="6" class="nodata"><%= l(:label_wk_no_calendars) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

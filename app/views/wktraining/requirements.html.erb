@@ -1,0 +1,61 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<%= render partial: "wktraining/tabs", locals: { :current => 'mandatory' } %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_mandatory_training) %></h1><div class="rhr-muted rhr-small"><%= @rules.size %></div></div>
+  <div class="rhr-actions"><%= wk_btn(l(:label_wk_training), { controller: 'wktraining', action: 'index' }, icon: :chevron) %></div>
+</div>
+
+<div class="rhr-card">
+  <h3 class="rhr-card-title"><%= l(:label_wk_new_training_requirement) %></h3>
+  <%= form_tag({ controller: 'wktraining', action: 'requirement_save' }, :method => :post) do %>
+    <div class="rhr-field"><label for="requirement_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'requirement[name]', nil, :required => true %></div>
+    <div class="rhr-field"><label for="requirement_training_id"><%= l(:label_wk_course) %></label>
+      <%= select_tag 'requirement[training_id]', options_for_select(@courses.map { |c| [c.name, c.id] }), :required => true %></div>
+    <div class="rhr-field"><label for="requirement_target_kind"><%= l(:label_wk_scope) %></label>
+      <%= select_tag 'requirement[target_kind]', options_for_select(WkTrainingRequirementRule::TARGET_KINDS.map { |k| [l("label_wk_target_kind_#{k}"), k] }, 'global') %></div>
+    <div class="rhr-field"><label for="requirement_target_ids"><%= l(:label_wk_scope_target) %></label>
+      <%= select_tag 'requirement[target_ids]', grouped_options_for_select({
+            l(:label_wk_department) => @departments.map { |d| [d.name, d.id] },
+            l(:label_wk_location) => @locations.map { |loc| [loc.name, loc.id] },
+            l(:label_employee) => @users.map { |u| [u.name, u.id] }
+          }, nil), :include_blank => true %></div>
+    <div class="rhr-field"><label for="requirement_target_value"><%= l(:field_wk_employment_type) %></label>
+      <%= select_tag 'requirement[target_value]', options_for_select(WkUser::EMPLOYMENT_TYPES.map { |t| [l("label_wk_employment_type_#{t}"), t] }), :include_blank => true %></div>
+    <div class="rhr-field"><label for="requirement_due_kind"><%= l(:label_wk_due_kind) %></label>
+      <%= select_tag 'requirement[due_kind]', options_for_select(WkTrainingRequirementRule::DUE_KINDS.map { |k| [l("label_wk_due_kind_#{k}"), k] }, 'none') %></div>
+    <div class="rhr-field"><label for="requirement_due_days"><%= l(:label_wk_due_days) %></label><%= number_field_tag 'requirement[due_days]', nil, :min => 0 %></div>
+    <div class="rhr-field"><label for="requirement_due_on"><%= l(:label_wk_due_on) %></label><%= date_field_tag 'requirement[due_on]', nil %></div>
+    <div class="rhr-field"><label for="requirement_recurring"><%= l(:label_wk_recurring) %></label><%= check_box_tag 'requirement[recurring]', '1', false %></div>
+    <div class="rhr-field"><label for="requirement_active"><%= l(:field_status) %></label>
+      <%= select_tag 'requirement[active]', options_for_select([[l(:general_text_Yes), '1'], [l(:general_text_No), '0']], '1') %></div>
+    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <% end %>
+</div>
+
+<div class="rhr-card">
+  <% if @rules.any? %>
+    <table class="rhr-table">
+      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col"><%= l(:label_wk_course) %></th><th scope="col" style="width:150px;"><%= l(:label_wk_scope) %></th><th scope="col"><%= l(:label_wk_scope_target) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_due_kind) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <tbody>
+        <% @rules.each do |rule| %>
+          <tr>
+            <td><%= rule.name %></td>
+            <td><%= rule.training&.name %></td>
+            <td><%= rule.target_kind %></td>
+            <td><%= rule.target_kind == 'employment_type' ? rule.target_value : rule.target_ids %></td>
+            <td><%= rule.due_kind %></td>
+            <td><%= rule.active ? l(:general_text_Yes) : l(:general_text_No) %></td>
+            <td class="actions">
+              <%= form_tag({ controller: 'wktraining', action: 'requirement_destroy', id: rule.id }, :method => :delete, :style => 'display:inline;') do %>
+                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

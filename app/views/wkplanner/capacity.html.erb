@@ -1,0 +1,101 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<%= render partial: 'wkplanner/section_nav' %>
+<%= render partial: 'wkplanner/capacity_tabs', locals: { active: 'capacity', filters: @link_params,
+      start_date: @from, end_date: @to } %>
+
+<div class="rhr-actions">
+  <%= wk_btn(l(:button_export), { :controller => 'wkplanner', :action => 'capacity', :format => :csv, :start => @from.to_s, :end => @to.to_s }.merge(@link_params), icon: :download) %>
+</div>
+
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_planner_capacity) %></h1>
+    <div class="rhr-muted rhr-small"><%= @from %> &ndash; <%= @to %></div>
+  </div>
+
+</div>
+
+<%= form_tag({ controller: 'wkplanner', action: 'capacity' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="start"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'start', @from %>
+    <label for="end"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'end', @to %>
+    <label for="project_id"><%= l(:label_project) %></label>
+    <%= select_tag 'project_id', options_for_select(@projects.map { |p| [p.name, p.id] }, @project_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="group_id"><%= l(:label_group) %></label>
+    <%= select_tag 'group_id', options_for_select(@groups.map { |g| [g.name, g.id] }, @group_id), :include_blank => l(:label_wk_planner_all) %>
+    <label for="user_id"><%= l(:label_employee) %></label>
+    <%= select_tag 'user_id', options_for_select(@users.map { |u| [u.name, u.id] }, @user_id), :include_blank => l(:label_wk_planner_all) %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="wk-planner-kpis">
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_available) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:available] %> h</div>
+    <div class="wk-planner-kpi-sub"><%= @summary[:users] %> <%= l(:label_wk_planner_people) %></div>
+  </div>
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_planned) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:planned] %> h</div>
+  </div>
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_remaining) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:remaining] %> h</div>
+  </div>
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_utilization) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:utilization] %>%</div>
+  </div>
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_overtime) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:overtime] %> h</div>
+  </div>
+  <div class="wk-planner-kpi">
+    <div class="wk-planner-kpi-label"><%= l(:label_wk_planner_idle) %></div>
+    <div class="wk-planner-kpi-value"><%= @summary[:idle] %> h</div>
+  </div>
+</div>
+
+<div class="wk-planner-legend">
+  <% [['free', :label_wk_planner_band_available], ['busy', :label_wk_planner_band_busy_range],
+      ['full', :label_wk_planner_band_near_capacity], ['overbooked', :label_wk_planner_band_overbooked_range]].each do |band, label| %>
+    <span class="wk-legend-item"><span class="wk-planner-swatch wk-band-<%= band %>"></span><%= l(label) %></span>
+  <% end %>
+</div>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <% if @rows.any? %>
+    <table class="wk-list-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_user) %></th>
+          <th scope="col" style="width:110px; text-align:right;"><%= l(:label_wk_planner_available) %></th>
+          <th scope="col" style="width:110px; text-align:right;"><%= l(:label_wk_planner_planned) %></th>
+          <th scope="col" style="width:110px; text-align:right;"><%= l(:label_wk_planner_remaining) %></th>
+          <th scope="col" style="width:110px; text-align:right;"><%= l(:label_wk_planner_utilization) %></th>
+          <th scope="col" style="width:130px; text-align:right;"><%= l(:label_wk_planner_shortage_days) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @rows.each do |row| %>
+          <% band = WkPlannerCapacity.band(row[:utilization]) %>
+          <tr>
+            <td><%= row[:user] %></td>
+            <td style="text-align:right;"><%= row[:available] %> h</td>
+            <td style="text-align:right;"><%= row[:planned] %> h</td>
+            <td style="text-align:right;"><%= row[:remaining] %> h</td>
+            <td class="wk-band-<%= band %>" style="text-align:right;"><%= row[:utilization] %>%</td>
+            <td style="text-align:right;"><%= row[:shortage_days] > 0 ? row[:shortage_days] : '—' %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

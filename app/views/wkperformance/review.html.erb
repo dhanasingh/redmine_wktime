@@ -1,0 +1,170 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+<div class="rhr-topbar">
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="Breadcrumbs">
+      <%= link_to l(:label_wk_performance), { controller: 'wkperformance', action: 'index' } %> /
+      <% if @cycle.present? %><%= link_to @cycle.name, { controller: 'wkperformance', action: 'cycle', id: @cycle.id } %> / <% end %>
+      <%= @review.employee&.name %>
+    </nav>
+    <h1><%= l(:label_wk_perf_review_of, user: @review.employee&.name) %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_perf_reviews), { controller: 'wkperformance', action: 'reviews' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+</div>
+
+<section class="rhr-card">
+  <div class="rhr-card-head">
+    <h2><%= @cycle&.name %></h2>
+    <span class="rhr-pill rhr-pill--info"><%= @review.stage_label %></span>
+  </div>
+  <ol class="rhr-perf-steps" aria-label="Review steps">
+    <% [[l(:label_wk_stage_self_assessment), 'self'], [l(:label_wk_stage_manager_assessment), 'manager'],
+        [l(:label_wk_stage_calibration), 'calibration'], [l(:label_wk_stage_shared), 'shared'],
+        [l(:label_wk_stage_acknowledged), 'acknowledged']].each do |label, step| %>
+      <li class="<%= @review.status == 'draft' && step == 'self' ? 'is-current' : '' %>"><%= label %></li>
+    <% end %>
+  </ol>
+  <dl class="rhr-dl">
+    <dt><%= l(:label_employee) %></dt>
+    <dd><%= link_to @review.employee&.name, { controller: 'wkuser', action: 'edit', id: @review.employee_id } %></dd>
+    <dt><%= l(:label_wk_perf_reviewer) %></dt>
+    <dd><%= @review.reviewer.present? ? @review.reviewer.name : l(:label_wk_perf_no_reviewer) %></dd>
+    <dt><%= l(:label_wk_perf_period) %></dt>
+    <dd><%= @cycle&.starts_on.present? ? @cycle.starts_on.strftime('%m/%d/%Y') : '' %> – <%= @cycle&.ends_on.present? ? @cycle.ends_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_self_due) %></dt>
+    <dd><%= @cycle&.self_due_on.present? ? @cycle.self_due_on.strftime('%m/%d/%Y') : '' %></dd>
+    <dt><%= l(:label_wk_perf_manager_due) %></dt>
+    <dd><%= @cycle&.manager_due_on.present? ? @cycle.manager_due_on.strftime('%m/%d/%Y') : '' %></dd>
+  </dl>
+</section>
+
+<%= form_tag({ controller: 'wkperformance', action: 'review_save', id: @review.id }, :method => :post, class: 'rhr-form') do %>
+  <section class="rhr-card">
+    <h2><%= l(:label_wk_perf_self_assessment) %></h2>
+    <div class="rhr-field">
+      <label for="review_rating"><%= l(:label_wk_perf_rating) %></label>
+      <%= select_tag 'review[rating]', options_for_select(@rating_options, @review.rating), :include_blank => true %>
+    </div>
+    <div class="rhr-field">
+      <label for="review_due_on"><%= l(:label_wk_perf_due) %></label>
+      <%= date_field_tag 'review[due_on]', @review.due_on %>
+    </div>
+    <% if @questions.any? %>
+      <% @questions.group_by { |q| q.section_title.to_s.strip }.each do |section, section_questions| %>
+        <% if section.present? %><h3 class="rha-subhead"><%= section %></h3><% end %>
+        <% section_questions.each do |q| %>
+          <% answer = @answers[q.id] %>
+          <div class="rhr-field">
+            <label for="review_answer_<%= q.id %>"><%= q.prompt %></label>
+            <%= text_area_tag "review[answers][#{q.id}][text]", answer&.text, :id => "review_answer_#{q.id}", :rows => 2 %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% { 'achievements' => :label_wk_perf_achievements, 'strengths' => :label_wk_perf_strengths,
+         'improvement_areas' => :label_wk_perf_improvements, 'skills_acquired' => :label_wk_perf_skills,
+         'training_completed' => :label_wk_perf_training, 'career_goals' => :label_wk_perf_career_goals,
+         'comments' => :label_wk_perf_comments }.each do |field, lbl| %>
+      <div class="rhr-field">
+        <label for="review_<%= field %>"><%= l(lbl) %></label>
+        <%= text_area_tag "review[assessment][#{field}]", @review.send(field), :id => "review_#{field}", :rows => 3 %>
+      </div>
+    <% end %>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_save_draft), :class => 'rhr-btn', :name => nil %>
+      <%= button_tag l(:button_submit), :class => 'rhr-btn rhr-btn--primary', :name => 'submit', :value => '1' %>
+    </div>
+  </section>
+<% end %>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_perf_goals_of_period) %></h2>
+  <% if @goals.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:field_wk_document_title) %></th>
+          <th scope="col"><%= l(:label_wk_perf_type) %></th>
+          <th scope="col"><%= l(:label_wk_perf_period) %></th>
+          <th scope="col"><%= l(:label_wk_perf_progress_pct) %></th>
+        </tr></thead>
+        <tbody>
+          <% @goals.each do |goal| %>
+            <tr>
+              <td><%= link_to goal.title, { controller: 'wkperformance', action: 'goal', id: goal.id } %></td>
+              <td><%= goal.scope_label %></td>
+              <td><%= goal.period_start.present? ? goal.period_start.strftime('%m/%d/%Y') : '' %> – <%= goal.period_end.present? ? goal.period_end.strftime('%m/%d/%Y') : '' %></td>
+              <td class="rhr-num"><%= goal.progress.to_i %>%</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_perf_ask_colleagues) %></h2>
+  <%= form_tag({ controller: 'wkperformance', action: 'review_request_feedback', id: @review.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="peer_colleague"><%= l(:label_wk_perf_colleague) %></label>
+        <%= select_tag 'peer_id', options_for_select(@employees.map { |u| [u.name, u.id] }), :include_blank => true, :id => 'peer_colleague' %>
+      </div>
+      <div class="rhr-field">
+        <label for="peer_relation"><%= l(:label_wk_perf_relation) %></label>
+        <%= select_tag 'peer_relation', options_for_select([[l(:label_wk_perf_relation_peer), 'peer'],
+          [l(:label_wk_perf_relation_manager), 'manager'], [l(:label_wk_perf_relation_subordinate), 'subordinate'],
+          [l(:label_wk_perf_relation_cross_functional), 'cross_functional']], 'peer'), :id => 'peer_relation' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:label_wk_perf_ask_feedback), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+  <% if @peers.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_perf_reviewer) %></th>
+          <th scope="col"><%= l(:label_wk_perf_relation) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @peers.each do |peer| %>
+            <tr>
+              <td><%= peer.reviewer&.name %></td>
+              <td><%= l(:label_wk_perf_relation_peer) %></td>
+              <td><%= peer.stage_label %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>
+
+<section class="rhr-card">
+  <h2><%= l(:label_wk_perf_review_actions) %></h2>
+  <%= form_tag({ controller: 'wkperformance', action: 'review_reassign', id: @review.id }, :method => :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="reviewer_employee"><%= l(:label_wk_perf_reviewer) %></label>
+        <%= select_tag 'reviewer_employee_id', options_for_select(@employees.map { |u| [u.name, u.id] }, @review.reviewer_id), :include_blank => true, :id => 'reviewer_employee' %>
+      </div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag l(:button_save), :class => 'rhr-btn', :name => nil %>
+    </div>
+  <% end %>
+  <div class="rhr-form-actions">
+    <%= link_to l(:label_wk_perf_reviews), { controller: 'wkperformance', action: 'reviews' }, class: 'rhr-btn' %>
+    <% if @cycle.present? && @review.cycle_id.present? %>
+      <%= link_to l(:label_wk_perf_review_cycle), { controller: 'wkperformance', action: 'cycle', id: @review.cycle_id }, class: 'rhr-btn' %>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,54 @@
+/* RedmineKit HR – payroll integrations. Uses the tokens of redmine_hr.css
+   (light/dark/system themes, logical properties for right-to-left). */
+
+.rhr-app .rpay-inline-form { display: inline; margin: 0; }
+.rhr-app .rpay-row-form { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); align-items: center; margin: 0; }
+.rhr-app .rpay-row-form input[type="text"], .rhr-app .rpay-row-form input[type="date"] { width: auto; min-width: 9rem; }
+.rhr-app .rpay-check { display: inline-flex; align-items: center; gap: var(--rhr-space-1); font-weight: normal; }
+
+.rhr-app .rpay-stats { display: grid; gap: var(--rhr-space-3); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-block-end: var(--rhr-space-4); }
+.rhr-app .rpay-stat { display: flex; flex-direction: column; gap: var(--rhr-space-1); margin: 0; }
+.rhr-app .rpay-stat strong { font-size: var(--rhr-text-xl); line-height: 1.1; color: var(--rhr-text); }
+.rhr-app .rpay-stat span { font-size: var(--rhr-text-sm); color: var(--rhr-text-muted); }
+.rhr-app .rpay-stat--warn { border-inline-start: 4px solid var(--rhr-warning-fg); }
+
+.rhr-app .rpay-group { padding-block: var(--rhr-space-3); border-block-start: 1px solid var(--rhr-border); }
+.rhr-app .rpay-group:first-of-type { border-block-start: 0; }
+.rhr-app .rpay-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rhr-space-3); flex-wrap: wrap; }
+.rhr-app .rpay-group-head h3 { margin: 0; }
+
+.rhr-app .rpay-timeline { list-style: none; margin: var(--rhr-space-3) 0 0; padding: 0; display: grid; gap: var(--rhr-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.rhr-app .rpay-timeline-item { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2); align-items: center; padding: var(--rhr-space-2) var(--rhr-space-3);
+  border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius-sm); background: var(--rhr-surface); }
+.rhr-app .rpay-timeline-item--open { border-inline-start: 4px solid var(--rhr-info-fg); }
+.rhr-app .rpay-timeline-item--locked { border-inline-start: 4px solid var(--rhr-warning-fg); }
+.rhr-app .rpay-timeline-item--exported { border-inline-start: 4px solid var(--rhr-success-fg); }
+
+.rhr-app .rpay-facts { display: grid; gap: var(--rhr-space-3); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 0 0 var(--rhr-space-4); }
+.rhr-app .rpay-facts dt { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.rhr-app .rpay-facts dd { margin: 0; font-weight: 600; }
+
+.rhr-app .rpay-period-head { display: flex; flex-wrap: wrap; gap: var(--rhr-space-5); align-items: flex-start; }
+
+.rhr-app .rpay-inputs th[scope="rowgroup"] { vertical-align: top; font-weight: 600; text-align: start; }
+.rhr-app .rpay-inputs tr.rpay-first td, .rhr-app .rpay-inputs tr.rpay-first th { border-block-start: 2px solid var(--rhr-border-strong); }
+.rhr-app .rpay-change { display: inline-block; margin-inline-end: var(--rhr-space-2); padding: 0 var(--rhr-space-1);
+  border-radius: var(--rhr-radius-sm); background: var(--rhr-neutral-bg); color: var(--rhr-neutral-fg); }
+
+.rhr-app .rpay-export-form { display: flex; flex-wrap: wrap; gap: var(--rhr-space-3); align-items: flex-end; margin-block-end: var(--rhr-space-3); }
+.rhr-app .rpay-checksum { font-size: var(--rhr-text-xs); }
+.rhr-app .rpay-inline-details summary { cursor: pointer; font-size: var(--rhr-text-sm); color: var(--rhr-primary); }
+.rhr-app .rpay-inline-details[open] summary { margin-block-end: var(--rhr-space-2); }
+.rhr-app .rpay-pager { display: flex; gap: var(--rhr-space-2); align-items: center; justify-content: flex-end; margin-block-start: var(--rhr-space-3); }
+.rhr-app .rpay-columns select, .rhr-app .rpay-columns input { width: 100%; }
+
+@media (max-width: 640px) {
+  .rhr-app .rpay-period-head { gap: var(--rhr-space-3); }
+  .rhr-app .rpay-timeline { grid-template-columns: 1fr; }
+}
+
+/* Formula inputs (compensation and rule packs) */
+.rpay-formula { font-family: var(--rhr-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
+.rhr-app .rpay-subhead { font-size: var(--rhr-text-md); margin-block: var(--rhr-space-4) var(--rhr-space-2); }
