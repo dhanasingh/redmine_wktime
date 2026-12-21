@@ -4,7 +4,7 @@
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col">Title</th><th scope="col">Published</th></tr></thead>
+      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_title) %></th><th scope="col"><%= l(:label_wk_widget_col_published) %></th></tr></thead>
       <tbody>
         <% rows.each do |row| %>
           <tr><td><%= row.title %></td><td class="rhr-num"><%= row.created_at %></td></tr>

@@ -4,7 +4,7 @@
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col">Employee</th><th scope="col">Period</th><th scope="col">Gross</th><th scope="col">Net</th></tr></thead>
+      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_period) %></th><th scope="col"><%= l(:label_wk_widget_col_gross) %></th><th scope="col"><%= l(:label_wk_widget_col_net) %></th></tr></thead>
       <tbody>
         <% rows.each do |row| %>
           <tr><td><%= row[:employee] %></td><td><%= row[:period] %></td><td class="rhr-num"><%= row[:gross] %></td><td class="rhr-num"><%= row[:net] %></td></tr>

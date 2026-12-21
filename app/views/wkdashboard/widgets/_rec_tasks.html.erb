@@ -4,7 +4,7 @@
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col">Candidate</th><th scope="col">Task</th></tr></thead>
+      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_candidate) %></th><th scope="col"><%= l(:label_wk_widget_col_task) %></th></tr></thead>
       <tbody>
         <% rows.each do |row| %>
           <tr><td><%= row[:candidate] %></td><td><%= row[:stage] %> for <%= row[:days] %> days without change – <%= row[:requisition] %></td></tr>

@@ -4,7 +4,7 @@
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col">Cycle</th><th scope="col">Self-assessments acknowledged</th><th scope="col">Progress</th></tr></thead>
+      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_cycle) %></th><th scope="col"><%= l(:label_wk_widget_col_self_assessments_acknowledged) %></th><th scope="col"><%= l(:label_wk_widget_col_progress) %></th></tr></thead>
       <tbody>
         <% rows.each do |row| %>
           <tr><td><%= row[:cycle] %></td><td class="rhr-num"><%= row[:done] %> / <%= row[:total] %></td><td class="rhr-num"><%= row[:percent] %>%</td></tr>
