@@ -98,6 +98,17 @@ class WkPayrollCalculator
                :deductions => payslip.deductions.to_f, :net => payslip.net.to_f, :errors => [])
   end
 
+  # Recalculates a payslip without keeping the result, for the checks that
+  # compare a stored payslip with what today's data would produce.
+  def self.preview(payslip, period, assignment = nil)
+    result = nil
+    ActiveRecord::Base.transaction do
+      result = calculate_payslip(payslip, period, assignment)
+      raise ActiveRecord::Rollback
+    end
+    result
+  end
+
   # Base pay: the employee's compensation revision in force, else the latest
   # basic-pay salary row.
   def self.base_amount_for(user, period, assignment)

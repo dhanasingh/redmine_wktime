@@ -13,7 +13,7 @@
     <div class="rhr-field"><label for="template_company"><%= l(:label_wk_company) %></label>
       <%= select_tag 'template[entity_id]', options_for_select([[l(:label_wk_all), '']] + @entities.map { |e| [e.name, e.id] }), :id => 'template_company' %></div>
     <div class="rhr-field"><label for="template_start_from"><%= l(:label_wk_start_from) %></label>
-      <%= select_tag 'template[start_from]', options_for_select([[l(:label_wk_blank), '']] + @templates.map { |t| [t.name, t.id] }), :id => 'template_start_from' %></div>
+      <%= select_tag 'template[copy_from_version_id]', options_for_select([[l(:label_wk_blank), '']] + @templates.map { |t| [t.name, t.id] }), :id => 'template_start_from' %></div>
     <div class="rhr-actions"><%= button_tag(l(:label_wk_create), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
   <% end %>
 </div>

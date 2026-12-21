@@ -38,7 +38,7 @@
 
 <section class="rhr-card">
   <h2><%= l(:label_wk_export_holidays) %></h2>
-  <%= form_tag({ controller: 'wkholidayadmin', action: 'import' }, :method => :get, :class => 'rhr-form') do %>
+  <%= form_tag({ controller: 'wkholidayadmin', action: 'export' }, :method => :get, :class => 'rhr-form') do %>
     <div class="rhr-fields">
       <div class="rhr-field">
         <label for="rhr-hx-cal"><%= l(:label_wk_holiday_calendar) %></label>

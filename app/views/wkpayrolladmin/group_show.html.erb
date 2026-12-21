@@ -39,6 +39,10 @@
 <section class="rhr-card" aria-labelledby="pg-add-period">
   <h2 id="pg-add-period" class="rhr-card-title"><%= l(:label_wk_add_a_period) %></h2>
   <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_save' }, :method => :post) do %>
+    <%= hidden_field_tag 'group_id', @group.id %>
+    <div class="rhr-field"><label for="period_date"><%= l(:label_wk_any_day_in_period) %></label>
+      <%= date_field_tag 'period_date', nil, :id => 'period_date' %>
+      <div class="rhr-hint"><%= l(:label_wk_period_date_hint, :frequency => l("label_wk_payroll_frequency_#{@group.frequency}")) %></div></div>
     <div class="rhr-field"><label for="period_name"><%= l(:label_wk_period) %></label><%= text_field_tag 'period[name]', nil, :id => 'period_name', :required => true %></div>
     <div class="rhr-field"><label for="period_starts_on"><%= l(:label_wk_from) %></label><%= date_field_tag 'period[starts_on]', nil, :id => 'period_starts_on', :required => true %></div>
     <div class="rhr-field"><label for="period_ends_on"><%= l(:label_wk_to) %></label><%= date_field_tag 'period[ends_on]', nil, :id => 'period_ends_on', :required => true %></div>

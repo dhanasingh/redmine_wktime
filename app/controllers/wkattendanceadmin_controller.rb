@@ -72,7 +72,8 @@ class WkattendanceadminController < WkbaseController
     policy.grace_minutes = attr[:grace_minutes].presence || 0
     policy.auto_close_hours = attr[:auto_close_hours].presence
     policy.location_ids = Array(attr[:location_ids]).reject(&:blank?).join(',') if attr.key?(:location_ids)
-    policy.timesheet_period = attr[:timesheet_period].presence if attr.key?(:timesheet_period)
+    period_kind = attr[:period_kind].presence || attr[:timesheet_period].presence
+    policy.timesheet_period = period_kind if period_kind.present?
     policy.round_to_minutes = attr[:round_to_minutes].presence || 0 if attr.key?(:round_to_minutes)
     policy.overtime_after_hours = attr[:overtime_after_hours].presence
     policy.break_after_hours = attr[:break_after_hours].presence

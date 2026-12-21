@@ -240,6 +240,80 @@ class WkperformanceController < WkbaseController
     redirect_to action: 'review', id: review.id
   end
 
+  # The employee's own self-assessment: the answers of the self review, saved
+  # without changing the status (Submit stays on review_save).
+  def review_self
+    review = WkPerformanceReview.find_by(:id => params[:id])
+    if review.nil?
+      render_403
+      return
+    end
+    unless review.employee_id == User.current.id || validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    attrs = params[:review] || {}
+    (attrs[:answers] || {}).each do |question_id, values|
+      answer = review.answers.find_or_initialize_by(:question_id => question_id.to_i)
+      answer.prompt = WkPerformanceTemplateQuestion.where(:id => question_id.to_i).pluck(:prompt).first
+      answer.text = values[:text]
+      answer.save
+    end
+    review.score = review.computed_score if review.answers.any? || review.rating.present?
+    if review.save
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = review.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'review', id: review.id
+  end
+
+  # A supporting file of a review: a Redmine attachment on the review, so the
+  # review keeps its files when other questions change.
+  def review_add_attachment
+    review = WkPerformanceReview.find_by(:id => params[:id])
+    if review.nil?
+      render_403
+      return
+    end
+    unless review.employee_id == User.current.id || review.reviewer_id == User.current.id || validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    uploaded = params[:file]
+    if !uploaded.respond_to?(:original_filename)
+      flash[:error] = l(:error_wk_perf_no_file)
+      redirect_to action: 'review', id: review.id
+      return
+    end
+    attachment = Attachment.new(:file => uploaded, :author => User.current, :filename => uploaded.original_filename)
+    attachment.container_type = 'WkPerformanceReview'
+    attachment.container_id = review.id
+    if attachment.save
+      WkHrAuditLog.record!('performance.attachment_added', review.employee,
+                           { :review => review.id, :file => attachment.filename })
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = attachment.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'review', id: review.id
+  end
+
+  # Downloads a supporting file of the review.
+  def review_attachment
+    review = WkPerformanceReview.find_by(:id => params[:id])
+    attachment = review.present? ? review.attachments.find_by(:id => params[:attachment_id]) : nil
+    if attachment.nil?
+      render_404
+      return
+    end
+    unless review.employee_id == User.current.id || review.reviewer_id == User.current.id || validateERPPermission('A_EMP')
+      render_403
+      return
+    end
+    send_file(attachment.diskfile, :filename => attachment.filename, :type => attachment.content_type.to_s)
+  end
+
   # Gives the review to another reviewer.
   def review_reassign
     review = WkPerformanceReview.find_by(:id => params[:id])

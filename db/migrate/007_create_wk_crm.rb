@@ -100,7 +100,10 @@ class CreateWkCrm < ActiveRecord::Migration[4.2]
 		enumValues["AC"] = ['Analyst', 'Competitor', 'Customer', 'Integrator', 'Investor', 'Partner', 'Press', 'Prospect', 'Reseller', 'Other']
 		enumValues.each do |enumType, values|
 			values.each_with_index do |val, index|
-				WkCrmEnumeration.create :name => val, :position => index+1, :is_default => index == 0, :active => true, :enum_type => enumType
+				# The model validates columns that later migrations add (kind, code ...),
+				# so this old migration writes its seed rows without the model validations.
+				enum = WkCrmEnumeration.new :name => val, :position => index+1, :is_default => index == 0, :active => true, :enum_type => enumType
+				enum.save(:validate => false)
 			end
 		end
   end

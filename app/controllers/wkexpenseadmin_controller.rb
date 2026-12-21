@@ -73,6 +73,9 @@ class WkexpenseadminController < WkbaseController
     @lines = WkExpenseClaimLine.includes(:category).where(:report_id => @report.id).ordered.to_a
     @policy = WkExpensePolicy.resolve_for(@report.user)
     @findings = @lines.count { |line| line.policy_finding(@policy).present? }
+    @payments = @report.payments.to_a
+    @payment_methods = WkExpensePayment::METHODS
+    @payment_key = SecureRandom.hex(16)
   end
 
   def advance_new
@@ -274,6 +277,62 @@ class WkexpenseadminController < WkbaseController
     WkExpenseClaimLine.rollup(report_id) if report_id.present?
     flash[:notice] = l(:notice_successful_delete)
     redirect_to action: 'claim_lines', id: report_id
+  end
+
+  # Records a reimbursement of a claim. The form carries an idempotency key so
+  # a double submit records one payment, not two.
+  def claim_payment
+    report = WkExpenseReport.find_by(:id => params[:id])
+    if report.nil?
+      render_403
+      return
+    end
+    attrs = param_hash(params[:payment])
+    amount = attrs[:amount].to_f
+    if amount <= 0 || amount > report.outstanding_now + 0.01
+      flash[:error] = l(:error_wk_expense_payment_amount)
+      redirect_to action: 'claim_show', id: report.id
+      return
+    end
+    payment, created = report.record_payment!(attrs, User.current, params[:idempotency_key])
+    if payment.persisted?
+      if created
+        WkHrAuditLog.record!('expense.payment_recorded', report.user,
+                             { :claim => report.reference.presence || report.id, :amount => payment.amount.to_f,
+                               :method => payment.payment_method, :paid_on => payment.paid_on.to_s })
+        flash[:notice] = l(:notice_wk_expense_payment_recorded, :amount => payment.amount.to_f)
+      else
+        flash[:notice] = l(:notice_wk_expense_payment_already_recorded)
+      end
+    else
+      flash[:error] = payment.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'claim_show', id: report.id
+  end
+
+  # Cancels a claim that has not been paid yet; the reason is kept.
+  def claim_cancel
+    report = WkExpenseReport.find_by(:id => params[:id])
+    if report.nil?
+      render_403
+      return
+    end
+    if report.paid_total.to_f > 0
+      flash[:error] = l(:error_wk_expense_cancel_paid)
+      redirect_to action: 'claim_show', id: report.id
+      return
+    end
+    reason = params[:reason].to_s.strip
+    if reason.empty?
+      flash[:error] = l(:error_wk_expense_cancel_reason)
+      redirect_to action: 'claim_show', id: report.id
+      return
+    end
+    report.cancel!(reason, User.current)
+    WkHrAuditLog.record!('expense.claim_cancelled', report.user,
+                         { :claim => report.reference.presence || report.id, :reason => reason })
+    flash[:notice] = l(:notice_wk_expense_claim_cancelled)
+    redirect_to action: 'claim_show', id: report.id
   end
 
   def claim_destroy

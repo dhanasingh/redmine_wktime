@@ -52,6 +52,14 @@
 <section class="rhr-card">
   <h2><%= l(:label_wk_actions_section) %></h2>
   <div class="rha-actions">
+    <%= form_tag({ controller: 'wkholidayadmin', action: 'holiday_publish', id: @holiday.id }, :method => :post, :class => 'rhr-form rha-inline-form') do %>
+      <div class="rhr-field">
+        <label for="rha-pub-at"><%= l(:field_wk_publish_at) %></label>
+        <%= datetime_local_field_tag 'publish_at', nil, :id => 'rha-pub-at' %>
+        <div class="rhr-hint"><%= l(:label_wk_publish_at_hint) %></div>
+      </div>
+      <%= button_tag l(:label_wk_submit_for_approval), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
+    <% end %>
     <%= button_to l(:label_wk_deactivate), { controller: 'wkholidayadmin', action: 'holiday_deactivate', id: @holiday.id }, class: 'rhr-btn' %>
     <%= form_tag({ controller: 'wkholidayadmin', action: 'holiday_duplicate', id: @holiday.id }, class: 'rhr-form rha-inline-form') do %>
       <div class="rhr-field">

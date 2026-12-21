@@ -57,7 +57,7 @@ class WkrecruitmentController < WkbaseController
     requisition.location_id = attrs[:location_id].presence
     requisition.employment_type = attrs[:employment_type].presence
     requisition.headcount = attrs[:headcount].presence || 1
-    requisition.target_start = attrs[:target_start].presence
+    requisition.target_start = attrs[:target_on].presence || attrs[:target_start].presence
     requisition.hiring_manager_id = attrs[:hiring_manager_id].presence
     requisition.recruiter_ids = Array(attrs[:recruiter_ids]).reject(&:blank?).join(',')
     requisition.description = attrs[:description]

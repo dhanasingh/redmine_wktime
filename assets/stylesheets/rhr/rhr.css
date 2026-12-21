@@ -280,6 +280,10 @@
 .rhr-required::after { content: " *"; color: var(--rhr-danger-fg); }
 .rhr-check { display: flex; gap: var(--rhr-space-2); align-items: flex-start; font-weight: 400; }
 .rhr-check input { margin-top: 3px; }
+/* A group of checkboxes flows in a row and wraps to the next line by itself. */
+.rhr-check-group { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2) var(--rhr-space-4); align-items: center; }
+.rhr-check-group .rhr-check { align-items: center; }
+.rhr-check-group .rhr-check input { margin-top: 0; }
 .rhr-form-actions { display: flex; gap: var(--rhr-space-2); margin-top: var(--rhr-space-4); }
 .rhr-app .custom_field .cf-label, .rhr-app .rhr-cf p { margin: 0; }
 

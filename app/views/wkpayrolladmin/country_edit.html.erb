@@ -25,10 +25,30 @@
     <div class="rhr-field"><label for="country_grouping"><%= l(:label_wk_digit_grouping) %></label><%= text_field_tag 'country[digit_grouping]', @country.digit_grouping, :id => 'country_grouping', :size => 6 %></div>
     <div class="rhr-field"><label for="country_decimals"><%= l(:label_wk_decimal_places) %></label><%= number_field_tag 'country[decimal_places]', @country.decimal_places, :min => 0, :max => 6, :id => 'country_decimals' %></div>
     <div class="rhr-field"><label for="country_date_format"><%= l(:label_wk_date_format) %></label><%= text_field_tag 'country[date_format]', @country.date_format, :id => 'country_date_format' %></div>
-    <% %w[employee_number department position location date_of_joining identifiers legal_name address
-          registration_numbers contact statutory_ids].each do |field| %>
-      <div class="rhr-field"><label for="country_field_<%= field %>"><%= check_box_tag 'country[visible_fields][]', field, shown.include?(field), :id => "country_field_#{field}" %> <%= l("label_wk_payslip_field_#{field}") %></label></div>
-    <% end %>
+    <div class="rhr-field rhr-field--wide"><span class="rhr-label"><%= l(:label_wk_payslip_fields_shown) %></span>
+      <div class="rhr-check-group">
+        <% %w[employee_number department position location date_of_joining identifiers legal_name address
+              registration_numbers contact statutory_ids].each do |field| %>
+          <label class="rhr-check" for="country_field_<%= field %>"><%= check_box_tag 'country[visible_fields][]', field, shown.include?(field), :id => "country_field_#{field}" %> <%= l("label_wk_payslip_field_#{field}") %></label>
+        <% end %>
+      </div>
+    </div>
+    <% required_employee = @country.required_employee_fields.to_s.split(',') %>
+    <div class="rhr-field rhr-field--wide"><span class="rhr-label"><%= l(:label_wk_payslip_required_employee_fields) %></span>
+      <div class="rhr-check-group">
+        <% %w[number department position location hire_date identifiers].each do |field| %>
+          <label class="rhr-check" for="country_req_emp_<%= field %>"><%= check_box_tag 'country[required_employee_fields][]', field, required_employee.include?(field), :id => "country_req_emp_#{field}" %> <%= l("label_wk_payslip_field_#{field}") %></label>
+        <% end %>
+      </div></div>
+    <% required_employer = @country.required_employer_fields.to_s.split(',') %>
+    <div class="rhr-field rhr-field--wide"><span class="rhr-label"><%= l(:label_wk_payslip_required_employer_fields) %></span>
+      <div class="rhr-check-group">
+        <% %w[legal_name address registration contact].each do |field| %>
+          <label class="rhr-check" for="country_req_er_<%= field %>"><%= check_box_tag 'country[required_employer_fields][]', field, required_employer.include?(field), :id => "country_req_er_#{field}" %> <%= l("label_wk_payslip_field_#{field}") %></label>
+        <% end %>
+      </div></div>
+    <div class="rhr-field rhr-field--wide"><label for="country_statutory_fields"><%= l(:label_wk_payslip_statutory_fields) %></label>
+      <%= text_area_tag 'country[statutory_fields]', @country.statutory_fields, :id => 'country_statutory_fields', :rows => 3, :cols => 60 %></div>
     <div class="rhr-field"><label for="country_active"><%= check_box_tag 'country[active]', '1', @country.active, :id => 'country_active' %> <%= l(:field_status) %></label></div>
   </div>
   <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + l(:button_save) } %></div>

@@ -30,7 +30,7 @@
       <div class="rhr-field"><label for="req_headcount" class="rhr-required"><%= l(:label_wk_rec_openings) %></label>
         <%= number_field_tag 'requisition[headcount]', @requisition.headcount || 1, :id => 'req_headcount', :min => 1, :max => 999, :required => true %></div>
       <div class="rhr-field"><label for="req_target"><%= l(:label_wk_rec_target_start) %></label>
-        <%= date_field_tag 'requisition[target_start]', @requisition.target_start, :id => 'req_target' %></div>
+        <%= date_field_tag 'requisition[target_on]', @requisition.target_start, :id => 'req_target' %></div>
       <div class="rhr-field"><label for="req_hiring_manager"><%= l(:label_wk_rec_hiring_manager) %></label>
         <%= select_tag 'requisition[hiring_manager_id]', options_for_select(@users.map { |u| [u.name, u.id] }, @requisition.hiring_manager_id), :include_blank => true, :id => 'req_hiring_manager' %></div>
       <div class="rhr-field"><label for="req_recruiters"><%= l(:label_wk_rec_recruiters) %></label>

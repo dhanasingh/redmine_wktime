@@ -21,7 +21,7 @@
         <div class="rhr-field"><label for="pol_code" class="rhr-required"><%= l(:label_wk_code) %></label>
           <%= text_field_tag 'policy[code]', @policy.code, :id => 'pol_code', :required => true, :maxlength => 30 %></div>
         <div class="rhr-field"><label for="pol_period"><%= l(:label_wk_timesheet_period) %></label>
-          <%= select_tag 'policy[timesheet_period]', options_for_select([
+          <%= select_tag 'policy[period_kind]', options_for_select([
                 [l(:label_wk_period_weekly), 'weekly'],
                 [l(:label_wk_period_semi_monthly), 'semi_monthly'],
                 [l(:label_wk_period_monthly), 'monthly']], @policy.timesheet_period.presence || 'monthly'), :id => 'pol_period' %></div>

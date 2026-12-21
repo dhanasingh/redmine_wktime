@@ -394,7 +394,7 @@ class WkpayrollController < WkbaseController
 	end
 
 	def check_admin_perm_and_redirect
-		if !params[:generate].blank? && !validateERPPermission('A_PAYRL')
+		unless validateERPPermission('A_PAYRL')
 			render_403
 			return false
 		end

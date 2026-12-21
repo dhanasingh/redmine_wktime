@@ -1,6 +1,7 @@
 <%
   here = request.path.to_s.chomp('/')
   entries = (WktimeHrNav.items + WktimeHrNav.module_items).map { |item| item.merge(:path => url_for(item[:path])) }
+  admin_entries = WktimeHrNav.admin_items.map { |item| item.merge(:path => url_for(item[:path])) }
 %>
 <aside class="rhr-sidebar">
   <div class="rhr-brand">
@@ -16,5 +17,14 @@
       <li><a href="<%= item[:path] %>"<% if active %> aria-current="page"<% end %>><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-<%= item[:icon] %>" /></svg><span><%= item[:label] %></span></a></li>
       <% end %>
     </ul>
+    <% if admin_entries.any? %>
+      <div class="rhr-nav-section" id="rhr-nav-admin"><%= l(:label_wk_administration) %></div>
+      <ul aria-labelledby="rhr-nav-admin">
+      <% admin_entries.each do |item| %>
+        <% active = here == item[:path] || here.start_with?(item[:path] + '/') %>
+        <li><a href="<%= item[:path] %>"<% if active %> aria-current="page"<% end %>><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-<%= item[:icon] %>" /></svg><span><%= item[:label] %></span></a></li>
+      <% end %>
+      </ul>
+    <% end %>
   </nav>
 </aside>

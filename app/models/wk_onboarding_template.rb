@@ -3,7 +3,11 @@ class WkOnboardingTemplate < ApplicationRecord
   scope :active, -> { where(:active => true) }
 
   KINDS = %w[onboarding offboarding].freeze
-  TASK_FIELDS = %w[title kind assigned_to role redmine_login due_days description].freeze
+  # The task row fields of the checklist template, in the order they are stored
+  # in the pipe separated tasks column.
+  TASK_FIELDS = %w[title item_kind assignee_rule assignee_role_id assignee_user_id due_offset_days description].freeze
+  ITEM_KINDS = %w[task asset_return access_revocation probation_review].freeze
+  ASSIGNEE_RULES = %w[hr_role manager employee department_head user].freeze
 
   def task_lines
     tasks.to_s.split("\n").map(&:strip).reject(&:blank?)
@@ -26,22 +30,42 @@ class WkOnboardingTemplate < ApplicationRecord
   end
 
   # Creates the pending checklist tasks of this template for an employee. The
-  # reference date anchors the per-task due dates.
-  def self.create_tasks_for(template, employee, reference_date, created_by_user_id)
+  # anchor date is the reference the per-task due offsets count from.
+  def self.create_tasks_for(template, employee, anchor_date, created_by_user_id)
     created = 0
     position = WkOnboardingTask.where(:user_id => employee.id).maximum(:position).to_i
     template.task_rows.each do |row|
       title = row['title'].to_s
       next if title.empty?
       position += 1
-      due = row['due_days'].to_s
-      due_date = due.empty? ? nil : (reference_date.to_date + due.to_i)
-      task = WkOnboardingTask.new(:user_id => employee.id, :name => title, :category => row['kind'].presence,
+      due = row['due_offset_days'].to_s
+      due_date = due.empty? ? nil : (anchor_date.to_date + due.to_i)
+      task = WkOnboardingTask.new(:user_id => employee.id, :name => title, :category => row['item_kind'].presence,
                                   :status => 'pending', :position => position, :due_date => due_date,
-                                  :owner => row['assigned_to'].presence,
+                                  :owner => owner_for(row, employee),
                                   :notes => row['description'].presence, :created_by_user_id => created_by_user_id)
       created += 1 if task.save
     end
     created
+  end
+
+  # The person a task row is assigned to, as shown on the checklist: the named
+  # user, the HR role that covers the employee, or the employee/manager.
+  def self.owner_for(row, employee)
+    rule = row['assignee_rule'].to_s
+    case rule
+    when 'user'
+      User.find_by(:id => row['assignee_user_id']).try(:name)
+    when 'hr_role'
+      WkHrRole.find_by(:id => row['assignee_role_id']).try(:name)
+    when 'manager'
+      employee.parent_id.present? ? User.find_by(:id => employee.parent_id).try(:name) : nil
+    when 'employee'
+      employee.name
+    when 'department_head'
+      I18n.t(:label_wk_assignee_department_head)
+    else
+      row['assignee_rule'].presence
+    end
   end
 end

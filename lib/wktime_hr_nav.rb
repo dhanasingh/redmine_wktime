@@ -54,23 +54,23 @@ module WktimeHrNav
     { :label => 'My training', :path => '/wkuser/training', :icon => 'graduation' },
     { :label => 'Improvement plans', :path => '/wkperformance/plans', :icon => 'trending-up' },
     { :label => 'Reports', :path => '/wkhrreport', :icon => 'chart' },
-    { :label => 'Leave setup', :path => '/wkleaveadmin', :icon => 'sliders' },
-    { :label => 'Holiday setup', :path => '/wkholidayadmin', :icon => 'calendar' },
-    { :label => 'Attendance setup', :path => '/wkattendanceadmin', :icon => 'timer' },
-    { :label => 'Performance reviews', :path => '/wkperformance/cycles', :icon => 'clipboard' },
-    { :label => 'Recruitment setup', :path => '/wkrecruitment/requisitions', :icon => 'user-plus' },
-    { :label => 'Training administration', :path => '/wktraining', :icon => 'book' },
-    { :label => 'Expense finance', :path => '/wkexpenseadmin/finance', :icon => 'coins', :expense => true },
-    { :label => 'Payroll', :path => '/wkpayroll', :icon => 'calculator' },
-    { :label => 'Compensation', :path => '/wkcompensation', :icon => 'percent' },
-    { :label => 'Payslips', :path => '/wkpayrolladmin', :icon => 'file-stack' },
-    { :label => 'Import', :path => '/wkhrimport', :icon => 'upload' },
-    { :label => 'Checklist templates', :path => '/wkonboarding/templates', :icon => 'copy' },
-    { :label => 'Access', :path => '/wkaccess', :icon => 'shield' },
-    { :label => 'Webhooks', :path => '/wkwebhooks', :icon => 'link' },
-    { :label => 'Audit log', :path => '/wkaudit', :icon => 'history' },
-    { :label => 'Dashboards', :path => '/wkdashboard/admin', :icon => 'layout', :gate => :dashboard_admin },
-    { :label => 'Branding', :path => '/wkbranding', :icon => 'palette' },
+    { :label => 'Leave setup', :path => '/wkleaveadmin', :icon => 'sliders', :admin => true, :gate => :attendance_admin },
+    { :label => 'Holiday setup', :path => '/wkholidayadmin', :icon => 'calendar', :admin => true, :gate => :hr_admin },
+    { :label => 'Attendance setup', :path => '/wkattendanceadmin', :icon => 'timer', :admin => true, :gate => :attendance_admin },
+    { :label => 'Performance reviews', :path => '/wkperformance/cycles', :icon => 'clipboard', :admin => true, :gate => :hr_admin },
+    { :label => 'Recruitment setup', :path => '/wkrecruitment/requisitions', :icon => 'user-plus', :admin => true, :gate => :hr_admin },
+    { :label => 'Training administration', :path => '/wktraining', :icon => 'book', :admin => true, :gate => :hr_admin },
+    { :label => 'Expense finance', :path => '/wkexpenseadmin/finance', :icon => 'coins', :expense => true, :admin => true, :gate => :expense_admin },
+    { :label => 'Payroll', :path => '/wkpayroll', :icon => 'calculator', :admin => true, :gate => :payroll_admin },
+    { :label => 'Compensation', :path => '/wkcompensation', :icon => 'percent', :admin => true, :gate => :comp_admin },
+    { :label => 'Payslips', :path => '/wkpayrolladmin', :icon => 'file-stack', :admin => true, :gate => :attendance_admin },
+    { :label => 'Import', :path => '/wkhrimport', :icon => 'upload', :admin => true, :gate => :hr_admin },
+    { :label => 'Checklist templates', :path => '/wkonboarding/templates', :icon => 'copy', :admin => true, :gate => :hr_admin },
+    { :label => 'Access', :path => '/wkaccess', :icon => 'shield', :admin => true, :gate => :hr_admin },
+    { :label => 'Webhooks', :path => '/wkwebhooks', :icon => 'link', :admin => true, :gate => :hr_admin },
+    { :label => 'Audit log', :path => '/wkaudit', :icon => 'history', :admin => true, :gate => :hr_admin },
+    { :label => 'Dashboards', :path => '/wkdashboard/admin', :icon => 'layout', :admin => true, :gate => :dashboard_admin },
+    { :label => 'Branding', :path => '/wkbranding', :icon => 'palette', :admin => true, :gate => :hr_admin },
     { :label => 'Leave', :path => '/wkattendance', :icon => 'calendar', :gate => :attendance },
     { :label => 'Leave Request', :path => '/wkleaverequest', :icon => 'file', :gate => :attendance },
     { :label => 'Clock', :path => '/wkattendance/clockindex', :icon => 'timer', :gate => :attendance },
@@ -80,7 +80,18 @@ module WktimeHrNav
     { :label => 'Devices', :path => '/wkdevices', :icon => 'shield', :gate => :device }
   ].freeze
 
+  # The employee-facing entries: everything above the Administration section.
   def self.items
+    allowed_items.reject { |item| item[:admin] }
+  end
+
+  # The Administration section: the setup and configuration pages, shown only
+  # to the users who hold the permission of that area.
+  def self.admin_items
+    allowed_items.select { |item| item[:admin] }
+  end
+
+  def self.allowed_items
     helper = Object.new.extend(WktimeHelper)
     ITEMS.select { |item| item_allowed?(item, helper) }
   end
@@ -116,6 +127,11 @@ module WktimeHrNav
     when :referrals then helper.isChecked('wktime_enable_referrals_module')
     when :device then helper.validateERPPermission('A_DEVICE')
     when :dashboard_admin then helper.validateERPPermission('ADM_ERP') || helper.validateERPPermission('A_EMP')
+    when :hr_admin then helper.validateERPPermission('A_EMP')
+    when :attendance_admin then helper.validateERPPermission('A_EMP') || helper.validateERPPermission('A_ATTEND')
+    when :payroll_admin then helper.validateERPPermission('A_PAYRL')
+    when :expense_admin then helper.validateERPPermission('A_EMP') || helper.validateERPPermission('M_BILL')
+    when :comp_admin then helper.validateERPPermission('A_EMP') || helper.validateERPPermission('A_ATTEND') || helper.validateERPPermission('M_BILL')
     else true
     end
   end

@@ -2,7 +2,7 @@
   # One active tab: the exact page when there is one, otherwise the longest entry
   # the page sits under (/wkperformance/plans -> its own tab, not "Performance").
   here = request.path.to_s.chomp('/')
-  items = WktimeHrNav.items
+  items = WktimeHrNav.items + WktimeHrNav.admin_items
   active_path = items.select { |item| item[:path] == here }.map { |item| item[:path] }.first
   active_path ||= items.select { |item| here.start_with?(item[:path] + '/') }
                        .map { |item| item[:path] }.max_by { |path| path.length }

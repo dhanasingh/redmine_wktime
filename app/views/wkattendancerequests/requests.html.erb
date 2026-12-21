@@ -61,6 +61,8 @@
               <td><% if row[:withdrawable] %>
                 <%= form_tag({ controller: 'wkattendancerequests', action: 'withdraw', :id => row[:id], :kind => row[:kind] }, :method => :post,
                              :style => 'display:inline;', :data => { :confirm => l(:text_are_you_sure) }) do %>
+                  <%= hidden_field_tag 'return_to', 'requests' %>
+                  <%= hidden_field_tag 'view', @view %>
                   <%= button_tag(:class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :name => nil) do %><span><%= l(:label_wk_withdraw) %></span><% end %>
                 <% end %>
               <% end %></td>

@@ -174,8 +174,8 @@ module WktimeSampleData
   def run
     missing = required_tables.reject { |t| ActiveRecord::Base.connection.table_exists?(t) }
     unless missing.empty?
-      abort("ERPmine demo data: missing tables #{missing.join(', ')}. " \
-            'Run: bundle exec rake redmine:plugins:migrate NAME=redmine_wktime')
+      abort("ERPmine demo data: missing tables #{missing.join(', ')} in the #{Rails.env} database. " \
+            "Run: RAILS_ENV=#{Rails.env} bundle exec rake redmine:plugins:migrate NAME=redmine_wktime")
     end
 
     stats = Hash.new(0)

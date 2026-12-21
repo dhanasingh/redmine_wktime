@@ -9,7 +9,12 @@
       <%= button_tag(l(:label_wk_create_correction_run), :type => 'submit', :class => 'rhr-btn') %>
     <% end %>
     <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_calculate', id: @run.id }, :method => :post, :style => 'display:inline;') do %>
-      <%= button_tag(l(:label_wk_check_reproducibility), :type => 'submit', :class => 'rhr-btn') %>
+      <%= button_tag(l(:label_wk_recalculate), :type => 'submit', :class => 'rhr-btn') %>
+    <% end %>
+    <% unless @run.status == 'cancelled' %>
+      <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_verify', id: @run.id }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(l(:label_wk_mark_verified), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %>
+      <% end %>
     <% end %>
   </div>
 </div>
@@ -47,6 +52,34 @@
     <% @payslips.each do |p| %><li><%= link_to p.period_name, { controller: 'wkpayrolladmin', action: 'payslip_show', id: p.id } %> &middot; <%= p.user&.name %></li><% end %>
   </ul>
 </section>
+<section class="rhr-card" aria-labelledby="run-adjust">
+  <h2 id="run-adjust" class="rhr-card-title"><%= l(:label_wk_adjustments) %></h2>
+  <% unless @run.status == 'cancelled' %>
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_adjustments', id: @run.id }, :method => :post, :class => 'rhr-form') do %>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="adj_employee" class="rhr-required"><%= l(:label_employee) %></label>
+          <%= select_tag 'adjustment[employee_id]', options_for_select(@employees.map { |u| [u.name, u.id] }), :id => 'adj_employee', :required => true %></div>
+        <div class="rhr-field"><label for="adj_comp" class="rhr-required"><%= l(:label_wk_pay_component) %></label>
+          <%= select_tag 'adjustment[component_id]', options_for_select(@components.map { |c| ["#{c.code} – #{c.name}", c.id] }), :id => 'adj_comp', :required => true %></div>
+        <div class="rhr-field"><label for="adj_amount" class="rhr-required"><%= l(:label_wk_amount) %></label>
+          <%= text_field_tag 'adjustment[amount]', nil, :id => 'adj_amount', :required => true, :inputmode => 'decimal' %></div>
+        <div class="rhr-field rhr-field--wide"><label for="adj_note"><%= l(:label_wk_note) %></label>
+          <%= text_field_tag 'adjustment[note]', nil, :id => 'adj_note', :maxlength => 255 %></div>
+      </div>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn"><%= l(:label_wk_add_adjustment) %></button>
+      </div>
+    <% end %>
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_retro', id: @run.id }, :method => :post, :class => 'rhr-form') do %>
+      <div class="rhr-field"><label for="retro_from" class="rhr-required"><%= l(:label_wk_retro_from) %></label>
+        <%= date_field_tag 'from', nil, :id => 'retro_from', :required => true %>
+        <div class="rhr-hint"><%= l(:label_wk_retro_hint) %></div></div>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn"><%= l(:label_wk_calculate_retro) %></button>
+      </div>
+    <% end %>
+  <% end %>
+</section>
 <section class="rhr-card" aria-labelledby="run-revisions">
   <h2 id="run-revisions" class="rhr-card-title"><%= l(:label_wk_revisions_of_period) %></h2>
   <ul>
@@ -54,4 +87,21 @@
       <li><%= link_to r.status, { controller: 'wkpayrolladmin', action: 'run_show', id: r.id } %> &middot; <%= r.created_at %></li>
     <% end %>
   </ul>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_reproduce', id: @run.id }, :method => :post) do %>
+    <%= button_tag(l(:label_wk_check_reproducibility), :type => 'submit', :class => 'rhr-btn rhr-btn--sm') %>
+  <% end %>
 </section>
+<% if @run.status != 'cancelled' %>
+  <section class="rhr-card" aria-labelledby="run-cancel">
+    <details>
+      <summary><%= l(:label_wk_cancel_run) %></summary>
+      <%= form_tag({ controller: 'wkpayrolladmin', action: 'run_cancel', id: @run.id }, :method => :post, :class => 'rhr-form') do %>
+        <div class="rhr-field"><label for="cancel_reason" class="rhr-required"><%= l(:label_wk_reason) %></label>
+          <%= text_area_tag 'reason', nil, :id => 'cancel_reason', :rows => 2, :required => true %></div>
+        <div class="rhr-form-actions">
+          <button type="submit" class="rhr-btn rhr-btn--danger"><%= l(:label_wk_cancel_run) %></button>
+        </div>
+      <% end %>
+    </details>
+  </section>
+<% end %>

@@ -18,6 +18,14 @@
 module WktimeHelper
   include ApplicationHelper
   include WkIconsHelper
+
+  # The fields of a nested form group as a symbol keyed hash, with the keys the
+  # controller reads. Works for both a Parameters group and a plain hash.
+  def param_hash(value)
+    return {} if value.blank?
+    hash = value.is_a?(ActionController::Parameters) ? value.to_unsafe_h : value.to_h
+    hash.each_with_object({}) { |(key, item), out| out[key.to_sym] = item }
+  end
   include Redmine::Export::PDF
   include Redmine::Export::PDF::IssuesPdfHelper
   include Redmine::Utils::DateCalculation

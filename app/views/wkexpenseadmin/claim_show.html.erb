@@ -23,8 +23,12 @@
     <dt><%= l(:label_wk_employee) %></dt><dd><%= link_to @report.user&.name, { controller: 'wkuser', action: 'profile', user_id: @report.user_id } %></dd>
     <dt><%= l(:label_wk_total) %></dt><dd><strong><%= @report.total %> <%= l(:label_wk_eur) %></strong></dd>
     <dt><%= l(:label_wk_paid) %></dt><dd><%= @report.paid_total %> <%= l(:label_wk_eur) %></dd>
+    <dt><%= l(:label_wk_outstanding) %></dt><dd><strong><%= @report.outstanding_now.round(2) %> <%= l(:label_wk_eur) %></strong></dd>
     <dt><%= l(:label_wk_revision) %></dt><dd><%= @report.revision %></dd>
     <dt><%= l(:label_wk_submitted) %></dt><dd><%= @report.submitted_at %></dd>
+    <% if @report.cancel_reason.present? %>
+      <dt><%= l(:label_wk_reason) %></dt><dd><%= @report.cancel_reason %></dd>
+    <% end %>
   </dl>
   <% if @findings.positive? %>
     <div class="rhr-callout rhr-callout--warning" role="note"><%= l(:label_wk_expense_findings_note, :count => @findings) %></div>
@@ -100,11 +104,61 @@
 </section>
 <section class="rhr-card" aria-labelledby="rexp-pay">
   <h2 id="rexp-pay" class="rhr-card-title"><%= l(:label_wk_payments) %></h2>
-  <% if @report.paid_total.to_f.positive? %>
-    <ul class="rhr-list">
-      <li><span><%= @report.updated_at %> &middot; <%= l(:label_wk_expense_bank_transfer) %> &middot; <%= @report.reference.presence || "##{@report.id}" %></span><span><%= @report.paid_total %> <%= l(:label_wk_eur) %></span></li>
-    </ul>
+  <% if @payments.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_date) %></th>
+          <th scope="col"><%= l(:label_wk_expense_payment_method) %></th>
+          <th scope="col"><%= l(:label_wk_expense_payment_reference) %></th>
+          <th scope="col" class="rhr-num"><%= l(:label_wk_amount) %></th>
+        </tr></thead>
+        <tbody>
+          <% @payments.each do |payment| %>
+            <tr>
+              <td><%= payment.paid_on %></td>
+              <td><%= payment.method_label %></td>
+              <td><%= payment.reference %></td>
+              <td class="rhr-num"><%= payment.amount %> <%= l(:label_wk_eur) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>
+  <% if @report.outstanding_now > 0 && !%w[cancelled rejected].include?(@report.status.to_s) %>
+    <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_payment', id: @report.id }, :method => :post, :class => 'rhr-form') do %>
+      <%= hidden_field_tag 'idempotency_key', @payment_key, :id => 'idempotency_key' %>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="rexp_pay_amount" class="rhr-required"><%= l(:label_wk_amount) %></label>
+          <%= number_field_tag 'payment[amount]', @report.outstanding_now.round(2), :id => 'rexp_pay_amount', :step => '0.01', :min => '0.01', :max => @report.outstanding_now.round(2), :required => true %></div>
+        <div class="rhr-field"><label for="rexp_pay_date"><%= l(:field_wk_paid_on) %></label>
+          <%= date_field_tag 'payment[paid_on]', Date.current, :id => 'rexp_pay_date' %></div>
+        <div class="rhr-field"><label for="rexp_pay_method"><%= l(:label_wk_expense_payment_method) %></label>
+          <%= select_tag 'payment[payment_method]', options_for_select(@payment_methods.map { |m| [l("label_wk_expense_method_#{m}"), m] }, 'bank_transfer'), :id => 'rexp_pay_method' %></div>
+        <div class="rhr-field"><label for="rexp_pay_ref"><%= l(:label_wk_expense_payment_reference) %></label>
+          <%= text_field_tag 'payment[reference]', nil, :id => 'rexp_pay_ref', :maxlength => 100 %></div>
+      </div>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_record_payment) %></button>
+      </div>
+    <% end %>
+  <% end %>
 </section>
+<% if @report.paid_total.to_f <= 0 && !%w[cancelled rejected].include?(@report.status.to_s) %>
+  <section class="rhr-card" aria-labelledby="rexp-cancel">
+    <details>
+      <summary><%= l(:label_wk_cancel_claim) %></summary>
+      <%= form_tag({ controller: 'wkexpenseadmin', action: 'claim_cancel', id: @report.id }, :method => :post,
+                   :class => 'rhr-form', :data => { :confirm => l(:text_are_you_sure) }) do %>
+        <div class="rhr-field"><label for="rexp_cancel"><%= l(:label_wk_reason) %></label>
+          <%= text_field_tag 'reason', nil, :id => 'rexp_cancel', :maxlength => 500 %></div>
+        <div class="rhr-form-actions">
+          <button type="submit" class="rhr-btn rhr-btn--danger" data-confirm="<%= l(:text_are_you_sure) %>"><%= l(:label_wk_cancel_claim) %></button>
+        </div>
+      <% end %>
+    </details>
+  </section>
+<% end %>

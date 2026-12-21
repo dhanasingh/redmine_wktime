@@ -271,8 +271,7 @@ class WkleaverequestController < WkbaseController
       leaveReq.start_date = params[:start_date]
       leaveReq.end_date = params[:end_date]
       leaveReq.leave_reasons = params[:leave_reasons]
-      leaveReq.half_day = params[:half_day].presence if leaveReq.respond_to?(:half_day=)
-      leaveReq.end_portion = params[:end_portion].presence if leaveReq.respond_to?(:end_portion=)
+      apply_day_portions(leaveReq)
     end
     leaveReq.reviewer_comment = params[:reviewer_comment] if leaveReq.wkstatus.present? && leaveReq&.wkstatus&.last&.status == "S"
 
@@ -496,16 +495,49 @@ class WkleaverequestController < WkbaseController
     isDelegatedApprover?(entry)
   end
 
+  # First and last day portions: a single-day request with a portion is a
+  # half-day request (the half_day column keeps that flag); a multi-day request
+  # keeps the portions on the two ends and is never a half-day request.
+  def apply_day_portions(leaveReq)
+    leaveReq.start_portion = params[:start_portion].presence if leaveReq.respond_to?(:start_portion=)
+    leaveReq.end_portion = params[:end_portion].presence if leaveReq.respond_to?(:end_portion=)
+    return unless leaveReq.respond_to?(:half_day=)
+    portion = leaveReq.respond_to?(:start_portion) ? leaveReq.start_portion : nil
+    portion = params[:half_day].presence if portion.blank?
+    single_day = leaveReq.start_date.present? && leaveReq.end_date.present? &&
+                 leaveReq.start_date.to_date == leaveReq.end_date.to_date
+    if single_day
+      leaveReq.half_day = portion
+      leaveReq.end_portion = nil if leaveReq.respond_to?(:end_portion=)
+    else
+      leaveReq.half_day = nil
+    end
+  end
+
   def leave_day_rows(entry)
     start_date = entry.start_date.to_date
     end_date = entry.end_date.to_date
     return [] if end_date < start_date
     half = entry.respond_to?(:half_day) ? entry.half_day.to_s : ''
+    start_portion = entry.respond_to?(:start_portion) ? entry.start_portion.to_s : ''
+    end_portion = entry.respond_to?(:end_portion) ? entry.end_portion.to_s : ''
     (start_date..end_date).map do |d|
       working_day = WkLeaveRule.working_date?(entry.user_id, d)
       days = working_day ? 1 : 0
-      days = 0.5 if half.present? && d == start_date
-      { :date => d, :working => working_day, :days => days, :half => (half.present? && d == start_date) }
+      is_half = false
+      if half.present? && d == start_date
+        days = 0.5
+        is_half = true
+      elsif working_day && start_date != end_date
+        if d == start_date && WkLeaveRule.afternoon_values.include?(start_portion)
+          days = 0.5
+          is_half = true
+        elsif d == end_date && WkLeaveRule.morning_values.include?(end_portion)
+          days = 0.5
+          is_half = true
+        end
+      end
+      { :date => d, :working => working_day, :days => days, :half => is_half }
     end
   end
 

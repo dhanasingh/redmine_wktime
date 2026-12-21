@@ -4,8 +4,14 @@
 <div class="rhr-topbar">
   <div><h1><%= @period.name %></h1><div class="rhr-muted rhr-small"><%= @period.starts_on %> &ndash; <%= @period.ends_on %> &middot; <%= @period.status %></div></div>
   <div class="rhr-actions">
-    <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_lock', id: @period.id }, :method => :post, :style => 'display:inline;') do %>
-      <%= button_tag(:type => 'submit', :class => 'rhr-btn') { wk_icon(:lock) + l(:label_wk_lock_period) } %>
+    <% if @period.status == 'locked' %>
+      <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_reopen', id: @period.id }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(:type => 'submit', :class => 'rhr-btn rhr-btn--danger') { l(:label_wk_reopen_period) } %>
+      <% end %>
+    <% else %>
+      <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_lock', id: @period.id }, :method => :post, :style => 'display:inline;') do %>
+        <%= button_tag(:type => 'submit', :class => 'rhr-btn') { wk_icon(:lock) + l(:label_wk_lock_period) } %>
+      <% end %>
     <% end %>
   </div>
 </div>
@@ -28,7 +34,25 @@
       <% end %>
     </tbody>
   </table>
+  <% unless @period.status == 'locked' %>
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_run', id: @period.id }, :method => :post, :class => 'rhr-actions') do %>
+      <%= button_tag(:type => 'submit', :class => 'rhr-btn rhr-btn--primary') { wk_icon(:chart) + l(:label_wk_calculate_payroll) } %>
+    <% end %>
+  <% end %>
 </section>
+<% if @period.status == 'locked' %>
+  <section class="rhr-card" aria-labelledby="pp-reopen">
+    <h2 id="pp-reopen" class="rhr-card-title"><%= l(:label_wk_reopen_period) %></h2>
+    <p class="rhr-muted rhr-small"><%= l(:label_wk_reopen_period_hint) %></p>
+    <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_reopen', id: @period.id }, :method => :post, :class => 'rhr-form') do %>
+      <div class="rhr-field"><label for="pp_reopen_reason" class="rhr-required"><%= l(:label_wk_reason) %></label>
+        <%= text_area_tag 'reason', nil, :id => 'pp_reopen_reason', :rows => 2, :required => true, :maxlength => 500 %></div>
+      <div class="rhr-form-actions">
+        <button type="submit" class="rhr-btn rhr-btn--danger"><%= l(:label_wk_reopen_period) %></button>
+      </div>
+    <% end %>
+  </section>
+<% end %>
 <section class="rhr-card" aria-labelledby="pp-inputs">
   <h2 id="pp-inputs" class="rhr-card-title"><%= l(:label_wk_payroll_inputs) %></h2>
   <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_show', id: @period.id }, :method => :get, :class => 'rhr-filters') do %>
@@ -36,7 +60,7 @@
     <div class="rhr-field"><label for="pp_code"><%= l(:label_wk_pg_code) %></label>
       <%= select_tag 'code', options_for_select([[l(:label_wk_all), '']] + @codes.map { |c| [c, c] }, @code), :id => 'pp_code' %></div>
     <div class="rhr-field"><label for="pp_source"><%= l(:label_wk_source) %></label>
-      <%= select_tag 'source', options_for_select([[l(:label_wk_all), '']] + @sources.map { |s| [s, s] }, @source), :id => 'pp_source' %></div>
+      <%= select_tag 'provider', options_for_select([[l(:label_wk_all), '']] + @sources.map { |s| [s, s] }, @source), :id => 'pp_source' %></div>
     <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:filter) + l(:button_apply) } %></div>
   <% end %>
   <table class="rhr-table">
@@ -51,7 +75,35 @@
     </tbody>
   </table>
 </section>
-<section class="rhr-card" aria-labelledby="pp-exports">
+<section class="rhr-card" id="exports" aria-labelledby="pp-exports">
   <h2 id="pp-exports" class="rhr-card-title"><%= l(:label_wk_exports) %></h2>
   <p class="rhr-muted rhr-small"><%= l(:label_wk_exports_hint) %></p>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'period_export', id: @period.id }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-field"><label for="pp_adapter"><%= l(:label_wk_format) %></label>
+      <%= select_tag 'adapter', options_for_select(WkPayrollExport::ADAPTERS.map { |a| [l("label_wk_payroll_adapter_#{a}"), a] }, 'csv'), :id => 'pp_adapter' %></div>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_create_export) %></button>
+    </div>
+  <% end %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_created) %></th>
+        <th scope="col"><%= l(:label_wk_format) %></th>
+        <th scope="col" class="rhr-num"><%= l(:label_wk_revision) %></th>
+      </tr></thead>
+      <tbody>
+        <% @exports.each do |export| %>
+          <tr>
+            <td><%= export.created_at %></td>
+            <td><%= export.adapter_label %></td>
+            <td class="rhr-num"><%= export.revision %></td>
+          </tr>
+        <% end %>
+        <% if @exports.empty? %>
+          <tr><td colspan="3" class="nodata"><%= l(:label_no_data) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 </section>

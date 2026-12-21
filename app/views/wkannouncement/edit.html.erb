@@ -6,6 +6,13 @@
 </div>
 <%= form_tag({ controller: 'wkannouncement', action: 'update', id: @announcement.id }, :method => :post) do %>
   <%= render partial: 'form' %>
+  <div class="rhr-card">
+    <div class="rhr-field">
+      <label class="rhr-check" for="ann-reack"><%= check_box_tag 'reacknowledge', '1', false, :id => 'ann-reack' %>
+        <span><%= l(:field_wk_ask_reacknowledge) %>
+          <span class="rhr-hint"><%= l(:label_wk_ask_reacknowledge_hint) %></span></span></label>
+    </div>
+  </div>
   <div class="rhr-actions">
     <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
     <%= wk_btn(l(:button_cancel), { controller: 'wkannouncement', action: 'index' }, icon: :close, variant: 'ghost') %>

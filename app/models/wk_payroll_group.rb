@@ -35,4 +35,27 @@ class WkPayrollGroup < ApplicationRecord
   def heading
     [name, index_detail].reject(&:blank?).join(' · ')
   end
+
+  # The pay period that contains a day, on this group's frequency: a monthly
+  # group pays its calendar months, a weekly group Monday to Sunday, and so on.
+  def period_bounds_for(day)
+    day = day.to_date
+    case frequency
+    when 'weekly'
+      start = day.beginning_of_week(:monday)
+      [start, start + 6]
+    when 'biweekly'
+      anchor = (first_period_on || day).to_date
+      offset = ((day - anchor).to_i / 14) * 14
+      start = anchor + offset
+      [start, start + 13]
+    when 'quarterly'
+      start = Date.new(day.year, ((day.month - 1) / 3) * 3 + 1, 1)
+      [start, (start + 2.months).end_of_month]
+    when 'yearly'
+      [Date.new(day.year, 1, 1), Date.new(day.year, 12, 31)]
+    else
+      [day.beginning_of_month, day.end_of_month]
+    end
+  end
 end

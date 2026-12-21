@@ -12,7 +12,7 @@ class WkonboardingController < WkbaseController
 
   before_action :require_login
   before_action :load_target_user
-  before_action :check_admin_perm, :only => [:save, :destroy, :seed_template, :template_task_save, :template_task_add, :template_new, :template_edit, :checklist_new, :checklist_start, :checklist_cancel]
+  before_action :check_admin_perm, :only => [:save, :destroy, :seed_template, :template_task_save, :template_task_add, :template_new, :template_edit, :templates, :checklist_new, :checklist_start, :checklist_cancel]
 
   def index
     @tasks = WkOnboardingTask.for_user(@user.id)
@@ -83,8 +83,7 @@ class WkonboardingController < WkbaseController
 
   def template_new
     @template = WkOnboardingTemplate.new(:active => true)
-    @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
-    @locations = WkLocation.order(:name).to_a
+    load_template_options
     render :template_form
   end
 
@@ -94,10 +93,16 @@ class WkonboardingController < WkbaseController
       render_404
       return
     end
-    @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
-    @locations = WkLocation.order(:name).to_a
+    load_template_options
     @task_rows = @template.task_rows
     render :template_form
+  end
+
+  def load_template_options
+    @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
+    @locations = WkLocation.order(:name).to_a
+    @roles = WkHrRole.order(:name).to_a
+    @users = User.active.order(:firstname, :lastname).to_a
   end
 
   # Saves one task row of a checklist template.
@@ -109,10 +114,10 @@ class WkonboardingController < WkbaseController
     end
     rows = template.task_rows
     index = params[:row].to_i
-    attrs = params[:task] || {}
+    attrs = params[:item].presence || params[:task] || {}
     row = (rows[index] ||= WkOnboardingTemplate.blank_task_row)
-    %w[title kind assigned_to role redmine_login due_days description].each do |key|
-      row[key] = attrs[key].to_s.strip
+    WkOnboardingTemplate::TASK_FIELDS.each do |key|
+      row[key] = attrs[key].to_s.strip if attrs.key?(key)
     end
     template.tasks = rows.map { |r| WkOnboardingTemplate.serialise_task_row(r) }.join("\n")
     if template.save
@@ -150,8 +155,8 @@ class WkonboardingController < WkbaseController
       redirect_to action: 'checklist_new'
       return
     end
-    reference_date = params[:reference_date].presence || Date.current
-    created = WkOnboardingTemplate.create_tasks_for(template, employee, reference_date, User.current.id)
+    anchor_date = params[:anchor_date].presence || params[:reference_date].presence || Date.current
+    created = WkOnboardingTemplate.create_tasks_for(template, employee, anchor_date, User.current.id)
     flash[:notice] = l(:notice_wk_onboarding_seeded, :count => created)
     redirect_to action: 'checklist', user_id: employee.id
   end

@@ -29,6 +29,10 @@ class WkexpenseController < WktimeController
   include SortHelper
   helper :sort
 
+  def reportdetail
+    redirect_to({ :action => 'report', :project_id => params[:project_id], :issue_id => params[:issue_id] }.compact)
+  end
+
 
   def getLabelforSpField
     l(:field_amount)

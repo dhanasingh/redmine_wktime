@@ -304,6 +304,8 @@ post 'wkexpenseadmin/policies', :to => 'wkexpenseadmin#policy_save'
 delete 'wkexpenseadmin/policies/:id', :to => 'wkexpenseadmin#policy_destroy'
 get 'wkexpenseadmin/claims', :to => 'wkexpenseadmin#claims'
 post 'wkexpenseadmin/claims', :to => 'wkexpenseadmin#claim_save'
+post 'wkexpenseadmin/claims/:id/payments', :to => 'wkexpenseadmin#claim_payment'
+post 'wkexpenseadmin/claims/:id/cancel', :to => 'wkexpenseadmin#claim_cancel'
 delete 'wkexpenseadmin/claims/:id', :to => 'wkexpenseadmin#claim_destroy'
 get 'wkexpenseadmin/advances', :to => 'wkexpenseadmin#advances'
 post 'wkexpenseadmin/advances', :to => 'wkexpenseadmin#advance_save'
@@ -338,7 +340,16 @@ post 'wkpayrolladmin/identifiers/import', :to => 'wkpayrolladmin#identifier_impo
 get 'wkpayrolladmin/identifiers/employees/:user_id', :to => 'wkpayrolladmin#employee_identifiers_detail'
 get 'wkpayrolladmin/periods/:id', :to => 'wkpayrolladmin#period_show'
 post 'wkpayrolladmin/periods/:id/lock', :to => 'wkpayrolladmin#period_lock'
+post 'wkpayrolladmin/periods/:id/reopen', :to => 'wkpayrolladmin#period_reopen'
+post 'wkpayrolladmin/periods/:id/runs', :to => 'wkpayrolladmin#period_run'
+post 'wkpayrolladmin/periods/:id/export', :to => 'wkpayrolladmin#period_export'
 get 'wkpayrolladmin/runs/:id', :to => 'wkpayrolladmin#run_show'
+post 'wkpayrolladmin/runs/:id/verify', :to => 'wkpayrolladmin#run_verify'
+post 'wkpayrolladmin/runs/:id/cancel', :to => 'wkpayrolladmin#run_cancel'
+post 'wkpayrolladmin/runs/:id/adjustments', :to => 'wkpayrolladmin#run_adjustments'
+post 'wkpayrolladmin/runs/:id/retro', :to => 'wkpayrolladmin#run_retro'
+post 'wkpayrolladmin/runs/:id/reproduce', :to => 'wkpayrolladmin#run_reproduce'
+post 'wkpayrolladmin/templates/:id/draft', :to => 'wkpayrolladmin#payslip_template_draft'
 get 'wkpayrolladmin/runs/:id/employees/:employee_id', :to => 'wkpayrolladmin#run_employee'
 get 'wkpayrolladmin/templates', :to => 'wkpayrolladmin#payslip_templates'
 get 'wkpayrolladmin/templates/new', :to => 'wkpayrolladmin#payslip_template_new'
@@ -558,6 +569,7 @@ get 'wkholidayadmin/categories/new', :to => 'wkpublicholiday#category_new'
 get 'wkholidayadmin/categories/:id/edit', :to => 'wkpublicholiday#category_edit'
 get 'wkholidayadmin/groups/:id', :to => 'wkholidayadmin#group_show'
 get 'wkholidayadmin/import', :to => 'wkholidayadmin#import'
+get 'wkholidayadmin/export', :to => 'wkholidayadmin#export', :defaults => { :format => 'csv' }
 get 'wkholidayadmin/occurrences/:id', :to => 'wkholidayadmin#occurrence'
 get 'wkholidayadmin/holidays/:id', :to => 'wkholidayadmin#holiday_detail'
 
@@ -714,8 +726,6 @@ get 'wkpayroll/get_group_members', :to => 'wkpayroll#get_group_members'
 
 get 'wkpayroll/get_membersby_group', :to => 'wkpayroll#get_membersby_group'
 
-post 'wkpayroll/generate_payroll', :to => 'wkpayroll#generate_payroll'
-
 get 'wkpayroll/usrsettingsindex', :to => 'wkpayroll#usrsettingsindex'
 
 match 'wkpayroll/payrollsettings', :to => 'wkpayroll#payrollsettings', :via => [:get, :post]
@@ -829,6 +839,7 @@ get 'wkuser/:id/export', :to => 'wkuser#export'
 post 'wkuser/:id/save', :to => 'wkuser#save'
 patch 'wkuser/:id/save', :to => 'wkuser#save'
 
+post 'wkuser/:id/assets', :to => 'wkuser#asset_assign'
 get 'wkuser/:id', :to => 'wkuser#show'
 
 #For CRM Lead
@@ -982,8 +993,6 @@ get 'wkinvoice/:id/edit', :to => 'wkinvoice#edit'
 post 'wkinvoice/update', :to => 'wkinvoice#update'
 
 delete 'wkinvoice/:id', :to => 'wkinvoice#destroy'
-
-get 'wkinvoice/invoiceedit', :to => 'wkinvoice#invoiceedit'
 
 get 'wkinvoice/get_account_proj_ids', :to => 'wkinvoice#get_account_proj_ids'
 
@@ -1528,8 +1537,6 @@ post 'wklogmaterial/update', to: 'wklogmaterial#update'
 
 get 'wklogmaterial/load_spent_type', :to => 'wklogmaterial#load_spent_type'
 
-get 'wklogmaterial/spent_log_edit', :to => 'wklogmaterial#spent_log_edit'
-
 get 'wklogmaterial/modify_product_dd', :to => 'wklogmaterial#modify_product_dd'
 
 get 'attachments/:object_type/:object_id/edit', :to => 'attachments#edit_all', :as => :wk_object_attachments_edit
@@ -1707,6 +1714,7 @@ patch 'wkholidayadmin/holidays/:id', :to => 'wkholidayadmin#holiday_save'
 post 'wkholidayadmin/holidays/:id/deactivate', :to => 'wkholidayadmin#holiday_deactivate'
 post 'wkholidayadmin/holidays/:id/archive', :to => 'wkholidayadmin#holiday_archive'
 post 'wkholidayadmin/holidays/:id/duplicate', :to => 'wkholidayadmin#holiday_duplicate'
+post 'wkholidayadmin/holidays/:id/publish', :to => 'wkholidayadmin#holiday_publish'
 post 'wkholidayadmin/holidays/:id/occurrences', :to => 'wkholidayadmin#occurrence_create'
 patch 'wkholidayadmin/occurrences/:id', :to => 'wkholidayadmin#occurrence_update'
 post 'wkholidayadmin/occurrences/:id/cancel', :to => 'wkholidayadmin#occurrence_cancel'
@@ -1726,6 +1734,10 @@ post 'wkperformance/plans/:id/extend', :to => 'wkperformance#plan_extend'
 post 'wkperformance/plans/:id/close', :to => 'wkperformance#plan_close'
 post 'wkperformance/plans/:id/cancel', :to => 'wkperformance#plan_cancel'
 post 'wkperformance/reviews/:id/reassign', :to => 'wkperformance#review_reassign'
+post 'wkperformance/reviews/:id/add_attachment', :to => 'wkperformance#review_add_attachment'
+get 'wkperformance/reviews/:id/attachments/:attachment_id', :to => 'wkperformance#review_attachment'
+patch 'wkperformance/reviews/:id/self', :to => 'wkperformance#review_self'
+post 'wkperformance/reviews/:id/self', :to => 'wkperformance#review_self'
 post 'wkorg/locations', :to => 'wkorg#location_save'
 post 'wkorg/locations/:id', :to => 'wkorg#location_save'
 get 'wkaccess/webhooks', :to => 'wkwebhooks#index'

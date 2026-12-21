@@ -75,10 +75,7 @@ class WkannouncementController < WkbaseController
       render_403
       return
     end
-    ack = WkAnnouncementAcknowledgement.find_or_initialize_by(:announcement_id => announcement.id, :user_id => User.current.id)
-    if ack.new_record?
-      ack.acknowledged_at = Time.current
-      ack.save
+    if announcement.acknowledge!(User.current).present?
       flash[:notice] = l(:notice_wk_announcement_acknowledged)
     end
     redirect_to action: 'show', id: announcement.id
@@ -93,7 +90,7 @@ class WkannouncementController < WkbaseController
         render_404
         return
       end
-      acknowledged_ids = @announcement.acknowledgements.pluck(:user_id).uniq
+      acknowledged_ids = @announcement.current_acknowledgements.pluck(:user_id).uniq
       users = User.where(:id => @announcement.audience_user_ids).order(:firstname, :lastname).to_a
       @acknowledged = users.count { |u| acknowledged_ids.include?(u.id) }
       @total = users.size
@@ -103,7 +100,7 @@ class WkannouncementController < WkbaseController
     end
     @rows = WkAnnouncement.manageable.map do |a|
       total = a.audience_user_ids.size
-      acked = a.acknowledgements.pluck(:user_id).uniq.size
+      acked = a.current_acknowledgements.pluck(:user_id).uniq.size
       { :announcement => a, :total => total, :acknowledged => acked, :pending => [total - acked, 0].max }
     end
     render :action => 'status_all'
@@ -117,7 +114,7 @@ class WkannouncementController < WkbaseController
     end
     user_ids = @announcement.audience_user_ids
     @audience_users = User.where(:id => user_ids).order(:firstname, :lastname).to_a
-    @acknowledgements = @announcement.acknowledgements.index_by(&:user_id)
+    @acknowledgements = @announcement.current_acknowledgements.index_by(&:user_id)
     @acknowledged_users = @audience_users.select { |u| @acknowledgements.key?(u.id) }
     @pending_users = @audience_users.reject { |u| @acknowledgements.key?(u.id) }
   end
@@ -163,8 +160,10 @@ class WkannouncementController < WkbaseController
       @announcement.status = 'scheduled'
     end
 
+    version_before = @announcement.current_version
     if @announcement.save
       sync_audiences(collect_audiences)
+      request_reacknowledgement(version_before)
       send_announcement_email if @announcement.send_email
       flash[:notice] = l(:notice_successful_update)
       redirect_to action: 'index', t_tab: 'manage'
@@ -172,6 +171,19 @@ class WkannouncementController < WkbaseController
       load_form_options
       render(@announcement.new_record? ? :new : :edit)
     end
+  end
+
+  # The "Ask everyone to acknowledge again" checkbox of the edit form: the
+  # announcement moves to its next version, so earlier acknowledgements stop
+  # counting but stay in the history. A save that already changed the text has
+  # bumped the version, so no second bump is added.
+  def request_reacknowledgement(version_before)
+    return unless params[:reacknowledge].to_s == '1'
+    if @announcement.current_version <= version_before
+      @announcement.request_reacknowledgement!
+    end
+    WkHrAuditLog.record!('announcement.reacknowledgement_requested', nil,
+                         { :announcement => @announcement.id, :version => @announcement.current_version })
   end
 
   def collect_audiences

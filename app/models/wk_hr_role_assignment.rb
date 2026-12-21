@@ -14,7 +14,20 @@ class WkHrRoleAssignment < ApplicationRecord
   scope :current, -> { where('(valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)', Date.current, Date.current) }
 
   def scope_label
-    SCOPE_LABELS[scope] || scope
+    label = SCOPE_LABELS[scope] || scope
+    return label unless scope == 'department' && include_subdepartments?
+    "#{label} (#{I18n.t(:label_wk_including_subdepartments)})"
+  end
+
+  # The department ids the grant covers: the granted department alone, or it
+  # with its subdepartments when the grant says so.
+  def department_id_list
+    return [] if scope != 'department' || scope_id.blank?
+    ids = [scope_id.to_i]
+    if include_subdepartments?
+      ids.concat(WkCrmEnumeration.where(:enum_type => 'DP', :department_id => scope_id.to_i).pluck(:id).map(&:to_i))
+    end
+    ids.uniq
   end
 
   def valid_label

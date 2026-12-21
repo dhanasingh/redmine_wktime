@@ -94,6 +94,7 @@ class WkaccessController < WkbaseController
     scope = params.dig(:assignment, :scope).to_s
     assignment.scope = WkHrRoleAssignment::SCOPES.include?(scope) ? scope : WkHrRoleAssignment::SCOPES.first
     assignment.scope_id = params.dig(:assignment, :department_id).presence || params.dig(:assignment, :location_id).presence
+    assignment.include_subdepartments = params.dig(:assignment, :include_subdepartments).to_s == '1'
     assignment.valid_from = parse_date(params.dig(:assignment, :valid_from))
     assignment.valid_to = parse_date(params.dig(:assignment, :valid_to))
     assignment.created_by_user_id = User.current.id

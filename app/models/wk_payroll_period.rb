@@ -1,5 +1,5 @@
 class WkPayrollPeriod < ApplicationRecord
-  STATUSES = %w[open closed].freeze
+  STATUSES = %w[open locked closed exported].freeze
   has_many :runs, :class_name => 'WkPayrollRun', :foreign_key => 'period_id', :dependent => :destroy
   validates_presence_of :name, :starts_on, :ends_on
   validates_inclusion_of :status, :in => STATUSES

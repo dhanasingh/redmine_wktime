@@ -29,8 +29,9 @@ class WkemployeeassetController < WkbaseController
     asset.user_id = user.id
     asset.name = attrs[:name]
     asset.kind = attrs[:kind].presence
+    asset.tag = attrs[:tag].presence
     asset.serial_number = attrs[:serial_number]
-    asset.issued_on = attrs[:issued_on].presence
+    asset.issued_on = attrs[:assigned_on].presence || attrs[:issued_on].presence
     asset.returned_on = attrs[:returned_on].presence
     asset.value = attrs[:value].presence
     asset.currency = attrs[:currency].presence

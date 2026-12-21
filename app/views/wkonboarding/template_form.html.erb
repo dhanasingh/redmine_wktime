@@ -28,13 +28,17 @@
       <%= form_tag({ controller: 'wkonboarding', action: 'template_task_save' }, :method => :post) do %>
         <%= hidden_field_tag 'template_id', @template.id %>
         <%= hidden_field_tag 'row', index %>
-        <div class="rhr-field"><label for="task_title_<%= index %>"><%= l(:label_wk_title) %></label><%= text_field_tag "task[title]", row['title'], :id => "task_title_#{index}" %></div>
-        <div class="rhr-field"><label for="task_kind_<%= index %>"><%= l(:label_wk_type) %></label><%= text_field_tag "task[kind]", row['kind'], :id => "task_kind_#{index}" %></div>
-        <div class="rhr-field"><label for="task_assigned_<%= index %>"><%= l(:label_wk_assigned_to) %></label><%= text_field_tag "task[assigned_to]", row['assigned_to'], :id => "task_assigned_#{index}" %></div>
-        <div class="rhr-field"><label for="task_role_<%= index %>"><%= l(:label_wk_role) %></label><%= text_field_tag "task[role]", row['role'], :id => "task_role_#{index}" %></div>
-        <div class="rhr-field"><label for="task_login_<%= index %>"><%= l(:label_wk_redmine_login) %></label><%= text_field_tag "task[redmine_login]", row['redmine_login'], :id => "task_login_#{index}" %></div>
-        <div class="rhr-field"><label for="task_due_<%= index %>"><%= l(:label_wk_due_days_after_reference) %></label><%= number_field_tag "task[due_days]", row['due_days'], :id => "task_due_#{index}", :min => 0 %></div>
-        <div class="rhr-field"><label for="task_description_<%= index %>"><%= l(:label_wk_description) %></label><%= text_area_tag "task[description]", row['description'], :rows => 2, :cols => 60, :id => "task_description_#{index}" %></div>
+        <div class="rhr-field"><label for="item_title_<%= index %>"><%= l(:label_wk_title) %></label><%= text_field_tag "item[title]", row['title'], :id => "item_title_#{index}" %></div>
+        <div class="rhr-field"><label for="item_kind_<%= index %>"><%= l(:label_wk_type) %></label>
+          <%= select_tag "item[item_kind]", options_for_select(WkOnboardingTemplate::ITEM_KINDS.map { |k| [l("label_wk_item_kind_#{k}"), k] }, row['item_kind']), :id => "item_kind_#{index}" %></div>
+        <div class="rhr-field"><label for="item_rule_<%= index %>"><%= l(:label_wk_assigned_to) %></label>
+          <%= select_tag "item[assignee_rule]", options_for_select([[l(:label_wk_all), '']] + WkOnboardingTemplate::ASSIGNEE_RULES.map { |r| [l("label_wk_assignee_rule_#{r}"), r] }, row['assignee_rule']), :id => "item_rule_#{index}" %></div>
+        <div class="rhr-field"><label for="item_role_<%= index %>"><%= l(:label_wk_role) %></label>
+          <%= select_tag "item[assignee_role_id]", options_for_select([[l(:label_wk_all), '']] + @roles.map { |r| [r.name, r.id] }, row['assignee_role_id']), :id => "item_role_#{index}" %></div>
+        <div class="rhr-field"><label for="item_user_<%= index %>"><%= l(:label_wk_redmine_login) %></label>
+          <%= select_tag "item[assignee_user_id]", options_for_select([[l(:label_wk_all), '']] + @users.map { |u| [u.name, u.id] }, row['assignee_user_id']), :id => "item_user_#{index}" %></div>
+        <div class="rhr-field"><label for="item_offset_<%= index %>"><%= l(:label_wk_due_days_after_reference) %></label><%= number_field_tag "item[due_offset_days]", row['due_offset_days'], :id => "item_offset_#{index}", :min => -365, :max => 730 %></div>
+        <div class="rhr-field"><label for="item_description_<%= index %>"><%= l(:label_wk_description) %></label><%= text_area_tag "item[description]", row['description'], :rows => 2, :cols => 60, :id => "item_description_#{index}" %></div>
         <%= button_tag(l(:button_save), :class => 'rhr-btn', :name => nil) %>
       <% end %>
     <% end %>

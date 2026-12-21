@@ -425,6 +425,48 @@ class WkholidayadminController < WkbaseController
     @calendars = WkHolidayCalendar.order(:name).to_a
   end
 
+  # CSV export of the holidays of one calendar/year/status, as the import page
+  # offers it. Also returns the columns the import template expects.
+  def export
+    calendar_id = params[:calendar_id].presence
+    year = params[:year].present? ? params[:year].to_i : Date.current.year
+    status = params[:status].presence
+    scope = WkPublicHoliday.where(:holiday_date => Date.new(year, 1, 1)..Date.new(year, 12, 31)).order(:holiday_date, :id)
+    scope = scope.where(:calendar_id => calendar_id) if calendar_id.present?
+    scope = scope.where(:status => status) if status.present?
+    calendars = WkHolidayCalendar.all.index_by(&:id)
+    categories = WkHolidayCategory.all.index_by(&:id)
+    columns = %w[calendar_code category_code name recurrence holiday_date days length status publish_at]
+    lines = [columns.join(',')]
+    scope.each do |holiday|
+      lines << [calendars[holiday.calendar_id]&.code, categories[holiday.category_id]&.code,
+                holiday.description, holiday.recurrence, holiday.holiday_date, holiday.days, holiday.length,
+                holiday.status, holiday.publish_at].map { |v| holiday_csv_cell(v) }.join(',')
+    end
+    send_data(lines.join("\n") + "\n", :type => 'text/csv', :filename => "holidays-#{year}.csv")
+  end
+
+  # "Submit for approval": publishes the holiday now, or schedules it for the
+  # given publish time.
+  def holiday_publish
+    holiday = WkPublicHoliday.find_by(:id => params[:id])
+    if holiday.nil?
+      render_404
+      return
+    end
+    publish_at = params[:publish_at].present? ? (Time.zone.parse(params[:publish_at].to_s) rescue nil) : nil
+    if publish_at.present? && publish_at > Time.current
+      holiday.update(:status => 'scheduled', :publish_at => publish_at)
+      WkHrAuditLog.record!('holiday.scheduled', nil, { :holiday => holiday.description, :publish_at => publish_at.to_s })
+      flash[:notice] = l(:notice_wk_holiday_scheduled, :at => publish_at.strftime('%d/%m/%Y %H:%M'))
+    else
+      holiday.update(:status => 'published', :published_at => Time.current, :publish_at => Time.current)
+      WkHrAuditLog.record!('holiday.published', nil, { :holiday => holiday.description })
+      flash[:notice] = l(:notice_wk_holiday_published)
+    end
+    redirect_to action: 'holiday_detail', id: holiday.id
+  end
+
   def holiday_new
     @calendar = WkHolidayCalendar.find_by(:id => params[:id].presence || params[:calendar_id])
     if @calendar.nil?
@@ -680,6 +722,11 @@ class WkholidayadminController < WkbaseController
     @leave_calendars = WkLeaveCalendar.order(:name).to_a
     @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
     @locations = WkLocation.order(:name).to_a
+  end
+
+  def holiday_csv_cell(value)
+    text = value.to_s
+    text.include?(',') || text.include?('"') || text.include?("\n") ? '"' + text.gsub('"', '""') + '"' : text
   end
 
   def parse_date(value)

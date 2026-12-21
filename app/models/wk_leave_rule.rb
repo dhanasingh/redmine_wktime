@@ -43,13 +43,45 @@ class WkLeaveRule
     errors
   end
 
+  MORNING_VALUES = %w[am morning first_half first-half].freeze
+  AFTERNOON_VALUES = %w[pm afternoon second_half second-half].freeze
+
+  def self.morning_values
+    MORNING_VALUES
+  end
+
+  def self.afternoon_values
+    AFTERNOON_VALUES
+  end
+
   def self.request_days(leave_req, setting = nil)
     return 0.0 if leave_req.start_date.blank? || leave_req.end_date.blank?
     if leave_req.respond_to?(:half_day) && leave_req.half_day.present?
       return 0.5
     end
     count_non_working = setting.present? ? setting.count_non_working_days : false
-    count_days(leave_req.user_id, leave_req.start_date.to_date, leave_req.end_date.to_date, count_non_working)
+    start_date = leave_req.start_date.to_date
+    end_date = leave_req.end_date.to_date
+    days = count_days(leave_req.user_id, start_date, end_date, count_non_working)
+    days - portion_days(leave_req, start_date, end_date, count_non_working)
+  end
+
+  # Days taken off the edge of a request: a first day that starts in the
+  # afternoon (start_portion) and a last day that ends at midday (end_portion)
+  # each cost half a day when that day is a working day.
+  def self.portion_days(leave_req, start_date, end_date, count_non_working)
+    start_portion = leave_req.respond_to?(:start_portion) ? leave_req.start_portion.to_s : ''
+    end_portion = leave_req.respond_to?(:end_portion) ? leave_req.end_portion.to_s : ''
+    return 0.0 if start_portion.empty? && end_portion.empty?
+    return 0.5 if start_date == end_date
+    deducted = 0.0
+    if AFTERNOON_VALUES.include?(start_portion) && (count_non_working || working_date?(leave_req.user_id, start_date))
+      deducted += 0.5
+    end
+    if MORNING_VALUES.include?(end_portion) && (count_non_working || working_date?(leave_req.user_id, end_date))
+      deducted += 0.5
+    end
+    deducted
   end
 
   def self.count_days(user_id, start_date, end_date, count_non_working)

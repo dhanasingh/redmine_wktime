@@ -63,10 +63,34 @@ class WkAnnouncement < ApplicationRecord
   end
 
   def acknowledged_by?(user)
-    acknowledgements.exists?(:user_id => user.id)
+    return false if user.nil?
+    current_acknowledgements.exists?(:user_id => user.id)
   end
 
   def acknowledgement_pending_for?(user)
     requires_acknowledgement && visible_to?(user) && !acknowledged_by?(user)
+  end
+
+  # The version acknowledgements are counted against. A new announcement is
+  # version 1; every change bumps it.
+  def current_version
+    version.to_i <= 0 ? 1 : version.to_i
+  end
+
+  # Acknowledgements of the current version only. Earlier versions stay in the
+  # history but no longer count.
+  def current_acknowledgements
+    acknowledgements.where(:version => current_version)
+  end
+
+  def acknowledge!(user)
+    return nil if user.nil? || acknowledged_by?(user)
+    acknowledgements.create(:user_id => user.id, :version => current_version, :acknowledged_at => Time.current)
+  end
+
+  # "Ask everyone to acknowledge again": creates the next version, so the
+  # earlier acknowledgements stop counting while staying in the history.
+  def request_reacknowledgement!
+    update_column(:version, current_version + 1)
   end
 end

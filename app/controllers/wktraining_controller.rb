@@ -19,7 +19,11 @@ class WktrainingController < WkbaseController
   def index
     @training_tab = params[:t_tab].presence || 'my'
     @is_hr_admin = validateERPPermission('A_EMP')
-    @training_tab = 'my' if !@is_hr_admin && %w[team admin].include?(@training_tab)
+    if @training_tab == 'admin' && !@is_hr_admin
+      render_403
+      return
+    end
+    @training_tab = 'my' if !@is_hr_admin && @training_tab == 'team'
 
     @my_assignments    = WkTrainingAssignment.for_user(User.current.id).includes(:training).order(:due_date)
     @courses           = WkTraining.active_courses
@@ -222,6 +226,8 @@ class WktrainingController < WkbaseController
   def completion_new
     @completion = WkTrainingAssignment.new
     @courses = WkTraining.where(:active => true, :archived => false).order(:name).to_a
+    @employee = params[:employee_id].present? ? User.find_by(:id => params[:employee_id]) : User.current
+    @employee = User.current if @employee.nil? || (@employee.id != User.current.id && !validateERPPermission('A_EMP'))
   end
 
   def completion_save
@@ -232,7 +238,12 @@ class WktrainingController < WkbaseController
       redirect_to action: 'completion_new'
       return
     end
-    assignment = WkTrainingAssignment.find_or_initialize_by(:training_id => course.id, :user_id => User.current.id)
+    employee = params[:employee_id].present? ? User.find_by(:id => params[:employee_id]) : User.current
+    if employee.nil? || (employee.id != User.current.id && !validateERPPermission('A_EMP'))
+      render_403
+      return
+    end
+    assignment = WkTrainingAssignment.find_or_initialize_by(:training_id => course.id, :user_id => employee.id)
     assignment.status = 'completed'
     assignment.assigned_on ||= Date.current
     assignment.assigned_by_user_id ||= User.current.id
@@ -326,16 +337,17 @@ class WktrainingController < WkbaseController
       render_403
       return
     end
+    attrs = param_hash(params[:training_session])
     session_row.training_id = params[:training_id]
-    session_row.starts_at = params[:starts_at]
-    session_row.ends_at = params[:ends_at].presence
-    session_row.location = params[:location]
-    session_row.capacity = params[:capacity].presence
-    session_row.online_link = params[:online_link]
-    session_row.trainer_user_id = params[:trainer_user_id].presence
-    session_row.trainer_external = params[:trainer_external]
-    session_row.enrolment_deadline = params[:enrolment_deadline].presence
-    session_row.notes = params[:notes]
+    session_row.starts_at = attrs[:starts_at].presence || params[:starts_at]
+    session_row.ends_at = (attrs[:ends_at].presence || params[:ends_at].presence)
+    session_row.location = attrs[:location_name].presence || params[:location]
+    session_row.capacity = (attrs[:capacity].presence || params[:capacity].presence)
+    session_row.online_link = attrs[:online_url].presence || params[:online_link]
+    session_row.trainer_user_id = (attrs[:trainer_user_id].presence || params[:trainer_user_id].presence)
+    session_row.trainer_external = attrs[:trainer_name].presence || params[:trainer_external]
+    session_row.enrolment_deadline = (attrs[:enrollment_deadline].presence || params[:enrolment_deadline].presence)
+    session_row.notes = attrs[:notes].presence || params[:notes]
     session_row.status = params[:session_status].presence || session_row.status.presence || 'scheduled'
     if session_row.save
       flash[:notice] = l(:notice_successful_update)

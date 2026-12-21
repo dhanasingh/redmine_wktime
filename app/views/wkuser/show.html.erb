@@ -313,6 +313,50 @@
         <p class="rhr-muted"><%= l(:label_wk_no_direct_reports) %></p>
       <% end %>
     </section>
+    <section class="rhr-card" aria-labelledby="onb-assets">
+      <h2 id="onb-assets"><%= l(:label_wk_assets) %></h2>
+      <% if @assets.present? %>
+        <table class="rhr-table">
+          <thead><tr>
+            <th scope="col"><%= l(:label_wk_title) %></th>
+            <th scope="col"><%= l(:field_wk_asset_tag) %></th>
+            <th scope="col"><%= l(:field_wk_serial_number) %></th>
+            <th scope="col"><%= l(:field_wk_assigned_on) %></th>
+          </tr></thead>
+          <tbody>
+            <% @assets.each do |asset| %>
+              <tr>
+                <td><%= asset.name %></td>
+                <td><%= asset.tag %></td>
+                <td><%= asset.serial_number %></td>
+                <td><%= asset.issued_on %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="rhr-muted"><%= l(:label_wk_no_assets) %></p>
+      <% end %>
+      <% if validateERPPermission('A_EMP') || validateERPPermission('A_ATTEND') %>
+        <details style="margin-top:12px"><summary><%= l(:label_wk_assign_an_asset) %></summary>
+          <%= form_tag({ controller: 'wkuser', action: 'asset_assign', id: @user.id }, :method => :post, :class => 'rhr-form') do %>
+            <div class="rhr-fields">
+              <div class="rhr-field"><label for="asset_name" class="rhr-required"><%= l(:label_wk_title) %></label>
+                <%= text_field_tag 'asset[name]', nil, :id => 'asset_name', :required => true, :maxlength => 150 %></div>
+              <div class="rhr-field"><label for="asset_tag"><%= l(:field_wk_asset_tag) %></label>
+                <%= text_field_tag 'asset[tag]', nil, :id => 'asset_tag', :maxlength => 60 %></div>
+              <div class="rhr-field"><label for="asset_serial"><%= l(:field_wk_serial_number) %></label>
+                <%= text_field_tag 'asset[serial_number]', nil, :id => 'asset_serial', :maxlength => 100 %></div>
+              <div class="rhr-field"><label for="asset_on" class="rhr-required"><%= l(:field_wk_assigned_on) %></label>
+                <%= date_field_tag 'asset[assigned_on]', Date.current, :id => 'asset_on', :required => true %></div>
+            </div>
+            <div class="rhr-form-actions">
+              <button type="submit" class="rhr-btn"><%= l(:button_add) %></button>
+            </div>
+          <% end %>
+        </details>
+      <% end %>
+    </section>
   </div>
 </div>
 

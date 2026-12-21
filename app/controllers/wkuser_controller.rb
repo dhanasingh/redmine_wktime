@@ -152,7 +152,39 @@ class WkuserController < WkbaseController
         .find_by(:id => id)
   end
 
+  # Assigns an asset to the employee from the employee page.
+  def asset_assign
+    user = User.find_by(:id => params[:id])
+    if user.nil?
+      render_403
+      return
+    end
+    unless validateERPPermission('A_EMP') || validateERPPermission('A_ATTEND') || user.id == User.current.id
+      render_403
+      return
+    end
+    attrs = param_hash(params[:asset])
+    if attrs[:name].to_s.strip.empty?
+      flash[:error] = l(:error_wk_asset_name_required)
+      redirect_to action: 'show', id: user.id
+      return
+    end
+    asset = WkEmployeeAsset.new(:user_id => user.id, :name => attrs[:name].to_s.strip,
+                                :tag => attrs[:tag].to_s.strip.presence,
+                                :serial_number => attrs[:serial_number].to_s.strip.presence,
+                                :issued_on => attrs[:assigned_on].presence,
+                                :created_by_user_id => User.current.id)
+    if asset.save
+      WkHrAuditLog.record!('employee.asset_assigned', user, { :asset => asset.name, :tag => asset.tag })
+      flash[:notice] = l(:notice_successful_update)
+    else
+      flash[:error] = asset.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'show', id: user.id
+  end
+
   def load_employee_profile
+    @assets = WkEmployeeAsset.where(:user_id => @user.id).order(:id).to_a if @user.present?
     @direct_reports = User.where(parent_id: @user.id).includes(:wk_user => :position)
                           .order(:firstname, :lastname).to_a
     name = @user.name.to_s

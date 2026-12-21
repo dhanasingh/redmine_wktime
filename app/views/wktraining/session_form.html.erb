@@ -9,16 +9,16 @@
   <%= hidden_field_tag 'session_id', @session_row.id %>
   <%= hidden_field_tag 'training_id', @session_row.training_id %>
   <div class="rhr-card">
-    <div class="rhr-field"><label for="session_starts"><%= l(:label_wk_starts) %></label><%= datetime_field_tag 'starts_at', @session_row.starts_at, :id => 'session_starts', :required => true %></div>
-    <div class="rhr-field"><label for="session_ends"><%= l(:label_wk_ends) %></label><%= datetime_field_tag 'ends_at', @session_row.ends_at, :id => 'session_ends' %></div>
-    <div class="rhr-field"><label for="session_location"><%= l(:label_wk_location) %></label><%= text_field_tag 'location', @session_row.location, :id => 'session_location' %></div>
-    <div class="rhr-field"><label for="session_link"><%= l(:label_wk_online_meeting_link) %></label><%= text_field_tag 'online_link', @session_row.online_link, :id => 'session_link', :size => 60 %></div>
+    <div class="rhr-field"><label for="session_starts"><%= l(:label_wk_starts) %></label><%= datetime_field_tag 'training_session[starts_at]', @session_row.starts_at, :id => 'session_starts', :required => true %></div>
+    <div class="rhr-field"><label for="session_ends"><%= l(:label_wk_ends) %></label><%= datetime_field_tag 'training_session[ends_at]', @session_row.ends_at, :id => 'session_ends' %></div>
+    <div class="rhr-field"><label for="session_location"><%= l(:label_wk_location) %></label><%= text_field_tag 'training_session[location_name]', @session_row.location, :id => 'session_location' %></div>
+    <div class="rhr-field"><label for="session_link"><%= l(:label_wk_online_meeting_link) %></label><%= text_field_tag 'training_session[online_url]', @session_row.online_link, :id => 'session_link', :size => 60 %></div>
     <div class="rhr-field"><label for="session_trainer_user"><%= l(:label_wk_trainer_redmine_user) %></label>
-      <%= select_tag 'trainer_user_id', options_for_select([[l(:label_wk_all), '']] + @trainers.map { |u| [u.name, u.id] }, @session_row.trainer_user_id), :id => 'session_trainer_user' %></div>
-    <div class="rhr-field"><label for="session_trainer_external"><%= l(:label_wk_trainer_external) %></label><%= text_field_tag 'trainer_external', @session_row.trainer_external, :id => 'session_trainer_external' %></div>
-    <div class="rhr-field"><label for="session_capacity"><%= l(:label_wk_seats) %></label><%= number_field_tag 'capacity', @session_row.capacity, :min => 0, :id => 'session_capacity' %></div>
-    <div class="rhr-field"><label for="session_deadline"><%= l(:label_wk_enrolment_deadline) %></label><%= date_field_tag 'enrolment_deadline', @session_row.enrolment_deadline, :id => 'session_deadline' %></div>
-    <div class="rhr-field"><label for="session_notes"><%= l(:label_wk_notes) %></label><%= text_area_tag 'notes', @session_row.notes, :rows => 3, :cols => 60, :id => 'session_notes' %></div>
+      <%= select_tag 'training_session[trainer_user_id]', options_for_select([[l(:label_wk_all), '']] + @trainers.map { |u| [u.name, u.id] }, @session_row.trainer_user_id), :id => 'session_trainer_user' %></div>
+    <div class="rhr-field"><label for="session_trainer_external"><%= l(:label_wk_trainer_external) %></label><%= text_field_tag 'training_session[trainer_name]', @session_row.trainer_external, :id => 'session_trainer_external' %></div>
+    <div class="rhr-field"><label for="session_capacity"><%= l(:label_wk_seats) %></label><%= number_field_tag 'training_session[capacity]', @session_row.capacity, :min => 0, :id => 'session_capacity' %></div>
+    <div class="rhr-field"><label for="session_deadline"><%= l(:label_wk_enrolment_deadline) %></label><%= date_field_tag 'training_session[enrollment_deadline]', @session_row.enrolment_deadline, :id => 'session_deadline' %></div>
+    <div class="rhr-field"><label for="session_notes"><%= l(:label_wk_notes) %></label><%= text_area_tag 'training_session[notes]', @session_row.notes, :rows => 3, :cols => 60, :id => 'session_notes' %></div>
   </div>
   <div class="rhr-actions"><%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) { wk_icon(:check) + (@session_row.new_record? ? l(:button_create) : l(:button_save)) } %></div>
 <% end %>

@@ -55,10 +55,10 @@
     <h2 id="pg-cm-add" class="rhr-card-title"><%= l(:label_wk_add_code_mapping) %></h2>
     <%= form_tag({ controller: 'wkpayrolladmin', action: 'group_mapping_save', id: @group.id }, :method => :post) do %>
       <div class="rhr-field"><label for="mapping_position">#</label><%= number_field_tag 'mapping[position]', @group.code_mappings.count + 1, :min => 1 %></div>
-      <div class="rhr-field"><label for="mapping_redmine_code"><%= l(:label_wk_code_redminekit) %></label><%= text_field_tag 'mapping[redmine_code]', nil, :id => 'mapping_redmine_code' %></div>
-      <div class="rhr-field"><label for="mapping_event_code"><%= l(:label_wk_code_payroll_system) %></label><%= text_field_tag 'mapping[event_code]', nil, :id => 'mapping_event_code' %></div>
+      <div class="rhr-field"><label for="mapping_internal_code"><%= l(:label_wk_code_redminekit) %></label><%= text_field_tag 'mapping[internal_code]', nil, :id => 'mapping_internal_code', :maxlength => 60 %></div>
+      <div class="rhr-field"><label for="mapping_external_code"><%= l(:label_wk_code_payroll_system) %></label><%= text_field_tag 'mapping[external_code]', nil, :id => 'mapping_external_code', :maxlength => 60 %></div>
       <div class="rhr-field"><label for="mapping_column_heading"><%= l(:label_wk_column_heading) %></label><%= text_field_tag 'mapping[column_heading]', nil, :id => 'mapping_column_heading' %></div>
-      <div class="rhr-field"><label><%= check_box_tag 'mapping[leave_out]', '1', false %> <%= l(:label_wk_leave_out_exports) %></label></div>
+      <div class="rhr-field"><label for="mapping_excluded"><%= hidden_field_tag 'mapping[excluded]', '0', :id => nil %><%= check_box_tag 'mapping[excluded]', '1', false, :id => 'mapping_excluded' %> <%= l(:label_wk_leave_out_exports) %></label></div>
       <div class="rhr-actions"><%= button_tag(l(:label_wk_add), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
     <% end %>
   </section>

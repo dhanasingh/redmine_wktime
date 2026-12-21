@@ -8,6 +8,7 @@ class WkPerformanceReview < ApplicationRecord
   belongs_to :reviewer, :class_name => 'User', :foreign_key => 'reviewer_id', :optional => true
   belongs_to :template, :class_name => 'WkPerformanceTemplate', :foreign_key => 'template_id', :optional => true
   has_many :answers, :class_name => 'WkPerformanceReviewAnswer', :foreign_key => 'review_id', :dependent => :destroy
+  has_many :attachments, -> { where(:container_type => 'WkPerformanceReview') }, :class_name => 'Attachment', :foreign_key => 'container_id', :dependent => :destroy
 
   validates_presence_of :employee_id
   validates_inclusion_of :kind, :in => KINDS

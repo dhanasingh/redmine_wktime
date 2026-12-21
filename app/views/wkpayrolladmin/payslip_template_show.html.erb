@@ -14,6 +14,18 @@
     <div class="rhr-field"><label for="tpl_logo_position"><%= l(:label_wk_tpl_logo_position) %></label><%= text_field_tag 'template[logo_position]', @template.logo_position, :id => 'tpl_logo_position' %></div>
     <div class="rhr-field"><label for="tpl_accent_colour"><%= l(:label_wk_tpl_accent_colour) %></label><%= text_field_tag 'template[accent_colour]', @template.accent_colour, :id => 'tpl_accent_colour' %></div>
   </section>
+  <section class="rhr-card" aria-labelledby="tpl-sections">
+    <h2 id="tpl-sections" class="rhr-card-title"><%= l(:label_wk_tpl_sections) %></h2>
+    <p class="rhr-hint"><%= l(:label_wk_tpl_sections_hint) %></p>
+    <ol class="rps-sections">
+      <% @template.section_order_list.each do |section| %>
+        <li>
+          <%= hidden_field_tag 'template[section_order][]', section, :id => nil %>
+          <label class="rhr-check" for="tpl_sec_<%= section %>"><%= check_box_tag 'template[sections][]', section, @template.section_list.include?(section), :id => "tpl_sec_#{section}" %> <%= l("label_wk_tpl_section_#{section}") %></label>
+        </li>
+      <% end %>
+    </ol>
+  </section>
   <section class="rhr-card" aria-labelledby="tpl-labels">
     <h2 id="tpl-labels" class="rhr-card-title"><%= l(:label_wk_tpl_labels) %></h2>
     <% %i[tpl_company tpl_employee tpl_statutory_information tpl_period_and_payment_date tpl_earnings tpl_deductions
@@ -48,6 +60,9 @@
 <section class="rhr-card" aria-labelledby="tpl-versions">
   <h2 id="tpl-versions" class="rhr-card-title"><%= l(:label_wk_tpl_versions) %></h2>
   <p class="rhr-muted rhr-small"><%= l(:label_wk_tpl_version, :n => @template.published_version.presence || 1) %></p>
+  <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_template_draft', id: @template.id }, :method => :post, :class => 'rhr-actions') do %>
+    <%= button_tag(l(:label_wk_save_as_new_version), :type => 'submit', :class => 'rhr-btn') %>
+  <% end %>
 </section>
 <section class="rhr-card" aria-labelledby="tpl-preview">
   <h2 id="tpl-preview" class="rhr-card-title"><%= l(:label_wk_tpl_preview_language) %></h2>

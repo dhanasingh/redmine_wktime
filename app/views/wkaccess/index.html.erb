@@ -56,7 +56,8 @@
                        options_for_select(WkHrRoleAssignment::SCOPES.map { |value| [WkHrRoleAssignment::SCOPE_LABELS[value], value] }),
                        id: 'assignment_scope' %></div>
       <div class="rhr-field"><label for="assignment_department"><%= l(:field_department) %></label>
-        <%= select_tag 'assignment[department_id]', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id)), id: 'assignment_department' %><label class="rhr-hint" for="assignment_department"><%= l(:label_wk_including_subdepartments) %></label></div>
+        <%= select_tag 'assignment[department_id]', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id)), id: 'assignment_department' %>
+        <label class="rhr-check" for="assignment_include_subdepartments"><%= hidden_field_tag 'assignment[include_subdepartments]', '0', id: nil %><%= check_box_tag 'assignment[include_subdepartments]', '1', false, id: 'assignment_include_subdepartments' %> <%= l(:label_wk_including_subdepartments) %></label></div>
       <div class="rhr-field"><label for="assignment_location"><%= l(:field_location) %></label>
         <%= select_tag 'assignment[location_id]', options_for_select([[l(:label_wk_all), '']] + WkLocation.order(:name).pluck(:name, :id)), id: 'assignment_location' %></div>
       <div class="rhr-field"><label for="assignment_from"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'assignment[valid_from]', nil, id: 'assignment_from' %></div>

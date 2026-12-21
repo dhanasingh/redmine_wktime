@@ -79,6 +79,27 @@
   </section>
 <% end %>
 
+<section class="rhr-card" aria-labelledby="rv-files">
+  <h2 id="rv-files"><%= l(:label_wk_perf_supporting_files) %></h2>
+  <% if @review.attachments.any? %>
+    <ul class="rhr-list">
+      <% @review.attachments.each do |attachment| %>
+        <li><span><%= link_to attachment.filename, { controller: 'wkperformance', action: 'review_attachment', id: @review.id, attachment_id: attachment.id } %></span><span><%= attachment.filesize %></span></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="rhr-muted"><%= l(:label_wk_no_files) %></p>
+  <% end %>
+  <%= form_tag({ controller: 'wkperformance', action: 'review_add_attachment', id: @review.id }, :method => :post,
+               :multipart => true, :class => 'rhr-form') do %>
+    <div class="rhr-field"><label for="rv-file" class="rhr-required"><%= l(:label_wk_file) %></label>
+      <%= file_field_tag 'file', :id => 'rv-file', :required => true %></div>
+    <div class="rhr-form-actions">
+      <button type="submit" class="rhr-btn"><%= l(:label_wk_upload) %></button>
+    </div>
+  <% end %>
+</section>
+
 <section class="rhr-card">
   <h2><%= l(:label_wk_perf_goals_of_period) %></h2>
   <% if @goals.any? %>

@@ -5,8 +5,9 @@
   <div><h1><%= l(:label_wk_training_completions) %></h1></div>
   <div class="rhr-actions"><%= wk_btn(l(:label_wk_training_completions), { controller: 'wktraining', action: 'completions' }, icon: :chevron) %></div>
 </div>
-<%= form_tag({ controller: 'wktraining', action: 'update_assignment' }, :method => :post) do %>
+<%= form_tag({ controller: 'wktraining', action: 'completion_save' }, :method => :post) do %>
   <div class="rhr-card">
+    <%= hidden_field_tag 'employee_id', @employee.present? ? @employee.id : User.current.id, :id => 'employee_id' %>
     <div class="rhr-field"><label for="completion_course"><%= l(:label_wk_course) %></label>
       <%= select_tag 'completion[training_id]', options_for_select(@courses.map { |c| [c.name, c.id] }, @completion.training_id), :id => 'completion_course', :required => true %></div>
     <div class="rhr-field"><label for="completion_completed"><%= l(:label_wk_completed_on) %></label><%= date_field_tag 'completion[completed_on]', @completion.completed_on, :id => 'completion_completed' %></div>

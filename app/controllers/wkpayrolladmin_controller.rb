@@ -84,10 +84,10 @@ class WkpayrolladminController < WkbaseController
     mapping = WkPayrollCodeMapping.new
     mapping.payroll_group_id = group.id
     mapping.position = attrs[:position].presence || (group.code_mappings.count + 1)
-    mapping.event_code = attrs[:event_code].to_s.strip.presence
-    mapping.redmine_code = attrs[:redmine_code].to_s.strip.presence
+    mapping.event_code = (attrs[:external_code].presence || attrs[:event_code]).to_s.strip.presence
+    mapping.redmine_code = (attrs[:internal_code].presence || attrs[:redmine_code]).to_s.strip.presence
     mapping.column_heading = attrs[:column_heading].to_s.strip.presence
-    mapping.leave_out = attrs[:leave_out].to_s == '1'
+    mapping.leave_out = attrs[:excluded].to_s == '1' || attrs[:leave_out].to_s == '1'
     if mapping.save
       flash[:notice] = l(:notice_successful_update)
     else
@@ -150,10 +150,22 @@ class WkpayrolladminController < WkbaseController
       render_403
       return
     end
-    period.name = params[:period][:name]
-    period.starts_on = params[:period][:starts_on].presence
-    period.ends_on = params[:period][:ends_on].presence
-    period.status = params[:period][:status].presence || 'open'
+    attrs = param_hash(params[:period])
+    if params[:period_date].present?
+      # "Any day in the period": the period follows the group's schedule.
+      group = WkPayrollGroup.find_by(:id => params[:group_id])
+      day = parse_date(params[:period_date])
+      if group.present? && day.present?
+        bounds = group.period_bounds_for(day)
+        attrs[:starts_on] = bounds[0]
+        attrs[:ends_on] = bounds[1]
+        attrs[:name] = day.strftime('%B %Y')
+      end
+    end
+    period.name = attrs[:name]
+    period.starts_on = attrs[:starts_on].presence
+    period.ends_on = attrs[:ends_on].presence
+    period.status = attrs[:status].presence || 'open'
     if period.save
       flash[:notice] = l(:notice_successful_update)
     else
@@ -172,7 +184,7 @@ class WkpayrolladminController < WkbaseController
     @runs = WkPayrollRun.where(:period_id => @period.id).order(:id => :desc).to_a
     @q = params[:q].to_s.strip
     @code = params[:code].to_s.strip
-    @source = params[:source].to_s.strip
+    @source = params[:source].presence || params[:provider].to_s.strip
     payslips = WkPayslip.where(:period_name => @period.name).includes(:user).to_a
     @inputs = payslips.flat_map do |p|
       p.lines.to_a.map { |line| { :employee => p.user&.name.to_s, :code => line.code.to_s,
@@ -188,6 +200,7 @@ class WkpayrolladminController < WkbaseController
     @inputs = @inputs.select { |i| i[:source] == @source } if @source.present?
     @codes = @inputs.map { |i| i[:code] }.reject(&:blank?).uniq.sort
     @sources = @inputs.map { |i| i[:source] }.reject(&:blank?).uniq.sort
+    @exports = WkPayrollExport.where(:period_id => @period.id).recent.limit(50).to_a
   end
 
   def period_lock
@@ -200,6 +213,77 @@ class WkpayrolladminController < WkbaseController
       return
     end
     render_404
+  end
+
+  # Reopens a locked period: the inputs can change again and the next lock
+  # freezes a new revision. A reason is kept in the audit trail.
+  def period_reopen
+    period = WkPayrollPeriod.find_by(:id => params[:id])
+    if period.nil?
+      render_404
+      return
+    end
+    reason = params[:reason].to_s.strip
+    if reason.empty?
+      flash[:error] = l(:error_wk_payroll_reason_required)
+      redirect_to action: 'period_show', id: period.id
+      return
+    end
+    period.update(:status => 'open')
+    WkHrAuditLog.record!('payroll.period_reopened', nil, { :period => period.name, :reason => reason })
+    flash[:notice] = l(:notice_wk_period_reopened)
+    redirect_to action: 'period_show', id: period.id
+  end
+
+  # Calculates payroll for the period: a new run holding the period's payslips.
+  def period_run
+    period = WkPayrollPeriod.find_by(:id => params[:id])
+    if period.nil?
+      render_404
+      return
+    end
+    if period.status == 'locked'
+      flash[:error] = l(:error_wk_payroll_period_locked)
+      redirect_to action: 'period_show', id: period.id
+      return
+    end
+    run = WkPayrollRun.new(:period_id => period.id, :status => 'draft', :started_at => Time.current)
+    if run.save
+      count = WkPayrollCalculator.calculate_run(run)
+      run.update(:status => 'processing', :completed_at => Time.current)
+      WkHrAuditLog.record!('payroll.run_calculated', nil, { :period => period.name, :run => run.id, :payslips => count })
+      flash[:notice] = l(:notice_wk_run_calculated, :count => count)
+      redirect_to action: 'run_show', id: run.id
+      return
+    end
+    flash[:error] = run.errors.full_messages.join('<br>')
+    redirect_to action: 'period_show', id: period.id
+  end
+
+  # Creates an export of the period's results and sends the file back. The
+  # export is kept in the period's export history.
+  def period_export
+    period = WkPayrollPeriod.find_by(:id => params[:id])
+    if period.nil?
+      render_404
+      return
+    end
+    adapter = params[:adapter].to_s
+    adapter = 'csv' unless WkPayrollExport::ADAPTERS.include?(adapter)
+    run = WkPayrollRun.where(:period_id => period.id).order(:id => :desc).first
+    payslips = run.present? ? WkPayslip.where(:payroll_run_id => run.id).includes(:user).order(:user_id).to_a :
+                              WkPayslip.where(:period_name => period.name).includes(:user).order(:user_id).to_a
+    export = WkPayrollExport.create(:period_id => period.id, :adapter => adapter,
+                                    :revision => WkPayrollExport.where(:period_id => period.id).count + 1,
+                                    :created_by_user_id => User.current.id)
+    WkHrAuditLog.record!('payroll.period_exported', nil, { :period => period.name, :adapter => adapter })
+    if adapter == 'json'
+      send_data(payroll_export_json(payslips).to_json, :type => 'application/json',
+                :filename => "payroll-#{period.id}.json")
+    else
+      send_data(payroll_export_csv(payslips), :type => 'text/csv',
+                :filename => "payroll-#{period.id}.csv")
+    end
   end
 
   # One payroll run: employees, approvals, payslips, revisions.
@@ -217,6 +301,8 @@ class WkpayrolladminController < WkbaseController
       WkPayslip.where(:payroll_run_id => previous.id).to_a.each { |p| @previous_net[p.user_id] = p.net.to_f }
     end
     @approvals = WkPayrollRun::STATUSES.map { |status| { :status => status, :count => WkPayrollRun.where(:status => status).count } }
+    @employees = User.active.order(:firstname, :lastname).to_a
+    @components = WkCompensationComponent.order(:code).to_a
   end
 
   # One employee's calculation inside a run.
@@ -287,6 +373,142 @@ class WkpayrolladminController < WkbaseController
       flash[:notice] = l(:notice_successful_update)
     end
     redirect_to action: 'runs'
+  end
+
+  # Marks a calculated run as verified: the figures were checked by a person.
+  def run_verify
+    run = WkPayrollRun.find_by(:id => params[:id])
+    if run.nil?
+      render_403
+      return
+    end
+    if %w[cancelled].include?(run.status)
+      flash[:error] = l(:error_wk_payroll_run_cancelled)
+      redirect_to action: 'run_show', id: run.id
+      return
+    end
+    run.update(:status => 'verified', :verified_at => Time.current, :verified_by_user_id => User.current.id)
+    WkHrAuditLog.record!('payroll.run_verified', nil, { :run => run.id, :period => run.period&.name })
+    flash[:notice] = l(:notice_wk_run_verified)
+    redirect_to action: 'run_show', id: run.id
+  end
+
+  # Cancels a run: the reason is kept with it.
+  def run_cancel
+    run = WkPayrollRun.find_by(:id => params[:id])
+    if run.nil?
+      render_403
+      return
+    end
+    reason = params[:reason].to_s.strip
+    if reason.empty?
+      flash[:error] = l(:error_wk_payroll_reason_required)
+      redirect_to action: 'run_show', id: run.id
+      return
+    end
+    run.update(:status => 'cancelled', :cancel_reason => reason)
+    WkHrAuditLog.record!('payroll.run_cancelled', nil, { :run => run.id, :reason => reason })
+    flash[:notice] = l(:notice_wk_run_cancelled)
+    redirect_to action: 'run_show', id: run.id
+  end
+
+  # Adds a manual adjustment to one employee's payslip in the run: a payslip
+  # line that survives a recalculation.
+  def run_adjustments
+    run = WkPayrollRun.find_by(:id => params[:id])
+    if run.nil?
+      render_403
+      return
+    end
+    attrs = param_hash(params[:adjustment])
+    employee = User.find_by(:id => attrs[:employee_id])
+    component = WkCompensationComponent.find_by(:id => attrs[:component_id])
+    if employee.nil? || component.nil? || attrs[:amount].to_f.zero?
+      flash[:error] = l(:error_wk_adjustment_incomplete)
+      redirect_to action: 'run_show', id: run.id
+      return
+    end
+    payslip = WkPayslip.find_or_initialize_by(:user_id => employee.id, :period_name => run.period&.name)
+    payslip.payroll_run_id = run.id
+    payslip.status = 'draft' if payslip.new_record?
+    if payslip.save
+      line = WkPayslipLine.new(:payslip_id => payslip.id, :component_id => component.id, :code => component.code.to_s,
+                               :name => component.name.to_s, :kind => component.kind.to_s, :basis => 'manual',
+                               :amount => attrs[:amount].to_f.round(2), :source => 'adjustment', :sort_order => 990,
+                               :note => attrs[:note].to_s.strip.presence)
+      if line.save
+        payslip.recalculate_totals!
+        WkHrAuditLog.record!('payroll.adjustment_added', employee,
+                             { :run => run.id, :component => component.code, :amount => line.amount.to_f, :note => line.note })
+        flash[:notice] = l(:notice_wk_adjustment_added)
+      else
+        flash[:error] = line.errors.full_messages.join('<br>')
+      end
+    else
+      flash[:error] = payslip.errors.full_messages.join('<br>')
+    end
+    redirect_to action: 'run_show', id: run.id
+  end
+
+  # Retroactive differences: earlier finalized periods are recalculated with
+  # today's data and the difference of each employee is added to this run.
+  def run_retro
+    run = WkPayrollRun.find_by(:id => params[:id])
+    if run.nil?
+      render_403
+      return
+    end
+    from = parse_date(params[:from])
+    if from.nil? || run.period.nil?
+      flash[:error] = l(:error_wk_payroll_reason_required)
+      redirect_to action: 'run_show', id: run.id
+      return
+    end
+    earlier = WkPayrollPeriod.where('ends_on < ?', run.period.starts_on).where('ends_on >= ?', from).order(:starts_on).to_a
+    adjustments = 0
+    run.payslips.includes(:user).each do |payslip|
+      difference = 0.0
+      earlier.each do |period|
+        old_payslip = WkPayslip.find_by(:user_id => payslip.user_id, :period_name => period.name)
+        next if old_payslip.nil? || !old_payslip.calculated?
+        preview = WkPayrollCalculator.preview(old_payslip, period)
+        difference += preview.net.to_f - old_payslip.net.to_f
+      end
+      difference = difference.round(2)
+      next if difference.zero?
+      next if payslip.lines.exists?(:source => 'retro')
+      line = WkPayslipLine.new(:payslip_id => payslip.id, :code => 'RETRO', :name => l(:label_wk_retro_difference),
+                               :kind => difference >= 0 ? 'earning' : 'deduction', :basis => 'manual',
+                               :amount => difference.abs.round(2), :source => 'retro', :sort_order => 995,
+                               :note => l(:label_wk_retro_note, :from => from.to_s))
+      adjustments += 1 if line.save
+      payslip.recalculate_totals! if line.persisted?
+    end
+    WkHrAuditLog.record!('payroll.retro_calculated', nil, { :run => run.id, :from => from.to_s, :adjustments => adjustments })
+    flash[:notice] = l(:notice_wk_retro_calculated, :count => adjustments)
+    redirect_to action: 'run_show', id: run.id
+  end
+
+  # Reproducibility check: recalculates every payslip of the run from the
+  # stored inputs and reports the ones whose net no longer matches.
+  def run_reproduce
+    run = WkPayrollRun.find_by(:id => params[:id])
+    if run.nil? || run.period.nil?
+      render_403
+      return
+    end
+    mismatches = []
+    run.payslips.includes(:user).each do |payslip|
+      preview = WkPayrollCalculator.preview(payslip, run.period)
+      next if (preview.net.to_f - payslip.net.to_f).abs < 0.01
+      mismatches << payslip.user&.name.to_s
+    end
+    if mismatches.empty?
+      flash[:notice] = l(:notice_wk_run_reproducible)
+    else
+      flash[:error] = l(:error_wk_run_not_reproducible, :count => mismatches.size, :names => mismatches.join(', '))
+    end
+    redirect_to action: 'run_show', id: run.id
   end
 
   # ---- Payslips ----
@@ -614,7 +836,11 @@ class WkpayrolladminController < WkbaseController
     template.logo_position = params[:template][:logo_position].presence
     template.accent_colour = params[:template][:accent_colour].presence
     template.footer_notes = params[:template][:footer_notes].presence
-    source = params[:template][:start_from].presence
+    template.sections = Array(params[:template][:sections]).reject(&:blank?).join(',') if params[:template].key?(:sections)
+    if params[:template].key?(:section_order)
+      template.section_order = Array(params[:template][:section_order]).reject(&:blank?).join(',')
+    end
+    source = params[:template][:copy_from_version_id].presence || params[:template][:start_from].presence
     if source.present? && template.new_record?
       origin = WkPayslipTemplate.find_by(:id => source)
       template.body = origin.body if origin.present? && template.body.blank?
@@ -625,6 +851,29 @@ class WkpayrolladminController < WkbaseController
       flash[:error] = template.errors.full_messages.join('<br>')
     end
     redirect_to action: 'payslip_templates'
+  end
+
+  # "Save as new version": copies the published template into a new draft row
+  # so the issued payslips keep referring to the version they were issued on.
+  def payslip_template_draft
+    template = WkPayslipTemplate.find_by(:id => params[:id])
+    if template.nil?
+      render_404
+      return
+    end
+    draft = template.dup
+    draft.name = template.name
+    draft.published_version = 0
+    draft.active = false
+    if draft.save
+      WkHrAuditLog.record!('payslip_template.draft_created', nil,
+                           { :template => template.name, :source => template.id, :draft => draft.id })
+      flash[:notice] = l(:notice_wk_tpl_draft_created)
+      redirect_to action: 'payslip_template_show', id: draft.id
+      return
+    end
+    flash[:error] = draft.errors.full_messages.join('<br>')
+    redirect_to action: 'payslip_template_show', id: template.id
   end
 
   def payslip_template_destroy
@@ -674,6 +923,9 @@ class WkpayrolladminController < WkbaseController
     country.decimal_places = attrs[:decimal_places].presence
     country.date_format = attrs[:date_format].presence
     country.visible_fields = Array(attrs[:visible_fields]).reject(&:blank?).join(',')
+    country.required_employee_fields = Array(attrs[:required_employee_fields]).reject(&:blank?).join(',')
+    country.required_employer_fields = Array(attrs[:required_employer_fields]).reject(&:blank?).join(',')
+    country.statutory_fields = attrs[:statutory_fields]
     if country.save
       save_tax_brackets(country)
       flash[:notice] = l(:notice_successful_update)
@@ -845,6 +1097,35 @@ class WkpayrolladminController < WkbaseController
     nil
   end
 
+
+  def parse_date(value)
+    return nil if value.blank?
+    Date.parse(value.to_s)
+  rescue ArgumentError
+    nil
+  end
+
+  def payroll_export_csv(payslips)
+    columns = %w[employee_id employee_name period gross deductions net currency status]
+    rows = payslips.map do |p|
+      [p.user_id, p.user&.name, p.period_name, p.gross, p.deductions, p.net, p.currency, p.status]
+    end
+    ([columns.join(',')] + rows.map { |row| row.map { |v| csv_cell(v) }.join(',') }).join("\n") + "\n"
+  end
+
+  def payroll_export_json(payslips)
+    payslips.map do |p|
+      { :employee_id => p.user_id, :employee_name => p.user&.name, :period => p.period_name,
+        :gross => p.gross.to_f, :deductions => p.deductions.to_f, :net => p.net.to_f,
+        :currency => p.currency, :status => p.status }
+    end
+  end
+
+  def csv_cell(value)
+    text = value.to_s
+    needs_quotes = text.include?(',') || text.include?('"') || text.include?("\n")
+    needs_quotes ? '"' + text.gsub('"', '""') + '"' : text
+  end
 
   def check_payroll_admin_perm
     render_403 unless validateERPPermission('A_EMP') || validateERPPermission('A_ATTEND')

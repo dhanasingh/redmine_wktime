@@ -57,7 +57,16 @@ class WkattendancerequestsController < WkbaseController
     end
     record.update_columns(:state => 'withdrawn')
     flash[:notice] = l(:notice_wk_request_withdrawn)
-    redirect_to action: 'requests', :view => 'mine'
+    redirect_to action: 'requests', :view => return_view
+  end
+
+  # Where the withdraw button sends the employee back to: the list it was
+  # pressed on ('mine' or 'team'), never a URL taken from the request.
+  def return_view
+    view = params[:view].to_s
+    return_to = params[:return_to].to_s
+    return 'team' if return_to == 'requests' && view == 'team'
+    'mine'
   end
 
   def records_new
