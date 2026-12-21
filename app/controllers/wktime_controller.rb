@@ -73,7 +73,7 @@ include ActionView::Helpers::TagHelper
 		@show_logged_project_hours = controller_name == 'wktime' && @selected_project.present? && project_filter_active
 		setMembers
 		# A blank or stale member selection in group view means all members of that group.
-		if filter_type == '2' && !@members.any? { |member| member[1].to_s == user_id.to_s }
+		if filter_type == '2' && group_id.present? && !@members.any? { |member| member[1].to_s == user_id.to_s }
 			user_id = '0'
 			session[controller_name][:user_id] = user_id
 		end
