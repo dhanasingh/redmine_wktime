@@ -7,7 +7,6 @@
     <div class="rhr-muted rhr-small"><%= @policies.size %> <%= l(:label_wk_policy_plural) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
     <%= wk_btn(l(:label_wk_new_policy), { controller: 'wkleaveadmin', action: 'policy_edit' }, icon: :plus, variant: 'primary') %>
   </div>
 </div>

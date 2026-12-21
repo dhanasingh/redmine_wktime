@@ -45,6 +45,48 @@
     });
   }
 
+  // --- top navigation: keep the selected tab in view -------------------------------
+  // Redmine's tab strip hides the leading tabs with the < button when the row
+  // overflows, and never moves the window to the selected tab: on a page whose
+  // tab sits past the right edge nothing is highlighted. After the core
+  // displayTabsButtons ran, step the window until the selected tab fits.
+  function revealSelectedHrTab() {
+    var tabs = document.getElementById('rhr-hr-tabs');
+    if (!tabs) return;
+    var active = tabs.querySelector('a[aria-current="page"], a.selected');
+    var buttons = tabs.querySelector('.tabs-buttons');
+    if (!active || !buttons) return;
+    var left = tabs.querySelector('button.tab-left');
+    var right = tabs.querySelector('button.tab-right');
+    if (!left || !right) return;
+    if (typeof window.moveTabLeft !== 'function' || typeof window.moveTabRight !== 'function') return;
+
+    var guard = 0;
+    while (guard < 200) {
+      guard += 1;
+      var box = active.getBoundingClientRect();
+      if (box.width === 0) {            // hidden by a previous step: walk back
+        if (left.classList.contains('disabled')) break;
+        window.moveTabLeft(left);
+        continue;
+      }
+      var limit = tabs.getBoundingClientRect().right - (buttons.offsetWidth || 0);
+      if (box.right <= limit) break;
+      if (right.classList.contains('disabled')) break;
+      window.moveTabRight(right);
+    }
+    if (typeof window.displayTabsButtons === 'function') window.displayTabsButtons();
+  }
+
+  function initTabReveal() {
+    revealSelectedHrTab();
+    // Core builds the strip in its own ready handler (setupTabs); repeat once the
+    // run loop is done so the arrows and their disabled state are already there.
+    window.setTimeout(revealSelectedHrTab, 0);
+    // Core rescales the strip on resize (displayTabsButtons), so repeat after it.
+    window.addEventListener('resize', function () { window.setTimeout(revealSelectedHrTab, 0); });
+  }
+
   // --- tabs: arrow keys move between tab links ---------------------------------------
   function initTabs() {
     document.addEventListener('keydown', function (event) {
@@ -318,6 +360,7 @@
     initTheme();
     initNav();
     initTabs();
+    initTabReveal();
     initAutosubmit();
     initConditional();
     initMultiSelects();

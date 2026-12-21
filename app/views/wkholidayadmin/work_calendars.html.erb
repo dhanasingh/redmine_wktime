@@ -22,6 +22,7 @@
 
 <div class="rhr-card">
   <% if @rows.any? %>
+    <div class="rhr-table-wrap">
     <table class="rhr-table">
       <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_work_calendar) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_effective_from) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_effective_to) %></th><th scope="col" class="actions"></th></tr></thead>
       <tbody>
@@ -40,6 +41,7 @@
         <% end %>
       </tbody>
     </table>
+    </div>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>

@@ -8,13 +8,12 @@
     <div class="rhr-muted rhr-small"><%= @leave_types.size %> <%= l(:label_wk_leave_type_plural) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
     <%= wk_btn(l(:label_wk_new_leave_type), { controller: 'wkleaveadmin', action: 'type_edit' }, icon: :plus, variant: 'primary') %>
   </div>
 </div>
 
 <div class="rhr-card">
-  <% if true %>
+    <div class="rhr-table-wrap">
     <table class="rhr-table">
       <thead>
         <tr>
@@ -34,7 +33,7 @@
             <td><%= s.code %></td>
             <td style="font-size:12px; color:#475569;">
               <%= l(:label_wk_leave_type_rule_notice, :days => s.min_notice_days.to_i) %>;
-              <%= l(:label_wk_leave_type_rule_max, :days => s.max_consecutive_days.to_s.presence || '&ndash;'.html_safe) %>;
+              <%= l(:label_wk_leave_type_rule_max, :days => s.max_consecutive_days.to_s.presence || '–') %>;
               <%= s.tracks_balance ? l(:label_wk_rule_balance) : l(:label_wk_rule_no_balance) %>;
               <%= s.is_paid ? l(:label_wk_rule_paid) : l(:label_wk_rule_unpaid) %>;
               <%= s.allow_half_day ? l(:label_wk_rule_half_day) : '' %>
@@ -56,5 +55,5 @@
         <% end %>
       </tbody>
     </table>
-  <% end %>
+    </div>
 </div>

@@ -1,7 +1,10 @@
 /* RedmineKit HR - design system. Original work; no third-party CSS.
- * Everything is scoped under .rhr-app so Redmine and other plugins are not
- * affected. Colours are tokens; dark theme redefines them. */
+ * Rules are scoped under .rhr-app so Redmine and other plugins are not
+ * affected; only the design tokens are global, because an rhr-* class rendered
+ * outside the shell (the top navigation layout) still needs them. Colours are
+ * tokens; dark theme redefines them. */
 
+:root,
 .rhr-app {
   --rhr-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --rhr-bg: #f5f6f8;
@@ -28,7 +31,9 @@
   --rhr-space-1: 4px; --rhr-space-2: 8px; --rhr-space-3: 12px; --rhr-space-4: 16px;
   --rhr-space-5: 24px; --rhr-space-6: 32px;
   --rhr-text-xs: 12px; --rhr-text-sm: 13px; --rhr-text-md: 14px; --rhr-text-lg: 17px; --rhr-text-xl: 22px;
+}
 
+.rhr-app {
   font-family: var(--rhr-font);
   font-size: var(--rhr-text-md);
   line-height: 1.5;
@@ -223,6 +228,9 @@
 
 /* tables */
 .rhr-table-wrap { overflow-x: auto; border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); background: var(--rhr-surface); }
+/* A table fills its card, as Redmine's own table.list does: without this the
+   table shrinks to its content and the card shows an empty band on the right. */
+.rhr-table { inline-size: 100%; }
 .rhr-table th { font-size: var(--rhr-text-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--rhr-text-muted);
   font-weight: 600; padding: 10px var(--rhr-space-4); border-bottom: 1px solid var(--rhr-border); background: var(--rhr-surface-2); white-space: nowrap; }
 .rhr-table td { padding: 10px var(--rhr-space-4); border-bottom: 1px solid var(--rhr-border); vertical-align: middle; }

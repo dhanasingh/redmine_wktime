@@ -4,17 +4,16 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= l(:label_wk_leave_calendars) %></h2>
+    <h1><%= l(:label_wk_leave_calendars) %></h1>
     <div class="rhr-muted rhr-small"><%= @calendars.size %> <%= l(:label_wk_calendar_plural) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
     <%= wk_btn(l(:label_wk_new_calendar), { controller: 'wkleaveadmin', action: 'calendar_edit' }, icon: :plus, variant: 'primary') %>
   </div>
 </div>
 
 <div class="rhr-card">
-  <% if true %>
+    <div class="rhr-table-wrap">
     <table class="rhr-table">
       <thead>
         <tr>
@@ -30,7 +29,7 @@
         <% @calendars.each do |c| %>
           <tr>
             <td><%= c.name %></td>
-            <td><%= c.working_days %></td>
+            <td><%= c.working_day_label %></td>
             <td><%= c.hours_per_day %></td>
             <td><%= WkLocation.where(:id => c.location_id_list).pluck(:name).join(', ') %></td>
             <td><%= c.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
@@ -47,5 +46,5 @@
         <% end %>
       </tbody>
     </table>
-  <% end %>
+    </div>
 </div>

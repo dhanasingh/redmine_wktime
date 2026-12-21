@@ -272,24 +272,25 @@
     <% if User.current.allowed_to?(:edit_users, nil, :global => true) || validateERPPermission('A_EMP') %>
       <section class="rhr-card" aria-labelledby="rhr-sec-actions">
         <h2 id="rhr-sec-actions"><%= l(:label_wk_record_actions) %></h2>
-        <%= form_tag({ controller: 'wkuser', action: 'terminate', id: @user.id }, :method => :post, style: 'display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;') do %>
-          <div>
-            <label for="termination_date" style="display:block; font-size:12.5px; font-weight:600; color:#444;">
-              <%= l(:field_termination_date) %>
-            </label>
-            <%= date_field_tag 'termination[termination_date]', wk_user&.termination_date, :id => 'termination_date' %>
-          </div>
-          <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
-            <%= wk_icon(:close) %><span><%= l(:label_wk_record_termination) %></span>
+        <div class="wk-action-row">
+          <%= form_tag({ controller: 'wkuser', action: 'terminate', id: @user.id }, :method => :post) do %>
+            <div>
+              <label for="termination_date" style="display:block; font-size:12.5px; font-weight:600; color:#444;">
+                <%= l(:field_termination_date) %>
+              </label>
+              <%= date_field_tag 'termination[termination_date]', wk_user&.termination_date, :id => 'termination_date' %>
+            </div>
+            <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
+              <%= wk_icon(:close) %><span><%= l(:label_wk_record_termination) %></span>
+            <% end %>
           <% end %>
-        <% end %>
-        <%= form_tag({ controller: 'wkuser', action: 'destroy', id: @user.id }, :method => :delete,
-                      :style => 'display:inline; margin-left:10px;',
-                      :data => { :confirm => l(:text_are_you_sure) }) do %>
-          <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
-            <%= wk_icon(:trash) %><span><%= l(:button_delete) %></span>
+          <%= form_tag({ controller: 'wkuser', action: 'destroy', id: @user.id }, :method => :delete,
+                        :data => { :confirm => l(:text_are_you_sure) }) do %>
+            <%= button_tag(:class => 'wk-btn wk-btn-danger', :name => nil) do %>
+              <%= wk_icon(:trash) %><span><%= l(:button_delete) %></span>
+            <% end %>
           <% end %>
-        <% end %>
+        </div>
       </section>
     <% end %>
   </div>

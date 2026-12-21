@@ -1,6 +1,6 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
-<%= render partial: 'wkpayrolladmin/payslip_tabs' %>
+<%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'payslips' } %>
 
 <div class="rhr-topbar">
   <div><h1><%= l(:label_wk_payslips) %></h1><div class="rhr-muted rhr-small"><%= @payslips.size %></div></div>

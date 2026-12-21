@@ -1,7 +1,24 @@
-<nav class="rhr-tabs" aria-label="<%= l(:label_wk_leaveadmin_tab_types) %>">
-  <%= link_to l(:label_wk_leaveadmin_tab_types), { controller: 'wkleaveadmin', action: 'types' } %>
-  <%= link_to l(:label_wk_leaveadmin_tab_policies), { controller: 'wkleaveadmin', action: 'policies' } %>
-  <%= link_to l(:label_wk_leaveadmin_tab_calendars), { controller: 'wkleaveadmin', action: 'calendars' } %>
-  <%= link_to l(:label_wk_leaveadmin_tab_flows), { controller: 'wkleaveadmin', action: 'flows' } %>
-  <%= link_to l(:label_wk_leaveadmin_tab_balances), { controller: 'wkleaveadmin', action: 'balances' } %>
+<%
+  # The edit / detail pages belong to the tab of their list, and the hub page is
+  # the overview, so every page of the section lights up one tab.
+  section = { 'index' => 'overview', 'types' => 'types', 'type_edit' => 'types',
+              'policies' => 'policies', 'policy_edit' => 'policies',
+              'calendars' => 'calendars', 'calendar_edit' => 'calendars',
+              'flows' => 'flows', 'flow_edit' => 'flows',
+              'balances' => 'balances', 'balance_detail' => 'balances' }
+  current = controller_name == 'wkleaveadmin' ? section[action_name].to_s : ''
+%>
+<nav class="rhr-tabs" aria-label="<%= l(:label_wk_leave_admin) %>">
+  <%= link_to l(:label_wk_leaveadmin_tab_overview), { controller: 'wkleaveadmin', action: 'index' },
+              :'aria-current' => (current == 'overview' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_leaveadmin_tab_types), { controller: 'wkleaveadmin', action: 'types' },
+              :'aria-current' => (current == 'types' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_leaveadmin_tab_policies), { controller: 'wkleaveadmin', action: 'policies' },
+              :'aria-current' => (current == 'policies' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_leaveadmin_tab_calendars), { controller: 'wkleaveadmin', action: 'calendars' },
+              :'aria-current' => (current == 'calendars' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_leaveadmin_tab_flows), { controller: 'wkleaveadmin', action: 'flows' },
+              :'aria-current' => (current == 'flows' ? 'page' : nil) %>
+  <%= link_to l(:label_wk_leaveadmin_tab_balances), { controller: 'wkleaveadmin', action: 'balances' },
+              :'aria-current' => (current == 'balances' ? 'page' : nil) %>
 </nav>

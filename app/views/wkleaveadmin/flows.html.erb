@@ -7,7 +7,6 @@
     <div class="rhr-muted rhr-small"><%= @flows.size %> <%= l(:label_wk_flow_plural) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
     <%= wk_btn(l(:label_wk_new_flow), { controller: 'wkleaveadmin', action: 'flow_edit' }, icon: :plus, variant: 'primary') %>
   </div>
 </div>

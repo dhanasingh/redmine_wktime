@@ -1,24 +1,30 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <div class="rhr-topbar">
-      <div><h1><%= l(:label_wk_improvement_plans) %></h1></div>
-  <div><h2><%= l(:label_wk_perf_plans) %></h2><div class="rhr-muted rhr-small"><%= @plans.size %></div></div>
+  <div>
+    <h1><%= l(:label_wk_improvement_plans) %></h1>
+    <div class="rhr-muted rhr-small"><%= @plans.size %></div>
+  </div>
   <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
 </div>
 <% if validateERPPermission('A_EMP') %>
 <div class="rhr-card">
   <h3 class="rhr-card-title"><%= l(:label_wk_new_plan) %></h3>
-  <%= form_tag({ controller: 'wkperformance', action: 'plan_save' }, :method => :post) do %>
-    <div class="rhr-field"><label for="plan_employee_id"><%= l(:label_employee) %></label>
-      <%= select_tag 'plan[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, User.current.id), :required => true %></div>
-    <div class="rhr-field"><label for="plan_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'plan[title]', nil, :required => true %></div>
-    <div class="rhr-field"><label for="plan_period_start"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'plan[period_start]', nil %></div>
-    <div class="rhr-field"><label for="plan_period_end"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'plan[period_end]', nil %></div>
-    <div class="rhr-field"><label for="plan_objectives_total"><%= l(:label_wk_perf_objectives_total) %></label><%= number_field_tag 'plan[objectives_total]', 0, :min => 0 %></div>
-    <div class="rhr-field"><label for="plan_objectives_met"><%= l(:label_wk_perf_objectives_met) %></label><%= number_field_tag 'plan[objectives_met]', 0, :min => 0 %></div>
-    <div class="rhr-field"><label for="plan_status"><%= l(:field_status) %></label>
-      <%= select_tag 'plan[status]', options_for_select(WkPerformancePlan::STATUSES, 'active') %></div>
-    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+  <%= form_tag({ controller: 'wkperformance', action: 'plan_save' }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="plan_employee_id"><%= l(:label_employee) %></label>
+        <%= select_tag 'plan[employee_id]', options_for_select(@users.map { |u| [u.name, u.id] }, User.current.id), :required => true %></div>
+      <div class="rhr-field"><label for="plan_title"><%= l(:field_wk_document_title) %></label><%= text_field_tag 'plan[title]', nil, :required => true %></div>
+      <div class="rhr-field"><label for="plan_period_start"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'plan[period_start]', nil %></div>
+      <div class="rhr-field"><label for="plan_period_end"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'plan[period_end]', nil %></div>
+      <div class="rhr-field"><label for="plan_objectives_total"><%= l(:label_wk_perf_objectives_total) %></label><%= number_field_tag 'plan[objectives_total]', 0, :min => 0 %></div>
+      <div class="rhr-field"><label for="plan_objectives_met"><%= l(:label_wk_perf_objectives_met) %></label><%= number_field_tag 'plan[objectives_met]', 0, :min => 0 %></div>
+      <div class="rhr-field"><label for="plan_status"><%= l(:field_status) %></label>
+        <%= select_tag 'plan[status]', options_for_select(WkPerformancePlan::STATUSES, 'active') %></div>
+    </div>
+    <div class="rhr-form-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+    </div>
   <% end %>
 </div>
 <% end %>

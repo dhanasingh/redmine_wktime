@@ -1,9 +1,14 @@
 <% admin = validateERPPermission('A_EMP') || validateERPPermission('A_ATTEND') %>
-<nav class="rhr-tabs" aria-label="<%= l(:label_wk_pay_tab_overview) %>">
-  <%= link_to l(:label_wk_pay_tab_overview), { controller: 'wkpayroll', action: 'index' } %>
+<% current = "#{controller_name}##{action_name}" %>
+<nav class="rhr-tabs" aria-label="<%= l(:label_payroll) %>">
+  <%= link_to l(:label_wk_pay_tab_overview), { controller: 'wkpayroll', action: 'index' },
+              :'aria-current' => (current == 'wkpayroll#index' ? 'page' : nil) %>
   <% if admin %>
-    <%= link_to l(:label_wk_pay_tab_groups), { controller: 'wkpayrolladmin', action: 'groups' } %>
-    <%= link_to l(:label_wk_pay_tab_rule_packs), { controller: 'wkpayrolladmin', action: 'rule_packs' } %>
-    <%= link_to l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' } %>
+    <%= link_to l(:label_wk_pay_tab_groups), { controller: 'wkpayrolladmin', action: 'groups' },
+                :'aria-current' => (current == 'wkpayrolladmin#groups' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_pay_tab_rule_packs), { controller: 'wkpayrolladmin', action: 'rule_packs' },
+                :'aria-current' => (current == 'wkpayrolladmin#rule_packs' ? 'page' : nil) %>
+    <%= link_to l(:label_wk_payroll_ids), { controller: 'wkpayrolladmin', action: 'employee_identifiers' },
+                :'aria-current' => (current == 'wkpayrolladmin#employee_identifiers' ? 'page' : nil) %>
   <% end %>
 </nav>

@@ -2054,6 +2054,7 @@ en:
   label_wk_payadmin_tab_overview: "Overview"
   label_wk_rule_packs: "Rule packs"
   label_wk_payroll_ids: "Payroll IDs"
+  label_wk_leaveadmin_tab_overview: "Overview"
   label_wk_leaveadmin_tab_types: "Leave types"
   label_wk_leaveadmin_tab_policies: "Policies"
   label_wk_leaveadmin_tab_calendars: "Work calendars"

@@ -229,6 +229,7 @@ module WktimeSampleData
   def required_tables
     %w[wk_users wk_crm_enumerations wk_trainings wk_training_assignments wk_onboarding_tasks
        wk_crm_notes wk_crm_queries wk_crm_tags wk_crm_taggings wk_crm_recent_views wk_crm_project_settings
+       wk_leave_calendars wk_employee_work_calendars
        wk_public_holidays wk_holiday_groups wk_holiday_categories wk_holiday_calendars wk_holiday_assignments
        wk_announcements wk_announcement_acknowledgements wk_hr_document_categories wk_hr_documents
        wk_performance_cycles wk_performance_goals wk_performance_reviews wk_performance_plans
@@ -613,6 +614,19 @@ module WktimeSampleData
       stats[:holiday_categories] += 1
     end
 
+    # The working calendar every work-calendar picker needs: without one,
+    # /wkleaveadmin/calendars and /wkholidayadmin/work_calendars have nothing to
+    # list and the work-calendar form has an empty select.
+    working = WkLeaveCalendar.find_or_initialize_by(:name => 'Standard 8h')
+    if working.new_record?
+      working.working_days = '1,2,3,4,5'
+      working.hours_per_day = 8
+      working.active = true
+      working.save!
+      stats[:leave_calendars] += 1
+    end
+    stats[:employee_work_calendars] += seed_employee_work_calendars(working)
+
     calendar = WkHolidayCalendar.find_or_initialize_by(:name => 'Default calendar', :year => year)
     if calendar.new_record?
       calendar.location_ids = location_id.to_s
@@ -629,6 +643,23 @@ module WktimeSampleData
       assignment.save!
       stats[:holiday_assignments] += 1
     end
+  end
+
+  # One row per active user, effective from the start of the leave year, so the
+  # holiday setup's work-calendar list shows who works which week.
+  def seed_employee_work_calendars(working_calendar)
+    created = 0
+    User.active.order(:id).limit(20).each do |user|
+      row = WkEmployeeWorkCalendar.find_or_initialize_by(:user_id => user.id,
+                                                         :leave_calendar_id => working_calendar.id,
+                                                         :effective_from => Date.current.beginning_of_year)
+      next if row.persisted?
+
+      row.effective_to = nil
+      row.save!
+      created += 1
+    end
+    created
   end
 
   def seed_announcements(users, stats)
@@ -1201,6 +1232,8 @@ module WktimeSampleData
     puts "  public holidays created   : #{stats[:public_holidays]}"
     puts "  holiday groups created    : #{stats[:holiday_groups]}"
     puts "  holiday categories        : #{stats[:holiday_categories]}"
+    puts "  working calendars         : #{stats[:leave_calendars]}"
+    puts "  employee work calendars   : #{stats[:employee_work_calendars]}"
     puts "  holiday calendars         : #{stats[:holiday_calendars]}"
     puts "  holiday assignments       : #{stats[:holiday_assignments]}"
     puts "  announcements created     : #{stats[:announcements]}"

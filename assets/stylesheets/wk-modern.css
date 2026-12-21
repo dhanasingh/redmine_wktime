@@ -209,6 +209,14 @@ a.erpmine-toolbar-btn, a.erpmine-toolbar-btn:visited { color: #fff !important; t
   body:not(.has-main-menu) #header { padding-block-end: 2rem; }
 }
 
+/* Top navigation layout: the ERPmine pages carry their own navigation (the HR
+   tab strip), and Redmine's sidebar band next to them holds only other plugins'
+   blocks. It left a 280px empty column on the right, so hide it there and let
+   the page take the full width — what the left layout (the shell, no #sidebar)
+   already does. The left layout never renders #sidebar, so this cannot affect
+   it. */
+body[class*="controller-wk"] #main #sidebar { display: none; }
+
 body[class*="controller-wk"] #content table.list {
   border-collapse: separate;
   border-spacing: 0;
@@ -307,6 +315,11 @@ body.wk-compact .wk-list-table tbody td {
 .wk-btn-icon .wk-ico { width: 16px; height: 16px; }
 
 .wk-btn[disabled], .wk-btn.disabled { opacity: .5; pointer-events: none; }
+
+/* One line of form controls and buttons: the forms are siblings, so each one
+   is a flex item and they align on their bottom edge. */
+.wk-action-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.wk-action-row form { margin: 0; display: flex; align-items: flex-end; gap: 10px; }
 
 .wk-btn-group { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden; }
 .wk-btn-group .wk-btn { border: none; border-radius: 0; }

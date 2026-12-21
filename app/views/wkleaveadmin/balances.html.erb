@@ -4,11 +4,10 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= l(:label_wk_leave_balances) %></h2>
-    <div class="rhr-muted rhr-small"><%= @employees.size %> <%= l(:label_employee) %></div>
+    <h1><%= l(:label_wk_leave_balances) %></h1>
+    <div class="rhr-muted rhr-small"><%= @employees.size %> <%= l(:label_wk_employees) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_admin), { controller: 'wkleaveadmin', action: 'index' }, icon: :chevron) %>
     <%= form_tag({ controller: 'wkleaveadmin', action: 'generate_accruals' }, :method => :post, :style => 'display:inline;') do %>
       <%= hidden_field_tag 'year', (@on_date.presence ? @on_date.to_date.year : Date.current.year) %>
       <%= button_tag(:class => 'wk-btn', :name => nil) do %><%= wk_icon(:refresh) %><span><%= l(:label_wk_generate_accruals) %></span><% end %>
@@ -32,7 +31,7 @@
 <% end %>
 
 <div class="rhr-card">
-  <% if true %>
+    <div class="rhr-table-wrap">
     <table class="rhr-table">
       <thead>
         <tr>
@@ -56,7 +55,5 @@
         <% end %>
       </tbody>
     </table>
-  <% else %>
-    <p class="nodata"><%= l(:label_no_data) %></p>
-  <% end %>
+    </div>
 </div>
