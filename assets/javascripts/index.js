@@ -850,7 +850,8 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 }
 
 function updateProductVariantSelectors(productSelect) {
-	var container = document.getElementById('product-variant-selectors');
+	// Scope to the changed select's form: the apartment page and the bed popup both render this id.
+	var container = jQuery(productSelect).closest('form').find('#product-variant-selectors')[0];
 	if (!container) return;
 	var productId = productSelect.value;
 	container.innerHTML = '';

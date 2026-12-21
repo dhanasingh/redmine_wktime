@@ -505,6 +505,11 @@ class WkproductitemController < WkinventoryController
 		'I'
 	end
 
+	# Controller whose variant_options route serves the variant selectors on the edit form
+	def variantOptionsController
+		'wkproductitem'
+	end
+
 	def showAssetProperties
 		false
 	end

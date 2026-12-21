@@ -63,7 +63,7 @@
 			<tr>
 				<th scope="row" style="text-align:left"><%= l(:label_variants) %></th>
 				<td style="text-align:left;padding-left:40px;">
-					<div id="product-variant-selectors" class="wk-variant-panel" data-url="<%= url_for(controller: 'wkproductitem', action: 'variant_options') %>" data-quick="<%= variant_quick ? 1 : '' %>">
+					<div id="product-variant-selectors" class="wk-variant-panel" data-url="<%= url_for(controller: controller.variantOptionsController, action: 'variant_options') %>" data-quick="<%= variant_quick ? 1 : '' %>">
 						<% if attributeProduct %>
 							<%= render partial: 'wkproductitem/variant_selectors', locals: {product: attributeProduct, selected_attributes: selected_attributes, disabled: isDisable || isTransfer, quick_reference: variant_quick} %>
 						<% end %>

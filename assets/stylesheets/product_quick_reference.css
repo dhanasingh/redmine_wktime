@@ -28,15 +28,53 @@
   grid-row: 1;
   justify-self: start;
   white-space: nowrap;
-}
-
-.wk-product-quick-menu-ready .wk-product-quick-open {
+  /* The "New ..." dropdown entry is the only trigger; hide the link from first paint. */
   display: none;
 }
 
 .wk-product-reference-control .ui.dropdown .menu .item[data-value="__quick_reference__"] {
-  border-top: 1px solid #e2e6eb;
-  color: #0066cc;
+  border-top: 1px solid var(--sw-border, #e2e6eb);
+  color: var(--sw-accent-hover, #0066cc) !important;
+  font-weight: 600;
+}
+
+/* The dark theme highlights the hovered row in solid blue; keep the entry readable on it. */
+html[data-sw-theme="dark"] .wk-product-reference-control .ui.dropdown .menu .item[data-value="__quick_reference__"]:is(:hover, .selected) {
+  color: #fff !important;
+}
+
+.wk-product-reference-control > .select2-container {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Select2 multi-selects (themes without Fomantic) have no arrow, so an empty one
+   looks like a text box. Fomantic themes never render these, so they are unaffected. */
+.wk-product-reference-control > .select2-container--default .select2-selection--multiple {
+  position: relative;
+  min-height: 32px;
+  padding-right: 24px;
+  cursor: pointer;
+}
+
+.wk-product-reference-control > .select2-container--default .select2-selection--multiple::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  margin-top: -2px;
+  border-style: solid;
+  border-width: 5px 4px 0 4px;
+  border-color: #888 transparent transparent transparent;
+  pointer-events: none;
+}
+
+.select2-results__option[id$="__quick_reference__"] {
+  border-top: 1px solid var(--sw-border, #e2e6eb);
+}
+
+.wk-quick-select2-new {
+  color: var(--sw-accent, #0066cc);
   font-weight: 600;
 }
 
@@ -47,9 +85,10 @@
   width: 340px;
   max-width: 100%;
   padding: 16px 20px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--sw-border, #cbd5e1);
   border-radius: 8px;
-  background: #fff;
+  background: var(--sw-overlay, #fff);
+  color: var(--sw-text-strong, inherit);
   box-shadow: 0 4px 14px rgba(36, 59, 90, 0.18);
 }
 
@@ -65,6 +104,7 @@
   font-size: 1.1em;
   font-weight: 700;
   line-height: 1.3;
+  color: var(--sw-text-strong, inherit);
 }
 
 .wk-product-quick-body {
@@ -89,6 +129,7 @@
   margin-inline-start: 0;
   text-align: left;
   line-height: normal;
+  color: var(--sw-text-strong, inherit);
 }
 
 .wk-product-quick-fields input,
@@ -127,7 +168,7 @@
 
 .wk-product-quick-errors {
   margin: 0.7em 0;
-  color: #b51d1d;
+  color: var(--sw-danger, #b51d1d);
 }
 
 @media (max-width: 600px) {

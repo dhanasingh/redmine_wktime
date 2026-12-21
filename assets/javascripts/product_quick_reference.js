@@ -122,6 +122,28 @@
       var control = $reference.closest('.wk-product-reference-control')[0];
       var $select = targetSelect($reference);
       $select.data('wkPreviousValue', $select.val());
+      // Themes without Fomantic get a Select2 menu so the "New ..." entry can be
+      // styled like the Fomantic one (single and multiple selects alike).
+      if (!dropdownFor($select).length && $select.length &&
+          $select.find('option[value="' + QUICK_VALUE + '"]').length) {
+        if ($.fn.select2) {
+          try {
+            $select.select2({
+              width: '100%',
+              minimumResultsForSearch: Infinity,
+              templateResult: function (data) {
+                if (data.id !== QUICK_VALUE) return data.text;
+                return $('<span class="wk-quick-select2-new"></span>').text(data.text);
+              }
+            });
+          } catch (e) {
+            if (window.console) console.warn('Select2 init failed for quick reference', e);
+          }
+        } else if (window.console) {
+          console.warn('Select2 is not loaded; "New ..." entry stays unstyled');
+        }
+      }
+      // The "New ..." menu entry is the only trigger; never show the extra link.
       $(control).addClass('wk-product-quick-menu-ready');
       keepQuickOption($reference, $select);
 
