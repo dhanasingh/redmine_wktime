@@ -1,20 +1,21 @@
-<% rows = @metrics.my_payslip_rows %>
+<% rows = @metrics.my_payslip_rows(5) %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('my_payslips') %></caption>
       <thead><tr>
-        <th scope="col"><%= l(:label_wk_period) %></th>
-        <th scope="col"><%= l(:label_wk_dash_reference) %></th>
-        <th scope="col"><%= l(:label_wk_dash_document) %></th>
+        <th scope="col"><%= l(:label_period) %></th>
+        <th scope="col"><%= l(:label_wk_reference) %></th>
+        <th scope="col"><%= l(:label_wk_document) %></th>
       </tr></thead>
       <tbody>
         <% rows.each do |row| %>
           <tr>
             <td><%= row[:period] %></td>
             <td><%= row[:reference] %></td>
-            <td><%= link_to l(:label_wk_dash_download), { controller: 'wkpayrolladmin', action: 'payslip_download', id: row[:id] } %></td>
+            <td><a href="<%= url_for(controller: 'wkpayrolladmin', action: 'payslip_download', id: row[:id]) %>"><%= l(:label_wk_download) %></a></td>
           </tr>
         <% end %>
       </tbody>

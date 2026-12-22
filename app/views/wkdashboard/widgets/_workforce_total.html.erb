@@ -1,4 +1,4 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.headcount %></div>
-  <div class="rhr-dash-kpi-delta"><%= @metrics.hires %> hired from <%= @from %> to <%= @to %></div>
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkuser', action: 'directory') %>"><%= @metrics.headcount %></a></div>
+  <div class="rhr-dash-kpi-delta">+<%= @metrics.hires_in_period %> <%= l(:label_wk_joined_this_month) %></div>
 </div>

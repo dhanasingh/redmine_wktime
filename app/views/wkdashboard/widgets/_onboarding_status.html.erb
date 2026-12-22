@@ -1,4 +1,4 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.open_checklist_tasks %></div>
-  <div class="rhr-dash-kpi-delta"><%= @metrics.overdue_checklist_tasks %> overdue</div>
-</div>
+<% rows = @metrics.onboarding_progress_rows %>
+<p class="rhr-small rhr-muted"><%= l(:label_wk_open) %>: <%= @metrics.open_checklist_tasks %> · <%= l(:label_wk_completed) %>: <%= @metrics.completed_checklist_tasks %></p>
+<%= rhr_progress_list(l(:label_wk_dash_onboarding_status_title), rows.map { |row| [row[:label], row[:done], row[:total]] }) %>
+<%= rhr_dash_links(rows.map { |row| [row[:label].to_s.split(' · ').first, url_for(controller: 'wkonboarding', action: 'checklist', user_id: row[:user_id])] }) %>

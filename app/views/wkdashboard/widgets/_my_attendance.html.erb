@@ -1,4 +1,16 @@
+<% open_punch = @metrics.my_open_punch %>
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_attendance_month %></div>
-  <div class="rhr-dash-kpi-delta">attendance records this month</div>
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkmyattendance', action: 'index') %>"><%= @metrics.my_attendance_hours_month.round(1) %></a><span class="rhr-dash-kpi-unit">h</span></div>
+  <div class="rhr-small rhr-muted"><%= l(:label_wk_expected_hours, :hours => @metrics.my_expected_hours_month) %></div>
+</div>
+<div class="rhr-att-dash-clock">
+  <p class="rhr-att-clock-state"><%= open_punch.present? ? l(:label_wk_clocked_in_since, :time => open_punch.start_time.strftime('%H:%M')) : l(:label_wk_not_clocked_in) %></p>
+  <div class="rhr-att-clock-actions rhr-att-clock-actions--compact">
+    <%= form_tag({ :controller => 'wkmyattendance', :action => open_punch.present? ? 'clock_out' : 'clock_in' }, :method => :post, :class => 'button_to') do %>
+      <%= hidden_field_tag 'back_url', request.fullpath %>
+      <%= button_tag(:type => 'submit', :class => 'rhr-btn rhr-btn--primary rhr-att-clock-btn rhr-btn--sm') do %>
+        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-clock" /></svg><%= open_punch.present? ? l(:label_wk_clock_out) : l(:label_wk_clock_in) %>
+      <% end %>
+    <% end %>
+  </div>
 </div>

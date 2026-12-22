@@ -42,7 +42,7 @@ class PageHeadingsTest < WktimePagesTestCase
     '/wkholidayadmin' => 'Holiday setup',
     '/wkattendanceadmin' => 'Attendance setup',
     '/wkperformance/cycles' => 'Review cycles',
-    '/wkrecruitment/requisitions' => 'Recruitment setup',
+    '/wkrecruitment/requisitions' => 'Recruitment',
     '/wktraining/admin' => 'Training administration',
     '/wkexpenseadmin/finance' => 'Expense finance',
     '/wkpayroll' => 'Payroll',

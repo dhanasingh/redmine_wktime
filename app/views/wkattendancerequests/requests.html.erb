@@ -54,7 +54,7 @@
             <tr>
               <td><%= row[:kind] == 'timesheet' ? l(:label_wk_timesheet) : l(:label_wk_attendance_correction) %></td>
               <td><%= link_to row[:dates], url_for(row[:date_link]) %></td>
-              <td class="rhr-hide-sm"><%= row[:details] %></td>
+              <td class="rhr-hide-sm"><%= row[:details] %><% if row[:details_note].present? %> · <span class="rhr-muted"><%= row[:details_note] %></span><% end %></td>
               <td class="rhr-hide-sm"><%= row[:requested_at].nil? ? '—' : row[:requested_at].utc.strftime('%m/%d/%Y %I:%M %p') %></td>
               <td><span class="rhr-pill rhr-att-pill rhr-att-pill--<%= row[:state] == 'approved' ? 'success' : (row[:state] == 'rejected' ? 'danger' : 'info') %>"><%= row[:state] == 'pending' ? l(:label_wk_waiting_for_approval) : l("label_wk_state_#{row[:state]}") %></span></td>
               <td class="rhr-hide-sm"><%= row[:decided_at].nil? ? '—' : row[:decided_at].utc.strftime('%m/%d/%Y %I:%M %p') %></td>
@@ -71,5 +71,9 @@
         </tbody>
       </table>
     </div>
+    <nav class="rhr-pagination pagination" aria-label="<%= l(:label_wk_pages) %>">
+      <ul class="pages"></ul>
+      <span><span class="items">(<%= @row_pages.first_item %>-<%= @row_pages.last_item %>/<%= @row_pages.item_count %>)</span></span>
+    </nav>
     <% if @rows.empty? %><p class="nodata"><%= l(:label_no_data) %></p><% end %>
   </section>

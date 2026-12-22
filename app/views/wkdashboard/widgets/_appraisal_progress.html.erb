@@ -1,15 +1,4 @@
-<% rows = @metrics.performance_cycle_progress %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No active appraisal cycle.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_cycle) %></th><th scope="col"><%= l(:label_wk_widget_col_acknowledged) %></th><th scope="col"><%= l(:label_wk_widget_col_progress) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:cycle] %></td><td class="rhr-num"><%= row[:done] %> / <%= row[:total] %></td><td class="rhr-num"><%= row[:percent] %>%</td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% progress = @metrics.performance_cycle_progress %>
+<% rows = progress.map { |row| [row[:cycle], row[:done], row[:total]] } %>
+<%= rhr_progress_list(WkDashboardWidgets.title('appraisal_progress'), rows) %>
+<%= rhr_dash_links(@metrics.performance_active_cycles.map { |cycle| [cycle.name, url_for(controller: 'wkperformance', action: 'cycle', id: cycle.id)] }) %>

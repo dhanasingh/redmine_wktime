@@ -1,15 +1,2 @@
 <% rows = @metrics.recruitment_stale_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">Nothing waiting in the pipeline.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_candidate) %></th><th scope="col"><%= l(:label_wk_widget_col_task) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:candidate] %></td><td><%= row[:stage] %> for <%= row[:days] %> days without change – <%= row[:requisition] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<%= rhr_task_list(rows.map { |row| ["#{row[:stage]} for #{row[:days]} days without change – #{row[:requisition]}", url_for(controller: 'wkrecruitment', action: 'index')] }) %>

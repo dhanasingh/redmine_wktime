@@ -1,0 +1,14 @@
+<span class="rwk-ui-switch" role="group" aria-label="<%= l(:label_wk_ui_mode) %>">
+  <%= form_tag({ controller: 'wkbase', action: 'ui_mode' }, :method => :post, :class => 'rwk-ui-toggle') do %>
+    <%= hidden_field_tag 'back_url', wk_ui_mode_path('modern') %>
+    <%= button_tag l(:label_wk_ui_modern), :name => 'mode', :value => 'modern', :type => 'submit',
+                   :class => "rhr-btn rhr-btn--sm #{wk_ui_modern? ? '' : 'rhr-btn--ghost'}",
+                   'aria-pressed' => (wk_ui_modern? ? 'true' : 'false') %>
+  <% end %>
+  <%= form_tag({ controller: 'wkbase', action: 'ui_mode' }, :method => :post, :class => 'rwk-ui-toggle') do %>
+    <%= hidden_field_tag 'back_url', wk_ui_mode_path('legacy') %>
+    <%= button_tag l(:label_wk_ui_legacy), :name => 'mode', :value => 'legacy', :type => 'submit',
+                   :class => "rhr-btn rhr-btn--sm #{wk_ui_modern? ? 'rhr-btn--ghost' : ''}",
+                   'aria-pressed' => (wk_ui_modern? ? 'false' : 'true') %>
+  <% end %>
+</span>

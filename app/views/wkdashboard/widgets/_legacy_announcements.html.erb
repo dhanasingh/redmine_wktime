@@ -1,15 +1,16 @@
-<% rows = @metrics.recent_announcements %>
+<% rows = @metrics.recent_announcements(4) %>
+<% acknowledged = WkAnnouncementAcknowledgement.where(:user_id => User.current.id).pluck(:announcement_id) %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No announcement yet.</p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_title) %></th><th scope="col"><%= l(:label_wk_widget_col_published) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row.title %></td><td class="rhr-num"><%= row.created_at %></td></tr>
+  <ul class="rhr-list">
+    <% rows.each do |announcement| %>
+      <li><span><a href="<%= url_for(controller: 'wkannouncement', action: 'show', id: announcement.id) %>"><%= announcement.title %></a></span>
+        <% if announcement.requires_acknowledgement? && !acknowledged.include?(announcement.id) %>
+          <span class="rhr-pill rhr-pill--info"><%= l(:label_wk_please_acknowledge) %></span>
         <% end %>
-      </tbody>
-    </table>
-  </div>
+      </li>
+    <% end %>
+  </ul>
 <% end %>
+<p class="rhr-small" style="margin-top:8px"><a href="<%= url_for(controller: 'wkannouncement', action: 'index') %>"><%= l(:label_wk_all_announcements) %></a></p>

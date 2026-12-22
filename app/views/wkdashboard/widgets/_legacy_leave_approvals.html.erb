@@ -1,4 +1,16 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_pending_leave.count %></div>
-  <div class="rhr-dash-kpi-delta">leave requests waiting for approval</div>
-</div>
+<% pending = @metrics.my_pending_leave %>
+<div class="rhr-stat"><%= pending.count %></div>
+<div class="rhr-stat-label"><%= l(:label_wk_approvals_waiting) %></div>
+<% if pending.any? %>
+  <ul class="rhr-list" style="margin-top:12px">
+    <% pending.limit(5).each do |leave| %>
+      <li>
+        <span><%= leave.user&.name %> · <%= leave.start_date&.strftime('%m/%d/%Y') %></span>
+        <% if leave.start_date.present? && leave.start_date.to_date < Date.current %>
+          <span class="rhr-pill rhr-pill--danger"><%= l(:label_wk_overdue) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<p class="rhr-small" style="margin-top:12px"><a href="<%= url_for(controller: 'wkleaverequest', action: 'approvals') %>"><%= l(:label_wk_approvals) %></a></p>

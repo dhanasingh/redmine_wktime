@@ -1,47 +1,63 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
-<%= render partial: 'wkrecruitment/tabs', locals: { :active => 'requisitions' } %>
 <div class="rhr-topbar">
-      <div><h1><%= params[:action] == 'index' ? l(:label_wk_recruitment) : l(:label_wk_recruitment_setup) %></h1></div>
-  <div><h2><%= l(:label_wk_rec_requisitions) %></h2><div class="rhr-muted rhr-small"><%= @requisitions.size %></div></div>
+  <div><h1><%= l(:label_wk_recruitment) %></h1></div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, icon: :chevron) %>
-    <%= wk_btn(l(:label_wk_new_requisition), { controller: 'wkrecruitment', action: 'requisition_edit' }, icon: :plus, variant: 'primary') %>
+    <%= link_to l(:label_wk_new_requisition), { controller: 'wkrecruitment', action: 'requisition_edit' }, class: 'rhr-btn rhr-btn--primary' %>
   </div>
 </div>
-<%= form_tag({ controller: 'wkrecruitment', action: 'requisitions' }, :method => :get) do %>
-  <div class="rhr-filters">
-    <label for="req_q"><%= l(:label_wk_search) %></label>
-    <%= search_field_tag 'q', @q, :id => 'req_q' %>
-    <label for="status"><%= l(:field_status) %></label>
-    <%= select_tag 'status', options_for_select(WkRecruitmentRequisition::STATUSES.map { |s| [l("label_wk_rec_status_#{s}"), s] }, @status), :include_blank => true %>
-    <label for="department_id"><%= l(:label_wk_department) %></label>
-    <%= select_tag 'department_id', options_for_select(@departments.map { |d| [d.name, d.id] }, @department_id), :include_blank => true %>
-    <div class="rhr-actions">
-      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
-    </div>
+<%= render partial: 'wkrecruitment/tabs', locals: { :active => 'requisitions' } %>
+
+<%= form_tag({ controller: 'wkrecruitment', action: 'requisitions' }, :method => :get, :class => 'rhr-filters', :role => 'search', :'aria-label' => l(:label_wk_filters)) do %>
+  <div class="rhr-field rhr-field--search">
+    <label for="rrec-q"><%= l(:label_wk_search) %></label>
+    <%= search_field_tag 'q', @q, :id => 'rrec-q', :placeholder => l(:label_wk_rec_search_placeholder) %>
+  </div>
+  <div class="rhr-field">
+    <label for="rrec-status"><%= l(:field_status) %></label>
+    <%= select_tag 'status', options_for_select([[l(:label_wk_rec_status_live), 'live']] +
+                                                WkRecruitmentRequisition::STATUSES.map { |s| [l("label_wk_rec_status_#{s}"), s] } +
+                                                [[l(:label_wk_rec_status_final), 'final'], [l(:label_wk_rec_status_all), 'all']],
+                     @status.presence || 'live'), :id => 'rrec-status' %>
+  </div>
+  <div class="rhr-field">
+    <label for="rrec-dept"><%= l(:label_wk_department) %></label>
+    <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @department_options, @department_id), :id => 'rrec-dept' %>
+  </div>
+  <div class="rhr-form-actions">
+    <button type="submit" class="rhr-btn"><%= l(:button_apply) %></button>
+    <%= link_to l(:button_clear), { controller: 'wkrecruitment', action: 'requisitions' }, class: 'rhr-btn rhr-btn--ghost' %>
   </div>
 <% end %>
-<div class="rhr-card">
-  <% if @requisitions.any? %>
+
+<% if @requisitions.any? %>
+  <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_rec_requisition) %></th><th scope="col"><%= l(:label_wk_department) %></th><th scope="col"><%= l(:label_wk_rec_hiring_manager) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_rec_openings) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_rec_pipeline) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_rec_target_start) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_rec_requisitions) %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_rec_requisition) %></th>
+        <th scope="col"><%= l(:label_wk_department) %></th>
+        <th scope="col"><%= l(:label_wk_rec_hiring_manager) %></th>
+        <th scope="col" class="rhr-num"><%= l(:label_wk_rec_openings) %></th>
+        <th scope="col" class="rhr-num"><%= l(:label_wk_rec_pipeline) %></th>
+        <th scope="col"><%= l(:label_wk_rec_target_start) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+      </tr></thead>
       <tbody>
         <% @requisitions.each do |r| %>
           <tr>
-            <td><%= link_to r.title, { controller: 'wkrecruitment', action: 'requisition', id: r.id } %></td>
+            <td><%= link_to r.title, { controller: 'wkrecruitment', action: 'requisition', id: r.id } %><br><span class="rhr-small rhr-muted"><%= r.reference %></span></td>
             <td><%= r.department&.name %></td>
             <td><%= r.hiring_manager&.name %></td>
-            <td><%= r.headcount %></td>
-            <td><%= r.pipeline_count %></td>
-            <td><%= r.target_start %></td>
-            <td><%= r.status %></td>
-            <td class="actions"><%= wk_icon_btn(:edit, { controller: 'wkrecruitment', action: 'requisition_edit', id: r.id }, title: l(:button_edit)) %></td>
+            <td class="rhr-num"><%= r.headcount %></td>
+            <td class="rhr-num"><%= r.pipeline_count %></td>
+            <td><% if r.target_start.present? %><%= r.target_start.strftime('%m/%d/%Y') %><% else %><span class="rhr-muted" aria-label="<%= l(:label_wk_not_set) %>">—</span><% end %></td>
+            <td><span class="rhr-pill rhr-pill--<%= { 'open' => 'success', 'draft' => 'neutral', 'pending_approval' => 'warning', 'on_hold' => 'warning', 'closed' => 'neutral', 'cancelled' => 'danger' }[r.status] || 'neutral' %>"><%= l("label_wk_rec_status_#{r.status}").capitalize %></span></td>
           </tr>
         <% end %>
       </tbody>
     </table>
-  <% else %>
-    <p class="nodata"><%= l(:label_no_data) %></p>
-  <% end %>
-</div>
+  </div>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

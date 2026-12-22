@@ -1,6 +1,6 @@
 <% rows = @metrics.salary_revision_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No salary revision in this period.</p>
+  <%= rhr_dash_state('No salary revision in this period.') %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

@@ -1,0 +1,21 @@
+api.array :payslips, api_meta(:total_count => @payslips.size, :offset => 0, :limit => @payslips.size, unseen_count: 0) do
+  @payslips.each do |payslip|
+    api.payslip do
+      api.id payslip.id
+      api.user_id payslip.user_id
+      api.employee payslip.user&.name
+      api.period payslip.period_name
+      api.payroll_run_id payslip.payroll_run_id
+      api.reference payslip.reference
+      api.company payslip.company_name
+      api.gross payslip.gross.to_f
+      api.deductions payslip.deductions.to_f
+      api.net payslip.net.to_f
+      api.currency payslip.currency
+      api.status payslip.status
+      api.revision payslip.revision
+      api.issued_on payslip.issued_on
+      api.payment_date payslip.payment_date
+    end
+  end
+end

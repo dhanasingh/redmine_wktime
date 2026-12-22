@@ -379,13 +379,38 @@ class WkexpenseadminController < WkbaseController
     @total_outstanding = WkExpenseReport.sum(:outstanding).to_f
     @total_advances = WkExpenseAdvance.sum(:amount).to_f
     @claims_to_pay = @claims.select { |c| c.status == 'approved' }
+    @claims_in_approval = @claims.select { |c| c.status == 'submitted' }
     @policy_findings = WkExpenseReport.duplicate_findings
+    @finding_counts = claim_finding_counts(@claims)
+    @flagged_claims = @claims.select { |c| @finding_counts[c.id].to_i > 0 }
+    # A claim carries no currency of its own: the currency sits on its lines,
+    # and a claim without lines falls back to the plugin currency unit.
+    line_currencies = WkExpenseClaimLine.where(:report_id => @claims.map(&:id)).pluck(:currency)
+    @currency = line_currencies.map { |c| c.to_s.strip }.reject(&:blank?).first || currency_unit
     @spend_year = Date.current.year
     @spend_by_department = WkExpenseReport.approved_spend_by_department(@spend_year)
     @expense_reports = WkHrReport.all.select { |r| r.slug.start_with?('expense_') }
   end
 
+  # The currency unit the expense form defaults to, from the locale.
+  def currency_unit
+    l('number.currency.format.unit')
+  rescue StandardError
+    '$'
+  end
+
   private
+
+  # Policy findings of every claim on the finance page: one entry per claim id.
+  def claim_finding_counts(claims)
+    return {} if claims.empty?
+    policies = {}
+    lines = WkExpenseClaimLine.where(:report_id => claims.map(&:id)).to_a.group_by(&:report_id)
+    claims.each_with_object({}) do |claim, counts|
+      policy = policies[claim.user_id] ||= WkExpensePolicy.resolve_for(claim.user)
+      counts[claim.id] = Array(lines[claim.id]).count { |line| line.policy_finding(policy).present? }
+    end
+  end
 
   def load_policy_options
     @scope_options = WkExpensePolicy.scope_options

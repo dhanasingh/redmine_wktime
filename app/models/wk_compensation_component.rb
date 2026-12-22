@@ -11,6 +11,11 @@ class WkCompensationComponent < ApplicationRecord
   validates_inclusion_of :rounding, :in => ROUNDINGS, :allow_blank => true
   scope :ordered, -> { order(:sort_order, :code) }
 
+  # Components loaded from an example set carry '(example)' in their name.
+  def example?
+    name.to_s.include?('(example)')
+  end
+
   # Amount of this component for a base salary.
   #   fixed    - default_amount
   #   percent  - percent of percent_of (base, gross or an earlier component code)

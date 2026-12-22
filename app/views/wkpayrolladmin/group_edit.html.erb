@@ -6,30 +6,41 @@
   <div class="rhr-actions"><%= wk_btn(l(:button_cancel), { controller: 'wkpayrolladmin', action: 'groups' }, icon: :close, variant: 'ghost') %></div>
 </div>
 <%= form_tag({ controller: 'wkpayrolladmin', action: 'group_save', id: @group.id }, :method => :post) do %>
-  <div class="rhr-card">
-    <div class="rhr-field"><label for="group_name"><%= l(:label_wk_pg_name) %></label><%= text_field_tag 'group[name]', @group.name, :id => 'group_name', :required => true %></div>
-    <div class="rhr-field"><label for="group_code"><%= l(:label_wk_pg_code) %></label><%= text_field_tag 'group[code]', @group.code, :id => 'group_code' %></div>
-    <div class="rhr-field"><label for="group_frequency"><%= l(:label_wk_pay_frequency) %></label>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_payroll_group) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="group_name"><%= l(:label_wk_pg_name) %></label><%= text_field_tag 'group[name]', @group.name, :id => 'group_name', :required => true %></div>
+      <div class="rhr-field"><label for="group_code"><%= l(:label_wk_pg_code) %></label><%= text_field_tag 'group[code]', @group.code, :id => 'group_code' %></div>
+      <div class="rhr-field"><label for="group_frequency"><%= l(:label_wk_pay_frequency) %></label>
       <%= select_tag 'group[frequency]', options_for_select(WkPayrollGroup::FREQUENCIES.map { |f| [l("label_wk_payroll_frequency_#{f}"), f] }, @group.frequency), :id => 'group_frequency' %></div>
-    <div class="rhr-field"><label for="group_first_period_on"><%= l(:label_wk_first_period_on) %></label><%= date_field_tag 'group[first_period_on]', @group.first_period_on, :id => 'group_first_period_on' %></div>
-    <div class="rhr-field"><label for="group_lock_reminder_days"><%= l(:label_wk_lock_reminder) %></label><%= number_field_tag 'group[lock_reminder_days]', @group.lock_reminder_days, :min => 0, :id => 'group_lock_reminder_days' %></div>
-    <div class="rhr-field"><label for="group_mode"><%= l(:label_wk_mode) %></label><%= text_field_tag 'group[mode]', @group.mode, :id => 'group_mode' %></div>
-    <div class="rhr-field"><label for="group_currency"><%= l(:label_wk_currency) %></label><%= text_field_tag 'group[currency]', @group.currency, :id => 'group_currency' %></div>
-    <div class="rhr-field"><label for="group_country_code"><%= l(:label_wk_country) %></label>
+      <div class="rhr-field"><label for="group_first_period_on"><%= l(:label_wk_first_period_on) %></label><%= date_field_tag 'group[first_period_on]', @group.first_period_on, :id => 'group_first_period_on' %></div>
+      <div class="rhr-field"><label for="group_lock_reminder_days"><%= l(:label_wk_lock_reminder) %></label><%= number_field_tag 'group[lock_reminder_days]', @group.lock_reminder_days, :min => 0, :id => 'group_lock_reminder_days' %></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_payroll_calculation) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="group_mode"><%= l(:label_wk_mode) %></label><%= text_field_tag 'group[mode]', @group.mode, :id => 'group_mode' %></div>
+      <div class="rhr-field"><label for="group_currency"><%= l(:label_wk_currency) %></label><%= text_field_tag 'group[currency]', @group.currency, :id => 'group_currency' %></div>
+      <div class="rhr-field"><label for="group_country_code"><%= l(:label_wk_country) %></label>
       <%= select_tag 'group[country_code]', options_for_select([[l(:label_wk_all), '']] + @countries.map { |c| [c.country, c.code] }, @group.country_code), :id => 'group_country_code' %></div>
-    <div class="rhr-field"><label for="group_proration_basis"><%= l(:label_wk_proration_basis) %></label><%= text_field_tag 'group[proration_basis]', @group.proration_basis, :id => 'group_proration_basis' %></div>
-    <div class="rhr-field"><label for="group_unpaid_leave"><%= l(:label_wk_unpaid_leave) %></label><%= text_field_tag 'group[unpaid_leave]', @group.unpaid_leave, :id => 'group_unpaid_leave' %></div>
-    <div class="rhr-field"><label for="group_rule_pack_id"><%= l(:label_wk_rule_pack) %></label>
+      <div class="rhr-field"><label for="group_proration_basis"><%= l(:label_wk_proration_basis) %></label><%= text_field_tag 'group[proration_basis]', @group.proration_basis, :id => 'group_proration_basis' %></div>
+      <div class="rhr-field"><label for="group_unpaid_leave"><%= l(:label_wk_unpaid_leave) %></label><%= text_field_tag 'group[unpaid_leave]', @group.unpaid_leave, :id => 'group_unpaid_leave' %></div>
+      <div class="rhr-field"><label for="group_rule_pack_id"><%= l(:label_wk_rule_pack) %></label>
       <%= select_tag 'group[rule_pack_id]', options_for_select([[l(:label_wk_all), '']] + @rule_packs.map { |r| [r.name, r.id] }, @group.rule_pack_id), :id => 'group_rule_pack_id' %></div>
-    <div class="rhr-field"><label for="group_variance_threshold"><%= l(:label_wk_variance_threshold) %></label><%= number_field_tag 'group[variance_threshold]', @group.variance_threshold, :step => '0.01', :min => 0, :id => 'group_variance_threshold' %></div>
-    <div class="rhr-field"><label for="group_approval_levels"><%= l(:label_wk_approval_levels) %></label><%= number_field_tag 'group[approval_levels]', @group.approval_levels, :min => 0, :id => 'group_approval_levels' %></div>
-    <div class="rhr-field"><label for="group_export_format"><%= l(:label_wk_format) %></label>
+      <div class="rhr-field"><label for="group_variance_threshold"><%= l(:label_wk_variance_threshold) %></label><%= number_field_tag 'group[variance_threshold]', @group.variance_threshold, :step => '0.01', :min => 0, :id => 'group_variance_threshold' %></div>
+      <div class="rhr-field"><label for="group_approval_levels"><%= l(:label_wk_approval_levels) %></label><%= number_field_tag 'group[approval_levels]', @group.approval_levels, :min => 0, :id => 'group_approval_levels' %></div>
+    </div>
+  </fieldset>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_export_format) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="group_export_format"><%= l(:label_wk_format) %></label>
       <%= select_tag 'group[export_format]', options_for_select(WkPayrollGroup::FORMATS.map { |f| [f.upcase, f] }, @group.export_format), :id => 'group_export_format' %></div>
-    <div class="rhr-field"><label for="group_date_format"><%= l(:label_wk_date_format) %></label><%= text_field_tag 'group[date_format]', @group.date_format, :id => 'group_date_format' %></div>
-    <div class="rhr-field"><label for="group_decimal_mark"><%= l(:label_wk_decimal_mark) %></label><%= text_field_tag 'group[decimal_mark]', @group.decimal_mark, :id => 'group_decimal_mark' %></div>
-    <div class="rhr-field"><label for="group_column_separator"><%= l(:label_wk_column_separator) %></label><%= text_field_tag 'group[column_separator]', @group.column_separator, :id => 'group_column_separator' %></div>
-    <div class="rhr-field"><label for="group_notify_webhook"><%= l(:label_wk_notify_webhook) %></label><%= text_field_tag 'group[notify_webhook]', @group.notify_webhook, :id => 'group_notify_webhook' %></div>
-    <div class="rhr-field"><label for="group_active"><%= check_box_tag 'group[active]', '1', @group.active, :id => 'group_active' %> <%= l(:label_wk_leave_type_status_active) %></label></div>
+      <div class="rhr-field"><label for="group_date_format"><%= l(:label_wk_date_format) %></label><%= text_field_tag 'group[date_format]', @group.date_format, :id => 'group_date_format' %></div>
+      <div class="rhr-field"><label for="group_decimal_mark"><%= l(:label_wk_decimal_mark) %></label><%= text_field_tag 'group[decimal_mark]', @group.decimal_mark, :id => 'group_decimal_mark' %></div>
+      <div class="rhr-field"><label for="group_column_separator"><%= l(:label_wk_column_separator) %></label><%= text_field_tag 'group[column_separator]', @group.column_separator, :id => 'group_column_separator' %></div>
+      <div class="rhr-field"><label for="group_notify_webhook"><%= l(:label_wk_notify_webhook) %></label><%= text_field_tag 'group[notify_webhook]', @group.notify_webhook, :id => 'group_notify_webhook' %></div>
+      <div class="rhr-field"><label for="group_active"><%= check_box_tag 'group[active]', '1', @group.active, :id => 'group_active' %> <%= l(:label_wk_leave_type_status_active) %></label></div>
+    </div>
+  </fieldset>
   </div>
   <section class="rhr-card" aria-labelledby="pg-cm">
     <h2 id="pg-cm" class="rhr-card-title"><%= l(:label_wk_code_mappings) %></h2>
@@ -54,11 +65,13 @@
   <section class="rhr-card" aria-labelledby="pg-cm-add">
     <h2 id="pg-cm-add" class="rhr-card-title"><%= l(:label_wk_add_code_mapping) %></h2>
     <%= form_tag({ controller: 'wkpayrolladmin', action: 'group_mapping_save', id: @group.id }, :method => :post) do %>
+      <div class="rhr-fields">
       <div class="rhr-field"><label for="mapping_position">#</label><%= number_field_tag 'mapping[position]', @group.code_mappings.count + 1, :min => 1 %></div>
       <div class="rhr-field"><label for="mapping_internal_code"><%= l(:label_wk_code_redminekit) %></label><%= text_field_tag 'mapping[internal_code]', nil, :id => 'mapping_internal_code', :maxlength => 60 %></div>
       <div class="rhr-field"><label for="mapping_external_code"><%= l(:label_wk_code_payroll_system) %></label><%= text_field_tag 'mapping[external_code]', nil, :id => 'mapping_external_code', :maxlength => 60 %></div>
       <div class="rhr-field"><label for="mapping_column_heading"><%= l(:label_wk_column_heading) %></label><%= text_field_tag 'mapping[column_heading]', nil, :id => 'mapping_column_heading' %></div>
       <div class="rhr-field"><label for="mapping_excluded"><%= hidden_field_tag 'mapping[excluded]', '0', :id => nil %><%= check_box_tag 'mapping[excluded]', '1', false, :id => 'mapping_excluded' %> <%= l(:label_wk_leave_out_exports) %></label></div>
+      </div>
       <div class="rhr-actions"><%= button_tag(l(:label_wk_add), :type => 'submit', :class => 'rhr-btn rhr-btn--primary') %></div>
     <% end %>
   </section>

@@ -1,9 +1,10 @@
 <% rows = @metrics.performance_overdue_review_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('perf_overdue') %></caption>
       <thead><tr>
         <th scope="col"><%= l(:label_wk_dash_employee) %></th>
         <th scope="col"><%= l(:label_wk_dash_cycle) %></th>
@@ -12,8 +13,12 @@
       </tr></thead>
       <tbody>
         <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td><%= row[:cycle] %></td><td><%= row[:kind].to_s %></td>
-              <td class="rhr-num"><span class="rhr-pill rhr-pill--danger"><%= row[:days] %></span></td></tr>
+          <tr>
+            <td><a href="<%= url_for(controller: 'wkperformance', action: 'review', id: row[:id]) %>"><%= row[:employee] %></a></td>
+            <td><%= row[:cycle] %></td>
+            <td><%= review_kind_label(row[:kind]) %></td>
+            <td><span class="rhr-pill rhr-pill--danger"><%= row[:days] %></span></td>
+          </tr>
         <% end %>
       </tbody>
     </table>

@@ -1,15 +1,1 @@
-<% rows = @metrics.recent_activity_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No activity yet.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_action) %></th><th scope="col"><%= l(:label_wk_widget_col_when) %></th><th scope="col"><%= l(:label_wk_widget_col_details) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:action] %></td><td class="rhr-num"><%= row[:at] %></td><td><%= row[:details] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<%= rhr_dash_timeline(@metrics.recent_activity_rows(15), l(:label_wk_no_activity_yet)) %>

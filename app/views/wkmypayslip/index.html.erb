@@ -1,49 +1,57 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
-
-  <div class="rhr-topbar">
-    <div>
-      <h1><%= l(:label_wk_my_payslips) %></h1>
-      <div class="rhr-muted rhr-small"><%= User.current.name %> &middot; <%= l(:label_wk_records_count, count: @payslips.size) %> &middot; <%= l(:label_wk_net) %> <%= @total_net %></div>
-    </div>
+<% latest = @payslips.first %>
+<% status_tone = { 'paid' => 'success', 'issued' => 'success', 'draft' => 'neutral', 'superseded' => 'warning', 'withdrawn' => 'neutral' } %>
+<% period_text = lambda { |p| p.period_name.to_s } %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_my_payslips) %></h1>
   </div>
+</div>
 
-  <section class="rhr-card">
-    <h2 class="rhr-card-title"><%= l(:label_wk_history) %></h2>
-    <% if @payslips.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead>
-            <tr>
-              <th scope="col"><%= l(:label_wk_pay_period) %></th>
-              <th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th>
-              <th scope="col"><%= l(:label_wk_company) %></th>
-              <th scope="col" style="width:140px;"><%= l(:label_wk_payment_date) %></th>
-              <th scope="col" style="width:100px;"><%= l(:field_status) %></th>
-              <th scope="col" style="width:120px;"><%= l(:label_wk_download) %></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @payslips.each do |p| %>
-              <tr>
-                <td><%= p.period_name %></td>
-                <td><%= p.reference.presence || "##{p.id}" %></td>
-                <td><%= p.company_name %></td>
-                <td><%= p.payment_date.presence || p.issued_on %></td>
-                <td><span class="rhr-pill rhr-pill--info"><%= p.status %></span></td>
-                <td class="actions">
-                  <%= link_to url_for(controller: 'wkpayrolladmin', action: 'payslip_pdf', id: p.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
-                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-download" /></svg><%= l(:label_wk_payslip_pdf) %>
-                  <% end %>
-                  <%= link_to url_for(controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
-                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-file" /></svg><%= l(:label_wk_payslip_text) %>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
+<section class="rhr-card">
+  <% if latest.present? %>
+    <div class="rps-latest">
+      <div>
+        <div class="rhr-small rhr-muted"><%= l(:label_wk_latest_payslip) %></div>
+        <div class="rps-latest-period"><%= period_text.call(latest) %></div>
+        <div class="rhr-small"><code><%= latest.reference %></code></div>
       </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
+      <%= link_to({ controller: 'wkpayrolladmin', action: 'payslip_pdf', id: latest.id }, class: 'rhr-btn rhr-btn--primary') do %><%= rhr_icon(:download) %><span><%= l(:label_wk_download_pdf) %></span><% end %>
+    </div>
+  <% end %>
+  <h2><%= l(:label_wk_history) %></h2>
+  <% if @payslips.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_payslips) %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= l(:label_wk_pay_period) %></th>
+            <th scope="col"><%= l(:label_wk_reference) %></th>
+            <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_company) %></th>
+            <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_payment_date) %></th>
+            <th scope="col"><%= l(:field_status) %></th>
+            <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_download) %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @payslips.each do |p| %>
+            <tr>
+              <td><%= link_to period_text.call(p), { controller: 'wkpayrolladmin', action: 'payslip_pdf', id: p.id } %></td>
+              <td><code><%= p.reference %></code></td>
+              <td class="rhr-hide-sm"><%= p.company_name.presence || content_tag(:span, '–', class: 'rhr-muted') %></td>
+              <td class="rhr-hide-sm"><%= p.payment_date.present? ? p.payment_date.to_date.strftime('%m/%d/%Y') : content_tag(:span, '–', class: 'rhr-muted') %></td>
+              <td><span class="rhr-pill rhr-pill--<%= status_tone.fetch(p.status.to_s, 'neutral') %>"><%= l(:"label_wk_payslip_status_#{p.status}", :default => p.status.to_s.capitalize) %></span></td>
+              <td>
+                <%= link_to({ controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id }, class: 'rhr-btn rhr-btn--sm') do %><%= rhr_icon(:download) %><span class="rhr-hide-sm"><%= l(:label_wk_download) %></span><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+  <p class="rhr-small rhr-muted" style="margin-top:12px"><%= l(:label_wk_payslip_privacy_note) %></p>
+</section>

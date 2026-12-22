@@ -1,28 +1,36 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <%= render partial: 'wkcompensation/tabs' %>
+<% comp_pill = { 'active' => 'success', 'inactive' => 'warning', 'archived' => 'warning' } %>
 
 <div class="rhr-topbar">
   <div><h1><%= l(:label_wk_compensation) %></h1></div>
+  <div class="rhr-actions">
+    <%= link_to({ controller: 'wkcompensation', action: 'component_edit' }, :class => 'rhr-btn') do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_pay_component) %></span><% end %>
+    <%= link_to({ controller: 'wkcompensation', action: 'structure_edit' }, :class => 'rhr-btn rhr-btn--primary') do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_salary_structure) %></span><% end %>
+  </div>
 </div>
 
 <section class="rhr-card" aria-labelledby="rcomp-find">
-  <h2 id="rcomp-find" class="rhr-card-title"><%= l(:label_wk_pay_of_an_employee) %></h2>
-  <%= form_tag({ controller: 'wkcompensation', action: 'employees' }, :method => :get, :class => 'rhr-filters') do %>
-    <div class="rhr-field">
-      <label for="employee_id"><%= l(:label_wk_search) %></label>
-      <%= select_tag 'employee_id', options_for_select(@users.map { |u| [u.name, u.id] }), :include_blank => true %>
+  <h2 id="rcomp-find"><%= l(:label_wk_pay_of_an_employee) %></h2>
+  <%= form_tag({ controller: 'wkcompensation', action: 'employees' }, :method => :get, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field">
+        <label for="rcomp_q"><%= l(:label_wk_search) %></label>
+        <%= search_field_tag 'q', @q, :id => 'rcomp_q', :placeholder => l(:label_wk_comp_search_placeholder) %>
+      </div>
     </div>
-    <div class="rhr-actions">
-      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:search) %><span><%= l(:label_wk_search) %></span><% end %>
+    <div class="rhr-form-actions">
+      <%= button_tag(:class => 'rhr-btn', :name => nil) do %><%= wk_icon(:search) %><span><%= l(:label_wk_search) %></span><% end %>
     </div>
   <% end %>
 </section>
 
 <section class="rhr-card" aria-labelledby="rcomp-pending">
-  <h2 id="rcomp-pending" class="rhr-card-title"><%= l(:label_wk_open_salary_revisions) %> (<%= @open_revisions.size %>)</h2>
+  <h2 id="rcomp-pending"><%= l(:label_wk_open_salary_revisions) %> (<%= @open_revisions.size %>)</h2>
   <% if @open_revisions.any? %>
     <div class="rhr-table-wrap">
       <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_open_salary_revisions) %></caption>
         <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_effective_from) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
         <tbody>
           <% @open_revisions.each do |r| %>
@@ -37,34 +45,40 @@
       </table>
     </div>
   <% else %>
-    <p class="nodata"><%= l(:label_wk_no_open_revisions) %></p>
+    <div class="rhr-empty" role="status">
+      <%= wk_icon(:file) %>
+      <p><%= l(:label_wk_no_open_revisions) %></p>
+    </div>
   <% end %>
 </section>
 
-<section class="rhr-card" aria-labelledby="rcomp-components">
-  <h2 id="rcomp-components" class="rhr-card-title"><%= l(:label_wk_comp_components) %></h2>
-  <% if validateERPPermission('A_EMP') %>
-    <%= form_tag({ controller: 'wkcompensation', action: 'load_example_components' }, :method => :post, :class => 'rhr-inline-form') do %>
-      <%= button_tag(:class => 'rhr-btn rhr-btn--ghost', :name => nil) do %><%= wk_icon(:refresh) %><span><%= l(:label_wk_load_example_components) %></span><% end %>
+<section class="rhr-card" id="components" aria-labelledby="rcomp-components">
+  <div class="rhr-card-head">
+    <h2 id="rcomp-components" style="margin:0"><%= l(:label_wk_comp_components) %></h2>
+    <% if validateERPPermission('A_EMP') %>
+      <%= form_tag({ controller: 'wkcompensation', action: 'load_example_components' }, :method => :post, :class => 'rpay-inline-form') do %>
+        <label for="rcomp_country" class="rhr-visually-hidden"><%= l(:field_wk_country) %></label>
+        <%= select_tag 'country', options_for_select(@countries.map { |x| [x, x] }, @country), :id => 'rcomp_country' %>
+        <%= button_tag(l(:label_wk_load_example_components), :class => 'rhr-btn rhr-btn--sm', :name => nil) %>
+      <% end %>
     <% end %>
-  <% end %>
-  <%= form_tag({ controller: 'wkcompensation', action: 'index' }, :method => :get, :class => 'rhr-filters') do %>
-    <div class="rhr-field">
-      <label for="comp_country"><%= l(:field_wk_country) %></label>
-      <%= select_tag 'country', options_for_select([[l(:label_wk_all), '']] + @countries.map { |x| [x, x] }, @country), :id => 'comp_country' %>
-    </div>
-    <div class="rhr-actions">
-      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
-    </div>
-  <% end %>
-
+  </div>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_example_sets_note) %></p>
   <% if @components.any? %>
     <div class="rhr-table-wrap">
       <table class="rhr-table">
-        <thead><tr><th scope="col" style="width:110px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:100px;"><%= l(:label_wk_comp_kind) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_comp_calculation) %></th><th scope="col" style="width:90px;"><%= l(:field_wk_country) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th></tr></thead>
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_comp_components) %></caption>
+        <thead><tr><th scope="col"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col"><%= l(:label_wk_comp_kind) %></th><th scope="col"><%= l(:label_wk_comp_calculation) %></th><th scope="col"><%= l(:field_wk_country) %></th><th scope="col"><%= l(:field_status) %></th></tr></thead>
         <tbody>
           <% @components.each do |c| %>
-            <tr><td><%= c.code %></td><td><%= c.name %></td><td><%= c.kind %></td><td><%= c.calculation %></td><td><%= c.country_code %></td><td><%= c.status %></td></tr>
+            <tr>
+              <td><code><%= c.code %></code></td>
+              <td><%= link_to c.name, { controller: 'wkcompensation', action: 'component_edit', id: c.id } %><% if c.example? %> <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_comp_example_not_validated) %></span><% end %></td>
+              <td><%= l(:"label_wk_comp_kind_#{c.kind}_display", :default => c.kind) %></td>
+              <td><%= l(:"label_wk_comp_calc_#{c.calculation}_display", :default => c.calculation) %><% if c.calculation == 'formula' && c.formula.present? %><br><code class="rhr-small"><%= c.formula %></code><% end %></td>
+              <td><%= c.country_code %></td>
+              <td><span class="rhr-pill rhr-pill--<%= comp_pill[c.status] || 'neutral' %>"><%= l(:"label_wk_status_#{c.status}", :default => c.status) %></span></td>
+            </tr>
           <% end %>
         </tbody>
       </table>
@@ -74,19 +88,20 @@
   <% end %>
 </section>
 
-<section class="rhr-card" aria-labelledby="rcomp-structures">
-  <h2 id="rcomp-structures" class="rhr-card-title"><%= l(:label_wk_comp_structures) %></h2>
+<section class="rhr-card" id="structures" aria-labelledby="rcomp-structures">
+  <h2 id="rcomp-structures"><%= l(:label_wk_comp_structures) %></h2>
   <% if @structures.any? %>
-    <div class="rhr-table-wrap">
-      <table class="rhr-table">
-        <thead><tr><th scope="col" style="width:110px;"><%= l(:field_wk_leave_type_code) %></th><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_comp_currency) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th></tr></thead>
-        <tbody>
-          <% @structures.each do |s| %>
-            <tr><td><%= s.code %></td><td><%= s.name %></td><td><%= s.currency %></td><td><%= s.status %></td></tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <ul class="rhr-list">
+      <% @structures.each do |s| %>
+        <li>
+          <span>
+            <%= link_to s.name, { controller: 'wkcompensation', action: 'structure_edit', id: s.id } %>
+            <span class="rhr-small rhr-muted"><%= s.code %> &middot; <%= s.currency %> &middot; <%= l(:label_wk_comp_component_count, :count => s.lines.size) %></span>
+          </span>
+          <span class="rhr-pill rhr-pill--<%= comp_pill[s.status] || 'neutral' %>"><%= l(:"label_wk_status_#{s.status}", :default => s.status) %></span>
+        </li>
+      <% end %>
+    </ul>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>

@@ -1,15 +1,1 @@
-<% rows = @metrics.recent_activity_rows(10, @metrics.team_user_ids) %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No activity for the team yet.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_action) %></th><th scope="col"><%= l(:label_wk_widget_col_when) %></th><th scope="col"><%= l(:label_wk_widget_col_details) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:action] %></td><td class="rhr-num"><%= row[:at] %></td><td><%= row[:details] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<%= rhr_dash_timeline(@metrics.recent_activity_rows(15, @metrics.team_user_ids), l(:label_wk_no_activity_yet)) %>

@@ -1,7 +1,6 @@
-<% rows, total = @metrics.workforce_by_department %>
+<% rows, _total = @metrics.workforce_by_department %>
 <% if rows.empty? %>
-  <p class="rhr-muted">Nothing to show for this selection.</p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <%= rhr_bar_chart('Workforce by department', rows, 'Employees') %>
-  <p class="rhr-small rhr-muted">Groups smaller than 6 people are combined. Total <%= total %>.</p>
+  <%= rhr_bar_chart(WkDashboardWidgets.title('workforce_by_department'), rows, l(:label_wk_widget_col_employees)) %>
 <% end %>

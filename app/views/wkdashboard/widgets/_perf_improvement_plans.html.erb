@@ -1,9 +1,10 @@
 <% rows = @metrics.performance_active_plans %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('perf_improvement_plans') %></caption>
       <thead><tr>
         <th scope="col"><%= l(:label_wk_dash_employee) %></th>
         <th scope="col"><%= l(:field_status) %></th>
@@ -11,8 +12,11 @@
       </tr></thead>
       <tbody>
         <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td><%= row[:status] %></td>
-              <td><%= row[:ends_on].present? ? row[:ends_on].strftime('%m/%d/%Y') : '' %></td></tr>
+          <tr>
+            <td><a href="<%= url_for(controller: 'wkperformance', action: 'plans') %>"><%= row[:employee] %></a></td>
+            <td><%= row[:status] %></td>
+            <td><%= row[:ends_on].present? ? row[:ends_on].strftime('%m/%d/%Y') : '' %></td>
+          </tr>
         <% end %>
       </tbody>
     </table>

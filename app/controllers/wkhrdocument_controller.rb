@@ -8,18 +8,32 @@ class WkhrdocumentController < WkbaseController
   def index
     @categories = WkHrDocumentCategory.order(:name).to_a
     @users = User.active.order(:firstname, :lastname).to_a
+    @q = params[:q].to_s.strip
     @employee_id = params[:employee_id].presence
     @category_id = params[:category_id].presence
     @status = params[:status].presence
-    scope = WkHrDocument.includes(:user, :category).recent.limit(200)
+    scope = WkHrDocument.includes(:user, :category).recent
+    if @q.present?
+      needle = @q.downcase
+      ids = @users.select do |u|
+        u.name.to_s.downcase.include?(needle) || u.login.to_s.downcase.include?(needle) ||
+          u.mail.to_s.downcase.include?(needle)
+      end.map(&:id)
+      scope = scope.where(:user_id => ids)
+    end
     scope = scope.where(:user_id => @employee_id) if @employee_id.present?
     scope = scope.where(:category_id => @category_id) if @category_id.present?
     case @status
     when 'expired' then scope = scope.where('expires_on IS NOT NULL AND expires_on < ?', Date.current)
     when 'expiring' then scope = scope.where(:expires_on => Date.current..(Date.current + 30))
-    when 'valid' then scope = scope.where('expires_on IS NULL OR expires_on > ?', Date.current + 30)
+    when 'all' then scope = scope.where('expires_on IS NULL OR expires_on >= ?', Date.current)
+    when 'unacknowledged' then scope = scope.where(:requires_acknowledgement => true)
     end
-    @documents = scope.to_a
+    @document_count = scope.count
+    @pages = Paginator.new @document_count, per_page_option, params['page']
+    @documents = scope.limit(@pages.per_page).offset(@pages.offset).to_a
+    @departments = WkCrmEnumeration.where(:enum_type => 'DP').pluck(:id, :name).to_h
+    @user_departments = WkUser.where(:user_id => @documents.map(&:user_id)).pluck(:user_id, :department_id).to_h
   end
 
   def new

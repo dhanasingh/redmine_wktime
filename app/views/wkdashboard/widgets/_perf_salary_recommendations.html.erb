@@ -1,6 +1,6 @@
 <% rows = @metrics.performance_pending_recommendations %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No recommendations waiting for a decision.</p>
+  <%= rhr_dash_state('No recommendations waiting for a decision.') %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

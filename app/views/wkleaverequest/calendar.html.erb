@@ -6,62 +6,68 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= l(:label_wk_leave_calendar) %></h2>
-    <div class="rhr-muted rhr-small"><%= @start_date.strftime('%B %Y') %></div>
-  </div>
-  <div class="rhr-actions">
-    <%= wk_btn('&lsaquo;'.html_safe, { controller: 'wkleaverequest', action: 'calendar', month: prev_month, department_id: @department_id }, variant: 'ghost', html_options: { title: l(:label_previous) }) %>
-    <%= wk_btn('&rsaquo;'.html_safe, { controller: 'wkleaverequest', action: 'calendar', month: next_month, department_id: @department_id }, variant: 'ghost', html_options: { title: l(:label_next) }) %>
-    <%= wk_btn(l(:label_leave_request), { controller: 'wkleaverequest', action: 'index' }, icon: :file) %>
+    <h1><%= l(:label_wk_team_calendar) %></h1>
   </div>
 </div>
 
-<%= form_tag({ controller: 'wkleaverequest', action: 'calendar' }, :method => :get) do %>
-  <div class="rhr-filters">
-    <label for="month"><%= l(:label_wk_month) %></label>
-    <%= month_field_tag 'month', @month %>
-    <label for="department_id"><%= l(:label_wk_department) %></label>
-    <%= select_tag 'department_id', options_for_select(@departments.map { |d| [d.name, d.id] }, @department_id), :include_blank => true %>
-    <div class="rhr-actions">
-      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
-    </div>
+<%= form_tag({ :controller => 'wkleaverequest', :action => 'calendar' }, :method => :get, :class => 'rhr-filters') do %>
+  <div class="rhr-field">
+    <label for="cal_month"><%= l(:label_wk_month) %></label>
+    <%= month_field_tag 'month', @month, :id => 'cal_month' %>
+  </div>
+  <div class="rhr-field">
+    <label for="cal_dept"><%= l(:field_department) %></label>
+    <%= select_tag 'department_id', options_for_select(@department_options, @department_id), :id => 'cal_dept', :include_blank => true %>
+  </div>
+  <div class="rhr-actions">
+    <%= button_tag(l(:button_apply), :class => 'rhr-btn rhr-btn--primary', :name => nil) %>
+    <%= link_to '‹', { :controller => 'wkleaverequest', :action => 'calendar', :month => prev_month, :department_id => @department_id },
+                :class => 'rhr-btn', :'aria-label' => l(:label_wk_previous_month) %>
+    <%= link_to '›', { :controller => 'wkleaverequest', :action => 'calendar', :month => next_month, :department_id => @department_id },
+                :class => 'rhr-btn', :'aria-label' => l(:label_wk_next_month) %>
   </div>
 <% end %>
 
-<% status_class = { 'N' => 'wk-cal-new', 'S' => 'wk-cal-submitted', 'A' => 'wk-cal-approved', 'R' => 'wk-cal-rejected' } %>
+<div class="rhr-cal-legend">
+  <span><span class="rhr-cal-cell" style="display:inline-block;width:18px">&nbsp;</span> <%= l(:wk_status_approved) %></span>
+  <span><span class="rhr-cal-cell rhr-cal-cell--pending" style="display:inline-block;width:18px">&nbsp;</span> <%= l(:wk_status_submitted) %></span>
+  <span><%= l(:label_wk_half_day_short) %></span>
+</div>
 
-<div class="rhr-card" style="overflow-x:auto;">
+<div class="rhr-cal-wrap">
   <% if @employees.any? %>
-    <table class="wk-list-table wk-calendar-table">
+    <table class="rhr-cal">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_team_calendar) %> <%= @month %></caption>
       <thead>
         <tr>
-          <th scope="col" style="min-width:160px;"><%= l(:label_employee) %></th>
+          <th scope="col" class="rhr-cal-name"><%= l(:label_employee) %></th>
           <% @days.each do |d| %>
-            <th scope="col" style="text-align:center; width:34px;" class="<%= d.saturday? || d.sunday? ? 'wk-cal-weekend' : '' %>"><%= d.day %></th>
+            <% head_class = d.saturday? || d.sunday? ? 'rhr-cal-weekend ' : ' ' %>
+            <% head_class = " #{head_class.strip} rhr-cal-today" if d == Date.current %>
+            <th scope="col" class="<%= head_class %>"><abbr title="<%= d.strftime('%m/%d/%Y') %>"><%= d.day %></abbr></th>
           <% end %>
         </tr>
       </thead>
       <tbody>
         <% @employees.each do |emp| %>
           <tr>
-            <th scope="row"><%= link_to emp.name, { controller: 'wkuser', action: 'show', id: emp.id } %></th>
+            <th scope="row" class="rhr-cal-name"><%= link_to emp.name, { :controller => 'wkuser', :action => 'show', :id => emp.id } %></th>
             <% @days.each do |d| %>
+              <% weekend = d.saturday? || d.sunday? %>
               <% req = @leave_map[[emp.id, d]] %>
-              <td class="wk-cal-cell <%= req ? status_class[req.try(:status)] : '' %> <%= d.saturday? || d.sunday? ? 'wk-cal-weekend' : '' %>"
-                  title="<%= req ? "#{wk_leave_type_label(req)} (#{getLeaveStatus[req.try(:status)]})" : '' %>">
-                <%= req ? '&bull;'.html_safe : '' %>
+              <td class="<%= weekend ? 'rhr-cal-weekend' : '' %>">
+                <% if req.present? %>
+                  <% label = wk_leave_type_label(req) %>
+                  <% state = getLeaveStatus[req.try(:status)] %>
+                  <% pending = req.try(:status).to_s != 'A' %>
+                  <span class="rhr-cal-cell rhr-leave-type--<%= wk_leave_type_band(label, req.leave_type_id) %> <%= pending ? 'rhr-cal-cell--pending' : '' %>" title="<%= "#{label} · #{state}" %>"><span aria-hidden="true"><%= half_day_cell?(req, d) ? '½' : '■' %></span><span class="rhr-visually-hidden"><%= "#{label} · #{state}" %></span></span>
+                <% end %>
               </td>
             <% end %>
           </tr>
         <% end %>
       </tbody>
     </table>
-
-    <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin-top:12px;">
-      <% { 'N' => l(:label_new), 'S' => l(:wk_status_submitted), 'A' => l(:wk_status_approved), 'R' => l(:default_issue_status_rejected) }.each do |key, lbl| %>
-        <span><span class="wk-cal-swatch <%= status_class[key] %>"></span> <%= lbl %></span>
-      <% end %>
-    </div>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>

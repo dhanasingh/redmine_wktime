@@ -1,4 +1,24 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_goals.count %></div>
-  <div class="rhr-dash-kpi-delta">goals assigned to me</div>
-</div>
+<% rows = @metrics.my_goals.order(:period_end => :asc, :id => :asc).limit(5).to_a %>
+<% if rows.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('my_goals') %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_goal) %></th>
+        <th scope="col"><%= l(:label_wk_progress) %></th>
+        <th scope="col"><%= l(:label_wk_status) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |goal| %>
+          <tr>
+            <td><a href="<%= url_for(controller: 'wkperformance', action: 'goal', id: goal.id) %>"><%= goal.title %></a></td>
+            <td class="rhr-num"><%= goal.progress.to_i %>%</td>
+            <td><%= goal.status %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,6 +1,6 @@
 <% rows = @metrics.expiring_document_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No document expires in the next 30 days.</p>
+  <%= rhr_dash_state('No document expires in the next 30 days.') %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

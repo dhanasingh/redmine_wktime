@@ -1,4 +1,11 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_training_due.count %></div>
-  <div class="rhr-dash-kpi-delta">training assignments open</div>
-</div>
+<% rows = @metrics.my_training_due.includes(:training).order(:id => :asc).limit(5).to_a %>
+<% if rows.empty? %>
+  <p class="rhr-muted"><%= l(:label_wk_training_nothing_to_do) %></p>
+<% else %>
+  <ul class="rhr-list">
+    <% rows.each do |assignment| %>
+      <li><span><a href="<%= url_for(controller: 'wktraining', action: 'index') %>"><%= assignment.training&.name %></a></span><span class="rhr-small"><%= assignment.due_date %></span></li>
+    <% end %>
+  </ul>
+<% end %>
+<p class="rhr-small" style="margin-top:12px"><a href="<%= url_for(controller: 'wktraining', action: 'index') %>"><%= l(:label_wk_open_training) %></a></p>

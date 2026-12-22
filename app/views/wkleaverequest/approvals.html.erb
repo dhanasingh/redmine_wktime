@@ -2,100 +2,60 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
 
 <div class="rhr-topbar">
-      <div><h1><%= l(:label_wk_approvals) %></h1></div>
-  <div>
-    <div class="rhr-muted rhr-small"><%= @approval_entries.size %> <%= l(:label_wk_waiting_approval) %></div>
-  </div>
+  <div><h1><%= l(:label_wk_approvals) %></h1></div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_leave_delegations), { controller: 'wkleaverequest', action: 'delegations' }, icon: :users) %>
-    <%= wk_btn(l(:label_leave_request), { controller: 'wkleaverequest', action: 'index' }, icon: :file) %>
+    <%= link_to url_for(controller: 'wkleaverequest', action: 'delegations'), class: 'rhr-btn' do %><%= rhr_icon(:user) %><span><%= l(:label_wk_leave_delegations) %></span><% end %>
   </div>
 </div>
 
-<div class="rhr-card">
-  <h2 class="rhr-card-title"><%= l(:label_wk_waiting_for_my_approval) %> (<%= @approval_entries.size %>)</h2>
+<section class="rhr-card" aria-labelledby="rhr-waiting">
+  <h2 id="rhr-waiting"><%= l(:label_wk_waiting_for_my_approval) %> (<%= @approval_entries.size %>)</h2>
   <% if @approval_entries.present? %>
-    <div class="rhr-table-wrap">
-      <table class="rhr-table">
-        <thead>
-          <tr>
-            <th scope="col"><%= l(:field_user) %></th>
-            <th scope="col"><%= l(:label_leave_type) %></th>
-            <th scope="col"><%= l(:label_wk_start_date) %></th>
-            <th scope="col"><%= l(:label_wk_due_date) %></th>
-            <th scope="col"><%= l(:label_wk_days) %></th>
-            <th scope="col"><%= l(:label_wk_reason) %></th>
-            <th scope="col"><%= l(:label_wk_decision) %></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @approval_entries.each do |entry| %>
-            <% clash = leave_conflict_hours(entry) %>
-            <tr>
-              <td><%= entry.user_name %></td>
-              <td><%= wk_leave_type_label(entry) %></td>
-              <td class="rhr-num"><%= entry.startDate %></td>
-              <td class="rhr-num"><%= entry.endDate %></td>
-              <td class="rhr-num"><%= WkLeaveRule.request_days(entry) %>
-                <% if clash > 0 %>
-                  <div class="rhr-muted rhr-small"><%= l(:label_wk_already_booked, :hours => clash) %></div>
-                <% end %>
-              </td>
-              <td><%= entry.leave_reasons %></td>
-              <td>
-                <% if validateERPPermission('A_ATTEND') %>
-                  <% [['A', :button_wk_approve, 'rhr-btn--primary'], ['R', :button_wk_reject, 'rhr-btn--ghost']].each do |status, label, css| %>
-                    <%= form_tag({ controller: 'wkleaverequest', action: 'save' }, :method => :post, :class => 'rhr-inline-form') do %>
-                      <%= hidden_field_tag 'lveReqID', entry.id %>
-                      <label class="rhr-visually-hidden" for="reviewer_comment_<%= entry.id %>"><%= l(:label_wk_comment) %></label>
-                      <%= text_field_tag 'reviewer_comment', nil, :placeholder => l(:field_comments), :size => 14, :id => "reviewer_comment_#{entry.id}" %>
-                      <%= button_tag l(label), :name => "submit_#{status}", :value => '1', :class => "rhr-btn #{css} rhr-btn--sm" %>
-                    <% end %>
-                  <% end %>
-                <% end %>
-                <%= link_to l(:label_wk_review), { controller: 'wkleaverequest', action: 'edit', id: entry.id }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %>
-              </td>
-            </tr>
+    <% @approval_entries.each do |entry| %>
+      <% info = @approval_steps[entry.id] || {} %>
+      <% due = info[:due_at] %>
+      <% overdue = due.present? && due < Time.current %>
+      <article class="rhr-card" style="box-shadow:none" aria-label="<%= entry.user_name %>">
+        <div class="rhr-card-head">
+          <h3 style="margin:0"><%= entry.user_name %> &middot; <%= link_to entry.startDate.strftime('%m/%d/%Y'), { controller: 'wkleaverequest', action: 'show', id: entry.id } %></h3>
+          <span><% if overdue %><span class="rhr-pill rhr-pill--danger"><%= l(:label_wk_overdue) %></span> <% end %><span class="rhr-pill rhr-pill--info"><%= l(:label_leave_request) %></span></span>
+        </div>
+        <p class="rhr-small">
+          <%= wk_leave_type_chip_for(entry) %> &middot; <%= wk_leave_days_text(entry) %> <%= l(:label_wk_days) %><% if info[:step].present? %> &middot; <%= l(:label_wk_step) %> <%= info[:step] %><% end %><% if due.present? %> &middot; <%= l(:label_wk_due) %> <%= due.strftime('%m/%d/%Y %I:%M %p') %><% end %>
+          <% clash = leave_conflict_hours(entry) %>
+          <% if clash > 0 %> &middot; <%= l(:label_wk_already_booked, :hours => clash) %><% end %>
+        </p>
+        <% if validateERPPermission('A_ATTEND') %>
+          <%= form_tag({ controller: 'wkleaverequest', action: 'approval_decide', id: entry.id }, method: :post, class: 'rhr-form', style: 'margin-top:12px') do %>
+            <div class="rhr-field"><label for="comment_<%= entry.id %>"><%= l(:label_wk_comment) %></label>
+              <%= text_area_tag 'comment', nil, id: "comment_#{entry.id}", rows: 2, maxlength: 2000 %>
+              <div class="rhr-hint"><%= l(:label_wk_comment_required_on_reject) %></div></div>
+            <div class="rhr-form-actions">
+              <button type="submit" name="decision" value="approve" class="rhr-btn rhr-btn--primary"><%= rhr_icon(:check) %><span><%= l(:button_wk_approve) %></span></button>
+              <button type="submit" name="decision" value="reject" class="rhr-btn rhr-btn--danger"><%= rhr_icon(:close) %><span><%= l(:button_wk_reject) %></span></button>
+            </div>
           <% end %>
-        </tbody>
-      </table>
-    </div>
+        <% end %>
+      </article>
+    <% end %>
   <% else %>
     <p class="nodata"><%= l(:label_wk_no_pending_approvals) %></p>
   <% end %>
-</div>
+</section>
 
-<div class="rhr-card">
-  <h2 class="rhr-card-title"><%= l(:label_wk_my_recent_decisions) %></h2>
+<section class="rhr-card" aria-labelledby="rhr-recent">
+  <h2 id="rhr-recent"><%= l(:label_wk_my_recent_decisions) %></h2>
   <% if @recent_decisions.any? %>
-    <div class="rhr-table-wrap">
-      <table class="rhr-table">
-        <thead>
-          <tr>
-            <th scope="col"><%= l(:field_user) %></th>
-            <th scope="col"><%= l(:label_leave_type) %></th>
-            <th scope="col"><%= l(:label_wk_start_date) %></th>
-            <th scope="col"><%= l(:label_wk_due_date) %></th>
-            <th scope="col"><%= l(:label_wk_decision) %></th>
-            <th scope="col"><%= l(:label_wk_decided_at) %></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @recent_decisions.each do |d| %>
-            <% req = d.approval&.leave_req %>
-            <tr>
-              <td><%= req&.user&.name %></td>
-              <td><%= req.present? ? wk_leave_type_label(req) : '' %></td>
-              <td class="rhr-num"><%= req&.startDate %></td>
-              <td class="rhr-num"><%= req&.endDate %></td>
-              <td><%= d.decision == 'A' ? l(:button_wk_approve) : l(:button_wk_reject) %></td>
-              <td><%= d.decided_at.strftime('%d/%m/%Y %H:%M') %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <ul class="rhr-list">
+      <% @recent_decisions.each do |d| %>
+        <% req = d.approval&.leave_req %>
+        <li>
+          <span><%= req&.user&.name %> &middot; <%= link_to((req.present? ? req.startDate.strftime('%m/%d/%Y') : ''), { controller: 'wkleaverequest', action: 'show', id: req&.id }) %></span>
+          <span class="rhr-pill rhr-pill--<%= d.decision == 'A' ? 'success' : 'danger' %>"><%= d.decision == 'A' ? l(:button_wk_approve) : l(:button_wk_reject) %></span>
+        </li>
+      <% end %>
+    </ul>
   <% else %>
     <p class="nodata"><%= l(:label_wk_no_recent_decisions) %></p>
   <% end %>
-</div>
+</section>

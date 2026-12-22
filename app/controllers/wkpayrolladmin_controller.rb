@@ -7,6 +7,10 @@ class WkpayrolladminController < WkbaseController
   # An employee may fetch their own payslip; the record ownership check inside
   # the actions decides who is allowed.
   skip_before_action :check_payroll_admin_perm, :only => [:payslip_download, :payslip_pdf]
+  # Payslips are mostly driven by machines: the list, one payslip, create /
+  # update, delete, reissue, withdraw and the manual lines are also JSON / XML.
+  accept_api_auth :payslips, :payslip_show, :payslip_save, :payslip_destroy,
+                  :payslip_reissue, :payslip_withdraw, :payslip_line_save, :payslip_line_destroy
 
   # ---- Groups ----
   def groups
@@ -540,6 +544,10 @@ class WkpayrolladminController < WkbaseController
     end
     @payslips = @payslips.select { |p| p.company_name == @company } if @company.present?
     @statuses = WkPayslip::STATUSES
+    @periods = WkPayrollPeriod.order(:starts_on => :desc).to_a
+    @period_names = @periods.map(&:name)
+    open_period = @periods.find { |p| p.status == 'open' }
+    @default_period_name = (open_period || @periods.first)&.name
     @years = (WkPayslip.all.to_a.map { |p| (p.payment_date || p.issued_on)&.year }).compact.uniq.sort.reverse
     @companies = WkPayslip.all.to_a.map(&:company_name).reject(&:blank?).uniq.sort
   end
@@ -557,18 +565,52 @@ class WkpayrolladminController < WkbaseController
     payslip.net = payslip.gross.to_f - payslip.deductions.to_f
     payslip.status = params[:payslip][:status].presence || 'draft'
     payslip.issued_on = params[:payslip][:issued_on].presence
+    was_new = payslip.new_record?
     if payslip.save
-      flash[:notice] = l(:notice_successful_update)
+      payslip.assign_reference! if payslip.reference.blank?
+      payslip.update(:sha256 => payslip.content_digest) if payslip.sha256.blank?
+      respond_to do |format|
+        format.html do
+          flash[:notice] = l(:notice_successful_update)
+          redirect_to action: 'payslips'
+        end
+        format.api do
+          @payslip = payslip
+          @lines = payslip.lines.to_a
+          render :action => 'payslip_show', :status => (was_new ? 201 : 200)
+        end
+      end
     else
-      flash[:error] = payslip.errors.full_messages.join('<br>')
+      respond_to do |format|
+        format.html do
+          flash[:error] = payslip.errors.full_messages.join('<br>')
+          redirect_to action: 'payslips'
+        end
+        format.api { render_api_errors(payslip.errors.full_messages) }
+      end
     end
-    redirect_to action: 'payslips'
   end
 
   def payslip_destroy
-    WkPayslip.find_by(:id => params[:id])&.destroy
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: 'payslips'
+    payslip = WkPayslip.find_by(:id => params[:id])
+    if payslip.nil?
+      respond_to do |format|
+        format.html do
+          flash[:notice] = l(:notice_successful_delete)
+          redirect_to action: 'payslips'
+        end
+        format.api { head :not_found }
+      end
+      return
+    end
+    payslip.destroy
+    respond_to do |format|
+      format.html do
+        flash[:notice] = l(:notice_successful_delete)
+        redirect_to action: 'payslips'
+      end
+      format.api { head :no_content }
+    end
   end
 
   def payslip_download
@@ -682,11 +724,30 @@ class WkpayrolladminController < WkbaseController
       render_404
       return
     end
-    payslip.update(:revision => payslip.revision.to_i + 1, :status => 'issued', :issued_on => Date.current)
-    WkHrAuditLog.record!('payslip.reissued', payslip.user, { :payslip => payslip.id,
-                        :revision => payslip.revision, :reason => params[:reason].to_s })
-    flash[:notice] = l(:notice_successful_update)
-    redirect_to action: 'payslip_show', id: payslip.id
+    if params[:reason].to_s.strip.empty?
+      respond_to do |format|
+        format.html do
+          flash[:error] = l(:label_wk_reason_required)
+          redirect_to action: 'payslip_show', id: payslip.id
+        end
+        format.api { render_api_errors([l(:label_wk_reason_required)]) }
+      end
+      return
+    end
+    reissued = payslip.reissue!
+    WkHrAuditLog.record!('payslip.reissued', payslip.user, { :payslip => reissued.id, :previous_payslip => payslip.id,
+                        :revision => reissued.revision, :reason => params[:reason].to_s })
+    respond_to do |format|
+      format.html do
+        flash[:notice] = l(:notice_successful_update)
+        redirect_to action: 'payslip_show', id: reissued.id
+      end
+      format.api do
+        @payslip = reissued
+        @lines = reissued.lines.to_a
+        render :action => 'payslip_show', :status => 201
+      end
+    end
   end
 
   def payslip_withdraw
@@ -699,11 +760,30 @@ class WkpayrolladminController < WkbaseController
       render_404
       return
     end
+    if params[:reason].to_s.strip.empty?
+      respond_to do |format|
+        format.html do
+          flash[:error] = l(:label_wk_reason_required)
+          redirect_to action: 'payslip_show', id: payslip.id
+        end
+        format.api { render_api_errors([l(:label_wk_reason_required)]) }
+      end
+      return
+    end
     payslip.update(:status => 'withdrawn')
     WkHrAuditLog.record!('payslip.withdrawn', payslip.user, { :payslip => payslip.id,
                         :reason => params[:reason].to_s })
-    flash[:notice] = l(:notice_successful_update)
-    redirect_to action: 'payslip_show', id: payslip.id
+    respond_to do |format|
+      format.html do
+        flash[:notice] = l(:notice_successful_update)
+        redirect_to action: 'payslip_show', id: payslip.id
+      end
+      format.api do
+        @payslip = payslip
+        @lines = payslip.lines.to_a
+        render :action => 'payslip_show'
+      end
+    end
   end
 
   # Manual line on a payslip: kept when the payslip is recalculated.
@@ -733,17 +813,37 @@ class WkpayrolladminController < WkbaseController
     line.sort_order = attrs[:sort_order].presence || 500
     line.note = attrs[:note]
     if line.name.blank?
-      flash[:error] = l(:error_wk_payslip_line_name)
-      redirect_to action: 'payslip_show', id: payslip.id
+      respond_to do |format|
+        format.html do
+          flash[:error] = l(:error_wk_payslip_line_name)
+          redirect_to action: 'payslip_show', id: payslip.id
+        end
+        format.api { render_api_errors(l(:error_wk_payslip_line_name)) }
+      end
       return
     end
     if line.save
       payslip.recalculate_totals!
-      flash[:notice] = l(:notice_successful_update)
+      respond_to do |format|
+        format.html do
+          flash[:notice] = l(:notice_successful_update)
+          redirect_to action: 'payslip_show', id: payslip.id
+        end
+        format.api do
+          @payslip = payslip.reload
+          @lines = @payslip.lines.to_a
+          render :action => 'payslip_show'
+        end
+      end
     else
-      flash[:error] = line.errors.full_messages.join('<br>')
+      respond_to do |format|
+        format.html do
+          flash[:error] = line.errors.full_messages.join('<br>')
+          redirect_to action: 'payslip_show', id: payslip.id
+        end
+        format.api { render_api_errors(line.errors.full_messages) }
+      end
     end
-    redirect_to action: 'payslip_show', id: payslip.id
   end
 
   def payslip_line_destroy
@@ -756,8 +856,21 @@ class WkpayrolladminController < WkbaseController
     line.destroy
     payslip = WkPayslip.find_by(:id => payslip_id)
     payslip.recalculate_totals! if payslip.present?
-    flash[:notice] = l(:notice_successful_delete)
-    redirect_to action: 'payslip_show', id: payslip_id
+    respond_to do |format|
+      format.html do
+        flash[:notice] = l(:notice_successful_delete)
+        redirect_to action: 'payslip_show', id: payslip_id
+      end
+      format.api do
+        if payslip.present?
+          @payslip = payslip
+          @lines = payslip.lines.to_a
+          render :action => 'payslip_show'
+        else
+          head :no_content
+        end
+      end
+    end
   end
 
   def payslip_calculate

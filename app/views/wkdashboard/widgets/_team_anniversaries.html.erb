@@ -1,15 +1,2 @@
-<% rows = @metrics.anniversary_rows(:join, nil, @metrics.team_user_ids) %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No team anniversary this month.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_joining_date) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:date] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% rows = @metrics.team_work_anniversary_rows(30, 5) %>
+<%= rhr_dash_calendar(rows.map { |row| { :date => row[:date], :title => "#{row[:name]} – #{row[:years]} #{l(:label_wk_years)}", :kind => 'anniversary', :url => url_for(controller: 'wkuser', action: 'show', id: row[:user_id]) } }, l(:label_wk_no_work_anniversary)) %>

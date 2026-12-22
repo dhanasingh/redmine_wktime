@@ -1,6 +1,7 @@
 class WkworkforceController < WkbaseController
   menu_item :wkattendance
   include WktimeHelper
+  helper WkRhrChartHelper
 
   before_action :require_login
   before_action :check_workforce_perm
@@ -13,20 +14,30 @@ class WkworkforceController < WkbaseController
     @conflict_count = WkWorkforceConflict.open.count
     @current_count = WkWorkforceAllocation.current.count
     @reports = WkHrReport.all.select { |r| r.slug.start_with?('wf_') }
-    @from = params[:start].present? ? (Date.parse(params[:start]) rescue Date.current.beginning_of_month) : Date.current.beginning_of_month
-    @to = params[:end].present? ? (Date.parse(params[:end]) rescue Date.current.end_of_month) : Date.current.end_of_month
+    @from = parse_wf_date(params[:from].presence || params[:start], Date.current.beginning_of_month)
+    @to = parse_wf_date(params[:to].presence || params[:end], Date.current.end_of_month)
+    @organization_id = params[:organization_id].presence
+    @location_id = params[:location_id].presence
     @department_id = params[:department_id].presence
+    @manager_id = params[:manager_id].presence
     @employment_type = params[:employment_type].presence
+    @employment_types = employment_types_param
     @employee_id = params[:employee_id].presence
     @project_id = params[:project_id].presence
-    @view = params[:view].presence
+    @period = PERIODS.include?(params[:period].to_s) ? params[:period].to_s : 'weekly'
     @filters = workforce_filters
     @summary = WkPlannerCapacity.summary(@from, @to, @filters)
     @weekly_trend = WkPlannerCapacity.weekly_trend(@from, @to, @filters)
     @overbooked = WkPlannerCapacity.overbooked_resources(@from, @to, @filters, @summary[:rows])
-    @project_allocation = WkPlannerCapacity.project_allocation(@from, @to, @filters)
+    @logged_by_project = TimeEntry.where(:spent_on => @from..@to).group(:project_id).sum(:hours)
+    @actual_hours = @logged_by_project.values.sum.to_f.round(2)
+    @project_allocation = WkPlannerCapacity.project_allocation(@from, @to, @filters).map do |row|
+      row.merge(:actual => @logged_by_project[row[:project_id]].to_f.round(2))
+    end
     @upcoming_leave = WkPlannerCapacity.upcoming_leave(@from, @to, @filters)
     @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
+    @organizations = WkCrmEnumeration.where(:enum_type => 'DP', :department_id => nil).order(:name).to_a
+    @locations = WkLocation.order(:name).to_a
     @employees = User.active.order(:firstname, :lastname).limit(300).to_a
     @projects = Project.active.order(:name).limit(300).to_a
     @org_names = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name)
@@ -38,37 +49,94 @@ class WkworkforceController < WkbaseController
                                                   :planned => w[:planned], :actual => w[:actual] } }
     @availability_heat = WkPlannerCapacity.availability_heat(@from, @to, @filters)
     @project_total = @project_allocation.sum { |row| row[:hours] }.to_f
+    @kpis = workforce_kpis
   end
 
-  # User scope of the overview: department, employment status, employee and
-  # project narrow the employees the capacity maths runs over.
+  # The ten key figures above the workforce cards.
+  def workforce_kpis
+    rows = @summary[:rows]
+    { :total => rows.size,
+      :available => rows.count { |row| row[:remaining].to_f > 0.01 },
+      :assigned => rows.count { |row| row[:planned].to_f > 0 },
+      :on_leave => @upcoming_leave.map { |row| row[:user_id] }.uniq.size,
+      :overallocated => rows.count { |row| row[:utilization].to_f > 100.0 },
+      :underutilized => rows.count { |row| row[:utilization].to_f < 50.0 },
+      :active_projects => @project_allocation.size,
+      :planned_hours => @summary[:planned].to_f.round(2),
+      :actual_hours => @actual_hours,
+      :utilization => @summary[:utilization] }
+  end
+
+  # The employment status multi-select sends status[]; a single employment_type
+  # parameter is still accepted.
+  def employment_types_param
+    values = params[:status].is_a?(Array) ? params[:status] : [params[:employment_type]]
+    values.map(&:to_s).select { |value| WkUser::EMPLOYMENT_TYPES.include?(value) }.uniq
+  end
+
+  # Department ids of a department and every department below it.
+  def department_scope_ids(root_id)
+    children = WkCrmEnumeration.where(:enum_type => 'DP').pluck(:id, :department_id)
+    by_parent = children.group_by { |_id, parent| parent }.transform_values { |pairs| pairs.map(&:first) }
+    ids = [root_id.to_i]
+    queue = [root_id.to_i]
+    until queue.empty?
+      child_ids = by_parent[queue.shift] || []
+      child_ids.each do |child_id|
+        next if ids.include?(child_id)
+        ids << child_id
+        queue << child_id
+      end
+    end
+    ids
+  end
+
+  # User scope of the overview: organization, branch, department, manager,
+  # employment status, employee and project narrow the employees the capacity
+  # maths runs over.
   def workforce_filters
-    user_ids = nil
+    scopes = []
+    if @organization_id.present?
+      scopes << WkUser.where(:department_id => department_scope_ids(@organization_id)).pluck(:user_id)
+    end
     if @department_id.present?
-      user_ids = WkUser.where(:department_id => @department_id).pluck(:user_id)
+      scopes << WkUser.where(:department_id => department_scope_ids(@department_id)).pluck(:user_id)
     end
-    if @employment_type.present?
-      ids = WkUser.where(:employment_type => @employment_type).pluck(:user_id)
-      user_ids = user_ids.nil? ? ids : (user_ids & ids)
+    if @location_id.present?
+      scopes << WkUser.where(:location_id => @location_id).pluck(:user_id)
     end
+    if @manager_id.present?
+      scopes << User.where(:parent_id => @manager_id).pluck(:id)
+    end
+    if @employment_types.present?
+      scopes << WkUser.where(:employment_type => @employment_types).pluck(:user_id)
+    end
+    user_ids = scopes.reduce { |all, ids| all & ids }
     filters = {}
-    filters[:user_ids] = user_ids if user_ids.present?
+    filters[:user_ids] = user_ids unless user_ids.nil?
     filters[:user_id] = @employee_id if @employee_id.present?
     filters[:project_id] = @project_id if @project_id.present?
     filters
   end
 
-  # Allocation hours per department of the employees in the summary rows.
+  # Capacity after leave, allocated and logged hours per department of the
+  # employees in the summary rows.
   def department_allocation(rows)
     employees = WkUser.all.index_by(&:user_id)
     departments = WkCrmEnumeration.where(:enum_type => 'DP').pluck(:id, :name).to_h
-    totals = Hash.new(0.0)
+    logged = TimeEntry.where(:spent_on => @from..@to).group(:user_id).sum(:hours)
+    totals = {}
     rows.each do |row|
-      department_id = employees[row[:user_id]]&.department_id
-      totals[departments[department_id].to_s] += row[:planned].to_f
+      name = departments[employees[row[:user_id]]&.department_id].to_s
+      bucket = (totals[name] ||= { :capacity => 0.0, :allocated => 0.0, :logged => 0.0 })
+      bucket[:capacity] += row[:available].to_f
+      bucket[:allocated] += row[:planned].to_f
+      bucket[:logged] += logged[row[:user_id]].to_f
     end
-    totals.map { |name, hours| { :department => name, :hours => hours.round(2) } }
-          .sort_by { |row| [-row[:hours], row[:department]] }
+    totals.map do |name, bucket|
+      { :department => name, :capacity => bucket[:capacity].round(2),
+        :allocated => bucket[:allocated].round(2), :logged => bucket[:logged].round(2) }
+    end.sort_by { |row| [-row[:capacity], row[:department]] }
   end
 
   # Planned hours (bookings and allocations) next to hours logged in Redmine.

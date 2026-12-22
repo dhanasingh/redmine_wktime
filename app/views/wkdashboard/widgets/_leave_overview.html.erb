@@ -1,6 +1,6 @@
 <% rows = @metrics.leave_status_counts.to_a %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <%= rhr_bar_chart(l(:label_wk_leave_overview), rows, l(:label_wk_dash_requests)) %>
 <% end %>

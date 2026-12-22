@@ -29,9 +29,7 @@
           <td><%= t.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
           <td class="actions">
             <%= wk_icon_btn(:edit, { controller: 'wkpayrolladmin', action: 'payslip_template_show', id: t.id }, title: l(:button_edit)) %>
-            <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_template_destroy', id: t.id }, :method => :delete, :style => 'display:inline;') do %>
-              <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
-            <% end %>
+            <%= wk_icon_btn(:trash, { controller: 'wkpayrolladmin', action: 'payslip_template_destroy', id: t.id }, title: l(:button_delete), variant: 'danger', html_options: { :method => :delete, :data => { :confirm => l(:text_are_you_sure) } }) %>
           </td>
         </tr>
       <% end %>

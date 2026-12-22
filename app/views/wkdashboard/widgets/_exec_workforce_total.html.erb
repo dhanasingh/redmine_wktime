@@ -1,4 +1,4 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
   <div class="rhr-dash-kpi-value"><%= @metrics.headcount %></div>
-  <div class="rhr-dash-kpi-delta"><%= @metrics.hires %> hired from <%= @from %> to <%= @to %></div>
+  <div class="rhr-dash-kpi-delta">+<%= @metrics.hires %> <%= l(:label_wk_joined_in_period) %></div>
 </div>

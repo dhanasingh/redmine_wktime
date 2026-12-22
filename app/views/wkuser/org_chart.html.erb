@@ -1,18 +1,16 @@
 <%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
-
-<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-  <h2 style="margin:0;"><%= l(:label_wk_org_chart) %></h2>
-  <div style="display:flex; gap:8px;">
-    <%= link_to 'Employee Directory', { controller: 'wkuser', action: 'index', tab: 'wkuser', view: 'cards' }, class: 'erpmine-toolbar-btn' %>
-    <%= link_to 'Organization', { controller: 'wkuser', action: 'organization' }, class: 'erpmine-toolbar-btn' %>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_org_chart) %></h1></div>
+  <div class="rhr-actions">
+    <%= link_to({ controller: 'wkuser', action: 'directory' }, class: 'rhr-btn') do %><%= rhr_icon(:people) %><span><%= l(:label_wk_directory) %></span><% end %>
+    <%= link_to({ controller: 'wkorg', action: 'index', type: 'DP' }, class: 'rhr-btn') do %><%= rhr_icon(:org) %><span><%= l(:label_wk_organization) %></span><% end %>
   </div>
 </div>
-
-<div class="rhr-card">
+<div class="rhr-card" style="padding:0">
   <% roots = (@by_manager[nil] || []) + (@by_manager[0] || []) %>
   <% if roots.any? %>
-    <ul style="list-style:none; padding-left:0;">
+    <ul class="rhr-tree" aria-label="<%= l(:label_wk_org_chart) %>">
       <% roots.each do |root| %>
         <%= render partial: 'wkuser/org_node', locals: { user: root } %>
       <% end %>

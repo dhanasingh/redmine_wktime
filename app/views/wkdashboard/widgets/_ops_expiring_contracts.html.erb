@@ -1,6 +1,6 @@
 <% rows = @metrics.expiring_contract_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_expiring_contracts) %></p>
+  <%= rhr_dash_state('<%= l(:label_wk_no_expiring_contracts') %>) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

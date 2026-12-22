@@ -1,92 +1,99 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
-  <div class="rhr-topbar">
-    <div>
-      <h1><%= l(:label_wk_hr_access) %></h1>
-      <div class="rhr-muted rhr-small"><%= l(:label_wk_hr_access_hint) %></div>
-    </div>
-    <div class="rhr-actions">
-      <%= link_to url_for(controller: 'wkaccess', action: 'role_new'), class: 'rhr-btn rhr-btn--primary' do %>
-        <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_new_role) %>
-      <% end %>
-    </div>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_hr_access) %></h1>
   </div>
-  <section class="rhr-card">
-    <h2 class="rhr-card-title"><%= l(:label_wk_who_has_access) %></h2>
-    <% if @assignments.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr>
-            <th scope="col"><%= l(:label_wk_user_or_group) %></th>
-            <th scope="col"><%= l(:label_wk_role) %></th>
-            <th scope="col"><%= l(:label_wk_scope) %></th>
-            <th scope="col"><%= l(:label_wk_valid) %></th>
-            <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
-          </tr></thead>
-          <tbody>
-            <% @assignments.each do |a| %>
-              <tr>
-                <td><%= a.grantee_name %></td>
-                <td><%= a.role&.name %></td>
-                <td><%= a.scope_label %></td>
-                <td><%= a.valid_label %></td>
-                <td class="actions">
-                  <%= link_to l(:button_delete), { controller: 'wkaccess', action: 'assignment_destroy', id: a.id },
-                              method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
-  <section class="rhr-card">
-    <h2 class="rhr-card-title"><%= l(:label_wk_grant_access) %></h2>
-    <%= form_tag({ controller: 'wkaccess', action: 'assignment_save' }, method: :post) do %>
-      <div class="rhr-field"><label for="assignment_role"><%= l(:label_wk_role) %></label>
-        <%= select_tag 'assignment[role_id]', options_from_collection_for_select(@roles, :id, :name), id: 'assignment_role', required: true %></div>
-      <div class="rhr-field"><label for="assignment_user"><%= l(:label_wk_user_or_group) %></label>
-        <%= select_tag 'assignment[user_id]', options_from_collection_for_select(User.active.order(:firstname, :lastname).limit(200), :id, :name), id: 'assignment_user', include_blank: true %></div>
-      <div class="rhr-field"><label for="assignment_group"><%= l(:label_group) %></label>
-        <%= select_tag 'assignment[group_id]', options_from_collection_for_select(Group.order(:lastname), :id, :name), id: 'assignment_group', include_blank: true %></div>
-      <div class="rhr-field"><label for="assignment_scope"><%= l(:label_wk_scope) %></label>
+  <div class="rhr-actions">
+    <%= link_to url_for(controller: 'wkaccess', action: 'role_new'), class: 'rhr-btn' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_role) %></span><% end %>
+  </div>
+</div>
+
+<div class="rhr-alert rhr-alert--info"><%= l(:label_wk_hr_access_hint) %></div>
+
+<section class="rhr-card" aria-labelledby="rhr-grants">
+  <h2 id="rhr-grants"><%= l(:label_wk_who_has_access) %></h2>
+  <% if @assignments.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:label_wk_user_or_group) %></th>
+          <th scope="col"><%= l(:label_wk_role) %></th>
+          <th scope="col"><%= l(:label_wk_scope) %></th>
+          <th scope="col"><%= l(:label_wk_valid) %></th>
+          <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+        </tr></thead>
+        <tbody>
+          <% @assignments.each do |a| %>
+            <tr>
+              <td><%= a.grantee_name %></td>
+              <td><%= a.role&.name %></td>
+              <td><%= a.scope_label %></td>
+              <td class="rhr-small"><%= a.valid_label %></td>
+              <td class="rhr-num">
+                <%= button_to({ controller: 'wkaccess', action: 'assignment_destroy', id: a.id },
+                              method: :delete, class: 'button_to',
+                              data: { confirm: l(:text_are_you_sure) },
+                              form: { class: 'button_to' }) do %>
+                  <button class="rhr-btn rhr-btn--sm rhr-btn--ghost" type="submit" aria-label="<%= l(:label_wk_revoke) %>"><%= wk_icon(:trash) %></button>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+
+  <h3 style="margin-top:20px"><%= l(:label_wk_grant_access) %></h3>
+  <%= form_tag({ controller: 'wkaccess', action: 'assignment_save' }, method: :post, class: 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="grant_principal_id" class="rhr-required"><%= l(:label_wk_user_or_group) %></label>
+        <%= select_tag 'assignment[principal_id]', options_for_select(@principals.map { |p| [p.name, p.id] }), id: 'grant_principal_id', required: true, include_blank: true %></div>
+      <div class="rhr-field"><label for="grant_access_role_id" class="rhr-required"><%= l(:label_wk_role) %></label>
+        <%= select_tag 'assignment[role_id]', options_from_collection_for_select(@roles, :id, :name), id: 'grant_access_role_id' %></div>
+      <div class="rhr-field"><label for="grant_scope_kind"><%= l(:label_wk_scope) %></label>
         <%= select_tag 'assignment[scope]',
                        options_for_select(WkHrRoleAssignment::SCOPES.map { |value| [WkHrRoleAssignment::SCOPE_LABELS[value], value] }),
-                       id: 'assignment_scope' %></div>
-      <div class="rhr-field"><label for="assignment_department"><%= l(:field_department) %></label>
-        <%= select_tag 'assignment[department_id]', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id)), id: 'assignment_department' %>
-        <label class="rhr-check" for="assignment_include_subdepartments"><%= hidden_field_tag 'assignment[include_subdepartments]', '0', id: nil %><%= check_box_tag 'assignment[include_subdepartments]', '1', false, id: 'assignment_include_subdepartments' %> <%= l(:label_wk_including_subdepartments) %></label></div>
-      <div class="rhr-field"><label for="assignment_location"><%= l(:field_location) %></label>
-        <%= select_tag 'assignment[location_id]', options_for_select([[l(:label_wk_all), '']] + WkLocation.order(:name).pluck(:name, :id)), id: 'assignment_location' %></div>
-      <div class="rhr-field"><label for="assignment_from"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'assignment[valid_from]', nil, id: 'assignment_from' %></div>
-      <div class="rhr-field"><label for="assignment_to"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'assignment[valid_to]', nil, id: 'assignment_to' %></div>
-      <div class="rhr-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_grant) %></button></div>
-    <% end %>
-  </section>
-  <section class="rhr-card">
-    <h2 class="rhr-card-title"><%= l(:label_wk_access_roles) %></h2>
-    <% if @roles.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr><th scope="col"><%= l(:field_name) %></th><th scope="col"><%= l(:label_wk_permissions) %></th><th scope="col" class="actions"><%= l(:label_wk_actions) %></th></tr></thead>
-          <tbody>
-            <% @roles.each do |r| %>
-              <tr>
-                <td><%= link_to r.name, { controller: 'wkaccess', action: 'role_edit', id: r.id }, class: 'rhr-person-name' %></td>
-                <td><%= r.permission_list.size %></td>
-                <td class="actions">
-                  <%= link_to url_for(controller: 'wkaccess', action: 'role_edit', id: r.id), class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' do %>
-                    <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-edit" /></svg><%= l(:button_edit) %>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
+                       id: 'grant_scope_kind' %></div>
+      <div class="rhr-field" data-rhr-show-when="grant_scope_kind:department"><label for="grant_department_id"><%= l(:field_department) %></label>
+        <%= select_tag 'assignment[department_id]', options_for_select([[l(:label_wk_all), '']] + WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:name, :id)), id: 'grant_department_id' %>
+        <label class="rhr-check" style="margin-top:6px"><%= hidden_field_tag 'assignment[include_subdepartments]', '0', id: nil %><%= check_box_tag 'assignment[include_subdepartments]', '1', true, id: 'grant_include_subdepartments' %> <%= l(:label_wk_including_subdepartments) %></label></div>
+      <div class="rhr-field" data-rhr-show-when="grant_scope_kind:location"><label for="grant_location_id"><%= l(:field_location) %></label>
+        <%= select_tag 'assignment[location_id]', options_for_select([[l(:label_wk_all), '']] + WkLocation.order(:name).pluck(:name, :id)), id: 'grant_location_id' %></div>
+      <div class="rhr-field"><label for="grant_starts_on"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'assignment[valid_from]', nil, id: 'grant_starts_on' %></div>
+      <div class="rhr-field"><label for="grant_ends_on"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'assignment[valid_to]', nil, id: 'grant_ends_on' %></div>
+    </div>
+    <p class="rhr-hint rhr-small rhr-muted"><%= l(:label_wk_grant_scope_note) %></p>
+    <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:label_wk_grant) %></button></div>
+  <% end %>
+</section>
+
+<section class="rhr-card" aria-labelledby="rhr-roles">
+  <h2 id="rhr-roles"><%= l(:label_wk_access_roles) %></h2>
+  <% if @roles.any? %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <thead><tr>
+          <th scope="col"><%= l(:field_name) %></th>
+          <th scope="col"><%= l(:label_wk_permissions) %></th>
+          <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
+        </tr></thead>
+        <tbody>
+          <% @roles.each do |r| %>
+            <tr>
+              <td><strong><%= r.name %></strong></td>
+              <td class="rhr-small"><%= r.permission_list.join(', ') %></td>
+              <td class="rhr-num">
+                <%= link_to url_for(controller: 'wkaccess', action: 'role_edit', id: r.id), class: 'rhr-btn rhr-btn--sm rhr-btn--ghost', 'aria-label' => l(:button_edit) do %><%= wk_icon(:edit) %><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</section>

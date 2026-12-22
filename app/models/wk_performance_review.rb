@@ -28,9 +28,18 @@ class WkPerformanceReview < ApplicationRecord
     status != 'draft'
   end
 
+  STEP_LABELS = { 'draft' => :label_wk_stage_self_assessment,
+                  'submitted' => :label_wk_stage_manager_assessment,
+                  'acknowledged' => :label_wk_stage_acknowledged }.freeze
+
   # The stage in the scraped words ('Self review', 'Manager review', ...).
   def stage_label
     I18n.t(WkDashboardMetrics::REVIEW_KIND_LABELS[kind.to_s] || :label_wk_review_kind_self)
+  end
+
+  # The workflow step the review is sitting at, in the scraped words.
+  def step_label
+    I18n.t(STEP_LABELS[status.to_s] || :label_wk_stage_self_assessment)
   end
 
   # Score of this review: weighted average of the numeric answers, normalised to

@@ -5,7 +5,7 @@
 %>
 <aside class="rhr-sidebar">
   <div class="rhr-brand">
-    <span class="rhr-brand-name">HR</span>
+    <span class="rhr-brand-name"><% if WkbrandingController.show_logo? && (branding = (Setting.plugin_redmine_wktime || {})['hr_branding']).is_a?(Hash) && branding['logo_data'].present? %><img src="<%= url_for(controller: 'wkbranding', action: 'logo') %>" alt="<%= l(:label_wk_branding_company_logo) %>" class="rhr-brand-logo"><% end %> HR</span>
     <button type="button" class="rhr-btn rhr-btn--ghost rhr-mobile-nav" aria-expanded="false" aria-controls="rhr-nav" data-rhr-nav-toggle="">
       <svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-list" /></svg><span class="rhr-visually-hidden">Menu</span>
     </button>
@@ -27,4 +27,7 @@
       </ul>
     <% end %>
   </nav>
+  <% if !WktimeHrNav.top_layout? && respond_to?(:wk_ui_pair) && wk_ui_pair %>
+    <div class="rhr-uimode rhr-uimode--side"><%= render :partial => 'wkui/toggle' %></div>
+  <% end %>
 </aside>

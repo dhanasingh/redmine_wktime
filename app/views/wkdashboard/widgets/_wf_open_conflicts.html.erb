@@ -1,7 +1,10 @@
 <% conflicts = @metrics.workforce_leave_conflicts %>
-<% if conflicts.any? %>
+<% if conflicts.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('wf_open_conflicts') %></caption>
       <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_project) %></th><th scope="col"><%= l(:label_wk_wf_severity) %></th></tr></thead>
       <tbody>
         <% conflicts.each do |conflict| %>
@@ -14,7 +17,4 @@
       </tbody>
     </table>
   </div>
-<% else %>
-  <p class="rhr-muted"><%= l(:label_wk_wf_nothing_to_show) %></p>
 <% end %>
-<p><%= link_to l(:label_wk_wf_conflicts), { controller: 'wkworkforce', action: 'conflicts' }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %></p>

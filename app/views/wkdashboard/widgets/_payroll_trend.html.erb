@@ -1,6 +1,6 @@
 <% rows = @metrics.payroll_cost_by_period %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <%= rhr_multi_series_chart(l(:label_wk_dash_monthly_payroll), rows.map { |r| r[0] },
                              [l(:label_wk_dash_gross_pay), l(:label_wk_dash_net_pay), l(:label_wk_dash_employer_contributions)],

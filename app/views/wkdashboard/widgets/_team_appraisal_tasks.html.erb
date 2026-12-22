@@ -1,4 +1,14 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.team_open_reviews.count %></div>
-  <div class="rhr-dash-kpi-delta">reviews not acknowledged yet</div>
-</div>
+<% rows = @metrics.team_open_reviews %>
+<% if rows.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
+  <p class="rhr-dash-count"><strong><%= rows.size %></strong> <%= l(:label_wk_awaiting_your_action) %></p>
+  <ul class="rhr-list">
+    <% rows.first(5).each do |review| %>
+      <li>
+        <span><a href="<%= url_for(controller: 'wkperformance', action: 'review', id: review.id) %>"><%= review.employee&.name %> · <%= review.cycle&.name %></a> <span class="rhr-small rhr-muted"><%= review_stage_label(review) %></span></span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="rhr-small"><a href="<%= url_for(controller: 'wkperformance', action: 'reviews') %>"><%= l(:label_wk_open_approval_queue) %></a></p>
+<% end %>

@@ -1,4 +1,4 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.retention_percent %>%</div>
-  <div class="rhr-dash-kpi-delta">Employees from the start of the period still employed.</div>
+  <div class="rhr-dash-kpi-value"><%= @metrics.retention_percent %><span class="rhr-dash-kpi-unit">%</span></div>
+  <div class="rhr-small rhr-muted"><%= @metrics.retained %> of <%= @metrics.start_headcount %> employees from the start of the period are still employed.</div>
 </div>

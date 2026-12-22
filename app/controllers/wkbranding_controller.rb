@@ -13,6 +13,7 @@ class WkbrandingController < WkbaseController
   def index
     return render_403 unless validateERPPermission('A_EMP')
     @branding = settings
+    @show_logo = self.class.show_logo?
   end
 
   def save
@@ -51,6 +52,13 @@ class WkbrandingController < WkbaseController
     end
     send_data(Base64.decode64(current['logo_data']),
               :type => current['logo_content_type'].presence || 'image/png', :disposition => 'inline')
+  end
+
+  # The plugin setting that turns the logo on for the HR pages (General tab of
+  # the plugin settings); it is on unless it was switched off.
+  def self.show_logo?
+    raw = (Setting.plugin_redmine_wktime || {})['wktime_show_logo']
+    raw.to_s != '0'
   end
 
   private

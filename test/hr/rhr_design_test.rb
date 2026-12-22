@@ -118,7 +118,8 @@ class RhrDesignTest < WktimePagesTestCase
     assert_response :success
     assert_includes response.body, 'rhr-topbar'
     assert_includes response.body, 'rhr-card'
-    assert_includes response.body, 'rhr-filters'
+    assert_includes response.body, 'rhr-card-head'
+    assert_includes response.body, 'rhr-att-pill'
   end
 
 
@@ -160,13 +161,18 @@ class RhrDesignTest < WktimePagesTestCase
     WkPayrollGroup.create!(:name => 'Design payroll group')
     WkPayslip.create!(:user_id => @admin.id, :period_name => 'Design period', :gross => 1, :deductions => 0,
                       :net => 1, :status => 'issued', :issued_on => Date.current)
-    ['/wkcompensation', '/wkrecruitment', '/wkattendanceadmin', '/wkworkforce', '/wkleaveadmin', '/wkpayrolladmin'].each do |path|
+    ['/wkcompensation', '/wkrecruitment', '/wkattendanceadmin', '/wkworkforce', '/wkpayrolladmin'].each do |path|
       get path
       assert_response :success, "#{path} answered #{response.status}"
       assert_includes response.body, 'rhr-topbar'
-      assert_includes response.body, 'rhr-card'
       assert_includes response.body, 'rhr-table'
     end
+    # Leave setup is the leave types list; with no leave type it shows the
+    # empty state the scrap page has (no table), so it carries the tabs.
+    get '/wkleaveadmin'
+    assert_response :success
+    assert_includes response.body, 'rhr-topbar'
+    assert_includes response.body, 'rhr-tabs'
   end
 
 

@@ -19,6 +19,13 @@ class WkorgController < WkbaseController
     lookup_ids = @entries.flat_map { |e| [e.department_id, e.job_grade_id] }.compact.uniq
     @lookup_names = WkCrmEnumeration.where(:id => lookup_ids).pluck(:id, :name).to_h
     @entry = WkCrmEnumeration.new(:enum_type => @enum_type)
+    if @enum_type == 'DP'
+      @department_tree = WkOrgTree.build(@entries)
+      @department_counts = WkUser.where.not(:department_id => nil).group(:department_id).count
+      head_ids = @entries.map(&:head_employee_id).compact.uniq
+      @head_names = User.where(:id => head_ids).pluck(:id, :firstname, :lastname)
+                        .each_with_object({}) { |(id, first, last), out| out[id] = "#{first} #{last}".strip }
+    end
   end
 
   def new

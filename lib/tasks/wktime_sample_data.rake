@@ -11,14 +11,17 @@ module WktimeSampleData
   COST_CENTERS = ['CC-100 Engineering', 'CC-200 Operations', 'CC-300 HR'].freeze
   DEPARTMENTS = ['Engineering', 'Operations', 'Human Resources'].freeze
   COURSES = [
-    { name: 'Security Awareness', category: 'Compliance', mandatory: true, hours: 1.5,
-      description: 'Annual security and phishing awareness training.' },
-    { name: 'Data Privacy Essentials', category: 'Compliance', mandatory: true, hours: 1.0,
-      description: 'Handling customer data responsibly.' },
-    { name: 'Agile Fundamentals', category: 'Professional', mandatory: false, hours: 4.0,
-      description: 'Scrum and Kanban basics.' },
-    { name: 'Effective Communication', category: 'Soft Skills', mandatory: false, hours: 2.0,
-      description: 'Written and verbal communication at work.' }
+    { name: 'Effective code review', category: 'Engineering', mandatory: false, hours: 4.0,
+      code: 'ENG-210', delivery: 'classroom', description: 'Reading code for defects and design.' },
+    { name: 'First aid at work', category: 'Health and safety', mandatory: false, hours: 8.0,
+      code: 'HSE-001', delivery: 'classroom', description: 'Emergency first aid in the workplace.' },
+    { name: 'Negotiation skills', category: 'Sales', mandatory: false, hours: 6.0,
+      code: 'SAL-120', delivery: 'classroom', description: 'Preparing and running a negotiation.' },
+    { name: 'Security basics', category: 'Compliance', mandatory: false, hours: 2.0,
+      code: 'SEC-101', delivery: 'online', description: 'Passwords, phishing and data handling.' },
+    { name: 'Soft skills', category: 'People', mandatory: false, hours: 2.0,
+      code: '503.001', delivery: 'classroom', approval: true,
+      description: 'Working with people across the organization.' }
   ].freeze
   DEFAULT_ONBOARDING = [
     'Complete employee profile and bank details|HR',
@@ -76,20 +79,30 @@ module WktimeSampleData
   }.freeze
 
   PUBLIC_HOLIDAYS = [
-    { month: 1, day: 1, name: "New Year's Day", optional: false },
-    { month: 5, day: 1, name: 'Labour Day', optional: false },
-    { month: 12, day: 25, name: 'Christmas Day', optional: true }
+    { month: 1, day: 1, name: "New Year's Day", optional: false, code: 'PUBLIC' },
+    { month: 5, day: 1, name: 'Labour Day', optional: false, code: 'PUBLIC' },
+    { month: 12, day: 14, name: 'Cultural observance day', optional: true, code: 'RESTRICTED' },
+    { month: 12, day: 25, name: 'Christmas Day', optional: false, code: 'PUBLIC' }
+  ].freeze
+  # A multi-day closure seeded as one holiday with an occurrence across its
+  # dates, so the month grid draws the span bands.
+  HOLIDAY_OCCURRENCES = [
+    { month: 12, day: 28, end_month: 12, end_day: 31, name: 'Year-end office closure', code: 'CLOSURE' }
   ].freeze
   HOLIDAY_GROUPS = [
     { name: 'Office staff', code: 'OFFICE', description: 'Standard office employees (demo).' },
     { name: 'Field staff', code: 'FIELD', description: 'Field and shift workers (demo).' }
   ].freeze
   HOLIDAY_CATEGORIES = [
-    { name: 'Public holiday', code: 'PUBLIC' },
-    { name: 'Company holiday', code: 'COMPANY' }
+    { name: 'Public holiday', code: 'PUBLIC', color: 'blue' },
+    { name: 'Company holiday', code: 'COMPANY', color: 'slate' },
+    { name: 'Restricted holiday', code: 'RESTRICTED', color: 'orange' },
+    { name: 'Office closure', code: 'CLOSURE', color: 'slate' }
   ].freeze
   ANNOUNCEMENTS = [
     { title: 'Welcome to the ERPmine demo', body: 'This workspace is seeded with ERPmine demo data.',
+      audience_kind: 'all', status: 'published', requires_acknowledgement: true },
+    { title: 'Updated remote work policy', body: 'The remote work policy has been updated for this year.',
       audience_kind: 'all', status: 'published', requires_acknowledgement: true },
     { title: 'Office closed for maintenance', body: 'The office will be closed on Saturday morning.',
       audience_kind: 'all', status: 'draft', requires_acknowledgement: false }
@@ -116,10 +129,12 @@ module WktimeSampleData
     { name: 'Hired', code: 'HIRED', kind: 'hired' },
     { name: 'Rejected', code: 'REJECTED', kind: 'rejected' }
   ].freeze
-  RECRUITMENT_REQUISITION = {
-    title: 'Senior Software Engineer', reference: 'REQ-DEMO-001', employment_type: 'full_time',
-    headcount: 2, description: 'Demo requisition.', status: 'open'
-  }.freeze
+  RECRUITMENT_REQUISITIONS = [
+    { title: 'Senior Backend Engineer', reference: 'REQ-0101', employment_type: 'full_time',
+      headcount: 2, description: 'Demo requisition.', status: 'open' },
+    { title: 'Account Executive (DACH)', reference: 'REQ-0102', employment_type: 'full_time',
+      headcount: 1, description: 'Demo requisition.', status: 'open' }
+  ].freeze
   RECRUITMENT_CANDIDATES = [
     { first_name: 'Priya', last_name: 'Nair', email: 'priya.nair@example.com', source: 'website',
       application_status: 'active', stage: 'Interview' },
@@ -164,6 +179,34 @@ module WktimeSampleData
     web_clock: true, period_approval: true, grace_minutes: 10, auto_close_hours: 12,
     description: 'Seeded attendance policy: monthly timesheets, 5-minute rounding, 30-minute break after 6 hours.'
   }.freeze
+  # Leave types of the demo tenant: name, short code, monthly accrual hours and
+  # the opening balance each demo user starts with.
+  LEAVE_TYPES = [
+    { name: 'Casual Leave', code: 'CL', accrual: 0, opening: 6, colour: 'teal' },
+    { name: 'Annual leave', code: 'ANNUAL', accrual: 16, opening: 25, colour: 'blue' },
+    { name: 'Sick leave', code: 'SICK', accrual: 8, opening: 10, colour: 'red' },
+    { name: 'Unpaid leave', code: 'UNPAID', accrual: 0, opening: 0, colour: 'slate' }
+  ].freeze
+  # Checklist templates behind the Onboarding templates page: the pipe
+  # separated task lines are in WkOnboardingTemplate::TASK_FIELDS order.
+  ONBOARDING_TEMPLATES = [
+    { name: 'Standard onboarding', kind: 'onboarding',
+      tasks: ["Sign the employment contract|task|hr_role|||0|Contract and terms",
+              "Collect ID and tax documents|task|hr_role|||0|Identity documents",
+              "Set up the laptop and accounts|task|department_head|||1|IT setup",
+              "Meet the team|task|manager|||2|Introduction round",
+              "Complete the induction training|task|employee|||5|First week training"] },
+    { name: 'Standard offboarding', kind: 'offboarding',
+      tasks: ["Hand over open work|task|manager|||0|Handover note",
+              "Return laptop and badge|asset_return|department_head|||0|Asset return",
+              "Revoke system access|access_revocation|hr_role|||0|Access list"] }
+  ].freeze
+  EXPENSE_CLAIMS = [
+    { title: 'Client visit travel', purpose: 'Taxi and train fares for the client workshop',
+      total: 2450.0, status: 'submitted' },
+    { title: 'Team lunch', purpose: 'Quarterly team lunch for the HR team', total: 1800.0, status: 'approved' },
+    { title: 'Conference registration', purpose: 'Annual HR technology conference ticket', total: 7500.0, status: 'draft' }
+  ].freeze
   PERFORMANCE_GOALS = [
     { title: 'Ship the HR portal MVP', target_value: 100, unit: '%', weightage: 40 },
     { title: 'Reduce onboarding time by 20%', target_value: 20, unit: 'days', weightage: 30 }
@@ -192,6 +235,12 @@ module WktimeSampleData
     seed_onboarding(users, stats)
     seed_crm(users, stats)
     seed_hr_operations(users, departments, positions, stats)
+    seed_workforce(users, stats)
+    seed_expense_claims(users, stats)
+    seed_leave(users, stats)
+    seed_onboarding_templates(stats)
+    seed_reporting_line(users, stats)
+    seed_performance(users, stats)
     seed_branding(stats)
 
     report(stats)
@@ -239,7 +288,8 @@ module WktimeSampleData
        wk_payslip_countries wk_payroll_periods wk_payroll_runs wk_payslips wk_payslip_lines
        wk_hr_roles wk_hr_role_assignments wk_hr_webhooks wk_timesheet_requests wk_attendance_corrections
        wk_hr_audit_logs wk_attendance_policies wk_attendance_policy_assignments wk_attendances
-       wk_recruitment_offers]
+       wk_recruitment_offers wk_workforce_allocations wk_workforce_conflicts wk_expense_reports
+       wk_leave_reqs wk_statuses wk_user_leaves]
   end
 
   def seed_user_details(users, stats)
@@ -310,6 +360,9 @@ module WktimeSampleData
         course.is_mandatory = attrs[:mandatory]
         course.duration_hours = attrs[:hours]
         course.description = attrs[:description]
+        course.code = attrs[:code]
+        course.delivery = attrs[:delivery]
+        course.approval_required = attrs[:approval].present?
         course.active = true
         course.created_by_user_id = User.current&.id
         course.save!
@@ -324,7 +377,7 @@ module WktimeSampleData
 
     users.each_with_index do |user, idx|
       courses.each_with_index do |course, cidx|
-        next unless course.is_mandatory || cidx == (idx % courses.size)
+        next unless course.is_mandatory
 
         assignment = WkTrainingAssignment.find_or_initialize_by(training_id: course.id, user_id: user.id)
         next unless assignment.new_record?
@@ -345,7 +398,7 @@ module WktimeSampleData
 
     has_owner = WkOnboardingTask.column_names.include?('owner')
 
-    users.first(3).each do |user|
+    users.drop(1).first(3).each do |user|
       # Tasks seeded before the owner column existed have no owner; the owner
       # is the task's category (the team that carries it out).
       if has_owner
@@ -572,7 +625,6 @@ module WktimeSampleData
     seed_holiday_data(users, stats)
     seed_announcements(users, stats)
     seed_documents(users, stats)
-    seed_performance(users, stats)
     seed_recruitment(users, departments, positions, stats)
     seed_attendance_admin(users, stats)
     seed_compensation_and_payroll(users, stats)
@@ -580,18 +632,59 @@ module WktimeSampleData
     seed_requests_and_audit(users, stats)
   end
 
+  # The holiday categories with their colour band, keyed by code.
+  def seed_holiday_categories(stats)
+    HOLIDAY_CATEGORIES.each_with_object({}) do |attrs, by_code|
+      category = WkHolidayCategory.find_or_initialize_by(:code => attrs[:code])
+      if category.new_record?
+        category.name = attrs[:name]
+        category.color = attrs[:color]
+        category.active = true
+        category.save!
+        stats[:holiday_categories] += 1
+      elsif category.color.blank?
+        category.update_column(:color, attrs[:color])
+      end
+      by_code[attrs[:code]] = category
+    end
+  end
+
   def seed_holiday_data(users, stats)
     location_id = WkLocation.default_id || WkLocation.first&.id
     year = Date.current.year
+    categories = seed_holiday_categories(stats)
     PUBLIC_HOLIDAYS.each do |attrs|
       date = Date.new(year, attrs[:month], attrs[:day])
       holiday = WkPublicHoliday.find_or_initialize_by(:holiday_date => date, :description => attrs[:name])
       next unless holiday.new_record?
       holiday.location_id = location_id
       holiday.is_optional = attrs[:optional]
+      holiday.category_id = categories[attrs[:code]]&.id
       holiday.created_by_user_id = User.current&.id
       holiday.save!
       stats[:public_holidays] += 1
+    end
+
+    HOLIDAY_OCCURRENCES.each do |attrs|
+      from = Date.new(year, attrs[:month], attrs[:day])
+      to = Date.new(year, attrs[:end_month], attrs[:end_day])
+      holiday = WkPublicHoliday.find_or_initialize_by(:holiday_date => from, :description => attrs[:name])
+      if holiday.new_record?
+        holiday.location_id = location_id
+        holiday.is_optional = false
+        holiday.category_id = categories[attrs[:code]]&.id
+        holiday.created_by_user_id = User.current&.id
+        holiday.save!
+        stats[:public_holidays] += 1
+      end
+      occurrence = WkHolidayOccurrence.find_or_initialize_by(:holiday_id => holiday.id, :year => year)
+      next unless occurrence.new_record?
+      occurrence.start_on = from
+      occurrence.end_on = to
+      occurrence.name = attrs[:name]
+      occurrence.status = 'active'
+      occurrence.save!
+      stats[:holiday_occurrences] += 1
     end
 
     HOLIDAY_GROUPS.each do |attrs|
@@ -605,14 +698,7 @@ module WktimeSampleData
       stats[:holiday_groups] += 1
     end
 
-    HOLIDAY_CATEGORIES.each do |attrs|
-      category = WkHolidayCategory.find_or_initialize_by(:code => attrs[:code])
-      next unless category.new_record?
-      category.name = attrs[:name]
-      category.active = true
-      category.save!
-      stats[:holiday_categories] += 1
-    end
+    seed_holiday_categories(stats)
 
     # The working calendar every work-calendar picker needs: without one,
     # /wkleaveadmin/calendars and /wkholidayadmin/work_calendars have nothing to
@@ -676,9 +762,12 @@ module WktimeSampleData
       announcement.created_by_user_id = User.current&.id
       announcement.save!
       stats[:announcements] += 1
-      next unless attrs[:requires_acknowledgement] && users.any?
+      # The acknowledgement goes on a report's name, so the first user still
+      # has it on their "Please acknowledge" list the way the scrap shows it.
+      accepter = users.size > 1 ? users[1] : users.first
+      next unless attrs[:requires_acknowledgement] && accepter.present?
       ack = WkAnnouncementAcknowledgement.find_or_initialize_by(:announcement_id => announcement.id,
-                                                               :user_id => users.first.id)
+                                                               :user_id => accepter.id)
       next unless ack.new_record?
       ack.acknowledged_at = Time.current
       ack.save!
@@ -726,12 +815,12 @@ module WktimeSampleData
     if cycle.new_record?
       cycle.starts_on = Date.current.beginning_of_year
       cycle.ends_on = Date.current.end_of_year
-      cycle.status = 'active'
+      cycle.status = 'calibration'
       cycle.save!
       stats[:performance_cycles] += 1
     end
 
-    users.first(3).each_with_index do |user, idx|
+    users.drop(1).first(3).each_with_index do |user, idx|
       PERFORMANCE_GOALS.each_with_index do |attrs, gi|
         goal = WkPerformanceGoal.find_or_initialize_by(:employee_id => user.id, :cycle_id => cycle.id,
                                                       :title => attrs[:title])
@@ -750,17 +839,7 @@ module WktimeSampleData
         stats[:performance_goals] += 1
       end
 
-      review = WkPerformanceReview.find_or_initialize_by(:cycle_id => cycle.id, :employee_id => user.id,
-                                                        :reviewer_id => users.first.id, :kind => 'manager')
-      if review.new_record?
-        review.status = idx.even? ? 'submitted' : 'draft'
-        review.rating = idx.even? ? 4 : nil
-        review.achievements = 'Delivered the demo objectives.'
-        review.due_on = Date.current + 14
-        review.submitted_at = idx.even? ? Time.current : nil
-        review.save!
-        stats[:performance_reviews] += 1
-      end
+      next unless idx.zero?
 
       plan = WkPerformancePlan.find_or_initialize_by(:employee_id => user.id,
                                                     :title => 'Demo improvement plan')
@@ -773,6 +852,25 @@ module WktimeSampleData
         plan.notes = 'Seeded improvement plan.'
         plan.save!
         stats[:performance_plans] += 1
+      end
+    end
+
+    # Reviews follow the reporting line: every report has a review written by their manager.
+    User.active.where.not(:parent_id => nil).order(:id).each do |employee|
+      manager = User.find_by(:id => employee.parent_id)
+      next if manager.nil?
+      review = WkPerformanceReview.where(:cycle_id => cycle.id, :employee_id => employee.id,
+                                         :kind => 'manager').first
+      if review.nil?
+        review = WkPerformanceReview.new(:cycle_id => cycle.id, :employee_id => employee.id,
+                                         :kind => 'manager', :reviewer_id => manager.id)
+        review.status = 'draft'
+        review.due_on = cycle.manager_due_on.presence || (Date.current + 14)
+        review.achievements = 'Delivered the demo objectives.'
+        review.save!
+        stats[:performance_reviews] += 1
+      elsif review.reviewer_id.blank?
+        review.update_column(:reviewer_id, manager.id)
       end
     end
   end
@@ -791,22 +889,26 @@ module WktimeSampleData
       map[attrs[:name]] = stage
     end
 
-    requisition = WkRecruitmentRequisition.find_or_initialize_by(:reference => RECRUITMENT_REQUISITION[:reference])
-    if requisition.new_record?
-      requisition.title = RECRUITMENT_REQUISITION[:title]
-      requisition.department_id = departments.first&.id
-      requisition.position_id = positions.first&.id
-      requisition.location_id = WkLocation.default_id || WkLocation.first&.id
-      requisition.employment_type = RECRUITMENT_REQUISITION[:employment_type]
-      requisition.headcount = RECRUITMENT_REQUISITION[:headcount]
-      requisition.target_start = Date.current + 30
-      requisition.hiring_manager_id = users.first&.id
-      requisition.description = RECRUITMENT_REQUISITION[:description]
-      requisition.status = RECRUITMENT_REQUISITION[:status]
-      requisition.allow_internal_applications = true
-      requisition.allow_referrals = true
-      requisition.save!
-      stats[:recruitment_requisitions] += 1
+    requisition = nil
+    RECRUITMENT_REQUISITIONS.each do |attrs|
+      row = WkRecruitmentRequisition.find_or_initialize_by(:reference => attrs[:reference])
+      if row.new_record?
+        row.title = attrs[:title]
+        row.department_id = departments.first&.id
+        row.position_id = positions.first&.id
+        row.location_id = WkLocation.default_id || WkLocation.first&.id
+        row.employment_type = attrs[:employment_type]
+        row.headcount = attrs[:headcount]
+        row.target_start = Date.current + 30
+        row.hiring_manager_id = users.first&.id
+        row.description = attrs[:description]
+        row.status = attrs[:status]
+        row.allow_internal_applications = false
+        row.allow_referrals = false
+        row.save!
+        stats[:recruitment_requisitions] += 1
+      end
+      requisition ||= row
     end
 
     RECRUITMENT_CANDIDATES.each do |attrs|
@@ -916,6 +1018,17 @@ module WktimeSampleData
                                  :end_time => start_at + (to_hour - from_hour).hours,
                                  :hours => (to_hour - from_hour).round(2))
         punch.save!
+        stats[:attendance_punches] += 1
+      end
+    end
+
+    # One clock-in without a clock-out, so the review card and the Today chip
+    # are rendered the way the scrap's team page shows them.
+    open_user = users[2]
+    if open_user.present?
+      start_at = Time.zone.local(Date.current.year, Date.current.month, Date.current.day, 8, 30)
+      unless WkAttendance.exists?(:user_id => open_user.id, :start_time => start_at)
+        WkAttendance.new(:user_id => open_user.id, :start_time => start_at, :end_time => nil).save!
         stats[:attendance_punches] += 1
       end
     end
@@ -1062,6 +1175,9 @@ module WktimeSampleData
   def seed_payroll_periods(users, components, stats)
     current = Date.current
     periods = [
+      # An earlier period nobody locked, so the timeline shows the
+      # "Ended - not locked" warning like the scrap page.
+      [(current - 2.months).beginning_of_month, (current - 2.months).end_of_month, 'open'],
       [(current - 1.month).beginning_of_month, (current - 1.month).end_of_month, 'closed'],
       [current.beginning_of_month, current.end_of_month, 'open']
     ]
@@ -1075,7 +1191,7 @@ module WktimeSampleData
         period.save!
         stats[:payroll_periods] += 1
       end
-      next unless pidx.zero? # payslips for the closed previous month
+      next unless status == 'closed' # payslips for the closed previous month
 
       run = WkPayrollRun.find_or_initialize_by(:period_id => period.id)
       if run.new_record?
@@ -1099,7 +1215,7 @@ module WktimeSampleData
         payslip.gross = gross
         payslip.deductions = tax
         payslip.net = net
-        payslip.status = 'paid'
+        payslip.status = idx == 1 ? 'issued' : 'paid'
         payslip.issued_on = ends_on
         payslip.currency = 'INR'
         payslip.calculated_at = ends_on
@@ -1117,6 +1233,38 @@ module WktimeSampleData
           line.sort_order = lidx + 1
           line.save!
           stats[:payslip_lines] += 1
+        end
+
+        if idx == 2 && payslip.revision.to_i <= 1 && !WkPayslip.exists?(:revision_of_id => payslip.root_payslip_id)
+          payslip.assign_reference!
+          payslip.update(:sha256 => payslip.content_digest)
+          payslip.reissue!
+          stats[:payslips] += 1
+        end
+      end
+
+      # Demo the other list states on rows that already existed: one issued slip
+      # and one reissued pair (the earlier slip reads Replaced).
+      demo_slips = WkPayslip.where(:period_name => name).order(:id).to_a
+      demo_slips.each do |slip|
+        next if slip.reference.present?
+        slip.assign_reference!
+        slip.update(:sha256 => slip.content_digest)
+      end
+      unless demo_slips.any? { |s| s.status == 'issued' }
+        candidate = demo_slips.detect { |s| s.status == 'paid' && s.revision_of_id.nil? }
+        if candidate
+          candidate.update(:status => 'issued')
+          stats[:payslips_issued] = stats[:payslips_issued].to_i + 1
+        end
+      end
+      if demo_slips.none? { |s| s.revision_of_id.present? }
+        candidate = demo_slips.detect { |s| s.revision_of_id.nil? && s.revision.to_i <= 1 }
+        if candidate
+          candidate.assign_reference!
+          candidate.update(:sha256 => candidate.content_digest)
+          candidate.reissue!
+          stats[:payslips] += 1
         end
       end
 
@@ -1174,6 +1322,265 @@ module WktimeSampleData
     end
   end
 
+  # Allocations and open conflicts behind the Workforce page cards: one
+  # overallocated employee so the workload and conflicts cards have a row, and
+  # the rest inside capacity so the trend and distribution charts draw.
+  def seed_workforce(users, stats)
+    projects = Project.where(:status => Project::STATUS_ACTIVE).order(:id).limit(3).to_a
+    return if users.empty? || projects.empty?
+
+    users.each_with_index do |user, index|
+      project = projects[index % projects.size]
+      allocation = WkWorkforceAllocation.find_or_initialize_by(:employee_id => user.id, :project_id => project.id,
+                                                              :start_on => Date.current.beginning_of_month)
+      next unless allocation.new_record?
+      percent = index.zero? ? 80 : 60
+      allocation.end_on = Date.current.end_of_month
+      allocation.allocation_mode = 'percent'
+      allocation.allocation_percent = percent
+      allocation.allocated_hours = percent * 8 / 20.0
+      allocation.role_name = index.zero? ? 'Lead' : 'Contributor'
+      allocation.status = index.even? ? 'confirmed' : 'planned'
+      allocation.save!
+      stats[:workforce_allocations] += 1
+    end
+  end
+
+  # Leave types (Redmine issues registered in leave_settings, the format the
+  # leave admin screen writes), one balance row per demo user and a pending and
+  # an approved request, so My leave and Approvals carry rows.
+  # A reporting line between the demo users: the second user manages the
+  # first, and everyone else reports to the first, so the profile page has a
+  # supervisor chain and direct reports.
+  def seed_reporting_line(users, stats)
+    return if users.size < 2
+    manager = users[1]
+    users.each_with_index do |user, index|
+      next if user.id == manager.id
+      next if User.where(:id => user.id).where.not(:parent_id => nil).exists?
+      parent_id = index.zero? ? manager.id : users.first.id
+      user.update_column(:parent_id, parent_id)
+      stats[:reporting_lines] += 1
+    end
+  end
+
+  def seed_onboarding_templates(stats)
+    ONBOARDING_TEMPLATES.each do |attrs|
+      template = WkOnboardingTemplate.find_or_initialize_by(:name => attrs[:name])
+      next unless template.new_record?
+      template.kind = attrs[:kind]
+      template.tasks = attrs[:tasks].join("\n")
+      template.active = true
+      template.save!
+      stats[:onboarding_templates] += 1
+    end
+  end
+
+
+  def seed_leave(users, stats)
+    return if users.empty?
+    issues = LEAVE_TYPES.map do |attrs|
+      issue = Issue.where(:subject => attrs[:name]).order(:id).first
+      if issue.nil?
+        project = Project.active.order(:id).first
+        tracker = project&.trackers&.order(:id)&.first || Tracker.order(:id).first
+        next nil if project.nil? || tracker.nil?
+        issue = Issue.new(:project => project, :tracker => tracker, :author => User.current,
+                          :subject => attrs[:name], :status => IssueStatus.order(:id).first,
+                          :priority => IssuePriority.order(:id).first)
+        issue.save(:validate => false)
+        stats[:leave_types] += 1
+      end
+      next nil unless issue&.id.present?
+      register_leave_type(issue.id, attrs)
+      setting = WkLeaveTypeSetting.find_or_initialize_by(:issue_id => issue.id)
+      if setting.new_record?
+        setting.code = attrs[:code]
+        setting.color = attrs[:colour]
+        setting.save!
+        stats[:leave_type_settings] += 1
+      end
+      [issue, attrs]
+    end.compact
+    return if issues.empty?
+
+    users.each do |user|
+      issues.each do |issue, attrs|
+        row = WkUserLeave.find_or_initialize_by(:user_id => user.id, :issue_id => issue.id,
+                                               :accrual_on => Date.current.beginning_of_year)
+        next unless row.new_record?
+        row.balance = attrs[:opening]
+        row.accrual = 0
+        row.used = 0
+        row.save!
+        stats[:leave_balances] += 1
+      end
+    end
+
+    annual = (issues.detect { |_issue, attrs| attrs[:code] == 'ANNUAL' } || issues.first).first
+    sick = (issues.detect { |_issue, attrs| attrs[:code] == 'SICK' } || issues.first).first
+    pending = WkLeaveReq.find_or_initialize_by(:user_id => users.first.id, :leave_type_id => sick.id,
+                                               :start_date => (Date.current + 7).beginning_of_day)
+    if pending.new_record?
+      pending.end_date = (Date.current + 9).end_of_day
+      pending.save!
+      pending.wkstatus.create!(:status_for_type => 'WkLeaveReq', :status => 'S',
+                               :status_date => Time.current, :status_by_id => users.first.id)
+      stats[:leave_requests] += 1
+    end
+
+    approved = WkLeaveReq.find_or_initialize_by(:user_id => users.first.id, :leave_type_id => annual.id,
+                                                :start_date => (Date.current - 20).beginning_of_day)
+    if approved.new_record?
+      approved.end_date = (Date.current - 20).end_of_day
+      approved.save!
+      approved.wkstatus.create!(:status_for_type => 'WkLeaveReq', :status => 'A',
+                                :status_date => Time.current, :status_by_id => users.first.id)
+      stats[:leave_requests] += 1
+    end
+
+    flow = seed_leave_flow(users.first, stats)
+    # The engine deletes and recreates the approval rows of a request, which
+    # would orphan the seeded decision on a second run, so it only runs when
+    # the request has no approval rows yet.
+    if flow.present? && !WkLeaveApproval.where(:leave_req_id => pending.id).exists?
+      WkLeaveApprovalEngine.start(pending)
+    end
+    if flow.present? && !WkLeaveApproval.where(:leave_req_id => approved.id).exists?
+      WkLeaveApprovalEngine.start(approved)
+    end
+    open_step = WkLeaveApproval.where(:leave_req_id => pending.id).first
+    open_step.update_columns(:created_at => 3.days.ago) if open_step.present?
+    if approved.present?
+      approval = WkLeaveApproval.where(:leave_req_id => approved.id).first
+      if approval.present? && approval.approver_user_id.present?
+        approval.update(:state => 'approved', :decided_at => Time.current)
+        decision = WkLeaveApprovalDecision.find_or_initialize_by(:approval_id => approval.id,
+                                                                :user_id => approval.approver_user_id)
+        if decision.new_record?
+          decision.decision = 'A'
+          decision.decided_at = Time.current
+          decision.save!
+          stats[:leave_decisions] += 1
+        end
+      end
+    end
+
+    return if users.size < 2
+    unpaid = issues.last.first
+    report = WkLeaveReq.find_or_initialize_by(:user_id => users[1].id, :leave_type_id => unpaid.id,
+                                              :start_date => (Date.current + 2).beginning_of_day)
+    if report.new_record?
+      report.end_date = (Date.current + 2).end_of_day
+      report.save!
+      report.wkstatus.create!(:status_for_type => 'WkLeaveReq', :status => 'S',
+                              :status_date => Time.current, :status_by_id => users[1].id)
+      stats[:leave_requests] += 1
+    end
+  end
+
+  # One single step flow that routes a demo request to the employee's manager,
+  # so the Approvals card shows a step and a due time.
+  def seed_leave_flow(user, stats)
+    flow = WkLeaveFlow.find_or_initialize_by(:name => 'Demo leave approval')
+    return nil unless flow.new_record? || flow.steps.exists?
+    if flow.new_record?
+      flow.purpose = 'request'
+      flow.priority = 1
+      flow.status = 'active'
+      flow.allow_self_approval = false
+      flow.save!
+      stats[:leave_flows] += 1
+    end
+    unless flow.steps.exists?
+      WkLeaveFlowStep.create!(:flow_id => flow.id, :position => 1, :approver_kind => 'manager',
+                              :decision_rule => 'any', :escalate_after_hours => 48)
+      stats[:leave_flow_steps] += 1
+    end
+    flow
+  end
+
+  # Registers a leave type issue in the leave_settings list with its monthly
+  # accrual, the same "issue|accrual|accrualAfter|resetMonth|code|multiplier"
+  # string the leave settings dialog writes.
+  def register_leave_type(issue_id, attrs)
+    setting = WkSetting.where(:name => 'leave_settings').first || WkSetting.new(:name => 'leave_settings')
+    entries = []
+    if setting.value.present?
+      begin
+        entries = JSON.parse(setting.value)
+      rescue JSON::ParserError
+        entries = []
+      end
+    end
+    return if entries.any? { |entry| entry.to_s.split('|').first.to_i == issue_id.to_i }
+    entries << "#{issue_id}|#{attrs[:accrual]}|0|1|#{attrs[:code]}|1"
+    setting.value = entries.to_json
+    setting.save
+  end
+
+  # Expense claims behind the Expenses page: a submitted, an approved and a
+  # draft claim, so the stat cards and both claim lists carry rows.
+  def seed_expense_claims(users, stats)
+    return if users.empty?
+    policy = seed_expense_policy(stats)
+
+    EXPENSE_CLAIMS.each_with_index do |attrs, index|
+      report = WkExpenseReport.find_or_initialize_by(:user_id => (users[1] || users.first).id, :title => attrs[:title])
+      next unless report.new_record?
+      report.reference = "DEMO-EXP-#{index + 1}"
+      report.purpose = attrs[:purpose]
+      report.total = attrs[:total]
+      report.outstanding = attrs[:status] == 'draft' ? 0 : attrs[:total]
+      report.status = attrs[:status]
+      report.save!
+      stats[:expense_claims] += 1
+    end
+
+    # One line per claim, the conference ticket above the policy limit, so the
+    # policy finding pill has a claim to sit on.
+    EXPENSE_CLAIMS.each_with_index do |attrs, index|
+      user = users[1] || users.first
+      report = WkExpenseReport.find_by(:user_id => user.id, :title => attrs[:title])
+      next if report.nil?
+      next if WkExpenseClaimLine.where(:report_id => report.id).exists?
+      line = WkExpenseClaimLine.new(:report_id => report.id, :description => attrs[:title],
+                                    :spent_on => Date.current - (index + 1),
+                                    :amount => attrs[:total], :currency => currency_unit)
+      line.save!
+      WkExpenseClaimLine.rollup(report.id)
+      stats[:expense_claim_lines] += 1
+    end
+    policy
+  end
+
+  # A global expense policy with a per item limit below the conference ticket,
+  # so the seeded claim carries a policy finding.
+  def seed_expense_policy(stats)
+    policy = WkExpensePolicy.find_or_initialize_by(:name => 'Demo expense policy')
+    if policy.new_record?
+      policy.scope_kind = 'global'
+      policy.priority = 1
+      policy.status = 'active'
+      policy.description = 'Seeded policy: receipts above 50, single items capped at 5,000.'
+      policy.save!
+      stats[:expense_policies] += 1
+    end
+    if policy.rules.empty?
+      WkExpensePolicyRule.create!(:policy_id => policy.id, :per_item_limit => 5000,
+                                  :receipt_above => 50, :enforcement => 'warn')
+      stats[:expense_policy_rules] += 1
+    end
+    policy
+  end
+
+  # The currency the expense form defaults to, from the locale.
+  def currency_unit
+    l('number.currency.format.unit')
+  rescue StandardError
+    '$'
+  end
+
   def seed_requests_and_audit(users, stats)
     return if users.empty?
 
@@ -1229,7 +1636,7 @@ module WktimeSampleData
     puts "  CRM saved filters created : #{stats[:crm_queries]}"
     puts "  CRM recent views created  : #{stats[:crm_recent_views]}"
     puts "  CRM project settings      : #{stats[:crm_project_settings]}"
-    puts "  public holidays created   : #{stats[:public_holidays]}"
+    puts "  public holidays created   : #{stats[:public_holidays]} (#{stats[:holiday_occurrences]} occurrences)"
     puts "  holiday groups created    : #{stats[:holiday_groups]}"
     puts "  holiday categories        : #{stats[:holiday_categories]}"
     puts "  working calendars         : #{stats[:leave_calendars]}"
@@ -1272,6 +1679,16 @@ module WktimeSampleData
     puts "  attendance corrections    : #{stats[:attendance_corrections]}"
     puts "  audit log rows            : #{stats[:hr_audit_logs]}"
     puts "  branding logo             : #{stats[:branding_logo]}"
+    puts "  workforce allocations     : #{stats[:workforce_allocations]}"
+    puts "  expense claims            : #{stats[:expense_claims]} (#{stats[:expense_claim_lines]} lines)"
+    puts "  expense policy            : #{stats[:expense_policies]} (#{stats[:expense_policy_rules]} rules)"
+    puts "  leave types               : #{stats[:leave_types]} (#{stats[:leave_type_settings]} settings)"
+    puts "  leave balances            : #{stats[:leave_balances]}"
+    puts "  leave requests            : #{stats[:leave_requests]}"
+    puts "  leave approval flows      : #{stats[:leave_flows]} (#{stats[:leave_flow_steps]} step(s))"
+    puts "  leave approval decisions  : #{stats[:leave_decisions]}"
+    puts "  reporting lines set       : #{stats[:reporting_lines]}"
+    puts "  onboarding templates      : #{stats[:onboarding_templates]}"
     puts 'Existing records were left untouched (idempotent; only blank columns are filled).'
   end
 end

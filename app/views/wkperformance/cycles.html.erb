@@ -1,46 +1,43 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
+
 <div class="rhr-topbar">
-      <div><h1><%= l(:label_wk_perf_cycles) %></h1><div class="rhr-muted rhr-small"><%= @cycles.size %></div></div>
-  <div class="rhr-actions"><%= wk_btn(l(:label_wk_performance), { controller: 'wkperformance', action: 'index' }, icon: :chevron) %></div>
+  <div><h1><%= l(:label_wk_perf_cycles) %></h1></div>
+  <div class="rhr-actions">
+    <%= link_to url_for(controller: 'wkperformance', action: 'recommendations'), class: 'rhr-btn' do %><%= wk_icon(:chart) %><span><%= l(:label_wk_perf_salary_recommendations) %></span><% end %>
+    <%= link_to url_for(controller: 'wkperformance', action: 'templates'), class: 'rhr-btn' do %><%= wk_icon(:file) %><span><%= l(:label_wk_perf_templates) %></span><% end %>
+    <%= link_to url_for(controller: 'wkperformance', action: 'cycle_new'), class: 'rhr-btn rhr-btn--primary' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_cycle) %></span><% end %>
+  </div>
 </div>
-<% if validateERPPermission('A_EMP') %>
-<div class="rhr-card">
-  <h3 class="rhr-card-title"><%= l(:label_wk_new_cycle) %></h3>
-  <%= form_tag({ controller: 'wkperformance', action: 'cycle_save' }, :method => :post) do %>
-    <div class="rhr-field"><label for="cycle_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'cycle[name]', nil, :required => true %></div>
-    <div class="rhr-field"><label for="cycle_starts_on"><%= l(:label_wk_starts_on) %></label><%= date_field_tag 'cycle[starts_on]', nil %></div>
-    <div class="rhr-field"><label for="cycle_ends_on"><%= l(:label_wk_ends_on) %></label><%= date_field_tag 'cycle[ends_on]', nil %></div>
-    <div class="rhr-field"><label for="cycle_status"><%= l(:field_status) %></label>
-      <%= select_tag 'cycle[status]', options_for_select(WkPerformanceCycle::STATUSES, 'draft') %></div>
-    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
-  <% end %>
-</div>
-<% end %>
-<div class="rhr-card">
+
+<section class="rhr-card">
   <% if @cycles.any? %>
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:190px;"><%= l(:label_period) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_perf_reviews) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_perf_assessed) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
-      <tbody>
-        <% @cycles.each do |c| %>
-          <tr>
-            <td><%= link_to c.name, { controller: 'wkperformance', action: 'cycle', id: c.id } %></td>
-            <td><%= c.starts_on %> &ndash; <%= c.ends_on %></td>
-            <td><%= @review_counts[c.id].to_i %></td>
-            <td><%= @assessed_counts[c.id].to_i %></td>
-            <td><%= c.status %></td>
-            <td class="actions">
-              <% if validateERPPermission('A_EMP') %>
-                <%= form_tag({ controller: 'wkperformance', action: 'cycle_destroy', id: c.id }, :method => :delete, :style => 'display:inline;') do %>
-                  <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
-                <% end %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_perf_cycles) %></caption>
+        <thead><tr>
+          <th scope="col"><%= l(:field_wk_policy_name) %></th>
+          <th scope="col"><%= l(:label_period) %></th>
+          <th scope="col"><%= l(:label_wk_perf_reviews) %></th>
+          <th scope="col"><%= l(:label_wk_perf_assessed) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+        </tr></thead>
+        <tbody>
+          <% @cycles.each do |c| %>
+            <% total = @review_counts[c.id].to_i %>
+            <% assessed = @assessed_counts[c.id].to_i %>
+            <tr>
+              <td><%= link_to c.name, { controller: 'wkperformance', action: 'cycle', id: c.id } %></td>
+              <td><%= c.starts_on.present? ? c.starts_on.strftime('%m/%d/%Y') : '' %> &ndash; <%= c.ends_on.present? ? c.ends_on.strftime('%m/%d/%Y') : '' %></td>
+              <td class="rhr-num"><%= total %></td>
+              <td class="rhr-num"><%= total.zero? ? '0%' : "#{(assessed * 100 / total)}%" %></td>
+              <td><span class="rhr-pill rhr-pill--<%= { 'active' => 'info', 'calibration' => 'warning', 'closed' => 'success', 'draft' => 'neutral' }[c.status] || 'neutral' %>"><%= l(:"label_wk_cycle_status_#{c.status}", :default => c.status.to_s.capitalize) %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>
-</div>
+</section>

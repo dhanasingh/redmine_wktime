@@ -1,6 +1,6 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.performance_pending_reviews.size %></div>
-  <div class="rhr-dash-kpi-delta">
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkperformance', action: 'cycles') %>"><%= @metrics.performance_pending_reviews.size %></a></div>
+  <div class="rhr-small rhr-muted">
     <%= @metrics.performance_pending_by_kind.map { |kind, count| "#{kind.to_s.capitalize}: #{count}" }.join(', ') %>
   </div>
 </div>

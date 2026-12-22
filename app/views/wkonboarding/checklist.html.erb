@@ -24,8 +24,9 @@
 <div class="rhr-card">
   <div class="rhr-meta">
     <span><%= l(:label_wk_checklist_meta_onboarding) %></span>
-    <span><%= l(:label_wk_checklist_reference_date) %>: <%= (@tasks.map(&:due_date).compact.min || Date.current).strftime('%d/%m/%Y') %></span>
+    <span><%= l(:label_wk_checklist_reference_date) %>: <%= (@tasks.map(&:due_date).compact.min || Date.current).strftime('%m/%d/%Y') %></span>
     <span><%= l(:label_wk_tasks_finished, :done => done, :total => total, :percent => percent) %></span>
+    <span class="rhr-pill rhr-pill--<%= done == total && total > 0 ? 'success' : 'info' %>"><%= done == total && total > 0 ? l(:label_wk_done) : l(:label_wk_in_progress) %></span>
   </div>
 </div>
 
@@ -40,14 +41,14 @@
               <strong><%= t.name %></strong>
               <% if overdue %>
                 <span class="rhr-pill rhr-pill--danger"><%= l(:label_wk_overdue) %></span>
-              <% else %>
-                <span class="rhr-pill rhr-pill--<%= t.status == 'completed' ? 'success' : (t.status == 'skipped' || t.status == 'cancelled' ? 'neutral' : 'info') %>"><%= t.status %></span>
+              <% elsif t.status != 'pending' && t.status != 'in_progress' %>
+                <span class="rhr-pill rhr-pill--<%= t.status == 'completed' ? 'success' : 'neutral' %>"><%= l(:"label_wk_task_status_#{t.status}", :default => t.status) %></span>
               <% end %>
               <span class="rhr-muted rhr-small">&middot; <%= t.category.presence || l(:label_wk_task) %></span>
             </div>
             <div class="rhr-small rhr-muted">
               <%= l(:label_wk_task_owner) %>: <%= t.owner.presence || l(:label_wk_task_owner_unassigned) %>
-              <% if t.due_date.present? %> &middot; <%= l(:label_wk_due) %> <time datetime="<%= t.due_date.iso8601 %>"><%= t.due_date.strftime('%d/%m/%Y') %></time><% end %>
+              <% if t.due_date.present? %> &middot; <%= l(:label_wk_due) %> <time datetime="<%= t.due_date.iso8601 %>"><%= t.due_date.strftime('%m/%d/%Y') %></time><% end %>
               <% if t.comment.present? %> &middot; <%= t.comment %><% end %>
               <% if t.skip_reason.present? %> &middot; <%= t.skip_reason %><% end %>
             </div>

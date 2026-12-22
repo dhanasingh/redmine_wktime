@@ -1,17 +1,28 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <div class="rhr-topbar">
-  <div><h1><%= l(:label_wk_onboarding_checklist) %></h1></div>
-  <div class="rhr-actions"><%= wk_btn(l(:label_wk_onboarding_checklists), { controller: 'wkonboarding', action: 'checklists' }, icon: :chevron) %></div>
-</div>
-<%= form_tag({ controller: 'wkonboarding', action: 'checklist_start' }, :method => :post) do %>
-  <div class="rhr-card">
-    <div class="rhr-field"><label for="checklist_template"><%= l(:label_wk_template) %></label>
-      <%= select_tag 'template_id', options_for_select(@templates.map { |t| [t.name, t.id] }), :id => 'checklist_template', :required => true %></div>
-    <div class="rhr-field"><label for="checklist_employee"><%= l(:label_employee) %></label>
-      <%= select_tag 'employee_id', options_for_select(@users.map { |u| [u.name, u.id] }), :id => 'checklist_employee', :required => true %></div>
-    <div class="rhr-field"><label for="checklist_anchor_date"><%= l(:label_wk_reference_date) %></label>
-      <%= date_field_tag 'anchor_date', Date.current, :id => 'checklist_anchor_date' %></div>
+  <div>
+    <nav class="rhr-breadcrumbs" aria-label="<%= l(:label_wk_breadcrumbs) %>">
+      <%= link_to l(:label_wk_onboarding_checklists), { controller: 'wkonboarding', action: 'checklists' } %> / <%= l(:label_wk_start_checklist) %>
+    </nav>
+    <h1><%= l(:label_wk_start_checklist) %></h1>
   </div>
-  <div class="rhr-actions"><%= button_tag(l(:label_wk_start_checklist), :class => 'rhr-btn rhr-btn--primary', :name => nil) %></div>
+</div>
+
+<%= form_tag({ controller: 'wkonboarding', action: 'checklist_start' }, :method => :post, :class => 'rhr-form') do %>
+  <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_checklist) %></legend>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="checklist_template" class="rhr-required"><%= l(:label_wk_template) %></label>
+        <%= select_tag 'template_id', options_for_select(@templates.map { |t| [t.name, t.id] }), :id => 'checklist_template', :required => true %></div>
+      <div class="rhr-field"><label for="checklist_employee" class="rhr-required"><%= l(:label_employee) %></label>
+        <%= select_tag 'employee_id', options_for_select(@users.map { |u| [u.name, u.id] }), :id => 'checklist_employee', :required => true %></div>
+      <div class="rhr-field"><label for="checklist_anchor_date" class="rhr-required"><%= l(:label_wk_reference_date) %></label>
+        <%= date_field_tag 'anchor_date', Date.current, :id => 'checklist_anchor_date', :required => true %>
+        <div class="rhr-hint"><%= l(:label_wk_reference_date_hint) %></div></div>
+    </div>
+  </fieldset>
+  <div class="rhr-form-actions">
+    <%= button_tag(l(:label_wk_start_checklist), :class => 'rhr-btn rhr-btn--primary', :name => nil) %>
+    <%= link_to l(:button_cancel), { controller: 'wkonboarding', action: 'checklists' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
 <% end %>

@@ -2,38 +2,23 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
 
 <div class="rhr-topbar">
-  <h1><%= @user.id == User.current.id ? l(:label_wk_my_tasks) : "#{l(:label_wk_employee_onboarding)} — #{@user.name}" %></h1>
-  <div style="display:flex; gap:8px;">
-    <%= link_to l(:label_wk_hr_dashboards), { controller: 'wkdashboard', action: 'hr_hub' }, class: 'button' %>
-    <%= wk_btn(l(:label_wk_onboarding_templates), { controller: 'wkonboarding', action: 'templates' }, icon: :file) %>
+  <div>
+    <h1><%= @user.id == User.current.id ? l(:label_wk_my_tasks) : "#{l(:label_wk_employee_onboarding)} — #{@user.name}" %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to l(:label_wk_onboarding_templates), { controller: 'wkonboarding', action: 'templates' }, class: 'rhr-btn rhr-btn--ghost' %>
     <% if @user.id != User.current.id %>
-      <%= link_to l(:label_wk_back_to_me), { controller: 'wkonboarding', action: 'index' }, class: 'button' %>
+      <%= link_to l(:label_wk_back_to_me), { controller: 'wkonboarding', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
     <% end %>
   </div>
 </div>
 
-<div class="rhr-card" style="margin-bottom:14px;">
-  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-    <div>
-      <div style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700;"><%= l(:label_wk_progress) %></div>
-      <div style="font-size:22px; font-weight:700; color:#1e293b;"><%= @completed %> / <%= @total %> <%= l(:label_wk_completed) %></div>
-    </div>
-    <div style="flex:1; min-width:200px;">
-      <div style="height:12px; background:#e2e8f0; border-radius:6px; overflow:hidden;">
-        <div style="height:12px; width:<%= @progress %>%; background:#2563eb;"></div>
-      </div>
-      <div style="font-size:12px; color:#64748b; margin-top:4px;"><%= @progress %><%= l(:label_wk_percent_complete) %></div>
-    </div>
-    <% if validateERPPermission('A_EMP') %>
-      <%= link_to l(:label_wk_generate_from_template), { controller: 'wkonboarding', action: 'seed_template', user_id: @user.id },
-            method: :post, class: 'button' %>
-    <% end %>
-  </div>
-</div>
+<p class="rhr-small"><a href="<%= url_for(controller: 'wkonboarding', action: 'index', user_id: @user.id, include_finished: (@include_finished ? nil : '1')) %>"><%= @include_finished ? l(:label_wk_hide_finished_tasks) : l(:label_wk_include_finished_tasks) %></a></p>
 
-<div class="rhr-card">
-  <% if @tasks.any? %>
+<% if @tasks.any? %>
+  <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_my_tasks) %></caption>
       <thead>
         <tr><th scope="col" style="width:40px;"></th><th scope="col"><%= l(:label_wk_task) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_category) %></th><th scope="col" style="width:120px;"><%= l(:field_status) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_completed) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_actions) %></th></tr>
       </thead>
@@ -46,40 +31,23 @@
               <% end %>
               <%= check_box_tag 'done', '1', t.status == 'completed', form: "toggle_#{t.id}", data: { wk_action: 'submit-form' } %>
             </td>
-            <td>
-              <span style="<%= t.status == 'completed' ? 'text-decoration:line-through;color:#94a3b8;' : '' %>"><%= t.name %></span>
-              <% if t.notes.present? %><div style="font-size:11px;color:#64748b;"><%= t.notes %></div><% end %>
-            </td>
+            <td><%= t.name %><% if t.notes.present? %> <span class="rhr-small rhr-muted"><%= t.notes %></span><% end %></td>
             <td><%= t.category %></td>
             <td><%= t.status %></td>
             <td><%= t.due_date %></td>
             <td><%= t.completed_on %></td>
-            <td>
+            <td class="rhr-num">
               <% if validateERPPermission('A_EMP') %>
-                <%= link_to l(:button_delete), { controller: 'wkonboarding', action: 'destroy', task_id: t.id, user_id: @user.id },
-                      method: :delete, class: 'icon icon-del', data: { confirm: l(:text_are_you_sure) } %>
+                <%= link_to({ controller: 'wkonboarding', action: 'destroy', task_id: t.id, user_id: @user.id },
+                            method: :delete, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost',
+                            data: { confirm: l(:text_are_you_sure) }, 'aria-label' => l(:button_delete)) do %><%= wk_icon(:trash) %><% end %>
               <% end %>
             </td>
           </tr>
         <% end %>
       </tbody>
     </table>
-  <% else %>
-    <p class="nodata"><%= l(:label_wk_no_onboarding_tasks) %></p>
-  <% end %>
-
-  <% if validateERPPermission('A_EMP') %>
-    <fieldset class="rhr-fieldset" style="margin-top:14px;">
-      <legend><%= l(:label_wk_new_onboarding_task) %></legend>
-      <%= form_tag({ controller: 'wkonboarding', action: 'save', user_id: @user.id }, method: :post) do %>
-        <p><label for="new_task_name"><%= l(:field_name) %></label><%= text_field_tag 'task_name', '', size: 45, id: 'new_task_name', required: true %></p>
-        <p><label for="new_task_category"><%= l(:label_wk_category) %></label><%= text_field_tag 'task_category', '', size: 30, id: 'new_task_category' %></p>
-        <p><label for="new_task_due_date"><%= l(:label_wk_due_date) %></label><%= date_field_tag 'task_due_date', nil, id: 'new_task_due_date' %></p>
-        <p><label for="new_task_owner"><%= l(:label_wk_task_owner) %></label><%= text_field_tag 'task_owner', '', size: 30, id: 'new_task_owner' %></p>
-        <p><label for="new_task_position"><%= l(:label_wk_position) %></label><%= number_field_tag 'task_position', (@total + 1), min: 1, id: 'new_task_position', style: 'width:70px;' %></p>
-        <p><label for="new_task_notes"><%= l(:label_wk_notes) %></label><%= text_area_tag 'task_notes', '', rows: 2, cols: 50, id: 'new_task_notes' %></p>
-        <p><%= submit_tag l(:button_add), class: 'small' %></p>
-      <% end %>
-    </fieldset>
-  <% end %>
-</div>
+  </div>
+<% else %>
+  <div class="rhr-empty" role="status"><%= wk_icon(:file) %><p><%= l(:label_wk_no_onboarding_tasks) %></p></div>
+<% end %>

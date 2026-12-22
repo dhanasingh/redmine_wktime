@@ -724,20 +724,24 @@ class WkuserController < WkbaseController
 
   ORG_ENUM_TYPES = %w[DP PS JG CC].freeze
 
+  # The Organization page (nav entry) renders the scraped organization screen
+  # of wkorg#index, so the two entry points cannot drift apart.
   def organization
-    @org_tab = params[:org_tab].presence || 'departments'
-    @departments  = WkCrmEnumeration.where(enum_type: 'DP').order(:position, :name).to_a
-    @positions    = WkCrmEnumeration.where(enum_type: 'PS').order(:position, :name).to_a
-    @job_grades   = WkCrmEnumeration.where(enum_type: 'JG').order(:position, :name).to_a
-    @cost_centers = WkCrmEnumeration.where(enum_type: 'CC').order(:position, :name).to_a
-    @locations    = WkLocation.order(:name).to_a
-    @skills       = WkSkill.includes(:skill_set, :user).order(:id).limit(50).to_a
-    @counts = {
-      'DP' => WkUser.where.not(department_id: nil).group(:department_id).count,
-      'PS' => WkUser.where.not(position_id: nil).group(:position_id).count,
-      'JG' => WkUser.where.not(job_grade_id: nil).group(:job_grade_id).count,
-      'CC' => WkUser.where.not(cost_center_id: nil).group(:cost_center_id).count
-    }
+    @enum_type = params[:org_tab].to_s.presence == 'positions' ? 'PS' : (params[:enum_type].to_s.presence || 'DP')
+    @org_tab = { 'DP' => 'departments', 'PS' => 'positions', 'JG' => 'job_grades', 'CC' => 'cost_centers' }.fetch(@enum_type, 'departments')
+    @title = l(WkorgController::TITLES[@enum_type]) if WkorgController::TITLES[@enum_type]
+    @entries = WkCrmEnumeration.where(:enum_type => @enum_type).order(:position, :name).to_a
+    lookup_ids = @entries.flat_map { |e| [e.department_id, e.job_grade_id] }.compact.uniq
+    @lookup_names = WkCrmEnumeration.where(:id => lookup_ids).pluck(:id, :name).to_h
+    @entry = WkCrmEnumeration.new(:enum_type => @enum_type)
+    if @enum_type == 'DP'
+      @department_tree = WkOrgTree.build(@entries)
+      @department_counts = WkUser.where.not(:department_id => nil).group(:department_id).count
+      head_ids = @entries.map(&:head_employee_id).compact.uniq
+      @head_names = User.where(:id => head_ids).pluck(:id, :firstname, :lastname)
+                        .each_with_object({}) { |(id, first, last), out| out[id] = "#{first} #{last}".strip }
+    end
+    render :template => 'wkorg/index'
   end
 
   def org_enum_save

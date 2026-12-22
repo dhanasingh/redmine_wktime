@@ -1,9 +1,9 @@
 <% days = @metrics.recruitment_time_to_hire %>
 <% if days.nil? %>
-  <p class="rhr-muted">No hires in this period yet.</p>
+  <%= rhr_dash_state('No hires in this period yet.') %>
 <% else %>
   <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
     <div class="rhr-dash-kpi-value"><%= days %></div>
-    <div class="rhr-dash-kpi-delta">average days from applying to being hired</div>
+    <div class="rhr-small rhr-muted">average days from applying to being hired</div>
   </div>
 <% end %>

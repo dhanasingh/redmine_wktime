@@ -25,9 +25,12 @@ class WkbaseController < ApplicationController
 	before_action :require_login, except: [:login]
 	before_action :clear_sort_session, :unseen
 	before_action :activate_location_scope
+	before_action :apply_hr_ui_mode
 	before_action :check_update_user_permissions, :only => [:update_wkuser_data, :update_wkuser_val]
 	accept_api_auth :get_user_permissions, :update_clockinout, :my_account, :get_groups, :save_issue_log
 	helper :sort
+	helper :wk_ui_mode
+	include WkUiModeHelper
   helper :custom_fields
   helper :users
 	helper :wksurvey
@@ -469,4 +472,29 @@ class WkbaseController < ApplicationController
 	def activate_location_scope
 		WkCurrent.location_scope_active = true
 	end
+
+  # A user who picked the legacy interface is sent to the ERPmine classic
+  # screen of the page when the page has one.
+  def apply_hr_ui_mode
+    return if wk_ui_modern?
+    return unless request.get? && request.format.html? && !request.xhr?
+
+    target = WktimeHrLegacy.legacy_url_for(request.path, User.current)
+    redirect_to target if target.present?
+  end
+
+  # Stores the Modern / Legacy choice of the current user in the database.
+  def ui_mode
+    mode = params[:mode].to_s == 'legacy' ? 'legacy' : 'modern'
+    pref = User.current.pref
+    pref[:wk_ui_mode] = mode
+    pref.save
+    back = params[:back_url].to_s
+    if back.present? && back.start_with?('/')
+      redirect_to back
+    else
+      redirect_to controller: 'wkdashboard', action: 'index'
+    end
+  end
 end
+

@@ -1,59 +1,54 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
-<%= render partial: 'wkleaveadmin/tabs' %>
 
 <div class="rhr-topbar">
   <div>
     <h1><%= l(:label_wk_leave_setup) %></h1>
-    <div class="rhr-muted rhr-small"><%= @leave_types.size %> <%= l(:label_wk_leave_type_plural) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_new_leave_type), { controller: 'wkleaveadmin', action: 'type_edit' }, icon: :plus, variant: 'primary') %>
+    <%= link_to l(:label_wk_new_leave_type), { controller: 'wkleaveadmin', action: 'type_edit' }, class: 'rhr-btn rhr-btn--primary' %>
   </div>
 </div>
 
-<div class="rhr-card">
-    <div class="rhr-table-wrap">
+<%= render partial: 'wkleaveadmin/tabs' %>
+
+<% if @leave_types.any? %>
+  <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_leave_types) %></caption>
       <thead>
         <tr>
           <th scope="col"><%= l(:field_wk_leave_type_name) %></th>
-          <th scope="col" style="width:110px;"><%= l(:field_wk_leave_type_code) %></th>
+          <th scope="col"><%= l(:field_wk_leave_type_code) %></th>
           <th scope="col"><%= l(:field_wk_leave_type_rules) %></th>
-          <th scope="col" style="width:90px;"><%= l(:label_wk_policies) %></th>
-          <th scope="col" style="width:90px;"><%= l(:field_status) %></th>
-          <th scope="col" class="actions"><%= l(:label_wk_actions) %></th>
+          <th scope="col" class="rhr-num"><%= l(:label_wk_policies) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_actions) %></span></th>
         </tr>
       </thead>
       <tbody>
         <% @leave_types.each do |lt| %>
           <% s = lt[:setting] %>
+          <% policy_count = WkLeavePolicy.where(:leave_type_id => lt[:issue].id).count %>
           <tr>
-            <td><%= lt[:issue].subject %></td>
+            <td><%= wk_leave_type_chip(lt[:issue].subject, lt[:issue].id) %></td>
             <td><%= s.code %></td>
-            <td style="font-size:12px; color:#475569;">
-              <%= l(:label_wk_leave_type_rule_notice, :days => s.min_notice_days.to_i) %>;
-              <%= l(:label_wk_leave_type_rule_max, :days => s.max_consecutive_days.to_s.presence || '–') %>;
-              <%= s.tracks_balance ? l(:label_wk_rule_balance) : l(:label_wk_rule_no_balance) %>;
-              <%= s.is_paid ? l(:label_wk_rule_paid) : l(:label_wk_rule_unpaid) %>;
-              <%= s.allow_half_day ? l(:label_wk_rule_half_day) : '' %>
-              <%= s.requires_reason ? l(:label_wk_rule_reason_required) : '' %>
-              <%= s.count_non_working_days ? l(:label_wk_rule_calendar_days) : '' %>
-            </td>
-            <td><%= WkLeavePolicy.where(:leave_type_id => lt[:issue].id).count %></td>
-            <td><%= s.status %></td>
-            <td class="actions">
-              <%= wk_icon_btn(:edit, { controller: 'wkleaveadmin', action: 'type_edit', id: lt[:issue].id }, title: l(:button_edit)) %>
+            <td class="rhr-small"><%= leave_type_rules(s) %></td>
+            <td class="rhr-num"><% if policy_count.positive? %><%= link_to policy_count, { controller: 'wkleaveadmin', action: 'policies' } %><% else %>0<% end %></td>
+            <td><span class="rhr-pill rhr-pill--<%= s.status == 'active' ? 'success' : 'neutral' %>"><%= l("label_wk_leave_type_status_#{s.status}") %></span></td>
+            <td class="rhr-num">
+              <%= link_to({ controller: 'wkleaveadmin', action: 'type_edit', id: lt[:issue].id }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost', title: l(:button_edit)) do %><%= wk_icon(:edit, 16) %><% end %>
               <%= form_tag({ controller: 'wkleaveadmin', action: 'type_destroy', id: lt[:issue].id }, :method => :delete, :style => 'display:inline;') do %>
-                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
+                <%= button_tag(:class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
               <% end %>
             </td>
           </tr>
         <% end %>
-        <% if @leave_types.empty? %>
-          <tr><td colspan="6" class="nodata"><%= l(:label_wk_no_leave_types) %></td></tr>
-        <% end %>
       </tbody>
     </table>
-    </div>
-</div>
+  </div>
+<% else %>
+  <p class="nodata"><%= l(:label_wk_no_leave_types) %></p>
+<% end %>
+
+<p class="rhr-small rhr-muted"><%= l(:label_wk_leave_setup_order) %></p>

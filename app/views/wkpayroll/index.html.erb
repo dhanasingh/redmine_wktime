@@ -1,25 +1,52 @@
 <% html_title l(:label_payroll) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <%= render partial: 'wkpayroll/tabs' %>
-
-  <div class="rhr-topbar">
-    <div><h1><%= l(:label_payroll) %></h1></div>
-    <div class="rhr-actions"><%= render :partial => 'sidebar' %></div>
-  </div>
 <%= javascript_include_tag 'wkpayroll', :plugin => "redmine_wktime" %>
 
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_payroll) %></h1></div>
+  <div class="rhr-actions">
+    <%= form_tag({ controller: 'wkpayroll', action: 'index' }, :method => :get, :class => 'rpay-inline-form') do %>
+      <%= hidden_field_tag 'check_late_changes', '1' %>
+      <button type="submit" class="rhr-btn"><%= wk_icon(:search) %><span><%= l(:label_wk_check_late_changes) %></span></button>
+    <% end %>
+    <%= link_to url_for(controller: 'wkpayrolladmin', action: 'group_edit'), class: 'rhr-btn rhr-btn--primary' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_payroll_group) %></span><% end %>
+  </div>
+</div>
+
+<p class="rhr-small rhr-muted"><%= l(:label_wk_payroll_overview_note) %></p>
+
+<div class="rpay-stats">
+  <div class="rhr-card rpay-stat"><strong><%= @active_group_count %></strong><span><%= l(:label_wk_active_payroll_groups) %></span></div>
+  <div class="rhr-card rpay-stat<%= @without_group_count > 0 ? ' rpay-stat--warn' : '' %>"><strong><%= @without_group_count %></strong><span><%= l(:label_wk_employees_without_payroll_group) %></span></div>
+  <div class="rhr-card rpay-stat<%= @without_identifier_count > 0 ? ' rpay-stat--warn' : '' %>"><strong><%= @without_identifier_count %></strong><span><%= l(:label_wk_employees_without_payroll_id) %></span></div>
+  <div class="rhr-card rpay-stat"><strong><%= @late_changes.size %></strong><span><%= l(:label_wk_late_changes_to_review) %></span></div>
+</div>
+
+<p class="rhr-small"><%= link_to l(:label_wk_show_missing_payroll_data), { controller: 'wkpayrolladmin', action: 'employee_identifiers' } %></p>
+
 <section class="rhr-card" aria-labelledby="rpay-groups">
-  <h2 id="rpay-groups" class="rhr-card-title"><%= l(:label_wk_payroll_groups) %></h2>
+  <h2 id="rpay-groups"><%= l(:label_wk_payroll_groups) %></h2>
   <% if @payroll_groups.any? %>
     <% @payroll_groups.each do |g| %>
       <article class="rpay-group">
         <div class="rpay-group-head">
-          <h3><%= link_to g.name, { controller: 'wkpayrolladmin', action: 'group_show', id: g.id } %>
-            <span class="rhr-small rhr-muted"><%= g.index_detail %></span>
-          </h3>
-          <span class="rhr-pill <%= g.active ? 'rhr-pill--success' : 'rhr-pill--neutral' %>"><%= g.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></span>
+          <h3><%= link_to g.name, { controller: 'wkpayrolladmin', action: 'group_edit', id: g.id } %>
+            <span class="rhr-small rhr-muted"><%= g.index_detail %></span></h3>
+          <span class="rhr-pill <%= g.active ? 'rhr-pill--success' : 'rhr-pill--neutral' %>"><%= g.active ? l(:label_wk_status_active) : l(:label_wk_leave_type_status_inactive) %></span>
         </div>
-        <% if g.description.present? %><p class="rhr-small rhr-muted"><%= g.description %></p><% end %>
+        <% periods = @group_periods[g.id] || [] %>
+        <% if periods.any? %>
+          <ol class="rpay-timeline">
+            <% periods.each do |p| %>
+              <li class="rpay-timeline-item rpay-timeline-item--<%= p.status == 'exported' ? 'exported' : 'open' %>">
+                <%= link_to "#{p.starts_on.strftime('%m/%d/%Y')} – #{p.ends_on.strftime('%m/%d/%Y')}", { controller: 'wkpayrolladmin', action: 'period_show', id: p.id } %>
+                <span class="rhr-pill rhr-pill--<%= { 'open' => 'info', 'locked' => 'success', 'closed' => 'success', 'exported' => 'success' }[p.status] || 'neutral' %>"><%= l(:"label_wk_period_status_#{p.status}", :default => p.status.to_s.capitalize) %></span>
+                <% if p.status == 'open' && p.ends_on.present? && p.ends_on < Date.current %><span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_ended_not_locked) %></span><% end %>
+              </li>
+            <% end %>
+          </ol>
+        <% end %>
       </article>
     <% end %>
   <% else %>
@@ -28,11 +55,7 @@
 </section>
 
 <section class="rhr-card" aria-labelledby="rpay-late">
-  <h2 id="rpay-late" class="rhr-card-title"><%= l(:label_wk_late_changes) %></h2>
-  <%= form_tag({ :controller => controller_name, :action => 'index' }, :method => :get, :class => 'rhr-inline-form') do %>
-    <%= hidden_field_tag 'check_late_changes', '1' %>
-    <%= button_tag(:class => 'rhr-btn rhr-btn--ghost', :name => nil) do %><%= wk_icon(:refresh) %><span><%= l(:label_wk_check_late_changes) %></span><% end %>
-  <% end %>
+  <h2 id="rpay-late"><%= l(:label_wk_late_changes) %></h2>
   <p class="rhr-small rhr-muted"><%= l(:label_wk_late_changes_hint) %></p>
   <% if @late_changes.any? %>
     <div class="rhr-table-wrap">
@@ -56,13 +79,17 @@
   <% end %>
 </section>
 
+<section class="rhr-card" aria-labelledby="rpay-register">
+  <h2 id="rpay-register"><%= l(:label_wk_payroll_register) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_payroll_register_hint) %></p>
 <%= hidden_field_tag 'back_url', url_for(:controller => params[:controller], :action => params[:action]) %>
 <% wktime_helper = Object.new.extend(WktimeHelper) %>
-<%= form_tag({:controller => controller_name, :action => 'index', :tap => 'payroll'}, :method => :get, :id => 'query_form', :class => 'rhr-filters') do %>
+<%= form_tag({:controller => controller_name, :action => 'index', :tap => 'payroll'}, :method => :get, :id => 'query_form', :class => 'rhr-form') do %>
 	<%= hidden_field_tag "searchlist", controller_name %>
 	<%=h hidden_field_tag('tab', 'payroll') %>
 	<%	groupid =session[:wkpayroll].try(:[], :group_id)
 		userid =session[:wkpayroll].try(:[], :user_id) %>
+	<div class="rhr-fields">
 	<% if wktime_helper.validateERPPermission('A_PAYRL') %>
 		<% if !@groups.blank? %>
 			<div class="rhr-field">
@@ -81,8 +108,9 @@
 		</div>
 	<% end %>
 	<%= render :partial => 'wktime/date_range' %>
+	</div>
 	<%=h hidden_field_tag('generate', '') %>
-	<div class="rhr-actions">
+	<div class="rhr-form-actions">
 		<%= submit_tag l(:button_apply), :class => 'rhr-btn rhr-btn--primary', :name => nil %>
 		<%= link_to({tab: 'payroll', clear: true}, class: 'rhr-btn rhr-btn--ghost') do %><%= wk_icon(:refresh) %><span><%= l(:button_clear) %></span><% end %>
 		<% if validateERPPermission('A_PAYRL') %>
@@ -94,9 +122,7 @@
 	<% end %>
 <% end %>
 <% if @payrollEntries.present? %>
-	<div class="total-hours">
-		<p><%= l(:label_total) %>: <%= @payrollEntries.values[0][:currency] %>&nbsp;<%= @total_gross %></p>
-	</div>
+	<p class="rhr-small rhr-muted"><%= l(:label_total) %>: <%= @payrollEntries.values[0][:currency] %>&nbsp;<%= @total_gross %></p>
 
 	<%= render :partial => 'wkpayroll/payroll_list'%>
 
@@ -114,3 +140,4 @@
 <% else %>
 	<p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>
+</section>

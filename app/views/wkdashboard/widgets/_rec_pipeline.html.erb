@@ -1,16 +1,6 @@
 <% rows = @metrics.recruitment_pipeline %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No recruitment stages.</p>
+  <%= rhr_dash_state(l(:label_wk_no_recruitment_stages)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_stage) %></th><th scope="col"><%= l(:label_wk_widget_col_applications) %></th><th scope="col"><%= l(:label_wk_widget_col_from_previous) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:count] %></td>
-              <td class="rhr-num"><%= row[:percent].nil? ? '—' : "#{row[:percent]}%" %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <%= rhr_funnel(l(:label_wk_application_pipeline), rows.map { |row| [row[:name], row[:count]] }) %>
 <% end %>

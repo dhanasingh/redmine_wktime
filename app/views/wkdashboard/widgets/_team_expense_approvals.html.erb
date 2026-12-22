@@ -1,15 +1,15 @@
 <% rows = @metrics.team_pending_expense_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No expense claim waiting.</p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_title) %></th><th scope="col"><%= l(:label_wk_widget_col_total) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td><%= row[:title] %></td><td class="rhr-num"><%= row[:total] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <p class="rhr-dash-count"><strong><%= rows.size %></strong> <%= l(:label_wk_awaiting_your_action) %></p>
+  <ul class="rhr-list">
+    <% rows.each do |row| %>
+      <li>
+        <span><a href="<%= url_for(controller: 'wkexpense', action: 'index') %>"><%= row[:employee] %> <%= row[:title] %></a> <span class="rhr-small rhr-muted"><%= l(:label_wk_expense_claim) %></span></span>
+        <span class="rhr-small"><%= row[:total] %></span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="rhr-small"><a href="<%= url_for(controller: 'wkexpense', action: 'index') %>"><%= l(:label_wk_open_approval_queue) %></a></p>
 <% end %>

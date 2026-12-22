@@ -1,4 +1,9 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.team_attendance_today %></div>
-  <div class="rhr-dash-kpi-delta">team members with attendance recorded today</div>
-</div>
+<% value = @metrics.team_attendance_today %>
+<% if value.to_i.zero? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
+  <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
+    <div class="rhr-dash-kpi-value"><%= value %><span class="rhr-dash-kpi-unit">h</span></div>
+    <div class="rhr-small rhr-muted"><%= l(:label_wk_team_attendance_today) %></div>
+  </div>
+<% end %>

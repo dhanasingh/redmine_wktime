@@ -1,15 +1,6 @@
-<% rows = @metrics.anniversary_rows(:birth, nil, @metrics.team_user_ids) %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No team birthday this month.</p>
+<% rows = @metrics.team_birthdays_configured? ? @metrics.anniversary_rows(:birth, nil, @metrics.team_user_ids) : [] %>
+<% if !@metrics.team_birthdays_configured? %>
+  <%= rhr_dash_state(l(:label_wk_gender_not_configured), 'lock') %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_birthday) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:name] %></td><td class="rhr-num"><%= row[:date] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <%= rhr_dash_calendar(rows.map { |row| { :date => row[:date], :title => row[:name], :kind => 'birthday' } }, l(:label_wk_no_team_birthday)) %>
 <% end %>

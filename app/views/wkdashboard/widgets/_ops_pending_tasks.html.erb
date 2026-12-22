@@ -1,15 +1,7 @@
-<% rows = [['Leave requests waiting', @metrics.pending_leave_requests], ['Attendance corrections waiting', @metrics.pending_corrections], ['Timesheet requests waiting', @metrics.pending_timesheets], ['Requisition approvals waiting', @metrics.pending_requisition_approvals]] %>
-<% if rows.empty? %>
-  <p class="rhr-muted">Nothing to show for this selection.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_item) %></th><th scope="col"><%= l(:label_wk_widget_col_waiting) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[0] %></td><td class="rhr-num"><%= row[1] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% rows = [
+     ["#{l(:label_wk_pending_leave_requests)}: #{@metrics.pending_leave_requests}", url_for(controller: 'wkleaverequest', action: 'approvals')],
+     ["#{l(:label_wk_pending_corrections)}: #{@metrics.pending_corrections}", url_for(controller: 'wkattendanceadmin', action: 'corrections')],
+     ["#{l(:label_wk_pending_timesheets)}: #{@metrics.pending_timesheets}", url_for(controller: 'wkattendancerequests', action: 'requests')],
+     ["#{l(:label_wk_pending_requisitions)}: #{@metrics.pending_requisition_approvals}", url_for(controller: 'wkrecruitment', action: 'approvals')]
+   ].select { |_, _url| true } %>
+<%= rhr_task_list(rows) %>

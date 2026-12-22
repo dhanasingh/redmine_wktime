@@ -55,7 +55,8 @@ class HolidaySetupPagesTest < WktimePagesTestCase
     get '/wkholidayadmin'
     assert_response :success
     assert_includes response.body, 'rhr-topbar'
-    assert_includes response.body, 'rhr-table'
+    assert_includes response.body, 'rha-stats'
+    assert_includes response.body, 'Team day'
     assert_includes response.body, 'Holiday setup'
     assert_includes response.body, 'HR groups'
   end

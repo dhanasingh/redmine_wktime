@@ -2,7 +2,7 @@
 <% total = @metrics.employee_scope.distinct.count(:user_id) %>
 <p class="rhr-small rhr-muted"><%= l(:label_wk_dash_complete, :percent => total.zero? ? 100.0 : ((total - @metrics.incomplete_profiles_count).to_f / total * 100).round(1)) %></p>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

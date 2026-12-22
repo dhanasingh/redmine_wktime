@@ -47,8 +47,7 @@ class DashboardWidgetsTest < WktimePagesTestCase
   test 'a card body is served as its own fragment without the card wrapper' do
     get '/wkdashboard/widgets/hr_admin/pending_approvals'
     assert_response :success
-    assert_includes response.body, 'Leave requests'
-    assert_includes response.body, '<table'
+    assert_includes response.body, 'rhr-dash-state'
     assert_not_includes response.body, '<section'
     assert_not_includes response.body, 'rhr-dash-card-head'
   end
@@ -82,9 +81,11 @@ class DashboardWidgetsTest < WktimePagesTestCase
     assert_includes body, 'data-refresh="300"'
     assert_includes body, 'data-rhr-refresh'
     assert_includes body, 'aria-labelledby="rhr-cardh-pending_approvals"'
-    assert_includes body, '/wkdashboard/widgets/hr_admin/pending_approvals/export?fmt=csv'
-    assert_includes body, '/wkdashboard/widgets/hr_admin/pending_approvals/export?fmt=pdf'
     assert_includes body, '--om:0'
+    # The scraped cards carry the CSV / PDF tools only where the widget has rows to export.
+    assert_includes body, '/wkdashboard/widgets/hr_admin/workforce_by_department/export?fmt=csv'
+    assert_includes body, '/wkdashboard/widgets/hr_admin/workforce_by_department/export?fmt=pdf'
+    assert_not_includes body, '/wkdashboard/widgets/hr_admin/pending_approvals/export?fmt=csv'
   end
 
   test 'a card exports as CSV and PDF' do

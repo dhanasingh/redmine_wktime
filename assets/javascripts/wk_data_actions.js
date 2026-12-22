@@ -9,6 +9,18 @@
 
   var clicks = {
     'toggle-fieldset': function (el) { call('toggleFieldset', el); },
+    // Closing a dialog hands focus back to the button that opened it, which fires
+    // focusin there, so the map entry must only run on real clicks.
+    'open-dialog': function (el, e) {
+      if (e && e.type !== 'click') { return; }
+      var dialog = document.getElementById(el.getAttribute('data-wk-target'));
+      if (dialog && typeof dialog.showModal === 'function' && !dialog.open) { dialog.showModal(); }
+    },
+    'close-dialog': function (el, e) {
+      if (e && e.type !== 'click') { return; }
+      var dialog = el.closest ? el.closest('dialog') : null;
+      if (dialog) { dialog.close(); }
+    },
     'toggle-fieldset-resize': function (el) { call('toggleFieldset', el); call('resizeAjaxModal', el); },
     'period-range-mode': function () {
       ['from', 'to'].forEach(function (id) { var f = document.getElementById(id); if (f) { f.disabled = true; } });

@@ -247,11 +247,14 @@ class FixlistGapsTest < WktimePagesTestCase
     assert_equal 'company,employee,earnings,totals', template.section_order
   end
 
-  test 'the payslip country checkbox groups render as wrapping inline rows' do
+  test 'the payslip country form matches the scrap layout: three fieldsets, grid and inline checkbox labels' do
     country = WkPayslipCountry.create!(:country => 'Fixlist inline', :code => 'FI', :active => true)
     get "/wkpayrolladmin/countries/#{country.id}/edit"
     assert_response :success
-    assert_equal 3, response.body.scan('class="rhr-check-group"').size
+    assert_equal 3, response.body.scan('class="rhr-fieldset"').size
+    assert_equal 2, response.body.scan('class="rhr-fields"').size
+    assert response.body.scan('class="rps-inline"').size >= 20
+    assert_not_includes response.body, 'rhr-check-group'
   end
 
   # ---- employee page: asset assignment ----

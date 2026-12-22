@@ -5,11 +5,11 @@ class WkExpenseClaimLine < ApplicationRecord
     return nil if policy.nil?
     rule = policy.rule_for(category_id)
     return nil if rule.nil?
-    amount = amount.to_f
-    if rule.receipt_above.present? && amount > rule.receipt_above.to_f && receipts.blank?
+    line_amount = amount.to_f
+    if rule.receipt_above.present? && line_amount > rule.receipt_above.to_f && receipts.blank?
       return I18n.t(:label_wk_expense_receipt_required_above, :amount => format('%.2f', rule.receipt_above.to_f))
     end
-    if rule.per_item_limit.present? && amount > rule.per_item_limit.to_f
+    if rule.per_item_limit.present? && line_amount > rule.per_item_limit.to_f
       return I18n.t(:label_wk_expense_limit_exceeded, :limit => format('%.2f', rule.per_item_limit.to_f))
     end
     nil

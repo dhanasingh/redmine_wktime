@@ -1,5 +1,13 @@
 <% wk = @metrics.my_wk_user %>
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= wk&.employee_id %></div>
-  <div class="rhr-dash-kpi-delta">Employee number · joined <%= wk&.join_date %></div>
+<% parts = User.current.name.to_s.split %>
+<% subtitle = [wk&.position&.name, wk&.legal_entity&.name].compact.join(' · ') %>
+<% manager = User.current.parent_id.present? ? User.where(:id => User.current.parent_id).first : nil %>
+<div class="rhr-person">
+  <span class="rhr-avatar rhr-avatar--lg" aria-hidden="true" style="--rhr-avatar-hue: <%= (User.current.id.to_i * 47) % 360 %>"><%= parts.first(2).map { |p| p[0].to_s.upcase }.join %></span>
+  <div>
+    <div class="rhr-person-name"><%= link_to User.current.name, url_for(controller: 'wkuser', action: 'profile') %></div>
+    <div class="rhr-muted rhr-small"><%= subtitle %></div>
+    <div class="rhr-muted rhr-small"><%= l(:label_wk_manager) %>: <%= manager.present? ? manager.name : '—' %></div>
+  </div>
 </div>
+<p class="rhr-small" style="margin-top:12px"><a href="<%= url_for(controller: 'wkuser', action: 'profile') %>"><%= l(:label_wk_view_my_profile) %></a></p>

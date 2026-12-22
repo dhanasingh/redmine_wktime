@@ -4,6 +4,8 @@ class WkmyattendanceController < WkbaseController
 
   before_action :require_login
 
+  helper_method :fmt_hours
+
   def index
     @from = params[:from].present? ? parse_date(params[:from]) || Date.current.beginning_of_month : Date.current.beginning_of_month
     @to = params[:to].present? ? parse_date(params[:to]) || Date.current.end_of_month : Date.current.end_of_month
@@ -19,23 +21,46 @@ class WkmyattendanceController < WkbaseController
     @today_logged = fmt_hours(TimeEntry.where(:user_id => User.current.id, :spent_on => Date.current).sum(:hours).to_f)
     logged_by_day = TimeEntry.where(:user_id => User.current.id, :spent_on => @from.to_date..@to.to_date)
                              .group(:spent_on).sum(:hours)
+    holidays_by_day = WkPublicHoliday.where(:holiday_date => @from.to_date..@to.to_date).to_a
+                                    .group_by { |h| h.holiday_date.to_date }
     @days = (@from.to_date..@to.to_date).map do |date|
       expected = WkPlannerCapacity.day_capacity(User.current.id, date).to_f
       day_punches = @punches.select { |p| p.start_time.present? && p.start_time.to_date == date }
       worked = day_punches.sum { |p| p.hours.to_f }.round(2)
       overtime = [worked - expected, 0.0].max.round(2)
-      status = if expected <= 0
+      holiday = Array(holidays_by_day[date]).first
+      code = if holiday.present?
+               :holiday
+             elsif expected <= 0
+               :non_working
+             elsif date > Date.current
+               :future
+             elsif worked > 0
+               :logged
+             else
+               :missing
+             end
+      status = if code == :holiday
+                 l(:label_wk_att_holiday)
+               elsif code == :non_working
                  l(:label_wk_att_day_off)
-               elsif date > Date.current
+               elsif code == :future
                  l(:label_wk_att_upcoming)
-               elsif worked > 0
+               elsif code == :logged
                  l(:label_wk_att_logged)
                else
                  l(:label_wk_att_missing)
                end
       { :date => date, :expected => expected, :worked => worked, :overtime => overtime,
-        :logged => logged_by_day[date].to_f.round(2), :status => status, :punches => day_punches }
+        :logged => logged_by_day[date].to_f.round(2), :status => status, :code => code,
+        :holiday => holiday, :punches => day_punches }
     end
+    expected_total = @days.sum { |d| d[:expected].to_f }
+    worked_total = @days.sum { |d| d[:worked].to_f }
+    @totals = { :expected => expected_total, :worked => worked_total,
+                :difference => worked_total - expected_total,
+                :overtime => @days.sum { |d| d[:overtime].to_f },
+                :missing => @days.count { |d| d[:code] == :missing } }
     @logged_hours = @punches.sum { |p| p.hours.to_f }.round(2)
     @current_from = Date.current.beginning_of_month
     @current_to = Date.current.end_of_month

@@ -3,7 +3,7 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= @import.title %></h2>
+    <h1><%= @import.title %></h1>
     <div class="rhr-muted rhr-small"><%= l(:label_wk_import_preview) %> &middot; <%= @rows.size %> <%= l(:label_wk_rows) %></div>
   </div>
   <div class="rhr-actions">
@@ -19,7 +19,7 @@
 <% end %>
 
 <div class="rhr-card" style="overflow-x:auto;">
-  <h3 class="rhr-card-title"><%= l(:label_wk_import_preview) %></h3>
+  <h2 class="rhr-card-title"><%= l(:label_wk_import_preview) %></h3>
   <% if @rows.any? %>
     <table class="rhr-table">
       <thead><tr><% @import.columns.each do |c| %><th scope="col"><%= c[0] %></th><% end %></tr></thead>
@@ -41,7 +41,7 @@
   <div class="rhr-actions">
     <%= form_tag({ controller: 'wkhrimport', action: 'confirm', slug: @import.slug }, :method => :post, :style => 'display:inline;') do %>
       <%= hidden_field_tag 'token', @token %>
-      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:label_wk_confirm_import) %></span><% end %>
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= rhr_icon(:check) %><span><%= l(:label_wk_confirm_import) %></span><% end %>
     <% end %>
     <%= wk_btn(l(:button_cancel), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, icon: :close, variant: 'ghost') %>
   </div>

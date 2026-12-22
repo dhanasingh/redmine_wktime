@@ -16,7 +16,8 @@ class OnboardingChecklistsPagesTest < WktimePagesTestCase
     assert_response :success
     assert_includes response.body, 'rhr-topbar'
     assert_includes response.body, @admin.name
-    assert_includes response.body, '1 / 2'
+    assert_includes response.body, '50%'
+    assert_includes response.body, '(1/2)'
   end
 
   test 'the employee checklist shows the tasks' do

@@ -239,6 +239,9 @@
 .rhr-table .rhr-num { text-align: end; font-variant-numeric: tabular-nums; }
 .rhr-sort { color: inherit; }
 .rhr-table caption { text-align: start; padding: var(--rhr-space-2) 0; color: var(--rhr-text-muted); font-size: var(--rhr-text-sm); caption-side: top; }
+.rhr-table th.actions, .rhr-table td.actions { text-align: end; white-space: nowrap; }
+.rhr-table td.actions .wk-btn { vertical-align: middle; }
+.rhr-table td.actions form { display: inline-flex; align-items: center; margin: 0; }
 
 /* forms */
 .rhr-form { max-width: 860px; }
@@ -280,10 +283,14 @@
 .rhr-required::after { content: " *"; color: var(--rhr-danger-fg); }
 .rhr-check { display: flex; gap: var(--rhr-space-2); align-items: flex-start; font-weight: 400; }
 .rhr-check input { margin-top: 3px; }
-/* A group of checkboxes flows in a row and wraps to the next line by itself. */
-.rhr-check-group { display: flex; flex-wrap: wrap; gap: var(--rhr-space-2) var(--rhr-space-4); align-items: center; }
-.rhr-check-group .rhr-check { align-items: center; }
-.rhr-check-group .rhr-check input { margin-top: 0; }
+.rps-inline { display: inline-flex; align-items: center; gap: 4px; margin-inline-end: 14px; font-weight: 400; }
+.rhr-dialog { border: 1px solid var(--rhr-border); border-radius: var(--rhr-radius); background: var(--rhr-surface); color: var(--rhr-text);
+  padding: var(--rhr-space-5); max-inline-size: min(92vw, 760px); inline-size: 100%; }
+.rhr-dialog::backdrop { background: rgba(10, 14, 20, .45); }
+.rhr-dialog h2 { margin-top: 0; }
+/* Payslip content checkbox groups: as many columns as fit, rows wrap by themselves. */
+.rps-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--rhr-space-1) var(--rhr-space-4); align-items: center; }
+.rps-check-grid .rps-inline { margin-inline-end: 0; font-size: calc(var(--rhr-text-md) + 1pt); }
 .rhr-form-actions { display: flex; gap: var(--rhr-space-2); margin-top: var(--rhr-space-4); }
 .rhr-app .custom_field .cf-label, .rhr-app .rhr-cf p { margin: 0; }
 
@@ -392,3 +399,19 @@
 }
 @media (prefers-reduced-motion: reduce) { .rhr-app * { transition: none !important; animation: none !important; } }
 @media print { .rhr-sidebar, .rhr-actions, .rhr-filters { display: none; } .rhr-app { display: block; background: none; } }
+
+/* Payslip detail: facts grid, revision timeline, collapsible actions (scrap payslips stylesheet). */
+.rhr-app .rps-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--rhr-space-3); margin: 0 0 var(--rhr-space-3); }
+.rhr-app .rps-facts dt { font-size: var(--rhr-text-xs); color: var(--rhr-text-muted); margin: 0; }
+.rhr-app .rps-facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.rhr-app .rps-hash { font-size: 11px; overflow-wrap: anywhere; }
+.rhr-app .rps-timeline { list-style: none; padding: 0; margin: 0 0 var(--rhr-space-4); border-inline-start: 2px solid var(--rhr-border); }
+.rhr-app .rps-timeline li { display: flex; justify-content: space-between; gap: var(--rhr-space-2); padding: 6px 0 6px 12px; padding-inline-start: 12px; }
+.rhr-app .rps-timeline li.is-current { font-weight: 600; }
+.rhr-app .rps-action { margin-top: var(--rhr-space-3); }
+.rhr-app .rps-action summary { cursor: pointer; font-weight: 600; }
+
+/* Modern / Legacy switch */
+.rhr-uimode { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.rwk-ui-switch { display: inline-flex; gap: 4px; align-items: center; }
+.rwk-ui-toggle { display: inline; margin: 0; }

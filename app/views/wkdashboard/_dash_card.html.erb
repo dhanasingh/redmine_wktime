@@ -24,8 +24,12 @@
          data-src="<%= widget_url %>" data-refresh="300" aria-labelledby="rhr-cardh-<%= key %>">
   <header class="rhr-dash-card-head">
     <h2 id="rhr-cardh-<%= key %>"><%= title %></h2>
-    <%= render partial: 'wkdashboard/card_tools', locals: { export_csv_url: url_for(export_base.merge(fmt: 'csv')),
-                                                           export_pdf_url: url_for(export_base.merge(fmt: 'pdf')) } %>
+    <% if rhr_widget_exportable?(key) %>
+      <%= render partial: 'wkdashboard/card_tools', locals: { export_csv_url: url_for(export_base.merge(fmt: 'csv')),
+                                                             export_pdf_url: url_for(export_base.merge(fmt: 'pdf')) } %>
+    <% else %>
+      <%= render partial: 'wkdashboard/card_tools' %>
+    <% end %>
   </header>
   <div class="rhr-dash-body" data-rhr-dash-body aria-busy="false">
     <%= render partial: "wkdashboard/widgets/#{key}" %>

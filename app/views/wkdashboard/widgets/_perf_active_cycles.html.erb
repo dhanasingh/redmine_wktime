@@ -1,5 +1,5 @@
 <% cycles = @metrics.performance_active_cycles %>
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= cycles.size %></div>
-  <div class="rhr-dash-kpi-delta"><%= cycles.map(&:name).join(', ') %></div>
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkperformance', action: 'cycles') %>"><%= cycles.size %></a></div>
+  <div class="rhr-small rhr-muted"><%= cycles.map(&:name).join(', ') %></div>
 </div>

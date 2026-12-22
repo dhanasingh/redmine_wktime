@@ -1,8 +1,8 @@
 <% rows = @metrics.recruitment_hiring_trend %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
   <%= rhr_multi_series_chart(l(:label_wk_dash_hiring_trend), rows.map { |m, _a, _h| m.strftime('%b %Y') },
                              [l(:label_wk_dash_applications), l(:label_wk_dash_hires)],
-                             rows.map { |_m, applied, hired| [applied, hired] }) %>
+                             rows.map { |_m, applied, hired| [applied, hired] }, true, false) %>
 <% end %>

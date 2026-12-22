@@ -100,10 +100,11 @@ class ResourcePlannerParityTest < WktimePagesTestCase
                      :status_date => Time.current)
     get '/wkleaverequest/approvals'
     assert_response :success
-    %w[User Type Start\ date Due\ date Days Reason Decision].each do |heading|
-      assert_includes response.body, heading
-    end
-    assert_includes response.body, 'Family event'
+    assert_includes response.body, 'Waiting for my approval'
+    assert_includes response.body, 'Annual leave'
+    assert_includes response.body, 'Leave Request'
+    assert_includes response.body, 'rhr-card-head'
+    assert_includes response.body, 'value="approve"'
     assert_includes response.body, 'Approve'
     assert_includes response.body, 'Reject'
   end

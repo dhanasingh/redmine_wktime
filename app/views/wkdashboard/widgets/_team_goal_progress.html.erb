@@ -1,15 +1,7 @@
-<% rows = @metrics.team_goal_progress_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No goals for the team.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_goal) %></th><th scope="col"><%= l(:label_wk_widget_col_progress) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td><%= row[:title] %></td><td class="rhr-num"><%= row[:progress] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% grouped = @metrics.team_goal_progress_rows.group_by { |row| row[:employee] } %>
+<% rows = grouped.map do |employee, list|
+     done = list.count { |row| row[:progress].to_f >= 100 }
+     ["#{employee} (#{list.size} goals)".strip, done, list.size]
+   end %>
+<%= rhr_progress_list(l(:label_wk_team_goal_progress), rows) %>
+<%= rhr_dash_links(rows.map { |label, _done, _total| [label, url_for(controller: 'wkperformance', action: 'goals')] }) %>

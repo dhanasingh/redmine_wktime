@@ -3,9 +3,10 @@
  total=0
  gross=0
  net=0
- key = params[:user_id] + "_" + params[:salary_date]
- firstName = @payrollEntries[key][:firstname] + ' ' + @payrollEntries[key][:lastname]
- salaryDate = @payrollEntries[key][:salDate]
+ key = params[:user_id].to_s + "_" + params[:salary_date].to_s
+ salaryEntry = @payrollEntries[key] || {}
+ firstName = [salaryEntry[:firstname], salaryEntry[:lastname]].compact.join(' ')
+ salaryDate = salaryEntry[:salDate]
  componentHash = @payrollDetails
 %>
 <div>

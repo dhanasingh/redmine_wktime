@@ -3,18 +3,18 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= @import.title %></h2>
+    <h1><%= @import.title %></h1>
     <div class="rhr-muted rhr-small"><%= l(:label_wk_import) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_download_template), { controller: 'wkhrimport', action: 'template', slug: @import.slug }, icon: :download) %>
-    <%= wk_btn(l(:label_wk_hr_imports), { controller: 'wkhrimport', action: 'index' }, icon: :chevron) %>
+    <%= link_to l(:label_wk_download_template), { controller: 'wkhrimport', action: 'template', slug: @import.slug }, class: 'rhr-btn' %>
+    <%= link_to l(:label_wk_hr_imports), { controller: 'wkhrimport', action: 'index' }, class: 'rhr-btn' %>
   </div>
 </div>
 
 <% if WkHrImport.supported?(@import) %>
   <div class="rhr-card">
-    <h3 class="rhr-card-title"><%= l(:label_wk_upload_file) %></h3>
+    <h2 class="rhr-card-title"><%= l(:label_wk_upload_file) %></h3>
     <p style="font-size:12.5px; color:#64748b;"><%= l(:label_wk_import_hint) %></p>
     <%= form_tag({ controller: 'wkhrimport', action: 'upload', slug: @import.slug }, :method => :post, :multipart => true) do %>
       <div class="rhr-field">
@@ -22,7 +22,7 @@
         <%= file_field_tag 'file', :id => 'file', :accept => '.csv,text/csv', :required => true %>
         <div class="rhr-hint"><%= l(:label_wk_import_file_hint) %></div>
       </div>
-      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:upload) %><span><%= l(:label_wk_upload_and_check) %></span><% end %>
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= rhr_icon(:upload) %><span><%= l(:label_wk_upload_and_check) %></span><% end %>
     <% end %>
   </div>
 <% else %>
@@ -44,7 +44,7 @@
 </div>
 
 <div class="rhr-card">
-  <h3 class="rhr-card-title"><%= l(:label_wk_import_columns) %></h3>
+  <h2 class="rhr-card-title"><%= l(:label_wk_import_columns) %></h3>
   <table class="rhr-table">
     <thead><tr><th scope="col" style="width:220px;"><%= l(:label_wk_column) %></th><th scope="col" style="width:90px;"><%= l(:label_wk_required) %></th><th scope="col"><%= l(:label_wk_example) %></th></tr></thead>
     <tbody>

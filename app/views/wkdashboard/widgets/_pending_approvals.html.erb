@@ -1,15 +1,15 @@
-<% rows = [['Leave requests', @metrics.pending_leave_requests], ['Attendance corrections', @metrics.pending_corrections], ['Timesheet requests', @metrics.pending_timesheets], ['Requisition approvals', @metrics.pending_requisition_approvals]] %>
+<% rows = @metrics.pending_approval_rows(5) %>
 <% if rows.empty? %>
-  <p class="rhr-muted">Nothing to show for this selection.</p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_item) %></th><th scope="col"><%= l(:label_wk_widget_col_waiting) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[0] %></td><td class="rhr-num"><%= row[1] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <p class="rhr-dash-count"><strong><%= @metrics.pending_leave_requests + @metrics.pending_corrections + @metrics.pending_timesheets + @metrics.pending_requisition_approvals + WkExpenseReport.where(:status => 'submitted').count %></strong> <%= l(:label_wk_awaiting_your_action) %></p>
+  <ul class="rhr-list">
+    <% rows.each do |row| %>
+      <li>
+        <span><a href="<%= url_for(row[:url]) %>"><%= row[:title] %></a> <span class="rhr-small rhr-muted"><%= row[:kind] %></span></span>
+        <span><% if row[:overdue] %><span class="rhr-pill rhr-pill--danger"><%= l(:label_wk_overdue) %></span><% end %></span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="rhr-small"><a href="<%= url_for(controller: 'wkleaverequest', action: 'approvals') %>"><%= l(:label_wk_open_approval_queue) %></a></p>
 <% end %>

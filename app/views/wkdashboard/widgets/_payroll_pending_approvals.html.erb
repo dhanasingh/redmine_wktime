@@ -1,15 +1,2 @@
-<% rows = @metrics.payroll_runs_waiting.map { |run| [run.period&.name.to_s.presence || "Run #{run.id}", run.status.to_s] } %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No payroll run waiting for approval.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_period) %></th><th scope="col"><%= l(:label_wk_widget_col_status) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[0] %></td><td><%= row[1] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% rows = @metrics.payroll_runs_waiting.map { |run| ["#{run.period&.name.to_s.presence || "Run #{run.id}"} · #{run.status}", url_for(controller: 'wkpayrolladmin', action: 'runs')] } %>
+<%= rhr_task_list(rows) %>

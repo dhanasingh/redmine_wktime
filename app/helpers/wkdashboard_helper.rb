@@ -67,6 +67,28 @@ module WkdashboardHelper
 
   # Whether a card shows on the dashboard: every card does until a layout has
   # been saved for it, then only the cards the layout lists.
+  # The widgets whose scraped card carries the CSV / PDF export tools.
+  EXPORTABLE_WIDGETS = %w[
+    document_expiry exec_by_department exec_expense_trend exec_headcount_trend exec_leave_trend
+    exec_org_growth exec_payroll_cost exec_performance exec_rating_distribution exec_recruitment
+    exec_retention exec_salary_trend exec_turnover exec_workforce_total expenses_overview
+    leave_history leave_overview leave_today my_leave_balance ops_data_completion
+    ops_document_completion ops_expiring_contracts payroll_deductions payroll_department_cost
+    payroll_employer payroll_gross payroll_net payroll_status payroll_total payroll_trend
+    payslip_status perf_active_cycles perf_department_comparison perf_goal_completion
+    perf_kpi_achievement perf_manager_review perf_overdue perf_pending_reviews
+    perf_rating_distribution perf_self_assessment rec_hiring_trend rec_interviews
+    rec_offers_accepted rec_offers_released rec_open_positions rec_pipeline rec_rejected
+    rec_sources rec_time_to_hire rec_total_applicants recruitment_summary reimbursement_pending
+    salary_revisions team_attendance team_availability team_count wf_overallocated wf_team_load
+    workforce_by_department workforce_by_status workforce_exits workforce_gender
+    workforce_new_joiners workforce_total
+  ].freeze
+
+  def rhr_widget_exportable?(key)
+    EXPORTABLE_WIDGETS.include?(key.to_s)
+  end
+
   def rhr_card_visible?(key, dashboard)
     keys = @layout_visible_keys
     return true if keys.nil?
@@ -97,6 +119,11 @@ module WkdashboardHelper
   end
 
   # The stage a review is in, in the scraped words ('Self review', ...).
+  # Stage label of a review kind, for the rows that carry the kind only.
+  def review_kind_label(kind)
+    I18n.t(WkDashboardMetrics::REVIEW_KIND_LABELS[kind.to_s] || :label_wk_review_kind_self)
+  end
+
   def review_stage_label(review)
     I18n.t(WkDashboardMetrics::REVIEW_KIND_LABELS[review.kind.to_s] || :label_wk_review_kind_self)
   end

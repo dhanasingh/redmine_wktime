@@ -502,19 +502,21 @@ class WkPlannerCapacity
       dates = (from..to).to_a
       free = {}
       on_leave = Hash.new(0)
+      working = Hash.new(0)
       dates.each do |date|
         capacity = 0.0
         planned = 0.0
         user_ids.each do |user_id|
           day_cap = day_capacity(user_id, date)
           next if day_cap <= 0
+          working[date] += 1
           capacity += day_cap
           planned += (daily[user_id] || {})[date] || 0.0
         end
         free[date] = capacity.zero? ? nil : [((capacity - planned) / capacity * 100.0).round, 0].max
         on_leave[date] = leave.count { |l| l[:from] <= date && l[:to] >= date }
       end
-      { :dates => dates, :free => free, :on_leave => on_leave }
+      { :dates => dates, :free => free, :on_leave => on_leave, :working => working }
     end
 
     # Axis label of a weekly trend bar: the Monday date for a whole Monday to

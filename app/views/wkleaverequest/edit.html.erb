@@ -24,7 +24,9 @@
 			disable = true
 		end
 	%>
-	<div class="rhr-card">
+	<fieldset class="rhr-fieldset"><legend><%= l(:label_wk_leave_details) %></legend>
+	<div class="rhr-fields">
+
 		<div class="rhr-field">
 			<label><%= l(:label_user_name) %></label>
 			<span><%= @leaveReqEntry.blank? ? User.current.name : @leaveReqEntry.try(:user_name) %></span>
@@ -103,7 +105,7 @@
 		</div>
 		<% end %>
 	</div>
-
+	</fieldset>
 	<div class="rhr-actions">
 		<% if @leaveReqEntry.blank? %>
 			<%= button_tag(l(:label_wk_calculate_days), :type => 'button', :id => 'calculate_days', :class => 'wk-btn') %>

@@ -52,12 +52,12 @@
         <caption class="rhr-visually-hidden"><%= l(:label_employee_directory) %></caption>
         <thead>
           <tr>
-            <th scope="col"><%= l(:label_wk_name_asc) %></th>
-            <th scope="col"><%= l(:field_employee_number) %></th>
-            <th scope="col"><%= l(:label_position) %></th>
-            <th scope="col"><%= l(:label_wk_department) %></th>
+            <th scope="col" aria-sort="ascending"><%= link_to({ controller: 'wkuser', action: 'directory', sort: 'name', q: @q, department_id: @department_id, location_id: @location_id, status: @directory_status, employment_type: @employment_type }, class: 'rhr-sort') do %><%= l(:label_wk_name_asc) %><span aria-hidden="true"> ↑</span><% end %></th>
+            <th scope="col" aria-sort="none"><%= link_to l(:field_employee_number), { controller: 'wkuser', action: 'directory', sort: 'number', q: @q, department_id: @department_id, location_id: @location_id, status: @directory_status, employment_type: @employment_type }, class: 'rhr-sort' %></th>
+            <th scope="col" aria-sort="none"><%= link_to l(:label_position), { controller: 'wkuser', action: 'directory', sort: 'position', q: @q, department_id: @department_id, location_id: @location_id, status: @directory_status, employment_type: @employment_type }, class: 'rhr-sort' %></th>
+            <th scope="col" aria-sort="none"><%= link_to l(:label_wk_department), { controller: 'wkuser', action: 'directory', sort: 'department', q: @q, department_id: @department_id, location_id: @location_id, status: @directory_status, employment_type: @employment_type }, class: 'rhr-sort' %></th>
             <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_manager) %></th>
-            <th scope="col"><%= l(:label_wk_location) %></th>
+            <th scope="col" aria-sort="none"><%= link_to l(:label_wk_location), { controller: 'wkuser', action: 'directory', sort: 'location', q: @q, department_id: @department_id, location_id: @location_id, status: @directory_status, employment_type: @employment_type }, class: 'rhr-sort' %></th>
             <th scope="col"><%= l(:field_status) %></th>
           </tr>
         </thead>
@@ -88,6 +88,12 @@
         </tbody>
       </table>
     </div>
+    <% if @employee_pages.present? %>
+      <nav class="rhr-pagination pagination" aria-label="<%= l(:label_wk_pages) %>">
+        <ul class="pages"></ul>
+        <span><span class="items">(<%= @employee_pages.first_item %>-<%= @employee_pages.last_item %>/<%= @employee_pages.item_count %>)</span></span>
+      </nav>
+    <% end %>
     <details class="rhr-card" style="margin-top:16px">
       <summary><%= l(:label_wk_save_filters_as_view) %></summary>
       <%= form_tag({ controller: 'wkuser', action: 'directory_view_save' }, :method => :post, :class => 'rhr-form') do %>
@@ -98,15 +104,15 @@
         <%= hidden_field_tag 'employment_type', @employment_type %>
         <div class="rhr-fields">
           <div class="rhr-field">
-            <label for="rhr-view-name"><%= l(:field_name) %></label>
+            <label for="rhr-view-name" class="rhr-required"><%= l(:field_name) %></label>
             <%= text_field_tag 'view[name]', nil, :id => 'rhr-view-name', :required => true, :maxlength => 100 %>
           </div>
           <div class="rhr-field">
-            <label class="rhr-check"><%= check_box_tag 'view[shared]', '1', false, :id => 'view_shared' %> <%= l(:label_wk_share_view) %></label>
+            <span class="rhr-label">&nbsp;</span><label class="rhr-check"><%= check_box_tag 'view[shared]', '1', false, :id => 'view_shared' %> <%= l(:label_wk_share_view) %></label>
           </div>
         </div>
         <div class="rhr-form-actions">
-          <%= button_tag(:class => 'rhr-btn', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+          <%= button_tag(:class => 'rhr-btn', :name => nil) do %><%= rhr_icon(:check) %><span><%= l(:button_save) %></span><% end %>
         </div>
       <% end %>
     </details>

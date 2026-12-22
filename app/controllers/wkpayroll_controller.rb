@@ -32,6 +32,19 @@ class WkpayrollController < WkbaseController
 	def index
 		@payroll_groups = WkPayrollGroup.order(:name).to_a
 		@late_changes = WkPayrollPeriod.late_changes
+		@active_group_count = @payroll_groups.count { |g| g.active }
+		employees = User.active.to_a
+		assigned_ids = WkPayrollAssignment.current.pluck(:user_id).uniq
+		@without_group_count = employees.count { |u| !assigned_ids.include?(u.id) }
+		identifier_ids = WkPayrollIdentifier.distinct.pluck(:user_id)
+		@without_identifier_count = employees.count { |u| !identifier_ids.include?(u.id) }
+		periods = WkPayrollPeriod.order(:starts_on).to_a
+		@group_periods = @payroll_groups.each_with_object({}) do |g, map|
+			map[g.id] = periods.select do |p|
+				bounds = g.period_bounds_for(p.starts_on)
+				bounds[0] == p.starts_on && bounds[1] == p.ends_on
+			end
+		end
 		flash.now[:notice] = l(:notice_wk_late_changes_checked, :count => @late_changes.size) if params[:check_late_changes].present?
 		payrollEntries()
 		payrollEntriesArr = @payrollEntries.to_a
@@ -107,20 +120,13 @@ class WkpayrollController < WkbaseController
 
 	def get_wksalaries_in_hash_format(userId, salaryDate)
 		payrollAmount = Array.new
-		sql_contd = " WHERE "
+		conds = []
+		conds << " S.salary_date = '#{salaryDate}' " unless salaryDate.blank?
+		conds << " S.salary_date between '#{@from}' AND '#{@to}' " if salaryDate.blank? && !@from.blank? && !@to.blank?
+		conds << " S.user_id IN (#{userId}) " unless userId.blank?
+		sql_contd = conds.any? ? " WHERE " + conds.join(" AND ") : ""
 		loc_ids = WkLocation.accessible_location_ids
 		loc_where = loc_ids ? " AND WU.location_id IN (#{(loc_ids.presence || [-1]).join(',')}) " : ""
-
-		if !salaryDate.blank?
-			sql_contd += " S.salary_date = '#{salaryDate}' "
-		elsif !@from.blank? && !@to.blank?
-			sql_contd += " S.salary_date between '#{@from}' AND '#{@to}' "
-		end
-
-		unless userId.blank?
-			sql_contd += " AND " if sql_contd != " WHERE "
-			sql_contd += " S.user_id IN (#{userId}) "
-		end
 		orderSQL = (action_name == 'edit' || sort_clause.blank?)  ? "" : " ORDER BY "+ sort_clause.join(', ')
 		payroll_salaries = WkSalary.find_by_sql("SELECT S.*, concat(U.firstname, U.lastname) AS username, (SAL.basic_pay + SAL.allowances) AS gross,
 			((SAL.basic_pay + SAL.allowances) - SAL.deduction_total) AS net, WU.join_date
@@ -131,7 +137,7 @@ class WkpayrollController < WkbaseController
 					SUM(CASE WHEN SA.component_type = 'd' THEN S.amount ELSE 0 END) AS deduction_total
 				FROM wk_salaries AS S
 				INNER JOIN wk_salary_components AS SA ON SA.id = S.salary_component_id" + sql_contd + get_comp_condition('S') + get_comp_condition('SA') +
-				"GROUP BY S.user_id, S.salary_date
+				" GROUP BY S.user_id, S.salary_date
 			) AS SAL ON S.user_id = SAL.user_id AND S.salary_date = SAL.salary_date
 			LEFT JOIN users AS U ON U.id = S.user_id " + get_comp_condition('U') + " LEFT JOIN wk_users WU ON WU.user_id = U.id" + get_comp_condition('WU') + sql_contd + get_comp_condition('S') + loc_where + orderSQL)
 
@@ -195,7 +201,7 @@ class WkpayrollController < WkbaseController
 			payrollAmount = get_wksalaries_in_hash_format(userid, salarydate)
 		end
 		form_payroll_entries(payrollAmount, userid)
-		@payrollDetails = @payrollEntries[key][:details]
+		@payrollDetails = @payrollEntries[key].present? ? @payrollEntries[key][:details] : { :b => [], :a => [], :d => [], :r => [] }
 		respond_to do |format|
 			format.html {
 				render :layout => !request.xhr?

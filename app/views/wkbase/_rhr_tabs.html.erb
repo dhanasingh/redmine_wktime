@@ -19,6 +19,9 @@
   <%# The same arrow pair Redmine's own tab strip carries: core moves the tab
       list with moveTabLeft / moveTabRight and shows the arrows only when the
       row overflows. The actions are delegated (no inline handlers). %>
+  <% if respond_to?(:wk_ui_pair) && wk_ui_pair %>
+    <div class="rhr-uimode rhr-uimode--tabs"><%= render :partial => 'wkui/toggle' %></div>
+  <% end %>
   <div class="tabs-buttons" style="display:none;">
     <button class="tab-left icon-only" type="button" data-wk-action="move-tab-left">
       <%= sprite_icon("angle-left", rtl: true) %>

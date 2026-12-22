@@ -1,15 +1,11 @@
-<% rows = @metrics.upcoming_holidays %>
+<% rows = @metrics.upcoming_holidays(5) %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No upcoming holiday.</p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_holiday) %></th><th scope="col"><%= l(:label_wk_widget_col_date) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row.description %></td><td class="rhr-num"><%= row.holiday_date %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <ul class="rhr-list">
+    <% rows.each do |holiday| %>
+      <li><span><a href="<%= url_for(controller: 'wkpublicholiday', action: 'index', id: holiday.id) %>"><%= holiday.description %></a></span><span class="rhr-small"><%= holiday.holiday_date.strftime('%m/%d/%Y') %></span></li>
+    <% end %>
+  </ul>
 <% end %>
+<p class="rhr-small" style="margin-top:12px"><a href="<%= url_for(controller: 'wkpublicholiday', action: 'index') %>"><%= l(:label_wk_open_holiday_calendar) %></a></p>

@@ -1,4 +1,24 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_documents.count %></div>
-  <div class="rhr-dash-kpi-delta">documents visible to me</div>
-</div>
+<% rows = @metrics.my_documents.order(:expires_on => :asc, :id => :asc).limit(5).to_a %>
+<% if rows.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('my_documents') %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_title) %></th>
+        <th scope="col"><%= l(:label_wk_category) %></th>
+        <th scope="col"><%= l(:label_wk_expires_on) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |document| %>
+          <tr>
+            <td><a href="<%= url_for(controller: 'wkhrdocument', action: 'index') %>"><%= document.title %></a></td>
+            <td><%= document.category&.name %></td>
+            <td class="rhr-num"><%= document.expires_on %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,4 +1,10 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_unread_announcements.count %></div>
-  <div class="rhr-dash-kpi-delta">announcements waiting for my acknowledgement</div>
-</div>
+<% unread = @metrics.my_unread_announcements.order(:id => :desc).to_a %>
+<% waiting = @metrics.pending_leave_requests %>
+<ul class="rhr-dash-alerts">
+  <% unread.first(5).each do |announcement| %>
+    <li class="rhr-dash-alert rhr-dash-alert--info"><a href="<%= url_for(controller: 'wkannouncement', action: 'show', id: announcement.id) %>"><%= l(:label_wk_please_read_confirm, :title => announcement.title) %></a></li>
+  <% end %>
+  <% if waiting > 0 %>
+    <li class="rhr-dash-alert rhr-dash-alert--info"><a href="<%= url_for(controller: 'wkleaverequest', action: 'approvals') %>"><%= l(:label_wk_approvals_waiting_count, :count => waiting) %></a></li>
+  <% end %>
+</ul>

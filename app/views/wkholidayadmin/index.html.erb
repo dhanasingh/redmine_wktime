@@ -1,46 +1,58 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
-  <div class="rhr-topbar">
-    <div>
-      <h1><%= l(:label_wk_holiday_setup) %></h1>
-      <div class="rhr-muted rhr-small"><%= l(:label_wk_holiday_overview) %></div>
-    </div>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_holiday_setup) %></h1>
   </div>
-  <%= render partial: "wkholidayadmin/tabs" %>
+  <div class="rhr-actions">
+    <%= link_to url_for(controller: 'wkpublicholiday', action: 'calendar_new'), class: 'rhr-btn rhr-btn--primary' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_holiday_calendar) %></span><% end %>
+  </div>
+</div>
+<%= render partial: "wkholidayadmin/tabs" %>
 
+<div class="rhr-grid rha-stats" role="list">
+  <section class="rhr-card" role="listitem"><div class="rhr-stat"><%= @active_calendar_count %></div><div class="rhr-stat-label"><%= l(:label_wk_active_holiday_calendars) %></div></section>
+  <section class="rhr-card" role="listitem"><div class="rhr-stat"><%= @year_holiday_count %></div><div class="rhr-stat-label"><%= l(:label_wk_published_holidays_in, :year => Date.current.year) %></div></section>
+  <section class="rhr-card" role="listitem"><div class="rhr-stat"><%= @approval_count %></div><div class="rhr-stat-label"><%= link_to l(:label_wk_waiting_for_approval), { controller: 'wkholidayadmin', action: 'approvals' } %></div></section>
+  <section class="rhr-card" role="listitem"><div class="rhr-stat"><%= @recalculation_count %></div><div class="rhr-stat-label"><%= link_to l(:label_wk_leave_recalculations_to_review), { controller: 'wkholidayadmin', action: 'recalculations' } %></div></section>
+  <section class="rhr-card" role="listitem"><div class="rhr-stat"><%= @failed_count %></div><div class="rhr-stat-label"><%= link_to l(:label_wk_failed_background_updates), { controller: 'wkholidayadmin', action: 'changes' } %></div></section>
+</div>
+
+<div class="rhr-split" style="margin-top:16px">
   <section class="rhr-card" aria-labelledby="rha-cals">
-    <h2 id="rha-cals" class="rhr-card-title"><%= l(:label_wk_holiday_calendars) %></h2>
-    <% if @calendars.any? %>
-      <div class="rhr-grid">
-        <% @calendars.each do |c| %>
-          <section class="rhr-card">
-            <h3><%= link_to c.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: c.id } %></h3>
-            <div class="rhr-muted rhr-small"><%= c.year %> &middot; <%= l(:label_wk_holiday_count) %></div>
-          </section>
+    <div class="rhr-card-head"><h2 id="rha-cals"><%= l(:label_wk_holiday_calendars) %></h2>
+      <%= link_to l(:label_wk_all_calendars), { controller: 'wkpublicholiday', action: 'calendars' }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost' %></div>
+    <% if @calendar_rows.any? %>
+      <ul class="rhr-list">
+        <% @calendar_rows.each do |row| %>
+          <% c = row[:calendar] %>
+          <li>
+            <span><%= link_to c.name, { controller: 'wkpublicholiday', action: 'calendar_show', id: c.id } %>
+              <span class="rhr-small rhr-muted"><%= c.country_region_label %></span></span>
+            <span class="rhr-small"><%= l(:label_wk_holidays_and_assignments, :holidays => row[:holiday_count], :assignments => row[:assignment_count]) %></span>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
   </section>
 
   <section class="rhr-card" aria-labelledby="rha-upcoming">
-    <h2 id="rha-upcoming" class="rhr-card-title"><%= l(:label_wk_next_60_days) %></h2>
+    <h2 id="rha-upcoming"><%= l(:label_wk_next_60_days) %></h2>
     <% if @upcoming.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:150px;"><%= l(:field_location) %></th><th scope="col" style="width:130px;"><%= l(:field_date) %></th></tr></thead>
-          <tbody>
-            <% @upcoming.each do |h| %>
-              <tr>
-                <td><%= h.description %></td>
-                <td><%= h.location&.name %></td>
-                <td><%= h.holiday_date&.strftime('%d/%m/%Y') %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
+      <ul class="rhr-list">
+        <% @upcoming.each do |h| %>
+          <% category = @categories[h.category_id] %>
+          <li>
+            <span><%= link_to h.description, { controller: 'wkholidayadmin', action: 'holiday_detail', id: h.id } %>
+              <br><span class="rhr-small rhr-muted"><%= @calendar_names[h.calendar_id]&.name %></span></span>
+            <span class="rhr-small"><%= h.holiday_date.present? ? h.holiday_date.strftime('%m/%d/%Y') : '' %>
+              <span class="rha-swatch rha-swatch--<%= h.is_optional ? 'orange' : 'blue' %>"><%= category.present? ? category.name : (h.is_optional ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday_kind)) %></span></span>
+          </li>
+        <% end %>
+      </ul>
     <% else %>
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
   </section>
+</div>

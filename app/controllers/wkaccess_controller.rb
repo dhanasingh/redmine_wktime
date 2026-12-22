@@ -14,6 +14,7 @@ class WkaccessController < WkbaseController
     end
     @assignments = WkHrRoleAssignment.includes(:role, :user, :group).order(:id).to_a
     @roles = WkHrRole.order(:name).to_a
+    @principals = (User.active.to_a + Group.all.to_a).sort_by { |p| p.name.to_s.downcase }
   end
 
   def role_new
@@ -89,8 +90,18 @@ class WkaccessController < WkbaseController
     end
     assignment = WkHrRoleAssignment.new
     assignment.role_id = role.id
-    assignment.user_id = params.dig(:assignment, :user_id).presence
-    assignment.group_id = params.dig(:assignment, :group_id).presence
+    principal_id = params.dig(:assignment, :principal_id).presence
+    if principal_id.present?
+      principal = Principal.find_by(:id => principal_id)
+      if principal.is_a?(Group)
+        assignment.group_id = principal.id
+      else
+        assignment.user_id = principal&.id
+      end
+    else
+      assignment.user_id = params.dig(:assignment, :user_id).presence
+      assignment.group_id = params.dig(:assignment, :group_id).presence
+    end
     scope = params.dig(:assignment, :scope).to_s
     assignment.scope = WkHrRoleAssignment::SCOPES.include?(scope) ? scope : WkHrRoleAssignment::SCOPES.first
     assignment.scope_id = params.dig(:assignment, :department_id).presence || params.dig(:assignment, :location_id).presence

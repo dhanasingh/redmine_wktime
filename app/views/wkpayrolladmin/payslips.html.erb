@@ -3,69 +3,88 @@
 <%= render partial: 'wkpayrolladmin/payslip_tabs', locals: { :current => 'payslips' } %>
 
 <div class="rhr-topbar">
-  <div><h1><%= l(:label_wk_payslips) %></h1><div class="rhr-muted rhr-small"><%= @payslips.size %></div></div>
+  <div><h1><%= l(:label_wk_payslips) %></h1></div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_payslip_templates), { controller: 'wkpayrolladmin', action: 'payslip_templates' }, icon: :file) %>
-    <%= wk_btn(l(:label_wk_payroll_admin), { controller: 'wkpayrolladmin', action: 'index' }, icon: :chevron) %>
+    <%= button_tag(:type => 'button', :class => 'rhr-btn rhr-btn--primary',
+                   :data => { :wk_action => 'open-dialog', :wk_target => 'ps-new-dialog' }) do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_payslip) %></span><% end %>
   </div>
 </div>
+<section class="rhr-card">
 <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslips' }, :method => :get, :class => 'rhr-filters') do %>
   <div class="rhr-field">
-    <label for="ps_q"><%= l(:label_wk_search) %></label>
-    <%= search_field_tag 'q', @q, :id => 'ps_q' %>
+    <label for="rps-q"><%= l(:label_wk_search) %></label>
+    <%= search_field_tag 'q', @q, :id => 'rps-q', :placeholder => l(:label_wk_payslip_search_placeholder) %>
   </div>
   <div class="rhr-field">
-    <label for="ps_status"><%= l(:field_status) %></label>
-    <%= select_tag 'status', options_for_select([[l(:label_wk_all), '']] + @statuses.map { |s| [s, s] }, @status), :id => 'ps_status' %>
+    <label for="rps-status"><%= l(:field_status) %></label>
+    <%= select_tag 'status', options_for_select([[l(:label_wk_all), '']] +
+                    [['issued', l(:label_wk_status_issued)], ['superseded', l(:label_wk_status_replaced)],
+                     ['withdrawn', l(:label_wk_status_withdrawn)]].map { |v, lbl| [lbl, v] }, @status), :id => 'rps-status' %>
   </div>
   <div class="rhr-field">
-    <label for="ps_year"><%= l(:label_wk_year) %></label>
-    <%= select_tag 'year', options_for_select([[l(:label_wk_all), '']] + @years.map { |y| [y, y] }, @year), :id => 'ps_year' %>
+    <label for="rps-year"><%= l(:label_wk_year) %></label>
+    <%= number_field_tag 'year', @year, :id => 'rps-year', :min => 2000, :max => 2200 %>
   </div>
   <div class="rhr-field">
-    <label for="ps_company"><%= l(:label_wk_company) %></label>
-    <%= select_tag 'company', options_for_select([[l(:label_wk_all), '']] + @companies.map { |x| [x, x] }, @company), :id => 'ps_company' %>
+    <label for="rps-entity"><%= l(:label_wk_company) %></label>
+    <%= select_tag 'company', options_for_select([[l(:label_wk_all), '']] + @companies.map { |x| [x, x] }, @company), :id => 'rps-entity' %>
   </div>
-  <div class="rhr-actions">
-    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+  <div class="rhr-form-actions">
+    <%= button_tag(:class => 'rhr-btn', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
   </div>
 <% end %>
 
-<div class="rhr-card">
-  <h3 class="rhr-card-title"><%= l(:label_wk_new_payslip) %></h3>
+<dialog class="rhr-dialog" id="ps-new-dialog" aria-labelledby="ps-new-title">
+  <h2 id="ps-new-title"><%= l(:label_wk_new_payslip) %></h2>
   <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_save' }, :method => :post) do %>
-    <div class="rhr-field"><label for="payslip_user_id"><%= l(:label_employee) %></label>
-      <%= select_tag 'payslip[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :required => true %></div>
-    <div class="rhr-field"><label for="payslip_period_name"><%= l(:label_wk_payroll_periods) %></label><%= text_field_tag 'payslip[period_name]', nil, :required => true %></div>
-    <div class="rhr-field"><label for="payslip_gross"><%= l(:label_wk_gross) %></label><%= number_field_tag 'payslip[gross]', 0, :step => '0.01' %></div>
-    <div class="rhr-field"><label for="payslip_deductions"><%= l(:label_wk_deductions) %></label><%= number_field_tag 'payslip[deductions]', 0, :step => '0.01' %></div>
-    <div class="rhr-field"><label for="payslip_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'payslip[issued_on]', nil %></div>
-    <div class="rhr-field"><label for="payslip_status"><%= l(:field_status) %></label>
-      <%= select_tag 'payslip[status]', options_for_select(WkPayslip::STATUSES, 'draft') %></div>
-    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+    <fieldset class="rhr-fieldset"><legend><%= l(:label_wk_new_payslip) %></legend>
+      <div class="rhr-fields">
+        <div class="rhr-field"><label for="payslip_user_id"><%= l(:label_employee) %></label>
+          <%= select_tag 'payslip[user_id]', options_for_select(@users.map { |u| [u.name, u.id] }), :id => 'payslip_user_id', :required => true %></div>
+        <div class="rhr-field"><label for="payslip_period_name"><%= l(:label_wk_payroll_periods) %></label>
+          <%= select_tag 'payslip[period_name]', options_for_select(@period_names, @default_period_name),
+                         :include_blank => true, :id => 'payslip_period_name', :required => true %></div>
+        <div class="rhr-field"><label for="payslip_gross"><%= l(:label_wk_gross) %></label><%= number_field_tag 'payslip[gross]', 0, :step => '0.01', :id => 'payslip_gross' %></div>
+        <div class="rhr-field"><label for="payslip_deductions"><%= l(:label_wk_deductions) %></label><%= number_field_tag 'payslip[deductions]', 0, :step => '0.01', :id => 'payslip_deductions' %></div>
+        <div class="rhr-field"><label for="payslip_issued_on"><%= l(:label_wk_issued_on) %></label><%= date_field_tag 'payslip[issued_on]', nil, :id => 'payslip_issued_on' %></div>
+        <div class="rhr-field"><label for="payslip_status"><%= l(:field_status) %></label>
+          <%= select_tag 'payslip[status]', options_for_select(WkPayslip::STATUSES, 'draft'), :id => 'payslip_status' %></div>
+      </div>
+    </fieldset>
+    <div class="rhr-form-actions">
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
+      <%= button_tag(l(:button_cancel), :type => 'button', :class => 'rhr-btn',
+                     :data => { :wk_action => 'close-dialog' }) %>
+    </div>
   <% end %>
+</dialog>
+<p class="rhr-small rhr-muted"><%= l(:label_wk_payslips_count, :count => @payslips.size) %></p>
+<% pill = { 'issued' => 'success', 'paid' => 'success', 'superseded' => 'neutral', 'withdrawn' => 'danger', 'draft' => 'neutral' } %>
+<div class="rhr-table-wrap">
+  <table class="rhr-table">
+    <caption class="rhr-visually-hidden"><%= l(:label_wk_payslips) %></caption>
+    <thead><tr>
+      <th scope="col"><%= l(:label_wk_pay_period) %></th>
+      <th scope="col"><%= l(:label_employee) %></th>
+      <th scope="col"><%= l(:label_wk_reference) %></th>
+      <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_company) %></th>
+      <th scope="col" class="rhr-hide-sm"><%= l(:label_wk_payment_date) %></th>
+      <th scope="col"><%= l(:field_status) %></th>
+      <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_download) %></span></th>
+    </tr></thead>
+    <tbody>
+      <% @payslips.each do |p| %>
+        <tr>
+          <td><%= link_to p.period_name, { controller: 'wkpayrolladmin', action: 'payslip_show', id: p.id } %></td>
+          <td><%= p.user&.name %> <span class="rhr-muted rhr-small"><%= p.user&.wk_user&.employee_id %></span></td>
+          <td><code><%= p.reference.presence || "##{p.id}" %></code></td>
+          <td class="rhr-hide-sm"><%= p.company_name %></td>
+          <td class="rhr-hide-sm"><%= (p.payment_date || p.issued_on).present? ? (p.payment_date || p.issued_on).to_date.strftime('%m/%d/%Y') : '' %></td>
+          <td><span class="rhr-pill rhr-pill--<%= pill[p.status] || 'neutral' %>"><%= l(:"label_wk_status_#{p.status_label}", :default => p.status_label) %></span></td>
+          <td><%= link_to({ controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id }, :class => 'rhr-btn rhr-btn--sm') do %><%= wk_icon(:download) %><span class="rhr-hide-sm"><%= l(:label_wk_download) %></span><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </div>
-<div class="rhr-card">
-  <% if @payslips.any? %>
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_pay_period) %></th><th scope="col"><%= l(:label_employee) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_reference) %></th><th scope="col"><%= l(:label_wk_company) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_payment_date) %></th><th scope="col" style="width:100px;"><%= l(:field_status) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_download) %></th><th scope="col" class="actions"></th></tr></thead>
-      <tbody>
-        <% @payslips.each do |p| %>
-          <tr>
-            <td><%= p.period_name %></td><td><%= p.user&.name %></td><td><%= p.reference.presence || "##{p.id}" %></td><td><%= p.company_name %></td><td><%= p.payment_date.presence || p.issued_on %></td><td><%= p.status %></td>
-            <td class="actions">
-              <%= wk_icon_btn(:file, { controller: 'wkpayrolladmin', action: 'payslip_show', id: p.id }, title: l(:label_wk_payslip)) %>
-              <%= wk_icon_btn(:download, { controller: 'wkpayrolladmin', action: 'payslip_pdf', id: p.id }, title: l(:label_wk_payslip_pdf)) %>
-              <%= wk_icon_btn(:file, { controller: 'wkpayrolladmin', action: 'payslip_download', id: p.id }, title: l(:label_wk_payslip_text)) %>
-              <%= form_tag({ controller: 'wkpayrolladmin', action: 'payslip_destroy', id: p.id }, :method => :delete, :style => 'display:inline;') do %>
-                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% else %>
-    <p class="nodata"><%= l(:label_no_data) %></p>
-  <% end %>
-</div>
+</section>

@@ -1,5 +1,5 @@
 class WkTraining < ApplicationRecord
-  DELIVERIES = %w[in_person online blended self_paced].freeze
+  DELIVERIES = %w[classroom online self_paced external].freeze
 
   validates_presence_of :name
 

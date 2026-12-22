@@ -60,6 +60,27 @@ class WkexpenseController < WktimeController
     @my_claims = WkExpenseReport.where(:user_id => User.current.id).recent.limit(50).to_a
     team_ids = User.where(:parent_id => User.current.id).pluck(:id)
     @team_claims = WkExpenseReport.where(:user_id => team_ids, :status => 'submitted').includes(:user).recent.limit(50).to_a
+    mine = WkExpenseReport.where(:user_id => User.current.id)
+    @open_claims_count = mine.where(:status => %w[draft submitted]).count
+    @approved_unpaid_count = mine.where(:status => %w[approved partially_paid]).count
+    @outstanding_amount = mine.sum(:outstanding).to_f
+    @reimbursed_this_year = mine.where(:status => 'paid')
+                                .where('updated_at >= ?', Date.current.beginning_of_year).sum(:total).to_f
+    @team_spend_this_month = WkExpenseReport.where(:user_id => team_ids)
+                                             .where('updated_at >= ?', Date.current.beginning_of_month).sum(:total).to_f
+    @currency_unit = number_currency_format_unit
+    @finding_counts = expense_finding_counts(@my_claims + @team_claims)
+  end
+
+  # Policy findings of each claim shown on the page: one entry per claim id.
+  def expense_finding_counts(claims)
+    return {} if claims.empty?
+    policies = {}
+    lines = WkExpenseClaimLine.where(:report_id => claims.map(&:id)).to_a.group_by(&:report_id)
+    claims.each_with_object({}) do |claim, counts|
+      policy = policies[claim.user_id] ||= WkExpensePolicy.resolve_for(claim.user)
+      counts[claim.id] = Array(lines[claim.id]).count { |line| line.policy_finding(policy).present? }
+    end
   end
 
   def getUnit(entry)

@@ -1,0 +1,22 @@
+api.payslip do
+  api.id @payslip.id
+  api.user_id @payslip.user_id
+  api.employee @payslip.user&.name
+  api.period @payslip.period_name
+  api.payroll_run_id @payslip.payroll_run_id
+  api.reference @payslip.reference
+  api.company @payslip.company_name
+  api.gross @payslip.gross.to_f
+  api.deductions @payslip.deductions.to_f
+  api.net @payslip.net.to_f
+  api.currency @payslip.currency
+  api.status @payslip.status
+  api.revision @payslip.revision
+  api.issued_on @payslip.issued_on
+  api.payment_date @payslip.payment_date
+  api.calculated_at @payslip.calculated_at
+  api.lines (@lines || @payslip.lines.to_a).map { |line|
+    { :id => line.id, :code => line.code, :name => line.name, :kind => line.kind, :basis => line.basis,
+      :amount => line.amount.to_f, :source => line.source, :note => line.note }
+  }
+end

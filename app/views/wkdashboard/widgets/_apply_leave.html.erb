@@ -1,4 +1,5 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_leave_balances.size %></div>
-  <div class="rhr-dash-kpi-delta">leave types I can apply for</div>
-</div>
+<ul class="rhr-dash-tasks">
+  <li class="">
+    <a class="rhr-btn rhr-btn--primary" href="<%= url_for(controller: 'wkleaverequest', action: 'new') %>"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-plus" /></svg><%= l(:label_wk_request_leave) %></a>
+  </li>
+</ul>

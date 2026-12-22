@@ -14,6 +14,7 @@ module WkIconsHelper
     :briefcase => 'M3 8h18v12H3zM8 8V5h8v3M3 13h18',
     :calendar  => 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
     :clock     => 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 3',
+    :lock      => 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
     :filter    => 'M3 5h18l-7 8v6l-4-2v-4L3 5z',
     :file      => 'M6 3h8l5 5v13H6zM14 3v5h5',
     :settings  => 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
@@ -31,6 +32,12 @@ module WkIconsHelper
                 :width => size, :height => size, :fill => 'none', :stroke => 'currentColor',
                 'stroke-width' => 2, 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round',
                 :class => 'wk-ico', 'aria-hidden' => 'true')
+  end
+
+  # Themed SVG icon of the rhr sprite, as every scraped page draws it.
+  def rhr_icon(name)
+    return ''.html_safe if name.blank?
+    %(<svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-#{h(name)}" /></svg>).html_safe
   end
 
   def wk_btn(label, url, icon: nil, variant: 'default', html_options: {})

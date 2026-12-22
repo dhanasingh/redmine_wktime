@@ -1,9 +1,9 @@
 <% growth = @metrics.headcount_growth_percent %>
 <% if growth.nil? %>
-  <p class="rhr-muted">No employees at the start of the period.</p>
+  <%= rhr_dash_state('No employees at the start of the period.') %>
 <% else %>
   <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
     <div class="rhr-dash-kpi-value"><%= growth %>%</div>
-    <div class="rhr-dash-kpi-delta">Head count change from <%= @from %> to <%= @to %></div>
+    <div class="rhr-small rhr-muted">Head count change from <%= @from %> to <%= @to %></div>
   </div>
 <% end %>

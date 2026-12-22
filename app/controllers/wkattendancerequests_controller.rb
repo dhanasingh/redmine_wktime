@@ -32,6 +32,8 @@ class WkattendancerequestsController < WkbaseController
       timesheets.each { |t| @rows << timesheet_row(t) }
     end
     @rows = @rows.sort_by { |row| row[:requested_at] || Time.at(0) }.reverse
+    @row_pages = Paginator.new @rows.size, per_page_option, params['page']
+    @rows = @rows.slice(@row_pages.offset, @row_pages.per_page) || []
   end
 
   def period_submit
@@ -134,7 +136,7 @@ class WkattendancerequestsController < WkbaseController
     { :kind => 'correction', :id => correction.id, :user => correction.user,
       :dates => correction.work_on.to_s, :date_link => { controller: 'wkmyattendance', action: 'index',
                                                          :from => correction.work_on, :to => correction.work_on },
-      :details => "#{l(:label_wk_correction_add_missing_time)} · #{correction.reason.to_s.truncate(80)}",
+      :details => l(:label_wk_correction_add_missing_time), :details_note => correction.reason.to_s.truncate(80),
       :requested_at => correction.created_at, :state => correction.state,
       :decided_at => (correction.state == 'pending' ? nil : correction.updated_at),
       :withdrawable => correction.user_id == User.current.id && correction.state == 'pending' }

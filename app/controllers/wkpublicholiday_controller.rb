@@ -69,6 +69,8 @@ class WkpublicholidayController < WkbaseController
 			endMonth = Date.civil(@year_from, 12, 31)
 			entries = entries.where(:holiday_date => startMonth..(endMonth))
 		end
+		@view = params[:view].presence || 'month'
+		@employee = @employee_id.present? ? User.find_by(:id => @employee_id) : nil
 		@country_code = params[:country_code].presence
 		@region_code = params[:region_code].presence
 		if @country_code.present? || @region_code.present?
@@ -82,6 +84,7 @@ class WkpublicholidayController < WkbaseController
 		@region_codes = WkAddress.where.not(:state => [nil, '']).distinct.order(:state).pluck(:state)
 		@department_id = params[:department_id].presence
 		@employee_id = params[:employee_id].presence
+		@employee = @employee_id.present? ? User.find_by(:id => @employee_id) : nil
 		if @employee_id.present? || @department_id.present?
 			user = @employee_id.present? ? User.find_by(:id => @employee_id) : nil
 			if user.nil? && @department_id.present?
@@ -106,6 +109,9 @@ class WkpublicholidayController < WkbaseController
 			entries = entries.select { |e| !e.is_optional }
 		end
 		entries = entries.order(:holiday_date)
+		@month_start = Date.new(@year.to_i, @month.to_i, 1)
+		@month_end = @month_start.end_of_month
+		@month_items = month_holiday_items(@month_start, @month_end)
 
 		respond_to do |format|
 			format.html do
@@ -118,6 +124,37 @@ class WkpublicholidayController < WkbaseController
 				send_data(csv_export(headers: headers, data: data), type: "text/csv; header=present", filename: "hoildays.csv")
 			end
 		end
+	end
+
+	# The holidays and the multi-day occurrences clipped to the given month:
+	# one entry per holiday, with the date range, the day count, the category
+	# colour band and the calendar it belongs to.
+	def month_holiday_items(from, to)
+		categories = WkHolidayCategory.pluck(:id, :name, :color).each_with_object({}) { |(id, name, color), h| h[id] = { :name => name, :color => color } }
+		locations = WkLocation.pluck(:id, :name).to_h
+		items = []
+		occurrences = WkHolidayOccurrence.where(:status => 'active').where('start_on <= ? AND end_on >= ?', to, from).to_a
+		occurrences.each do |occ|
+			holiday = WkPublicHoliday.find_by(:id => occ.holiday_id)
+			next if holiday.nil?
+			items << holiday_item(holiday, occ.start_on.to_date, occ.end_on.to_date, occ.id, categories, locations)
+		end
+		covered = occurrences.map(&:holiday_id)
+		WkPublicHoliday.where(:holiday_date => from..to).where.not(:id => covered).order(:holiday_date).each do |holiday|
+			items << holiday_item(holiday, holiday.holiday_date.to_date, holiday.holiday_date.to_date, nil, categories, locations)
+		end
+		items.sort_by { |item| [item[:from], item[:name].to_s] }
+	end
+
+	def holiday_item(holiday, from, to, occurrence_id, categories, locations)
+		category = categories[holiday.category_id.to_i]
+		colour = category.present? ? category[:color].to_s : ''
+		colour = holiday.is_optional ? 'orange' : 'blue' unless WkHolidayCategory::BANDS.include?(colour)
+		{ :id => occurrence_id || holiday.id, :occurrence_id => occurrence_id,
+		  :name => holiday.description.to_s, :from => from, :to => to,
+		  :days => (to - from).to_i + 1, :optional => holiday.is_optional,
+		  :category => category.present? ? category[:name] : (holiday.is_optional ? l(:label_wk_optional_holiday) : l(:label_wk_public_holiday_kind)),
+		  :colour => colour, :calendar => locations[holiday.location_id.to_i] }
 	end
 
 	def update

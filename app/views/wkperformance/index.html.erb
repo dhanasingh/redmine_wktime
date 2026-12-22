@@ -1,86 +1,83 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
 
-  <div class="rhr-topbar">
-    <div>
-      <h1><%= l(:label_wk_performance) %></h1>
-      <div class="rhr-muted rhr-small"><%= l(:label_wk_performance_sub) %></div>
-    </div>
-    <% if @is_admin %>
-      <div class="rhr-actions">
-        <%= wk_btn(l(:label_wk_perf_cycles), { controller: 'wkperformance', action: 'cycles' }, icon: :calendar) %>
-        <%= wk_btn(l(:label_wk_perf_templates), { controller: 'wkperformance', action: 'templates' }, icon: :file) %>
-        <%= wk_btn(l(:label_wk_perf_reviews), { controller: 'wkperformance', action: 'reviews' }, icon: :check) %>
-        <%= wk_btn(l(:label_wk_perf_goals), { controller: 'wkperformance', action: 'goals' }, icon: :chart) %>
-        <%= wk_btn(l(:label_wk_perf_plans), { controller: 'wkperformance', action: 'plans' }, icon: :chart) %>
-        <%= wk_btn(l(:label_wk_perf_recommendations), { controller: 'wkperformance', action: 'recommendations' }, icon: :chevron) %>
-      </div>
-    <% end %>
+<div class="rhr-topbar">
+  <div>
+    <h1><%= l(:label_wk_performance) %></h1>
+  </div>
+  <div class="rhr-actions">
+    <%= link_to url_for(controller: 'wkperformance', action: 'goal_edit'), class: 'rhr-btn rhr-btn--primary' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_goal) %></span><% end %>
+    <%= link_to url_for(controller: 'wkperformance', action: 'cycles'), class: 'rhr-btn' do %><%= wk_icon(:chart) %><span><%= l(:label_wk_perf_cycles) %></span><% end %>
+  </div>
+</div>
+
+<div class="rhr-split">
+  <div>
+    <section class="rhr-card" aria-labelledby="perf-to-write">
+      <h2 id="perf-to-write"><%= l(:label_wk_perf_reviews_i_write) %></h2>
+      <% if @reviews_to_write.any? %>
+        <div class="rhr-table-wrap">
+          <table class="rhr-table">
+            <caption class="rhr-visually-hidden"><%= l(:label_wk_perf_reviews_i_write) %></caption>
+            <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_perf_cycle) %></th><th scope="col"><%= l(:label_wk_due) %></th><th scope="col"><%= l(:field_status) %></th></tr></thead>
+            <tbody>
+              <% @reviews_to_write.each do |r| %>
+                <tr>
+                  <td><%= link_to r.employee&.name, { controller: 'wkperformance', action: 'review', id: r.id } %></td>
+                  <td><%= r.cycle&.name %></td>
+                  <td><%= r.due_on.present? ? r.due_on.strftime('%m/%d/%Y') : '' %></td>
+                  <td><span class="rhr-pill rhr-pill--info"><%= r.step_label %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="nodata"><%= l(:label_no_data) %></p>
+      <% end %>
+    </section>
+
+    <section class="rhr-card" aria-labelledby="perf-mine">
+      <h2 id="perf-mine"><%= l(:label_wk_perf_my_reviews) %></h2>
+      <% if @my_reviews.any? %>
+        <ul class="rhr-list">
+          <% @my_reviews.each do |r| %>
+            <li>
+              <span><%= link_to (r.cycle&.name || l(:label_wk_perf_my_reviews)), { controller: 'wkperformance', action: 'review', id: r.id } %>
+                <% if r.cycle.present? %> <span class="rhr-small rhr-muted">&middot; <%= r.cycle.starts_on.present? ? r.cycle.starts_on.strftime('%m/%d/%Y') : '' %> &ndash; <%= r.cycle.ends_on.present? ? r.cycle.ends_on.strftime('%m/%d/%Y') : '' %></span><% end %></span>
+              <span class="rhr-pill rhr-pill--info"><%= r.step_label %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="nodata"><%= l(:label_no_data) %></p>
+      <% end %>
+    </section>
   </div>
 
-  <section class="rhr-card" aria-labelledby="perf-to-write">
-    <h2 id="perf-to-write" class="rhr-card-title"><%= l(:label_wk_perf_reviews_i_write) %></h2>
-    <% if @reviews_to_write.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_perf_cycle) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
-          <tbody>
-            <% @reviews_to_write.each do |r| %>
-              <tr>
-                <td><%= link_to r.employee&.name, { controller: 'wkperformance', action: 'review', id: r.id } %></td>
-                <td><%= r.cycle&.name %></td>
-                <td><%= r.due_on %></td>
-                <td><span class="rhr-pill rhr-pill--info"><%= r.status %></span></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
-
-  <section class="rhr-card" aria-labelledby="perf-mine">
-    <h2 id="perf-mine" class="rhr-card-title"><%= l(:label_wk_perf_my_reviews) %></h2>
-    <% if @my_reviews.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr><th scope="col"><%= l(:label_employee) %></th><th scope="col"><%= l(:label_wk_perf_cycle) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_due) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
-          <tbody>
-            <% @my_reviews.each do |r| %>
-              <tr>
-                <td><%= r.employee&.name %></td>
-                <td><%= link_to r.cycle&.name.to_s, { controller: 'wkperformance', action: 'review', id: r.id } %></td>
-                <td><%= r.due_on %></td>
-                <td><span class="rhr-pill rhr-pill--info"><%= r.status %></span></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
-
-  <section class="rhr-card" aria-labelledby="perf-goals">
-    <h2 id="perf-goals" class="rhr-card-title"><%= l(:label_wk_perf_my_goals) %></h2>
-    <% if @my_goals.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" style="width:110px;"><%= l(:label_wk_perf_progress) %></th><th scope="col" style="width:110px;"><%= l(:field_status) %></th></tr></thead>
-          <tbody>
-            <% @my_goals.each do |g| %>
-              <tr>
-                <td><%= link_to g.title, { controller: 'wkperformance', action: 'goal', id: g.id } %></td>
-                <td><%= g.progress %></td>
-                <td><span class="rhr-pill rhr-pill--info"><%= g.status %></span></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% else %>
-      <p class="nodata"><%= l(:label_wk_no_goals_yet) %></p>
-    <% end %>
-  </section>
+  <div>
+    <section class="rhr-card" aria-labelledby="perf-goals">
+      <div class="rhr-card-head"><h2 id="perf-goals"><%= l(:label_wk_perf_my_goals) %></h2>
+        <%= link_to l(:label_wk_perf_all_goals), { controller: 'wkperformance', action: 'goals' }, class: 'rhr-small' %></div>
+      <% if @my_goals.any? %>
+        <div class="rhr-table-wrap">
+          <table class="rhr-table">
+            <caption class="rhr-visually-hidden"><%= l(:label_wk_perf_my_goals) %></caption>
+            <thead><tr><th scope="col"><%= l(:field_wk_document_title) %></th><th scope="col" class="rhr-num"><%= l(:label_wk_perf_progress) %></th><th scope="col"><%= l(:field_status) %></th></tr></thead>
+            <tbody>
+              <% @my_goals.each do |g| %>
+                <tr>
+                  <td><%= link_to g.title, { controller: 'wkperformance', action: 'goal', id: g.id } %></td>
+                  <td class="rhr-num"><%= g.progress %></td>
+                  <td><span class="rhr-pill rhr-pill--info"><%= g.status %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="rhr-empty" role="status"><%= wk_icon(:file) %><p><%= l(:label_wk_no_goals_yet) %></p>
+          <%= link_to l(:label_wk_new_goal), { controller: 'wkperformance', action: 'goal_edit' }, class: 'rhr-btn rhr-btn--sm' %></div>
+      <% end %>
+    </section>
+  </div>
+</div>

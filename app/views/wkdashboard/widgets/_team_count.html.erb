@@ -1,4 +1,5 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
   <div class="rhr-dash-kpi-value"><%= @metrics.team_user_ids.size %></div>
-  <div class="rhr-dash-kpi-delta">direct reports</div>
+  <div class="rhr-dash-kpi-delta">+<%= @metrics.team_joiners_this_month %> <%= l(:label_wk_joined_this_month) %></div>
+  <div class="rhr-small rhr-muted"><%= @metrics.team_direct_report_count %> <%= l(:label_wk_direct_reports) %></div>
 </div>

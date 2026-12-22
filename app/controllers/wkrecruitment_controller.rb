@@ -23,15 +23,39 @@ class WkrecruitmentController < WkbaseController
   def load_requisition_list
     @requisitions = WkRecruitmentRequisition.includes(:department, :hiring_manager, :location).recent.limit(200).to_a
     @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
-    @status = params[:status].presence
+    @department_options = requisition_department_options
+    @status = params[:status].presence || 'live'
     @department_id = params[:department_id].presence
     @q = params[:q].to_s.strip
-    @requisitions = @requisitions.select { |r| r.status == @status } if @status.present?
+    case @status
+    when 'all' then nil
+    when 'live' then @requisitions = @requisitions.reject { |r| %w[closed cancelled].include?(r.status) }
+    when 'final' then @requisitions = @requisitions.select { |r| %w[closed cancelled].include?(r.status) }
+    else @requisitions = @requisitions.select { |r| r.status == @status }
+    end
     @requisitions = @requisitions.select { |r| r.department_id == @department_id.to_i } if @department_id.present?
     if @q.present?
       needle = @q.downcase
-      @requisitions = @requisitions.select { |r| r.title.to_s.downcase.include?(needle) }
+      @requisitions = @requisitions.select { |r| r.title.to_s.downcase.include?(needle) || r.reference.to_s.downcase.include?(needle) }
     end
+  end
+
+  # Department select options: parents before their children, depth as em dashes.
+  def requisition_department_options
+    rows = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:id, :name, :department_id)
+    children = rows.group_by { |_id, _name, parent| parent }
+    options = []
+    walk = lambda do |parent_id, depth|
+      (children[parent_id] || []).each do |id, name, _parent|
+        label = depth.zero? ? name : "#{('— ' * depth).strip} #{name}"
+        options << [label, id]
+        walk.call(id, depth + 1)
+      end
+    end
+    walk.call(nil, 0)
+    orphans = rows.map(&:first) - options.map(&:last)
+    orphans.each { |id| row = rows.find { |r| r.first == id }; options << [row[1], id] }
+    options
   end
 
   def requisition_edit

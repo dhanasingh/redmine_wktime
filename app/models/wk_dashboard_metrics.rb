@@ -66,12 +66,21 @@ class WkDashboardMetrics
 
   # Employees employed at the start who are still employed at the end.
   def retention_percent
-    started = headcount_at(from)
+    started = start_headcount
     return 0.0 if started <= 0
-    still = employee_scope.where('join_date IS NULL OR join_date <= ?', from)
-                          .where('termination_date IS NULL OR termination_date > ?', to)
-                          .count
-    ((still.to_f / started) * 100).round(1)
+    ((retained.to_f / started) * 100).round(1)
+  end
+
+  # Head count at the start of the period, and how many of those are still
+  # employed at the end of it.
+  def start_headcount
+    headcount_at(from)
+  end
+
+  def retained
+    employee_scope.where('join_date IS NULL OR join_date <= ?', from)
+                  .where('termination_date IS NULL OR termination_date > ?', to)
+                  .count
   end
 
   def headcount_trend
@@ -191,6 +200,26 @@ class WkDashboardMetrics
     WkOnboardingTask.where(:status => 'pending').where('due_date IS NOT NULL AND due_date < ?', Date.current).count
   end
 
+  # Onboarding progress per employee: [name + kind, done, total] in the order
+  # of the biggest open checklists.
+  def onboarding_progress_rows
+    tasks = WkOnboardingTask.all.to_a
+    rows = tasks.group_by(&:user_id).filter_map do |user_id, owner_tasks|
+      done = owner_tasks.count { |r| r.status == 'completed' }
+      total = owner_tasks.size
+      next if total.zero?
+      kind = owner_tasks.first.category.to_s == 'offboarding' ? I18n.t(:label_wk_onboarding_kind_offboarding) : I18n.t(:label_wk_onboarding_kind_onboarding)
+      user_name = User.where(:id => user_id).pluck(:firstname, :lastname).first
+      name = user_name.present? ? user_name.join(' ').strip : user_id.to_s
+      { :label => "#{name} · #{kind}", :done => done, :total => total, :user_id => user_id, :open => done < total }
+    end
+    rows.sort_by { |r| [r[:open] ? 0 : 1, r[:label]] }
+  end
+
+  def completed_checklist_tasks
+    WkOnboardingTask.where(:status => 'completed').count
+  end
+
   def open_checklist_tasks
     WkOnboardingTask.where(:status => 'pending').count
   end
@@ -201,6 +230,24 @@ class WkDashboardMetrics
 
   def upcoming_holidays(limit = 5)
     WkPublicHoliday.where('holiday_date >= ?', Date.current).order(:holiday_date).limit(limit).to_a
+  end
+
+  # Work anniversaries of the next days, as the dashboard events calendar
+  # shows them next to the holidays.
+  def upcoming_anniversary_rows(days = 30)
+    from = Date.current
+    to = from + days
+    WkUser.includes(:user).to_a.filter_map do |wk|
+      join_on = wk.join_date.present? ? wk.join_date.to_date : nil
+      next if join_on.nil?
+      month = join_on.month
+      day = join_on.day
+      next unless Date.valid_date?(from.year, month, day)
+      occurrence = Date.new(from.year, month, day)
+      occurrence = Date.new(from.year + 1, month, day) if occurrence < from && Date.valid_date?(from.year + 1, month, day)
+      next if occurrence < from || occurrence > to
+      { :name => wk.user&.name.to_s, :user_id => wk.user_id, :date => occurrence }
+    end.sort_by { |row| row[:date] }
   end
 
   def announcements_awaiting_acknowledgement
@@ -268,9 +315,65 @@ class WkDashboardMetrics
   def recent_activity_rows(limit = 5, user_ids = nil)
     scope = WkHrAuditLog.recent
     scope = scope.where(:employee_id => user_ids) if user_ids
-    scope.limit(limit).to_a.map do |log|
-      { :action => log.action.to_s, :at => log.occurred_at, :details => log.details.to_s }
+    logs = scope.limit(limit).to_a
+    names = User.where(:id => logs.map(&:employee_id).compact.uniq).pluck(:id, :firstname, :lastname)
+                .each_with_object({}) { |(id, first, last), out| out[id] = "#{first} #{last}".strip }
+    actors = User.where(:id => logs.map(&:user_id).compact.uniq).pluck(:id, :firstname, :lastname)
+                 .each_with_object({}) { |(id, first, last), out| out[id] = "#{first} #{last}".strip }
+    logs.map do |log|
+      { :action => log.action.to_s, :at => log.occurred_at, :details => log.details.to_s,
+        :employee => names[log.employee_id], :actor => actors[log.user_id] }
     end
+  end
+
+  # The approval queue of the dashboard: expense claims and leave requests
+  # waiting for a decision, with the overdue flag of the scraped list.
+  def pending_approval_rows(limit = 5)
+    today = Date.current
+    rows = []
+    WkExpenseReport.where(:status => 'submitted').order(:id).to_a.each do |claim|
+      rows << { :title => "#{claim.reference} #{claim.title}".strip, :kind => I18n.t(:label_wk_expense_claim),
+                :url => { :controller => 'wkexpense', :action => 'index', :id => claim.id },
+                :overdue => claim.created_at.present? && claim.created_at.to_date < today - 7 }
+    end
+    WkLeaveReq.where(:status => 'N').order(:id).to_a.each do |leave|
+      rows << { :title => "#{leave.user&.name} #{leave.start_date}..#{leave.end_date}", :kind => I18n.t(:label_wk_leave_request),
+                :url => { :controller => 'wkleaverequest', :action => 'approvals' },
+                :overdue => leave.start_date.present? && leave.start_date.to_date < today }
+    end
+    rows = rows.sort_by { |row| row[:overdue] ? 0 : 1 }.first(limit)
+    rows
+  end
+
+  # Work anniversaries of the next days with the years served, as the calendar
+  # card of the employee directory shows them.
+  def work_anniversary_rows(days = 30, limit = nil)
+    from = Date.current
+    to = from + days
+    rows = WkUser.includes(:user).to_a.filter_map do |wk|
+      join_on = wk.join_date.present? ? wk.join_date.to_date : nil
+      next if join_on.nil?
+      next unless Date.valid_date?(from.year, join_on.month, join_on.day)
+      occurrence = Date.new(from.year, join_on.month, join_on.day)
+      occurrence = Date.new(from.year + 1, join_on.month, join_on.day) if occurrence < from && Date.valid_date?(from.year + 1, join_on.month, join_on.day)
+      next if occurrence < from || occurrence > to
+      { :name => wk.user&.name.to_s, :user_id => wk.user_id, :date => occurrence,
+        :years => occurrence.year - join_on.year }
+    end.sort_by { |row| row[:date] }
+    limit ? rows.first(limit) : rows
+  end
+
+  # The scraped recruitment funnel: the pipeline stages, then the rejected
+  # count and the hires of the year.
+  def recruitment_funnel_rows
+    rows = recruitment_pipeline.map { |row| [row[:name], row[:count]] }
+    rows << [I18n.t(:label_wk_rejected), recruitment_rejected_count]
+    rows << [I18n.t(:label_wk_hired_this_year), hires_this_year]
+    rows
+  end
+
+  def hires_this_year
+    recruitment_applications.count { |a| a.status == 'hired' && a.updated_at.present? && a.updated_at.to_date.year == Date.current.year }
   end
 
   def open_conflicts_rows(limit = nil)
@@ -391,6 +494,22 @@ class WkDashboardMetrics
     end.sort_by { |_, total| -total }
   end
 
+  # The warning lines of the payroll exceptions card: the employee groups that
+  # block a payroll run.
+  def payroll_exception_alerts
+    employees = User.active.to_a
+    assigned_ids = WkPayrollAssignment.current.pluck(:user_id).uniq
+    identifier_ids = WkPayrollIdentifier.distinct.pluck(:user_id)
+    alerts = []
+    without_group = employees.count { |u| !assigned_ids.include?(u.id) }
+    alerts << [I18n.t(:label_wk_exception_no_payroll_group, :count => without_group), { :controller => 'wkpayrolladmin', :action => 'groups' }] if without_group.positive?
+    without_identifier = employees.count { |u| !identifier_ids.include?(u.id) }
+    alerts << [I18n.t(:label_wk_exception_no_payroll_id, :count => without_identifier), { :controller => 'wkpayroll', :action => 'index' }] if without_identifier.positive?
+    bad_payslips = WkPayslip.where('net <= 0 OR gross <= 0').count
+    alerts << [I18n.t(:label_wk_exception_zero_payslip, :count => bad_payslips), { :controller => 'wkpayrolladmin', :action => 'payslips' }] if bad_payslips.positive?
+    alerts
+  end
+
   def payroll_exception_rows(limit = nil)
     rows = WkPayslip.where('net <= 0 OR gross <= 0').includes(:user).order(:id).to_a
     rows = rows.first(limit) if limit
@@ -441,6 +560,38 @@ class WkDashboardMetrics
     rows = WkExpenseReport.where(:user_id => team_user_ids, :status => 'submitted').includes(:user).order(:id).to_a
     rows = rows.first(limit) if limit
     rows.map { |r| { :employee => r.user&.name.to_s, :title => r.title.to_s, :total => r.total.to_f } }
+  end
+
+  def team_joiners_this_month
+    ids = team_user_ids
+    return 0 if ids.empty?
+    WkUser.where(:user_id => ids).where(:join_date => Date.current.beginning_of_month..Date.current.end_of_month).count
+  end
+
+  # Direct reports = employees whose parent is the signed in user.
+  def team_direct_report_count
+    User.where(:parent_id => User.current.id).count
+  end
+
+  # Onboarding progress of the team members, in the same rows shape as the
+  # HR admin card.
+  def team_onboarding_progress_rows
+    ids = team_user_ids
+    onboarding_progress_rows.select { |row| ids.include?(row[:user_id]) }
+  end
+
+  # The scrap shows a "not configured" state when nobody has a birthday stored.
+  def team_birthdays_configured?
+    ids = team_user_ids
+    return false if ids.empty?
+    WkUser.where(:user_id => ids).where.not(:birth_date => nil).exists?
+  end
+
+  def team_work_anniversary_rows(days = 30, limit = nil)
+    rows = work_anniversary_rows(days)
+    ids = team_user_ids
+    rows = rows.select { |row| ids.include?(row[:user_id]) }
+    limit ? rows.first(limit) : rows
   end
 
   def team_open_reviews
@@ -502,6 +653,23 @@ class WkDashboardMetrics
                        :start_time => Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day).count
   end
 
+  # Hours logged this month, and the hours the employee's working calendar
+  # expects for the month — the scraped "0 h of 104.0 h expected this month".
+  def my_attendance_hours_month
+    WkAttendance.where(:user_id => User.current.id,
+                       :start_time => Date.current.beginning_of_month.beginning_of_day..Date.current.end_of_month.end_of_day)
+                .to_a.sum { |entry| entry.hours.to_f }
+  end
+
+  def my_expected_hours_month
+    days = (Date.current.beginning_of_month..Date.current.end_of_month).count { |day| WkLeaveRule.working_date?(User.current.id, day) }
+    (days * WkPlannerCapacity.hours_per_day(User.current.id, Date.current)).round(1)
+  end
+
+  def my_open_punch
+    WkAttendance.where(:user_id => User.current.id, :end_time => nil).order(:start_time => :desc).first
+  end
+
   def my_unread_announcements
     acknowledged = WkAnnouncementAcknowledgement.where(:user_id => User.current.id).pluck(:announcement_id)
     WkAnnouncement.where(:requires_acknowledgement => true).where.not(:id => acknowledged)
@@ -556,7 +724,7 @@ class WkDashboardMetrics
   def open_requisition_rows(limit = nil)
     rows = WkRecruitmentRequisition.where(:status => %w[open on_hold]).order(:target_start, :id).to_a
     rows = rows.first(limit) if limit
-    rows.map { |r| { :title => r.title.to_s, :target_start => r.target_start } }
+    rows.map { |r| { :id => r.id, :title => r.title.to_s, :reference => r.reference.to_s, :target_start => r.target_start } }
   end
 
   def recent_announcements(limit = 5)
@@ -659,7 +827,7 @@ class WkDashboardMetrics
     rows = performance_reviews.select do |r|
       r.status != 'acknowledged' && r.due_on.present? && r.due_on.to_date < Date.current
     end.map do |r|
-      { :employee => r.employee&.name.to_s, :cycle => r.cycle&.name.to_s, :kind => r.kind.to_s,
+      { :id => r.id, :employee => r.employee&.name.to_s, :cycle => r.cycle&.name.to_s, :kind => r.kind.to_s,
         :days => (Date.current - r.due_on.to_date).to_i }
     end.sort_by { |row| -row[:days] }
     limit ? rows.first(limit) : rows

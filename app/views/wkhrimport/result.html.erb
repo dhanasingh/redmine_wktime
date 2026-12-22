@@ -3,12 +3,12 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= @import.title %></h2>
+    <h1><%= @import.title %></h1>
     <div class="rhr-muted rhr-small"><%= l(:label_wk_import_result) %></div>
   </div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_hr_imports), { controller: 'wkhrimport', action: 'index' }, icon: :chevron) %>
-    <%= wk_btn(l(:label_wk_open), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, icon: :upload) %>
+    <%= link_to l(:label_wk_hr_imports), { controller: 'wkhrimport', action: 'index' }, class: 'rhr-btn' %>
+    <%= link_to l(:label_wk_open), { controller: 'wkhrimport', action: 'show', slug: @import.slug }, class: 'rhr-btn' %>
   </div>
 </div>
 
@@ -23,7 +23,7 @@
 
 <% if @errors.present? %>
   <div class="rhr-card">
-    <h3 class="rhr-card-title"><%= l(:label_wk_errors) %></h3>
+    <h2 class="rhr-card-title"><%= l(:label_wk_errors) %></h3>
     <table class="rhr-table">
       <tbody>
         <% @errors.first(50).each do |msg| %><tr><td><%= msg %></td></tr><% end %>

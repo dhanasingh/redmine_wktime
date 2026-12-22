@@ -1,12 +1,36 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <%= stylesheet_link_tag 'wk-modern', plugin: 'redmine_wktime' %>
 <div class="rhr-topbar">
-  <div><h1><%= @title.presence || l(:label_wk_organization) %></h1></div>
+  <div><h1><%= l(:label_wk_organization) %></h1></div>
   <div class="rhr-actions">
-    <%= link_to l(:label_wk_new), { controller: 'wkorg', action: 'new', type: @enum_type }, class: 'rhr-btn rhr-btn--primary' %>
+    <%= link_to({ controller: 'wkorg', action: 'new', type: @enum_type }, class: 'rhr-btn rhr-btn--primary') do %><%= rhr_icon(:plus) %><span><%= @enum_type == 'DP' ? l(:label_wk_new_department) : l(:label_wk_new) %></span><% end %>
   </div>
 </div>
 <%= render partial: 'wkorg/tabs' %>
+<% if @enum_type == 'DP' %>
+<div class="rhr-card" style="padding:0">
+  <ul class="rhr-tree" aria-label="<%= l(:label_wk_departments) %>">
+    <% @department_tree.each do |entry, depth| %>
+      <li>
+        <div class="rhr-tree-row" style="padding-inline-start: <%= 16 + depth * 24 %>px">
+          <%= rhr_icon(:org) %>
+          <span class="rhr-tree-name">
+            <%= link_to entry.name, { controller: 'wkuser', action: 'directory', department_id: entry.id } %>
+            <span class="rhr-muted rhr-small">· <%= entry.code.presence || '—' %> · <%= entry.kind.present? ? l(:"label_wk_org_kind_#{entry.kind}") : l(:label_wk_department) %></span>
+            <% head = @head_names[entry.head_employee_id] %>
+            <% if head.present? %>
+              <span class="rhr-small"> · <%= l(:label_wk_head) %>: <%= link_to head, { controller: 'wkuser', action: 'show', id: entry.head_employee_id } %></span>
+            <% end %>
+          </span>
+          <span class="rhr-small rhr-muted" title="<%= l(:label_wk_current_employees) %>"><%= l(:label_wk_people_count, :count => @department_counts[entry.id].to_i) %></span>
+          <%= link_to({ controller: 'wkorg', action: 'edit', id: entry.id, type: 'DP' }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost', 'aria-label' => l(:button_edit)) do %><%= rhr_icon(:edit) %><% end %>
+          <%= link_to({ controller: 'wkorg', action: 'new', type: 'DP', department_id: entry.id }, class: 'rhr-btn rhr-btn--sm rhr-btn--ghost', :title => l(:label_wk_add_subdepartment), 'aria-label' => l(:label_wk_add_subdepartment)) do %><%= rhr_icon(:plus) %><% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</div>
+<% else %>
 <div class="rhr-card">
   <div class="rhr-table-wrap">
     <table class="rhr-table">
@@ -43,3 +67,4 @@
     </table>
   </div>
 </div>
+<% end %>

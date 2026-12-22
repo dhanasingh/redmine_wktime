@@ -156,6 +156,17 @@ class WkholidayadminController < WkbaseController
     @change_count = WkHolidayChangeLog.count
     @calendars = WkHolidayCalendar.order(:year, :name).to_a
     @upcoming = WkPublicHoliday.where(:holiday_date => Date.current..(Date.current + 59)).order(:holiday_date).to_a
+    @active_calendar_count = @calendars.count { |c| c.active }
+    @year_holiday_count = WkPublicHoliday.where(:holiday_date => Date.current.beginning_of_year..Date.current.end_of_year).count
+    @failed_count = WkHolidayChangeLog.where(:status => 'failed').count
+    holiday_counts = WkPublicHoliday.where.not(:calendar_id => nil).group(:calendar_id).count
+    assignment_counts = WkHolidayAssignment.group(:holiday_calendar_id).count
+    @calendar_rows = @calendars.map do |c|
+      { :calendar => c, :holiday_count => holiday_counts[c.id].to_i,
+        :assignment_count => assignment_counts[c.id].to_i }
+    end
+    @calendar_names = @calendars.index_by(&:id)
+    @categories = WkHolidayCategory.all.index_by(&:id)
   end
 
   def groups

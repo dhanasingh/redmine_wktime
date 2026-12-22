@@ -1,9 +1,2 @@
-<% rating = @metrics.average_rating %>
-<% if rating.nil? %>
-  <p class="rhr-muted">No final ratings in this period.</p>
-<% else %>
-  <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-    <div class="rhr-dash-kpi-value"><%= rating %></div>
-    <div class="rhr-dash-kpi-delta">Average final rating</div>
-  </div>
-<% end %>
+<% rows = @metrics.performance_cycle_progress.map { |row| [row[:cycle], row[:done], row[:total]] } %>
+<%= rhr_progress_list(l(:label_wk_appraisal_completion), rows) %>

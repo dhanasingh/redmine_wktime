@@ -1,5 +1,5 @@
 class WkPerformanceCycle < ApplicationRecord
-  STATUSES = %w[draft active closed].freeze
+  STATUSES = %w[draft active calibration closed].freeze
   KINDS = %w[quarterly half_yearly annual custom].freeze
   ROUNDINGS = %w[nearest down up].freeze
   ANONYMITY = %w[named employee all].freeze

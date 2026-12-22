@@ -1,0 +1,68 @@
+<%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
+<%= render partial: "wkattendance/render_hr_tabs" %>
+
+<% prev_month = (@start_date - 1.day).strftime('%Y-%m') %>
+<% next_month = (@end_date + 1.day).strftime('%Y-%m') %>
+
+<div class="rhr-topbar">
+  <div>
+    <h2><%= l(:label_wk_leave_calendar) %></h2>
+    <div class="rhr-muted rhr-small"><%= @start_date.strftime('%B %Y') %></div>
+  </div>
+  <div class="rhr-actions">
+    <%= wk_btn('&lsaquo;'.html_safe, { controller: 'wkleaverequest', action: 'calendar_legacy', month: prev_month, department_id: @department_id }, variant: 'ghost', html_options: { title: l(:label_previous) }) %>
+    <%= wk_btn('&rsaquo;'.html_safe, { controller: 'wkleaverequest', action: 'calendar_legacy', month: next_month, department_id: @department_id }, variant: 'ghost', html_options: { title: l(:label_next) }) %>
+    <%= wk_btn(l(:label_leave_request), { controller: 'wkleaverequest', action: 'index' }, icon: :file) %>
+  </div>
+</div>
+
+<%= form_tag({ controller: 'wkleaverequest', action: 'calendar_legacy' }, :method => :get) do %>
+  <div class="rhr-filters">
+    <label for="month"><%= l(:label_wk_month) %></label>
+    <%= month_field_tag 'month', @month %>
+    <label for="department_id"><%= l(:label_wk_department) %></label>
+    <%= select_tag 'department_id', options_for_select(@departments.map { |d| [d.name, d.id] }, @department_id), :include_blank => true %>
+    <div class="rhr-actions">
+      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
+    </div>
+  </div>
+<% end %>
+
+<% status_class = { 'N' => 'wk-cal-new', 'S' => 'wk-cal-submitted', 'A' => 'wk-cal-approved', 'R' => 'wk-cal-rejected' } %>
+
+<div class="rhr-card" style="overflow-x:auto;">
+  <% if @employees.any? %>
+    <table class="wk-list-table wk-calendar-table">
+      <thead>
+        <tr>
+          <th scope="col" style="min-width:160px;"><%= l(:label_employee) %></th>
+          <% @days.each do |d| %>
+            <th scope="col" style="text-align:center; width:34px;" class="<%= d.saturday? || d.sunday? ? 'wk-cal-weekend' : '' %>"><%= d.day %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @employees.each do |emp| %>
+          <tr>
+            <th scope="row"><%= link_to emp.name, { controller: 'wkuser', action: 'show', id: emp.id } %></th>
+            <% @days.each do |d| %>
+              <% req = @leave_map[[emp.id, d]] %>
+              <td class="wk-cal-cell <%= req ? status_class[req.try(:status)] : '' %> <%= d.saturday? || d.sunday? ? 'wk-cal-weekend' : '' %>"
+                  title="<%= req ? "#{wk_leave_type_label(req)} (#{getLeaveStatus[req.try(:status)]})" : '' %>">
+                <%= req ? '&bull;'.html_safe : '' %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:12px; margin-top:12px;">
+      <% { 'N' => l(:label_new), 'S' => l(:wk_status_submitted), 'A' => l(:wk_status_approved), 'R' => l(:default_issue_status_rejected) }.each do |key, lbl| %>
+        <span><span class="wk-cal-swatch <%= status_class[key] %>"></span> <%= lbl %></span>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% end %>
+</div>

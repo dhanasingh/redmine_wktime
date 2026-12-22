@@ -43,6 +43,49 @@ module WkleaverequestHelper
 		wk_leave_type_visible?(entry) ? entry.leave_type&.subject : l(:label_wk_absence)
 	end
 
+	# Colour band of a leave type chip. The colour stored on the leave type
+	# (wk_leave_type_settings.color) wins; a type without one falls back to its
+	# name so the chip still carries a swatch.
+	WK_LEAVE_TYPE_BANDS = WkLeaveTypeSetting::COLORS
+
+	def wk_leave_type_colour(issue_id)
+		setting = issue_id.present? ? wk_leave_type_setting(issue_id) : nil
+		colour = setting&.color.to_s
+		WK_LEAVE_TYPE_BANDS.include?(colour) ? colour : nil
+	end
+
+	def wk_leave_type_band(name, issue_id = nil)
+		stored = wk_leave_type_colour(issue_id)
+		return stored if stored.present?
+		key = name.to_s.strip.downcase
+		return 'blue' if key.include?('annual') || key.include?('privilege')
+		return 'red' if key.include?('sick')
+		return 'teal' if key.include?('casual')
+		return 'slate' if key.include?('unpaid') || key.include?('loss of pay')
+		WK_LEAVE_TYPE_BANDS[key.each_byte.sum % WK_LEAVE_TYPE_BANDS.size]
+	end
+
+	def wk_leave_type_chip(name, issue_id = nil)
+		content_tag(:span, name, :class => "rhr-leave-type rhr-leave-type--#{wk_leave_type_band(name, issue_id)}")
+	end
+
+	# The rule line of a leave type in the scraped words:
+	# "paid · with balance · half days · 1 days' notice".
+	def leave_type_rules(setting)
+		return '' if setting.nil?
+		parts = [setting.is_paid ? l(:label_wk_rule_plain_paid) : l(:label_wk_rule_plain_unpaid)]
+		parts << (setting.tracks_balance ? l(:label_wk_rule_with_balance) : l(:label_wk_rule_no_balance))
+		parts << l(:label_wk_rule_plain_sensitive) if setting.sensitive
+		parts << l(:label_wk_rule_half_days) if setting.allow_half_day
+		notice = setting.min_notice_days.to_i
+		parts << l(:label_wk_rule_notice_days, :count => notice) if notice.positive?
+		parts.join(' · ')
+	end
+
+	def wk_leave_type_chip_for(entry)
+		wk_leave_type_chip(wk_leave_type_label(entry), entry&.leave_type_id)
+	end
+
 	def wk_leave_self_cancel_allowed?(entry)
 		return false if entry.blank?
 		return false unless entry.user_id == User.current.id
@@ -146,4 +189,18 @@ module WkleaverequestHelper
   def get_status_date(leaveReq, status)
     status_date = leaveReq.wkstatus.where(status: status).order(status_date: :desc).first&.status_date
   end
+	# Days of a request for the approval card: whole days without a trailing .0.
+	# True when the request marks a half day on the given date: the calendar
+	# cell then shows ½.
+	def half_day_cell?(entry, date)
+		return false unless entry.respond_to?(:half_day)
+		return false if entry.half_day.blank?
+		entry.start_date.to_date == date.to_date
+	end
+
+	def wk_leave_days_text(entry)
+		days = WkLeaveRule.request_days(entry).to_f
+		days == days.to_i ? days.to_i.to_s : days.to_s
+	end
+
 end

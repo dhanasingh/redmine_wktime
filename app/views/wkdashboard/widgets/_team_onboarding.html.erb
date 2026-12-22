@@ -1,4 +1,3 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.team_pending_tasks.count %></div>
-  <div class="rhr-dash-kpi-delta">open onboarding tasks for the team</div>
-</div>
+<% rows = @metrics.team_onboarding_progress_rows %>
+<%= rhr_progress_list(l(:label_wk_dash_team_onboarding), rows.map { |row| [row[:label], row[:done], row[:total]] }) %>
+<%= rhr_dash_links(rows.map { |row| [row[:label], url_for(controller: 'wkonboarding', action: 'checklist', user_id: row[:user_id])] }) %>

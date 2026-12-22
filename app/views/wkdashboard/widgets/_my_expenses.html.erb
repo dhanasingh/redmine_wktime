@@ -1,4 +1,24 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.my_expense_reports.count %></div>
-  <div class="rhr-dash-kpi-delta">expense reports</div>
-</div>
+<% rows = @metrics.my_expense_reports.order(:created_at => :desc).limit(5).to_a %>
+<% if rows.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
+<% else %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= WkDashboardWidgets.title('my_expenses') %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:label_wk_title) %></th>
+        <th scope="col"><%= l(:label_wk_amount) %></th>
+        <th scope="col"><%= l(:label_wk_status) %></th>
+      </tr></thead>
+      <tbody>
+        <% rows.each do |report| %>
+          <tr>
+            <td><a href="<%= url_for(controller: 'wkexpense', action: 'index') %>"><%= report.title %></a></td>
+            <td class="rhr-num"><%= report.total %></td>
+            <td><%= report.status %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -15,7 +15,9 @@ class WkonboardingController < WkbaseController
   before_action :check_admin_perm, :only => [:save, :destroy, :seed_template, :template_task_save, :template_task_add, :template_new, :template_edit, :templates, :checklist_new, :checklist_start, :checklist_cancel]
 
   def index
+    @include_finished = params[:include_finished].to_s == '1'
     @tasks = WkOnboardingTask.for_user(@user.id)
+    @tasks = @tasks.reject { |t| %w[completed skipped cancelled].include?(t.status) } unless @include_finished
     @total = @tasks.size
     @completed = @tasks.count { |t| t.status == 'completed' }
     @progress = @total.zero? ? 0 : (@completed * 100 / @total)
@@ -26,25 +28,32 @@ class WkonboardingController < WkbaseController
     @tasks = WkOnboardingTask.order(:user_id, :position).to_a
     @by_user = @tasks.group_by(&:user_id)
     @users = User.where(:id => @by_user.keys).index_by(&:id)
-    @status = params[:status].presence
-    @type = params[:type].presence
+    @status = params[:status].presence || 'open'
+    @type = params[:kind].presence || params[:type].presence
     @department_id = params[:department_id].presence
     @types = @tasks.map(&:category).compact.uniq.sort
     @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
-    if @status.present?
-      @by_user = @by_user.select do |_user_id, tasks|
-        done = tasks.count { |t| t.status == 'completed' }
-        label = done == tasks.size ? 'complete' : 'in_progress'
-        label == @status
-      end
-    end
-    if @type.present?
-      @by_user = @by_user.select { |_user_id, tasks| tasks.any? { |t| t.category == @type } }
-    end
     if @department_id.present?
       ids = WkUser.where(:department_id => @department_id).pluck(:user_id)
       @by_user = @by_user.select { |user_id, _tasks| ids.include?(user_id) }
     end
+    if @type.present?
+      @by_user = @by_user.select { |_user_id, tasks| tasks.any? { |t| t.category == @type } }
+    end
+    @by_user = @by_user.select do |_user_id, tasks|
+      done = tasks.count { |t| t.status == 'completed' }
+      overdue = tasks.count { |t| t.status != 'completed' && t.status != 'cancelled' && t.due_date.present? && t.due_date < Date.current }
+      case @status
+      when 'completed' then done == tasks.size
+      when 'cancelled' then tasks.all? { |t| t.status == 'cancelled' }
+      when 'overdue' then overdue > 0
+      when 'all' then true
+      else done != tasks.size && !tasks.all? { |t| t.status == 'cancelled' }
+      end
+    end
+    @checklist_pages = Paginator.new @by_user.size, per_page_option, params['page']
+    sliced = @by_user.to_a.slice(@checklist_pages.offset, @checklist_pages.per_page) || []
+    @by_user = sliced.to_h
   end
 
   # One employee's checklist.

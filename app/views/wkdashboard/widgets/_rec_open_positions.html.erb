@@ -1,4 +1,4 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.recruitment_open_headcount %></div>
-  <div class="rhr-dash-kpi-delta">Headcount of <%= @metrics.recruitment_open_requisitions.size %> open or on-hold requisitions</div>
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkrecruitment', action: 'index') %>"><%= @metrics.recruitment_open_headcount %></a></div>
+  <div class="rhr-small rhr-muted">Headcount of <%= @metrics.recruitment_open_requisitions.size %> open or on-hold requisitions</div>
 </div>

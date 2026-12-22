@@ -47,6 +47,14 @@ class WktrainingController < WkbaseController
       @due_soon_assignments = WkTrainingAssignment.pending.where(:due_date => Date.current..(Date.current + 7))
                                             .includes(:training, :user).order(:due_date).to_a
       @compliance_by_department = compliance_by_department
+      mandatory_assignments       = WkTrainingAssignment.where(:training_id => WkTraining.mandatory.pluck(:id))
+      @people_with_mandatory      = mandatory_assignments.distinct.count(:user_id)
+      @mandatory_assigned_count   = mandatory_assignments.count
+      @mandatory_completed_count  = mandatory_assignments.where(:status => 'completed').count
+      @compliant_percent          = @mandatory_assigned_count.zero? ? nil : (100 * @mandatory_completed_count) / @mandatory_assigned_count
+      @pending_approval_count     = WkTrainingAssignment.where(:approval_state => 'pending').count
+      @pending_completions        = WkTrainingAssignment.where(:approval_state => 'pending')
+                                                       .includes(:user, :training).order(:completed_on).to_a
       @upcoming_sessions     = WkTrainingSession.where(:status => 'scheduled').where('starts_at >= ?', Time.current)
                                                 .includes(:training).order(:starts_at).to_a
     else
@@ -94,6 +102,10 @@ class WktrainingController < WkbaseController
     all = WkTraining.where(:active => true).to_a
     @categories = all.map(&:category).compact.uniq.sort
     @deliveries = all.map(&:delivery).compact.uniq.sort
+    @is_hr_admin = validateERPPermission('A_EMP')
+    @next_sessions = WkTrainingSession.where(:training_id => @courses.map(&:id), :status => 'scheduled')
+                                      .where('starts_at >= ?', Time.current).order(:starts_at)
+                                      .group_by(&:training_id).transform_values(&:first)
   end
 
   def course_new
@@ -267,7 +279,9 @@ class WktrainingController < WkbaseController
   # Team training: the direct reports and their assignments.
   def team
     @q = params[:q].to_s.strip
-    @team = User.active.where(:parent_id => User.current.id).order(:firstname, :lastname).to_a
+    @is_hr_admin = validateERPPermission('A_EMP')
+    team_scope = @is_hr_admin ? User.active : User.active.where(:parent_id => User.current.id)
+    @team = team_scope.order(:firstname, :lastname).to_a
     if @q.present?
       needle = @q.downcase
       @team = @team.select { |u| u.name.to_s.downcase.include?(needle) }
@@ -282,7 +296,7 @@ class WktrainingController < WkbaseController
       mandatory = list.select { |a| a.training.present? && a.training.is_mandatory }
       overdue = mandatory.count { |a| a.status != 'completed' && a.due_date.present? && a.due_date < Date.current }
       status = if mandatory.empty?
-                 l(:label_no_data)
+                 l(:label_wk_none)
                elsif overdue.positive?
                  l(:label_wk_overdue)
                elsif mandatory.all? { |a| a.status == 'completed' }

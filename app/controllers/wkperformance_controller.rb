@@ -582,7 +582,9 @@ class WkperformanceController < WkbaseController
   end
 
   def plans
+    @status = params[:status].presence
     @plans = WkPerformancePlan.includes(:employee).order(:id => :desc).limit(200).to_a
+    @plans = @plans.select { |p| p.status == @status } if @status.present?
     @users = User.active.order(:firstname, :lastname).to_a
   end
 

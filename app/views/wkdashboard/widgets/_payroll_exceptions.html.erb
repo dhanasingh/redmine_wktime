@@ -1,15 +1,10 @@
-<% rows = @metrics.payroll_exception_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No payslip with a zero or negative amount.</p>
+<% alerts = @metrics.payroll_exception_alerts %>
+<% if alerts.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_period) %></th><th scope="col"><%= l(:label_wk_widget_col_gross) %></th><th scope="col"><%= l(:label_wk_widget_col_net) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td><%= row[:period] %></td><td class="rhr-num"><%= row[:gross] %></td><td class="rhr-num"><%= row[:net] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <ul class="rhr-dash-alerts">
+    <% alerts.each do |message, url| %>
+      <li class="rhr-dash-alert rhr-dash-alert--warning"><%= link_to message, url_for(url) %></li>
+    <% end %>
+  </ul>
 <% end %>

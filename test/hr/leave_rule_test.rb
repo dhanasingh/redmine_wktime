@@ -49,6 +49,27 @@ class WkLeaveRuleTest < WktimeTestCase
     assert_includes dates, Date.new(2026, 8, 15)
   end
 
+  test 'the leave type colour column sets the chip band and the name is only the fallback' do
+    ensure_issue_fixtures
+    issue = create_leave_type_issue('Sick leave')
+    setting = WkLeaveTypeSetting.find_by(:issue_id => issue.id)
+    setting.update(:color => 'teal')
+    helper = Object.new.extend(WkleaverequestHelper)
+    assert_equal 'teal', helper.wk_leave_type_band('Sick leave', issue.id)
+
+    setting.update(:color => nil)
+    fresh = Object.new.extend(WkleaverequestHelper)
+    assert_equal 'red', fresh.wk_leave_type_band('Sick leave', issue.id)
+  end
+
+  test 'a stored colour outside the stylesheet bands is not drawn' do
+    ensure_issue_fixtures
+    issue = create_leave_type_issue('Band leave')
+    WkLeaveTypeSetting.find_by(:issue_id => issue.id).update_column(:color, 'purple')
+    helper = Object.new.extend(WkleaverequestHelper)
+    assert_not_equal 'purple', helper.wk_leave_type_band('Band leave', issue.id)
+  end
+
   test 'a request shorter than the notice period is rejected' do
     ensure_issue_fixtures
     issue = create_leave_type_issue('Notice leave')

@@ -1,19 +1,20 @@
 <% review = @metrics.my_review %>
 <% if review.nil? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_my_appraisals) %></caption>
       <thead><tr>
-        <th scope="col"><%= l(:label_wk_dash_cycle) %></th>
-        <th scope="col"><%= l(:field_status) %></th>
-        <th scope="col"><%= l(:label_wk_dash_rating) %></th>
+        <th scope="col"><%= l(:label_wk_perf_cycle) %></th>
+        <th scope="col"><%= l(:label_wk_status) %></th>
+        <th scope="col"><%= l(:label_wk_perf_rating) %></th>
       </tr></thead>
       <tbody>
         <tr>
-          <td><%= link_to review.cycle&.name.to_s, { controller: 'wkperformance', action: 'review', id: review.id } %></td>
-          <td><%= review.stage_label %></td>
-          <td class="rhr-num"><%= review.rating.presence || '' %></td>
+          <td><a href="<%= url_for(controller: 'wkperformance', action: 'review', id: review.id) %>"><%= review.cycle&.name %></a></td>
+          <td><%= review_stage_label(review) %></td>
+          <td><%= review.rating %></td>
         </tr>
       </tbody>
     </table>

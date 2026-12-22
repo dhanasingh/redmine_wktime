@@ -1,52 +1,66 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <%= render partial: 'wkrecruitment/tabs', locals: { :active => 'stages' } %>
+<% colours = %w[blue green teal amber orange red violet slate] %>
+
 <div class="rhr-topbar">
-  <div><h2><%= l(:label_wk_rec_stages) %></h2><div class="rhr-muted rhr-small"><%= @stages.size %></div></div>
-  <div class="rhr-actions"><%= wk_btn(l(:label_wk_recruitment), { controller: 'wkrecruitment', action: 'index' }, icon: :chevron) %></div>
+  <div><h1><%= l(:label_wk_recruitment_setup) %></h1></div>
 </div>
-<div class="rhr-card">
-  <h3 class="rhr-card-title"><%= l(:label_wk_new_stage) %></h3>
-  <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save' }, :method => :post) do %>
-    <div class="rhr-field"><label for="stage_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'stage[name]', nil, :required => true %></div>
-    <div class="rhr-field"><label for="stage_code"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'stage[code]', nil %></div>
-    <div class="rhr-field"><label for="stage_stage_kind"><%= l(:label_wk_rec_kind) %></label>
-      <%= select_tag 'stage[stage_kind]', options_for_select(WkRecruitmentStage::KINDS.map { |k| [l("label_wk_rec_kind_#{k}"), k] }, 'screening') %></div>
-    <div class="rhr-field"><label for="stage_color"><%= l(:field_wk_leave_type_color) %></label><%= text_field_tag 'stage[color]', nil %></div>
-    <div class="rhr-field"><label for="stage_sort_order"><%= l(:label_wk_order) %></label><%= number_field_tag 'stage[sort_order]', 0, :min => 0 %></div>
-    <div class="rhr-field"><label for="stage_status"><%= l(:field_status) %></label>
-      <%= select_tag 'stage[status]', options_for_select(WkRecruitmentStage::STATUSES.map { |s| [l("label_wk_leave_type_status_#{s}"), s] }, 'active') %></div>
-    <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_add) %></span><% end %>
-  <% end %>
-</div>
-<div class="rhr-card">
-  <h2 class="rhr-card-title"><%= l(:label_wk_pipeline_stages) %></h2>
+
+<section class="rhr-card" aria-labelledby="rrec-stages">
+  <h2 id="rrec-stages"><%= l(:label_wk_pipeline_stages) %></h2>
+  <p class="rhr-small rhr-muted"><%= l(:label_wk_stage_reorder_note) %></p>
   <% if @stages.any? %>
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:120px;"><%= l(:label_wk_rec_kind) %></th><th scope="col" style="width:100px;"><%= l(:field_wk_leave_type_color) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_order) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"><%= l(:label_wk_action) %></th></tr></thead>
-      <tbody>
-        <% @stages.each do |s| %>
-          <tr>
-            <td><%= s.name %></td><td><%= s.stage_kind %></td><td><%= s.color %></td><td><%= s.sort_order %></td><td><%= s.status %></td>
-            <td class="actions">
-              <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save', id: s.id }, :method => :post, :style => 'display:inline;') do %>
-                <%= hidden_field_tag 'stage[name]', s.name %>
-                <%= hidden_field_tag 'stage[code]', s.code %>
-                <%= hidden_field_tag 'stage[stage_kind]', s.stage_kind %>
-                <%= hidden_field_tag 'stage[color]', s.color %>
-                <%= hidden_field_tag 'stage[sort_order]', s.sort_order %>
-                <%= hidden_field_tag 'stage[status]', s.status %>
-                <%= button_tag(:class => 'rhr-btn rhr-btn--ghost rhr-btn--sm', :name => nil) do %><span><%= l(:button_save) %></span><% end %>
-              <% end %>
-              <%= form_tag({ controller: 'wkrecruitment', action: 'stage_destroy', id: s.id }, :method => :delete, :style => 'display:inline;') do %>
-                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+    <% @stages.each do |s| %>
+      <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save', id: s.id }, :method => :patch, :id => "rrec-stage-form-#{s.id}", :class => 'rrec-row-form') do %><% end %>
+    <% end %>
+    <div class="rhr-table-wrap">
+      <table class="rhr-table">
+        <caption class="rhr-visually-hidden"><%= l(:label_wk_pipeline_stages) %></caption>
+        <thead><tr>
+          <th scope="col"><%= l(:field_name) %></th>
+          <th scope="col"><%= l(:label_wk_rec_kind) %></th>
+          <th scope="col"><%= l(:field_wk_leave_type_color) %></th>
+          <th scope="col" class="rhr-num"><%= l(:label_wk_order) %></th>
+          <th scope="col"><%= l(:field_status) %></th>
+          <th scope="col"><span class="rhr-visually-hidden"><%= l(:label_wk_action) %></span></th>
+        </tr></thead>
+        <tbody>
+          <% @stages.each do |s| %>
+            <tr>
+              <td><label for="stage_name_<%= s.id %>" class="rhr-visually-hidden"><%= l(:field_name) %></label>
+                <%= text_field_tag 'stage[name]', s.name, :id => "stage_name_#{s.id}", :placeholder => s.code, :maxlength => 100, :form => "rrec-stage-form-#{s.id}" %>
+                <br><span class="rhr-small rhr-muted"><%= s.code %></span></td>
+              <td><%= l(:"label_wk_rec_kind_display_#{s.stage_kind}", :default => s.stage_kind) %></td>
+              <td><label for="stage_color_<%= s.id %>" class="rhr-visually-hidden"><%= l(:field_wk_leave_type_color) %></label>
+                <%= select_tag 'stage[color]', options_for_select(colours.map { |c| [l("label_wk_rep_colour_#{c}"), c] }, s.color.presence || 'blue'), :id => "stage_color_#{s.id}", :form => "rrec-stage-form-#{s.id}" %></td>
+              <td class="rhr-num"><label for="stage_order_<%= s.id %>" class="rhr-visually-hidden"><%= l(:label_wk_order) %></label>
+                <%= number_field_tag 'stage[sort_order]', s.sort_order, :id => "stage_order_#{s.id}", :min => 0, :max => 9999, :form => "rrec-stage-form-#{s.id}", :class => 'rrec-order' %></td>
+              <td><span class="rhr-pill rhr-pill--<%= s.status == 'active' ? 'success' : 'neutral' %>"><%= s.status == 'active' ? l(:label_wk_status_active) : s.status %></span></td>
+              <td><button type="submit" class="rhr-btn rhr-btn--sm" form="rrec-stage-form-<%= s.id %>"><%= l(:button_save) %></button></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% else %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% end %>
-</div>
+</section>
+
+<section class="rhr-card" aria-labelledby="rrec-new-stage">
+  <h2 id="rrec-new-stage"><%= l(:label_wk_new_stage) %></h2>
+  <%= form_tag({ controller: 'wkrecruitment', action: 'stage_save' }, :method => :post, :class => 'rhr-form') do %>
+    <div class="rhr-fields">
+      <div class="rhr-field"><label for="ns_name" class="rhr-required"><%= l(:field_name) %></label><%= text_field_tag 'stage[name]', nil, :id => 'ns_name', :required => true, :maxlength => 100 %></div>
+      <div class="rhr-field"><label for="ns_code" class="rhr-required"><%= l(:field_wk_leave_type_code) %></label><%= text_field_tag 'stage[code]', nil, :id => 'ns_code', :required => true, :maxlength => 30 %></div>
+      <div class="rhr-field"><label for="ns_kind"><%= l(:label_wk_rec_kind) %></label>
+        <%= select_tag 'stage[stage_kind]', options_for_select(WkRecruitmentStage::KINDS.map { |k| [l(:"label_wk_rec_kind_display_#{k}", :default => k), k] }, 'screening'), :id => 'ns_kind' %></div>
+      <div class="rhr-field"><label for="ns_color"><%= l(:field_wk_leave_type_color) %></label>
+        <%= select_tag 'stage[color]', options_for_select(colours.map { |c| [l("label_wk_rep_colour_#{c}"), c] }, 'blue'), :id => 'ns_color' %></div>
+      <div class="rhr-field"><label for="ns_order"><%= l(:label_wk_order) %></label>
+        <%= number_field_tag 'stage[sort_order]', (@stages.map(&:sort_order).max.to_i + 5), :id => 'ns_order', :min => 0, :max => 9999 %></div>
+    </div>
+    <div class="rhr-form-actions"><button type="submit" class="rhr-btn rhr-btn--primary"><%= wk_icon(:plus) %><span><%= l(:button_add) %></span></button></div>
+  <% end %>
+</section>

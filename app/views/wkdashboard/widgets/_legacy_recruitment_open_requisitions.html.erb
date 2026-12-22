@@ -1,15 +1,15 @@
-<% rows = @metrics.open_requisition_rows %>
+<% rows = @metrics.open_requisition_rows(5) %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No open requisitions.</p>
+  <%= rhr_dash_state(l(:label_wk_no_open_requisitions)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_requisition) %></th><th scope="col"><%= l(:label_wk_widget_col_target_start) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:title] %></td><td class="rhr-num"><%= row[:target_start] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+  <p class="rhr-small"><%= @metrics.recruitment_open_requisitions.size %> <%= l(:label_wk_open_or_on_hold) %></p>
+  <ul class="rhr-list">
+    <% rows.each do |row| %>
+      <li>
+        <span><a href="<%= url_for(controller: 'wkrecruitment', action: 'requisitions', id: row[:id]) %>"><%= row[:title] %></a> <span class="rhr-small rhr-muted"><%= row[:reference] %></span></span>
+        <span class="rhr-pill rhr-pill--success"><%= l(:label_wk_status_open) %></span>
+      </li>
+    <% end %>
+  </ul>
+  <p class="rhr-small"><a href="<%= url_for(controller: 'wkrecruitment', action: 'index') %>"><%= l(:label_wk_all_requisitions) %></a></p>
 <% end %>

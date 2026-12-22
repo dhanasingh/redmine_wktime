@@ -1,4 +1,4 @@
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= rhr_money(@metrics.employer_contributions) %></div>
-  <div class="rhr-dash-kpi-delta">Employer contributions</div>
+  <div class="rhr-dash-kpi-value"><a href="<%= url_for(controller: 'wkpayroll', action: 'index') %>"><%= rhr_money(@metrics.employer_contributions) %></a></div>
+  <div class="rhr-small rhr-muted">Employer contributions</div>
 </div>

@@ -4,21 +4,21 @@
 <div class="rhr-topbar">
       <div><h1><%= l(:label_wk_team_attendance) %></h1></div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_attendance_admin), { controller: 'wkattendanceadmin', action: 'index' }, icon: :chevron) %>
+    <%= link_to url_for(controller: 'wkattendancerequests', action: 'requests'), class: 'rhr-btn' do %><%= wk_icon(:file) %><span><%= l(:label_wk_team_requests) %></span><% end %>
   </div>
 </div>
 
 <section class="rhr-card" aria-labelledby="rhr-att-review-h">
-  <h2 id="rhr-att-review-h" class="rhr-card-title"><%= l(:label_wk_clock_ins_without_clock_out) %></h2>
+  <h2 id="rhr-att-review-h"><%= l(:label_wk_clock_ins_without_clock_out) %></h2>
   <% if @open_entries.any? %>
     <ul class="rhr-list">
       <% @open_entries.each do |e| %>
         <li>
-          <span><strong><%= e.user&.name %></strong>
-            &middot; <%= e.start_time.present? ? e.start_time.strftime('%d/%m/%Y') : '' %>
+          <span><%= link_to(e.user&.name, { controller: 'wkuser', action: 'show', id: e.user_id }) %>
+            &middot; <%= e.start_time.present? ? e.start_time.strftime('%m/%d/%Y') : '' %>
             &middot; <%= l(:label_wk_clocked_in_since, :time => e.start_time.present? ? e.start_time.strftime('%H:%M') : '') %>
           </span>
-          <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_to_review) %></span>
+          <span class="rhr-pill rhr-att-pill rhr-att-pill--warning"><%= l(:label_wk_to_review) %></span>
         </li>
       <% end %>
     </ul>
@@ -28,7 +28,7 @@
 </section>
 
 <section class="rhr-card" aria-labelledby="rhr-att-team-h">
-  <h2 id="rhr-att-team-h" class="rhr-card-title"><%= l(:label_wk_today) %></h2>
+  <div class="rhr-card-head"><h2 id="rhr-att-team-h"><%= l(:label_wk_today) %></h2></div>
   <%= form_tag({ controller: 'wkattendanceadmin', action: 'team' }, :method => :get, :class => 'rhr-filters') do %>
     <div class="rhr-field">
       <label for="att_q"><%= l(:label_wk_search) %></label>
@@ -38,17 +38,7 @@
       <label for="att_dept"><%= l(:field_department) %></label>
       <%= select_tag 'department_id', options_for_select([[l(:label_wk_all), '']] + @departments.map { |d| [d.name, d.id] }, @department_id), :id => 'att_dept' %>
     </div>
-    <div class="rhr-field">
-      <label for="from"><%= l(:label_date_from) %></label>
-      <%= date_field_tag 'from', @from %>
-    </div>
-    <div class="rhr-field">
-      <label for="to"><%= l(:label_date_to) %></label>
-      <%= date_field_tag 'to', @to %>
-    </div>
-    <div class="rhr-actions">
-      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span><% end %>
-    </div>
+    <div class="rhr-field rhr-att-filter-actions"><button type="submit" class="rhr-btn"><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span></button></div>
   <% end %>
 
   <% if @roster.any? %>
@@ -58,7 +48,7 @@
         <thead>
           <tr>
             <th scope="col"><%= l(:label_employee) %></th>
-            <th scope="col"><%= l(:field_department) %></th>
+            <th scope="col" class="rhr-hide-sm"><%= l(:field_department) %></th>
             <th scope="col" style="width:150px;"><%= l(:label_attendance) %></th>
             <th scope="col" style="width:130px;"><%= l(:field_status) %></th>
           </tr>
@@ -68,16 +58,16 @@
             <% entries = @today_by_user[u.id] || [] %>
             <% open_entry = entries.detect { |e| e.end_time.nil? } %>
             <tr>
-              <th scope="row"><%= link_to u.name, { controller: 'wkuser', action: 'show', id: u.id }, class: 'rhr-person-name' %></th>
-              <td><%= WkUser.where(:user_id => u.id).first&.department&.name %></td>
-              <td><%= entries.blank? ? '' : entries.map { |e| e.start_time.present? ? e.start_time.strftime('%H:%M') : '' }.join(', ') %></td>
+              <th scope="row"><%= link_to u.name, { controller: 'wkuser', action: 'show', id: u.id } %></th>
+              <td class="rhr-hide-sm"><%= WkUser.where(:user_id => u.id).first&.department&.name %></td>
+              <td><% if open_entry.present? && open_entry.start_time.present? %><span class="rhr-att-chip"><%= open_entry.start_time.strftime('%H:%M') %> – …</span><% else %><%= entries.blank? ? '' : entries.map { |e| e.start_time.present? ? e.start_time.strftime('%H:%M') : '' }.join(', ') %><% end %></td>
               <td>
                 <% if entries.blank? %>
-                  <span class="rhr-pill rhr-pill--neutral"><%= l(:label_wk_not_clocked_in) %></span>
+                  <span class="rhr-pill rhr-att-pill rhr-att-pill--neutral"><%= l(:label_wk_not_in) %></span>
                 <% elsif open_entry.present? %>
-                  <span class="rhr-pill rhr-pill--warning"><%= l(:label_wk_clocked_in) %></span>
+                  <span class="rhr-pill rhr-att-pill rhr-att-pill--info"><%= l(:label_wk_in) %></span>
                 <% else %>
-                  <span class="rhr-pill rhr-pill--info"><%= l(:label_wk_clocked_out) %></span>
+                  <span class="rhr-pill rhr-att-pill rhr-att-pill--success"><%= l(:label_wk_clocked_out) %></span>
                 <% end %>
               </td>
             </tr>

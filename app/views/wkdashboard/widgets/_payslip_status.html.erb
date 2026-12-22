@@ -1,6 +1,6 @@
 <% rows = @metrics.payslips_by_status %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <%= rhr_bar_chart(l(:label_wk_dash_payslip_status), rows, l(:label_wk_dash_value)) %>
+  <%= rhr_donut_chart(l(:label_wk_dash_payslip_status), rows, l(:label_wk_dash_value)) %>
 <% end %>

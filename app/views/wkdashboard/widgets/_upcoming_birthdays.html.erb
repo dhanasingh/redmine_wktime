@@ -1,6 +1,6 @@
 <% rows = @metrics.anniversary_rows(:birth) %>
 <% if rows.empty? %>
-  <p class="rhr-muted">No birthday this month.</p>
+  <%= rhr_dash_state('No birthday this month.') %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

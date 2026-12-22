@@ -7,12 +7,13 @@
     </div>
   </div>
 
-  <section class="rhr-card">
-    <h2 class="rhr-card-title"><%= l(:label_wk_dashboard_admin_title) %></h2>
+  <section class="rhr-card" aria-labelledby="rhr-dash-roles">
+    <h2 id="rhr-dash-roles"><%= l(:label_wk_dashboard_admin_title) %></h2>
     <p class="rhr-small rhr-muted"><%= l(:label_wk_dashboard_admin_hint) %></p>
     <%= form_tag({ controller: 'wkdashboard', action: 'dashboard_admin_save' }, :method => :post, :class => 'rhr-form') do %>
       <div class="rhr-table-wrap">
         <table class="rhr-table">
+          <caption class="rhr-visually-hidden"><%= l(:label_wk_dashboard_admin_title) %></caption>
           <thead>
             <tr>
               <th scope="col"><%= l(:label_wk_access_role) %></th>

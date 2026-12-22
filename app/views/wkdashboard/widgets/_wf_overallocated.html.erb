@@ -16,6 +16,6 @@
     </table>
   </div>
 <% else %>
-  <p class="rhr-muted"><%= l(:label_wk_wf_nothing_to_show) %></p>
+  <%= rhr_dash_state('<%= l(:label_wk_wf_nothing_to_show') %>) %>
 <% end %>
 <p><%= link_to l(:label_wk_workforce), { controller: 'wkworkforce', action: 'planning' }, class: 'rhr-btn rhr-btn--ghost rhr-btn--sm' %></p>

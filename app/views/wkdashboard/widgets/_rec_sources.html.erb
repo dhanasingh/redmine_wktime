@@ -1,6 +1,6 @@
 <% rows = @metrics.recruitment_source_counts %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_data) %></p>
+  <%= rhr_dash_state(l(:label_wk_no_data)) %>
 <% else %>
-  <%= rhr_bar_chart(l(:label_wk_dash_candidate_sources), rows, l(:label_wk_dash_value)) %>
+  <%= rhr_donut_chart(l(:label_wk_dash_candidate_sources), rows, l(:label_wk_dash_value)) %>
 <% end %>

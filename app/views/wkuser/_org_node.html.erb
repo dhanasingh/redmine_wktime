@@ -1,19 +1,30 @@
 <% children = @by_manager[user.id] || [] %>
-<li style="margin:4px 0;">
-  <span style="font-weight:600;">
-    <%= link_to user.name, { controller: 'wkuser', action: 'profile', user_id: user.id } %>
-  </span>
-  <% if user.wk_user&.role&.name.present? %>
-    <span style="font-size:11px; color:#64748b;"> — <%= user.wk_user.role.name %></span>
-  <% end %>
-  <% if user.wk_user&.department&.name.present? %>
-    <span style="font-size:11px; color:#94a3b8;">[<%= user.wk_user.department.name %>]</span>
-  <% end %>
+<% wk = user.wk_user %>
+<% depth = @org_depth.to_i %>
+<li>
+  <div class="rhr-tree-row" style="padding-inline-start: <%= 16 + depth * 24 %>px">
+    <%= rhr_icon(:user) %>
+    <span class="rhr-tree-name">
+      <%= link_to user.name, { controller: 'wkuser', action: 'profile', user_id: user.id } %>
+      <% if wk&.position&.name.present? %>
+        <span class="rhr-muted rhr-small">· <%= wk.position.name %></span>
+      <% end %>
+      <% if wk&.department&.name.present? %>
+        <span class="rhr-small"> · <%= wk.department.name %></span>
+      <% end %>
+    </span>
+    <% if children.any? %>
+      <span class="rhr-small rhr-muted"><%= l(:label_wk_people_count, :count => children.size) %></span>
+    <% end %>
+  </div>
   <% if children.any? %>
-    <ul style="margin-top:6px; padding-left:22px; border-left:2px solid #cbd5e1; list-style:none;">
+    <ul class="rhr-tree">
+      <% previous = @org_depth %>
+      <% @org_depth = depth + 1 %>
       <% children.each do |child| %>
         <%= render partial: 'wkuser/org_node', locals: { user: child } %>
       <% end %>
+      <% @org_depth = previous %>
     </ul>
   <% end %>
 </li>

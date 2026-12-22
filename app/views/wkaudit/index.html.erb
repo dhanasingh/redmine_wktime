@@ -1,60 +1,62 @@
 <%= render partial: "wkattendance/render_hr_tabs" %>
-  <div class="rhr-topbar">
-    <div>
-      <h1><%= l(:label_wk_audit_log) %></h1>
-      <div class="rhr-muted rhr-small"><%= l(:label_wk_audit_log_hint, days: WkHrAuditLog::RETENTION_DAYS) %></div>
-    </div>
+<div class="rhr-topbar">
+  <div><h1><%= l(:label_wk_audit_log) %></h1></div>
+</div>
+
+<%= form_tag({ controller: 'wkaudit', action: 'index' }, method: :get, class: 'rhr-filters', role: 'search') do %>
+  <div class="rhr-field">
+    <label for="a-action"><%= l(:label_wk_action) %></label>
+    <%= text_field_tag 'action_name', @action, id: 'a-action', placeholder: 'employee.' %>
   </div>
+  <div class="rhr-field">
+    <label for="a-emp"><%= l(:label_wk_employee_number) %></label>
+    <%= number_field_tag 'employee_id', @employee_number, id: 'a-emp', min: 1 %>
+  </div>
+  <div class="rhr-field">
+    <label for="a-from"><%= l(:label_wk_from) %></label>
+    <%= date_field_tag 'from', @from, id: 'a-from' %>
+  </div>
+  <div class="rhr-field">
+    <label for="a-to"><%= l(:label_wk_to) %></label>
+    <%= date_field_tag 'to', @to, id: 'a-to' %>
+  </div>
+  <div class="rhr-actions">
+    <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_apply) %></button>
+    <%= link_to l(:button_clear), { controller: 'wkaudit', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
+  </div>
+<% end %>
 
-  <%= form_tag({ controller: 'wkaudit', action: 'index' }, method: :get, class: 'rhr-filters') do %>
-    <div class="rhr-field">
-      <label for="action_filter"><%= l(:label_wk_action) %></label>
-      <%= select_tag 'action_filter', options_for_select([['', '']] + @actions, @action), id: 'action_filter' %>
-    </div>
-    <div class="rhr-field">
-      <label for="employee_number"><%= l(:label_wk_employee_number) %></label>
-      <%= text_field_tag 'employee_number', @employee_number, id: 'employee_number', size: 16 %>
-    </div>
-    <div class="rhr-field">
-      <label for="from"><%= l(:label_wk_from) %></label>
-      <%= date_field_tag 'from', @from, id: 'from' %>
-    </div>
-    <div class="rhr-field">
-      <label for="to"><%= l(:label_wk_to) %></label>
-      <%= date_field_tag 'to', @to, id: 'to' %>
-    </div>
-    <div class="rhr-actions">
-      <button type="submit" class="rhr-btn rhr-btn--primary"><%= l(:button_apply) %></button>
-      <%= link_to l(:button_clear), { controller: 'wkaudit', action: 'index' }, class: 'rhr-btn rhr-btn--ghost' %>
-    </div>
-  <% end %>
+<p class="rhr-muted rhr-small"><%= l(:label_wk_audit_log_hint, days: WkHrAuditLog::RETENTION_DAYS) %></p>
 
-  <section class="rhr-card">
-    <% if @entries.any? %>
-      <div class="rhr-table-wrap">
-        <table class="rhr-table">
-          <thead><tr>
-            <th scope="col"><%= l(:field_time) %></th>
-            <th scope="col"><%= l(:label_wk_by) %></th>
-            <th scope="col"><%= l(:label_wk_action) %></th>
-            <th scope="col"><%= l(:label_employee) %></th>
-            <th scope="col"><%= l(:label_wk_details) %></th>
-          </tr></thead>
-          <tbody>
-            <% @entries.each do |e| %>
-              <tr>
-                <td><%= e.occurred_at.localtime.strftime('%d/%m/%Y %I:%M %p') %></td>
-                <td><%= e.user&.name || '—' %></td>
-                <td><%= e.action %></td>
-                <td><%= e.employee_number.presence || (e.employee&.name || '—') %></td>
-                <td><%= e.details.presence || '—' %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-      <span class="pagination"><%= pagination_links_full @pages, @entry_count %></span>
-    <% else %>
-      <p class="nodata"><%= l(:label_no_data) %></p>
-    <% end %>
-  </section>
+<% if @entries.any? %>
+  <div class="rhr-table-wrap">
+    <table class="rhr-table">
+      <thead><tr>
+        <th scope="col"><%= l(:field_time) %></th>
+        <th scope="col"><%= l(:label_wk_by) %></th>
+        <th scope="col"><%= l(:label_wk_action) %></th>
+        <th scope="col"><%= l(:label_employee) %></th>
+        <th scope="col"><%= l(:label_wk_details) %></th>
+      </tr></thead>
+      <tbody>
+        <% @entries.each do |e| %>
+          <tr>
+            <td class="rhr-small"><time datetime="<%= e.occurred_at.utc.iso8601 %>"><%= e.occurred_at.localtime.strftime('%m/%d/%Y %I:%M %p') %></time></td>
+            <td><%= e.user&.name || '—' %></td>
+            <td><%= e.action %></td>
+            <td><% if e.employee.present? %><%= link_to e.employee.name, url_for(controller: 'wkuser', action: 'profile', id: e.employee.id) %><% else %>—<% end %></td>
+            <td class="rhr-small">
+              <% e.details.to_s.split('; ').each do |line| %><div class="rhr-muted"><%= line %></div><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <nav class="rhr-pagination pagination" aria-label="<%= l(:label_wk_pages) %>">
+    <ul class="pages"></ul>
+    <span><span class="items">(<%= @pages.first_item %>-<%= @pages.last_item %>/<%= @entry_count %>)</span></span>
+  </nav>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

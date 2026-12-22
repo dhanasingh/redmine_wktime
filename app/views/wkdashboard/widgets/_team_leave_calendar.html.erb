@@ -1,15 +1,2 @@
-<% rows = @metrics.team_leave_calendar_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No approved leave in the next 30 days.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_from) %></th><th scope="col"><%= l(:label_wk_widget_col_to) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td class="rhr-num"><%= row[:from] %></td><td class="rhr-num"><%= row[:to] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
+<% rows = @metrics.team_leave_calendar_rows(30, 5) %>
+<%= rhr_dash_calendar(rows.map { |row| { :date => row[:from], :title => "#{row[:employee]} – #{row[:from]} .. #{row[:to]}", :kind => 'leave', :url => url_for(controller: 'wkleaverequest', action: 'approvals') } }, l(:label_wk_nothing_to_show)) %>

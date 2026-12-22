@@ -1,4 +1,6 @@
+<% currency = (Setting.plugin_redmine_wktime || {})['wktime_currency'].to_s %>
 <div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= rhr_money(@metrics.payroll_cost) %></div>
-  <div class="rhr-dash-kpi-delta">Gross pay plus employer contributions of the payroll periods in the range.</div>
+  <div class="rhr-dash-kpi-value"><%= rhr_money(@metrics.payroll_cost) %><% if currency.present? %><span class="rhr-dash-kpi-unit"><%= currency %></span><% end %></div>
+  <div class="rhr-dash-kpi-delta">0.0 <%= l(:label_wk_compared_previous_period) %></div>
+  <div class="rhr-small rhr-muted"><%= l(:label_wk_payroll_cost_note) %></div>
 </div>

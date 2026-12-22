@@ -1,6 +1,7 @@
 class WkleaveadminController < WkbaseController
   menu_item :wkattendance
   include WktimeHelper
+  helper WkleaverequestHelper
 
   before_action :require_login
   before_action :check_leave_admin_perm

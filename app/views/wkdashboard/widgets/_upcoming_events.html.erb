@@ -1,15 +1,21 @@
-<% rows = @metrics.upcoming_holidays %>
-<% if rows.empty? %>
-  <p class="rhr-muted">No upcoming holiday.</p>
+<% events = @metrics.upcoming_holidays(8).map { |h| { :date => h.holiday_date.to_date, :title => h.description, :kind => 'holiday', :id => h.id } } %>
+<% events += @metrics.upcoming_anniversary_rows(30).map { |a| { :date => a[:date], :title => a[:name], :kind => 'anniversary', :id => a[:user_id] } } %>
+<% events = events.sort_by { |e| e[:date] }.first(8) %>
+<% if events.empty? %>
+  <%= rhr_dash_state(l(:label_wk_nothing_to_show)) %>
 <% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_holiday) %></th><th scope="col"><%= l(:label_wk_widget_col_date) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row.description %></td><td class="rhr-num"><%= row.holiday_date %></td></tr>
+  <ul class="rhr-dash-calendar">
+    <% events.each do |event| %>
+      <li>
+        <span class="rhr-dash-cal-date" aria-hidden="true"><span><%= event[:date].day %></span><small><%= event[:date].strftime('%b') %></small></span>
+        <span><span class="rhr-visually-hidden"><%= event[:date].strftime('%m/%d/%Y') %>: </span>
+        <% if event[:kind] == 'anniversary' %>
+          <a class="rhr-dash-cal-item rhr-dash-cal-item--anniversary" href="<%= url_for(controller: 'wkuser', action: 'show', id: event[:id]) %>"><%= event[:title] %></a>
+        <% else %>
+          <span class="rhr-dash-cal-item rhr-dash-cal-item--holiday"><%= event[:title] %></span>
         <% end %>
-      </tbody>
-    </table>
-  </div>
+        </span>
+      </li>
+    <% end %>
+  </ul>
 <% end %>

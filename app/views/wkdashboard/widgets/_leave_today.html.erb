@@ -1,15 +1,12 @@
 <% rows = @metrics.leave_today_rows %>
-<% if rows.empty? %>
-  <p class="rhr-muted">Nobody is on leave today.</p>
-<% else %>
-  <div class="rhr-table-wrap">
-    <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:label_wk_widget_col_employee) %></th><th scope="col"><%= l(:label_wk_widget_col_from) %></th><th scope="col"><%= l(:label_wk_widget_col_to) %></th></tr></thead>
-      <tbody>
-        <% rows.each do |row| %>
-          <tr><td><%= row[:employee] %></td><td class="rhr-num"><%= row[:from] %></td><td class="rhr-num"><%= row[:to] %></td></tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
+  <div class="rhr-dash-kpi-value"><%= rows.size %></div>
+  <div class="rhr-small rhr-muted"><%= l(:label_wk_today) %></div>
+</div>
+<% if rows.any? %>
+  <ul class="rhr-list" style="margin-top:12px">
+    <% rows.each do |row| %>
+      <li><span><%= row[:employee] %></span><span class="rhr-small"><%= row[:from] %> – <%= row[:to] %></span></li>
+    <% end %>
+  </ul>
 <% end %>

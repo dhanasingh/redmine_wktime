@@ -9,13 +9,17 @@ class WkauditController < WkbaseController
       render_403
       return
     end
-    @action = params[:action_filter].to_s.strip
-    @employee_number = params[:employee_number].to_s.strip
+    @action = params[:action_name].presence || params[:action_filter].to_s
+    @action = @action.to_s.strip
+    @employee_number = params[:employee_id].presence || params[:employee_number].to_s
+    @employee_number = @employee_number.to_s.strip
     @from = parse_date(params[:from])
     @to = parse_date(params[:to])
     scope = WkHrAuditLog.includes(:user, :employee).recent
-    scope = scope.where(:action => @action) if @action.present?
-    scope = scope.where(:employee_number => @employee_number) if @employee_number.present?
+    scope = scope.where('action LIKE ?', "#{@action}%") if @action.present?
+    if @employee_number.present?
+      scope = scope.where('employee_number = ? OR employee_id = ?', @employee_number, @employee_number.to_i)
+    end
     scope = scope.where('occurred_at >= ?', @from.beginning_of_day) if @from.present?
     scope = scope.where('occurred_at <= ?', @to.end_of_day) if @to.present?
     @entry_count = scope.count

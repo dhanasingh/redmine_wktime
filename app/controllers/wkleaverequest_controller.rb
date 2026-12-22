@@ -73,6 +73,8 @@ class WkleaverequestController < WkbaseController
   end
 
   def my_leave
+    @leave_year_start = Date.current.beginning_of_year
+    @leave_year_end = Date.current.end_of_year
     @balances = WkUserLeave.leaveCounts.to_a
     @my_requests = WkLeaveReq.get_all.leaveReqUser.order("wk_leave_reqs.start_date DESC").limit(50).to_a
     @pending_by_type = Hash.new(0.0)
@@ -98,6 +100,7 @@ class WkleaverequestController < WkbaseController
     @days = (@start_date..@end_date).to_a
 
     @departments = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).to_a
+    @department_options = department_options_with_depth
     @department_id = params[:department_id].presence
 
     employees = User.active.order(:firstname, :lastname)
@@ -120,7 +123,39 @@ class WkleaverequestController < WkbaseController
     end
   end
 
+  # Department select options of the calendar filter: every department with its
+  # depth shown as leading em dashes, parents before their children.
+  def department_options_with_depth
+    rows = WkCrmEnumeration.where(:enum_type => 'DP').order(:name).pluck(:id, :name, :department_id)
+    children = rows.group_by { |_id, _name, parent| parent }
+    options = []
+    walk = lambda do |parent_id, depth|
+      (children[parent_id] || []).each do |id, name, _parent|
+        label = depth.zero? ? name : "#{('— ' * depth).strip} #{name}"
+        options << [label, id]
+        walk.call(id, depth + 1)
+      end
+    end
+    walk.call(nil, 0)
+    orphan_ids = rows.map(&:first) - options.map(&:last)
+    orphan_ids.each { |id| row = rows.find { |r| r.first == id }; options << [row[1], id] }
+    options
+  end
+
+  # The older calendar grid kept as the legacy side of the Modern/Legacy switch.
+  def calendar_legacy
+    calendar
+    render :action => 'calendar_legacy'
+  end
+
   def approvals
+    @approval_steps = {}
+    WkLeaveApproval.where(:state => 'pending').includes(:step).find_each do |a|
+      next unless a.candidate_ids.include?(User.current.id)
+      hours = a.step&.escalate_after_hours
+      @approval_steps[a.leave_req_id] = { :step => a.position,
+                                          :due_at => (hours.present? ? a.created_at + hours.to_i.hours : nil) }
+    end
     base = WkLeaveReq.get_all.leaveReqStatus('S')
     @recent_decisions = WkLeaveApprovalDecision.where(:user_id => User.current.id)
                                                .order(:decided_at => :desc).limit(20).to_a
@@ -259,6 +294,15 @@ class WkleaverequestController < WkbaseController
       flash[:error] = leave_req.errors.full_messages.join('<br>')
     end
     redirect_to action: 'show', id: leave_req.id
+  end
+
+  # Scrap form posts decision=approve|reject with a comment to the same decision
+  # path as the older inline buttons.
+  def approval_decide
+    params[:lveReqID] = params[:id]
+    params[:reviewer_comment] = params[:comment]
+    params["submit_#{params[:decision].to_s == 'approve' ? 'A' : 'R'}"] = '1'
+    save
   end
 
   def save

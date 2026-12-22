@@ -25,7 +25,7 @@
         <td class="lbl-txt-align"><%= wk_user&.location&.name %></td>
         <td class="lbl-txt-align"><%= status_labels[entry.status] %></td>
         <td class="actions">
-          <%= wk_icon_btn(:edit, { action: 'edit', id: entry&.id, tab: controller_name }, title: l(:button_edit)) %>
+          <%= link_to({ action: 'edit', id: entry&.id, tab: controller_name }, :class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :title => l(:button_edit), :'aria-label' => l(:button_edit)) do %><%= rhr_icon(:edit) %><% end %>
         </td>
       </tr>
     <% end %>

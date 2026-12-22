@@ -1,6 +1,6 @@
 <% rows = @metrics.recruitment_interview_rows %>
 <% if rows.empty? %>
-  <p class="rhr-muted"><%= l(:label_wk_no_interviews) %></p>
+  <%= rhr_dash_state('<%= l(:label_wk_no_interviews') %>) %>
 <% else %>
   <div class="rhr-table-wrap">
     <table class="rhr-table">

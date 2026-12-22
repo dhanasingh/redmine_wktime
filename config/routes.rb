@@ -242,6 +242,8 @@ post 'wkpayrolladmin/runs/:id', :to => 'wkpayrolladmin#run_update'
 get 'wkpayrolladmin/payslips', :to => 'wkpayrolladmin#payslips'
 post 'wkpayrolladmin/payslips', :to => 'wkpayrolladmin#payslip_save'
 get 'wkpayrolladmin/payslips/:id/download', :to => 'wkpayrolladmin#payslip_download'
+patch 'wkpayrolladmin/payslips/:id', :to => 'wkpayrolladmin#payslip_save'
+put 'wkpayrolladmin/payslips/:id', :to => 'wkpayrolladmin#payslip_save'
 post 'wkpayrolladmin/payslips/:id/reissue', :to => 'wkpayrolladmin#payslip_reissue'
 post 'wkpayrolladmin/payslips/:id/withdraw', :to => 'wkpayrolladmin#payslip_withdraw'
 delete 'wkpayrolladmin/payslips/:id', :to => 'wkpayrolladmin#payslip_destroy'
@@ -694,6 +696,7 @@ post 'wkleaveadmin/balances/generate', :to => 'wkleaveadmin#generate_accruals'
 get 'wkleaveadmin/balances/:user_id/:leave_type_id', :to => 'wkleaveadmin#balance_detail'
 get 'wkleaveadmin/balances/:id', :to => 'wkleaveadmin#balance_show', :constraints => { :id => /[0-9]+/ }
 get 'wkleaverequest/calendar', :to => 'wkleaverequest#calendar'
+get 'wkleaverequest/calendar_legacy', :to => 'wkleaverequest#calendar_legacy'
 
 post 'wkleaverequest/delegations', :to => 'wkleaverequest#delegation_save'
 delete 'wkleaverequest/delegations/:id', :to => 'wkleaverequest#delegation_destroy'
@@ -706,6 +709,7 @@ get 'wkleaverequest/new', :to => 'wkleaverequest#new'
 get 'wkleaverequest/edit', :to => 'wkleaverequest#edit'
 
 post 'wkleaverequest/save', :to => 'wkleaverequest#save'
+post 'wkleaverequest/approvals/:id/decide', :to => 'wkleaverequest#approval_decide'
 
 get 'wkleaverequest/get_leave_available_hours', :to => 'wkleaverequest#get_leave_available_hours'
 
@@ -741,6 +745,7 @@ post 'wkpayroll/income_tax', :to => 'wkpayroll#income_tax'
 get 'wkpayroll/get_recursive_comp', :to => 'wkpayroll#get_recursive_comp'
 
 delete 'wkpayroll/destroy', to: 'wkpayroll#destroy'
+post 'wkbase/ui_mode', to: 'wkbase#ui_mode'
 
 # For HR Scheduling
 

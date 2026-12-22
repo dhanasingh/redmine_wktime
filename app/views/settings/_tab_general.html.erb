@@ -66,4 +66,8 @@
 			<%= check_box_tag 'settings[wk_dashboard_as_home]', '1', @settings['wk_dashboard_as_home'].to_i == 1, id: "wk_dashboard_as_home" %>
 			<label for="wk_dashboard_as_home"> <%= l(:label_dashboard_as_home) %></label>
 		</p>
+		<p style="padding-left:220px;">
+			<%= check_box_tag 'settings[wktime_show_logo]', '1', @settings['wktime_show_logo'].to_s != '0', id: "wktime_show_logo" %>
+			<label for="wktime_show_logo"> <%= l(:label_wk_branding_show_on_pages) %></label>
+		</p>
 	</fieldset>

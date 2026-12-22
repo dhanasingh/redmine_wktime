@@ -68,13 +68,13 @@
   <% end %>
 
   <% if %w[executive finance hr_admin hr_operations workforce manager performance recruitment].include?(@dashboard) %>
-    <section class="rhr-card rhr-dash-filters">
-      <%= form_tag({ controller: 'wkdashboard', action: @dashboard == 'employee' ? 'my_dashboard' : @dashboard },
-                   :method => :get, :class => 'rhr-filters') do %>
+    <%= form_tag({ controller: 'wkdashboard', action: @dashboard == 'employee' ? 'my_dashboard' : @dashboard },
+                 :method => :get, :class => 'rhr-dash-filters', :role => 'search',
+                 'aria-label' => l(:label_wk_dashboard_filters)) do %>
         <div class="rhr-field"><label for="dash_period"><%= l(:label_wk_period) %></label>
           <%= select_tag 'period', options_for_select(periods, params[:period].to_s.presence || 'last12'), id: 'dash_period' %></div>
-        <div class="rhr-field"><label for="dash_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'from', @from, id: 'dash_from' %></div>
-        <div class="rhr-field"><label for="dash_to"><%= l(:label_wk_to) %></label><%= date_field_tag 'to', @to, id: 'dash_to' %></div>
+        <div class="rhr-field rhr-dash-custom"><label for="dash_from"><%= l(:label_wk_from) %></label><%= date_field_tag 'from', @from, id: 'dash_from' %></div>
+        <div class="rhr-field rhr-dash-custom"><label for="dash_to"><%= l(:label_wk_to) %></label><%= date_field_tag 'to', @to, id: 'dash_to' %></div>
         <div class="rhr-field"><label for="dash_dept"><%= l(:label_wk_department) %></label>
           <%= select_tag 'department_id', options_for_select([['All', '']] + @departments.map { |d| [d.name, d.id] }, @department_id), id: 'dash_dept' %></div>
         <div class="rhr-field"><label for="dash_loc"><%= l(:label_wk_location) %></label>
@@ -103,16 +103,15 @@
           <div class="rhr-field"><label for="dash_currency"><%= l(:label_wk_currency) %></label>
             <%= select_tag 'currency', options_for_select([['All', '']] + (@currencies || []), @currency), id: 'dash_currency' %></div>
         <% end %>
-        <div class="rhr-actions">
-          <button type="submit" class="rhr-btn"><svg aria-hidden="true" focusable="false" class="rhr-icon"><use href="#rhr-i-filter" /></svg><%= l(:button_apply) %></button>
-          <%= link_to l(:button_wk_clear), { controller: 'wkdashboard', action: @dashboard }, class: 'rhr-btn rhr-btn--ghost' %>
-          <%= hidden_field_tag 'authenticity_token', form_authenticity_token %>
+        <div class="rhr-form-actions">
+          <button type="submit" class="rhr-btn"><%= wk_icon(:filter) %><span><%= l(:button_apply) %></span></button>
           <%= button_tag(l(:label_wk_save_as_my_filters), :type => 'submit', :class => 'rhr-btn rhr-btn--ghost',
                          :formaction => url_for(:controller => 'wkdashboard', :action => 'filters_save', :dashboard => @dashboard),
-                         :formmethod => 'post') %>
+                         :formmethod => 'post', :name => nil) %>
+          <%= hidden_field_tag 'authenticity_token', form_authenticity_token %>
+          <%= link_to l(:button_wk_clear), { controller: 'wkdashboard', action: @dashboard }, class: 'rhr-btn rhr-btn--ghost' %>
         </div>
-      <% end %>
-    </section>
+    <% end %>
   <% end %>
 
   <div class="rhr-dash" data-rhr-dashboard="<%= @dashboard %>"

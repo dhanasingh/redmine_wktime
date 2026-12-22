@@ -1,4 +1,3 @@
-<div class="rhr-dash-kpi rhr-dash-kpi--neutral">
-  <div class="rhr-dash-kpi-value"><%= @metrics.open_requisitions %></div>
-  <div class="rhr-dash-kpi-delta"><%= @metrics.applications_in_pipeline %> applications in progress</div>
-</div>
+<% rows = @metrics.recruitment_funnel_rows %>
+<%= rhr_funnel(WkDashboardWidgets.title('recruitment_summary'), rows) %>
+<p class="rhr-small rhr-muted"><%= l(:label_wk_open_positions) %>: <%= @metrics.recruitment_open_headcount %></p>

@@ -1,43 +1,34 @@
 <%= stylesheet_link_tag 'wk-modern', :plugin => "redmine_wktime" %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
 <div class="rhr-topbar">
-      <div><h1><%= l(:label_wk_onboarding_templates) %></h1></div>
-  <div><h2><%= l(:label_wk_onboarding_templates) %></h2><div class="rhr-muted rhr-small"><%= @templates.size %></div></div>
+  <div><h1><%= l(:label_wk_onboarding_templates) %></h1></div>
   <div class="rhr-actions">
-    <%= wk_btn(l(:label_wk_new_template), { controller: 'wkonboarding', action: 'template_new' }, icon: :plus) %>
-    <%= wk_btn(l(:label_wk_onboarding_checklist), { controller: 'wkonboarding', action: 'index' }, icon: :chevron) %>
+    <%= link_to url_for(controller: 'wkonboarding', action: 'template_new'), class: 'rhr-btn rhr-btn--primary' do %><%= wk_icon(:plus) %><span><%= l(:label_wk_new_template) %></span><% end %>
   </div>
 </div>
-<div class="rhr-card">
-  <h3 class="rhr-card-title"><%= l(:label_wk_new_template) %></h3>
-  <%= form_tag({ controller: 'wkonboarding', action: 'save_template' }, :method => :post) do %>
-    <div class="rhr-field"><label for="template_name"><%= l(:field_wk_policy_name) %></label><%= text_field_tag 'template[name]', nil, :required => true %></div>
-    <div class="rhr-field"><label for="template_description"><%= l(:field_wk_description) %></label><%= text_area_tag 'template[description]', nil, :rows => 2, :cols => 50 %></div>
-    <div class="rhr-field"><label for="template_tasks"><%= l(:label_wk_template_tasks) %></label><%= text_area_tag 'template[tasks]', nil, :rows => 6, :cols => 60 %></div>
-    <div class="rhr-field"><label><%= l(:field_status) %></label><%= check_box_tag 'template[active]', '1', true %> <%= l(:label_wk_leave_type_status_active) %></div>
-    <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %><%= wk_icon(:check) %><span><%= l(:button_save) %></span><% end %>
-  <% end %>
-</div>
-<div class="rhr-card">
-  <% if @templates.any? %>
+
+<% if @templates.any? %>
+  <div class="rhr-table-wrap">
     <table class="rhr-table">
-      <thead><tr><th scope="col"><%= l(:field_wk_policy_name) %></th><th scope="col" style="width:130px;"><%= l(:label_wk_type) %></th><th scope="col"><%= l(:field_wk_description) %></th><th scope="col" style="width:80px;"><%= l(:label_wk_tasks) %></th><th scope="col" style="width:90px;"><%= l(:field_status) %></th><th scope="col" class="actions"></th></tr></thead>
+      <caption class="rhr-visually-hidden"><%= l(:label_wk_onboarding_templates) %></caption>
+      <thead><tr>
+        <th scope="col"><%= l(:field_wk_policy_name) %></th>
+        <th scope="col"><%= l(:label_wk_type) %></th>
+        <th scope="col"><%= l(:label_wk_tasks) %></th>
+        <th scope="col"><%= l(:field_status) %></th>
+      </tr></thead>
       <tbody>
         <% @templates.each do |t| %>
           <tr>
-            <td><%= t.name %></td><td><%= t.kind %></td><td><%= t.description %></td><td><%= t.task_lines.size %></td>
-            <td><%= t.active ? l(:label_wk_leave_type_status_active) : l(:label_wk_leave_type_status_inactive) %></td>
-            <td class="actions">
-              <%= wk_icon_btn(:edit, { controller: 'wkonboarding', action: 'template_edit', id: t.id }, :title => l(:button_edit)) %>
-              <%= form_tag({ controller: 'wkonboarding', action: 'destroy_template', id: t.id }, :method => :delete, :style => 'display:inline;') do %>
-                <%= button_tag(:class => 'wk-btn wk-btn-danger wk-btn-icon', :name => nil, :title => l(:button_delete)) do %><%= wk_icon(:trash, 16) %><% end %>
-              <% end %>
-            </td>
+            <td><%= link_to t.name, { controller: 'wkonboarding', action: 'template_edit', id: t.id } %></td>
+            <td><%= l(:"label_wk_onboarding_kind_#{t.kind}", :default => t.kind.to_s.capitalize) %></td>
+            <td class="rhr-num"><%= t.task_lines.size %></td>
+            <td><span class="rhr-pill rhr-pill--<%= t.active ? 'success' : 'neutral' %>"><%= t.active ? l(:label_wk_status_active) : l(:label_wk_leave_type_status_inactive) %></span></td>
           </tr>
         <% end %>
       </tbody>
     </table>
-  <% else %>
-    <p class="nodata"><%= l(:label_no_data) %></p>
-  <% end %>
-</div>
+  </div>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

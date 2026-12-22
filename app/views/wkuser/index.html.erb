@@ -8,13 +8,13 @@
 
 <div class="rhr-topbar">
   <div>
-    <h2><%= l(:label_wk_directory) %></h2>
+    <h1><%= l(:label_wk_directory) %></h1>
     <div class="rhr-muted rhr-small"><%= @user_count.to_i %> <%= l(:label_employee) %></div>
   </div>
   <div class="rhr-actions">
-    <div class="wk-btn-group">
-      <%= link_to l(:label_wk_view_table), url_for(view_params.merge(view: 'table')), class: "wk-btn #{view_mode == 'table' ? 'is-active' : ''}" %>
-      <%= link_to l(:label_wk_view_cards), url_for(view_params.merge(view: 'cards')), class: "wk-btn #{view_mode == 'cards' ? 'is-active' : ''}" %>
+    <div class="rhr-actions">
+      <%= link_to l(:label_wk_view_table), url_for(view_params.merge(view: 'table')), class: "rhr-btn rhr-btn--sm #{view_mode == 'table' ? 'rhr-btn--primary' : ''}" %>
+      <%= link_to l(:label_wk_view_cards), url_for(view_params.merge(view: 'cards')), class: "rhr-btn rhr-btn--sm #{view_mode == 'cards' ? 'rhr-btn--primary' : ''}" %>
     </div>
     <%= wk_btn(l(:button_wk_export_csv), url_for(view_params.merge(format: 'csv')), icon: :download) %>
     <% if User.current.allowed_to?(:add_users, nil, :global => true) %>
@@ -34,8 +34,8 @@
     <label for='name'><%= l(:label_search) %></label>
     <%= text_field_tag 'name', controller.getSession(:name), :size => 24 %>
     <div class="rhr-actions">
-      <%= button_tag(:class => 'wk-btn rhr-btn--primary', :name => nil) do %>
-        <%= wk_icon(:filter) %><span><%= l(:button_apply) %></span>
+      <%= button_tag(:class => 'rhr-btn rhr-btn--primary', :name => nil) do %>
+        <%= rhr_icon(:filter) %><span><%= l(:button_apply) %></span>
       <% end %>
       <%= wk_btn(l(:button_clear), { tab: controller_name, clear: true }, icon: :refresh, variant: 'ghost') %>
     </div>
@@ -54,7 +54,7 @@
           <div style="font-weight:700; font-size:14px;">
             <%= link_to u.name, { action: 'show', id: u.id } %>
           </div>
-          <%= wk_icon_btn(:edit, { action: 'edit', id: u.id, tab: controller_name }, title: l(:button_edit)) %>
+          <%= link_to({ action: 'edit', id: u.id, tab: controller_name }, :class => 'rhr-btn rhr-btn--sm rhr-btn--ghost', :title => l(:button_edit), :'aria-label' => l(:button_edit)) do %><%= rhr_icon(:edit) %><% end %>
         </div>
         <div style="font-size:12px; color:#64748b;"><%= u.mail %></div>
         <div style="font-size:12px; color:#475569;"><%= u.erpmineuser&.role&.name.presence || 'Employee' %></div>
