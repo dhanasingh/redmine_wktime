@@ -105,6 +105,7 @@
 			<%=h hidden_field_tag('total', ("%.2f" % @total_hours) ) %>
 			<%=h hidden_field_tag('unit', currencySym) %>
 			</td>
+			<% unless @renderer.showSpentOnInRow %><td></td><% end %>
 			</tr>
 			<%=h hidden_field_tag('hidden_clock_in_out', "" )  %>
 			<% if controller.showWorktimeHeader && @renderer.showWorkTimeHeader %>

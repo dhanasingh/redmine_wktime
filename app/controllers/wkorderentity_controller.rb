@@ -102,7 +102,7 @@ class WkorderentityController < WkbillingController
 				# end
 			end
 
-			if filter_type == '1'
+			if filter_type == '1' || filter_type.blank?
 				if  projectId.blank?
 					accProjects = WkAccountProject.all.order(:parent_type, :parent_id)
 				else

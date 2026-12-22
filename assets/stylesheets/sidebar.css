@@ -121,3 +121,13 @@ form#query_form .autoscroll {
 table#wktimeHeader #mapContainer #map {
   position: unset !important;
 }
+
+/* CRM activity: hide the theme wrapper with its select, narrow time dropdowns */
+.controller-wkcrmactivity .ui.dropdown:has(> select[style*="display: none"]) {
+  display: none;
+}
+
+.controller-wkcrmactivity .ui.dropdown.selection:has(> select[id$="_hour"], > select[id$="_min"], > select#rating) {
+  min-width: 0;
+  width: 70px;
+}
