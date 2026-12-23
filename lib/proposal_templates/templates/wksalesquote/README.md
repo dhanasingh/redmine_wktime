@@ -2,12 +2,15 @@
 
 Put your company's Word templates (`.docx`) in this folder. Each template appears in the **DOCX** menu of a saved sales quote, next to "Also available in: PDF | CSV". If the folder has no `.docx` file, the menu is hidden.
 
-The plugin ships no templates, because each company writes its own. Keep a copy of your templates outside the plugin as well.
+The plugin ships one plain template, `Standard.docx`, with the quote number, date, addresses, items, taxes and total. **Do not edit it directly**, because a plugin upgrade replaces it. Copy it under a new name and edit the copy. Keep a copy of your templates outside the plugin as well.
 
 ## Adding a template
 
-1. Write the document in Word. Wherever a quote value should go, type a `[[Marker]]` from the list below.
-2. Save it as `.docx` in this folder. The server does not need a restart.
+1. Copy `Standard.docx` under a new name, or start a new Word document.
+2. Add your logo and text. Wherever a quote value should go, type a `[[Marker]]` from the list below.
+3. Save it as `.docx` in this folder. The server does not need a restart.
+
+`Standard.docx` leaves out `[[Description]]` and the `Terms` list, because their markers stay in the document when they are blank. Add them to your copy if you use them.
 
 The file name becomes the menu name:
 - `_` and `-` turn into spaces.
