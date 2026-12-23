@@ -1,8 +1,9 @@
 # Usage: bundle exec rake erpmine:update_missing_te_status RAILS_ENV=production YEAR=2026 USER_STATUS=active
-#   YEAR         only that year's sheets and entries; omit for all years
+# Only entries that belong to a timesheet or expense sheet get a status.
+#   YEAR         only that year's sheets; omit for all years
 #   USER_STATUS  active = active users only; omit or all = all users (inactive included)
 namespace :erpmine do
-  desc 'Add missing time and expense entry statuses and update sheet statuses'
+  desc 'Add missing timesheet and expense sheet entry statuses and update sheet statuses'
   task update_missing_te_status: :environment do
     [Wktime, TimeEntry, Wkexpense, WkExpenseEntry, WkStatus].each do |model|
       raise "Missing database table: #{model.table_name}" unless model.table_exists?
@@ -35,7 +36,6 @@ namespace :erpmine do
       success = 0
       sheets_updated = 0
       errors = 0
-      failed_users = []
       # A sheet that starts up to 6 days before the year still holds that year's first entries.
       sheets = sheet_model.all
       sheets = sheets.where(begin_date: (year_range.begin - 6)..year_range.end) if year_range
@@ -59,12 +59,21 @@ namespace :erpmine do
 
           week_rows.select { |row| row[3].nil? }.each do |row|
             entry_id, _spent_on, created_on = row
+            # submitted_on is a server-local date, so compare created_on in server time too.
             was_submitted = %w[s a r pa pr].include?(sheet.status) &&
-                            (!sheet.submitted_on || created_on.to_date <= sheet.submitted_on)
-            new_statuses << { status_for_type: entry_model.name, status_for_id: entry_id,
-                              status: was_submitted ? 's' : 'n',
-                              status_date: status_date_type.cast(was_submitted ? (sheet.submitted_on || sheet.updated_at) : created_on),
-                              status_by_id: was_submitted ? (sheet.submitter_id || sheet.user_id) : sheet.user_id,
+                            (!sheet.submitted_on || created_on.localtime.to_date <= sheet.submitted_on)
+            status, status_date, status_by_id =
+              if !was_submitted
+                ['n', created_on, sheet.user_id]
+              elsif %w[a r].include?(sheet.status)
+                # Approved and rejected sheets pass on their own status.
+                [sheet.status, sheet.statusupdate_on || sheet.submitted_on || sheet.updated_at,
+                 sheet.statusupdater_id || sheet.submitter_id || sheet.user_id]
+              else
+                ['s', sheet.submitted_on || sheet.updated_at, sheet.submitter_id || sheet.user_id]
+              end
+            new_statuses << { status_for_type: entry_model.name, status_for_id: entry_id, status: status,
+                              status_date: status_date_type.cast(status_date), status_by_id: status_by_id,
                               created_at: now, updated_at: now }
             # A later sheet that covers the same day then sees the entry as already having a status.
             row[3] = new_statuses.last[:status]
@@ -87,30 +96,9 @@ namespace :erpmine do
       rescue => e
         # Skip the failed user and go on; a re-run picks up only what is still missing.
         errors += 1
-        failed_users << user_id
         puts "#{sheet_name} user #{user_id} failed: #{e.message}"
       end
 
-      # Entries outside a sheet have no submission history and are new.
-      entries = entry_model.left_joins(:wkstatus).where(wk_statuses: { id: nil })
-      entries = entries.where(spent_on: year_range) if year_range
-      entries = entries.where(user_id: users) if users
-      # A failed user's sheet entries still have no status; leave them for the re-run, not as outside-sheet entries.
-      entries = entries.where.not(user_id: failed_users) if failed_users.any?
-      entries.in_batches(of: 1000) do |batch|
-        now = Time.now
-        new_statuses = batch.pluck(:id, :user_id, :created_on).map do |entry_id, user_id, created_on|
-          { status_for_type: entry_model.name, status_for_id: entry_id, status: 'n',
-            status_date: status_date_type.cast(created_on), status_by_id: user_id,
-            created_at: now, updated_at: now }
-        end
-        to_process += new_statuses.size
-        WkStatus.insert_all!(new_statuses)
-        success += new_statuses.size
-      rescue => e
-        errors += 1
-        puts "#{sheet_name} entries outside a sheet, batch failed: #{e.message}"
-      end
       total_without_status += to_process
       created_status_count += success
       updated_sheet_count += sheets_updated
