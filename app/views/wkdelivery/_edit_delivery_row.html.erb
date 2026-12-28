@@ -64,7 +64,7 @@
 
 		<td class="lbl-txt-align" headers="currency">
 			<%= hidden_field_tag("currency_#{row_index}", entry.currency, id: "hidden" ) %>
-			<%= select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, selected: entry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : entry.currency), disabled: isDisable, style: "width: 100%;") %>
+			<%= select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, selected: entry.blank? ? Setting.plugin_erpmine['wktime_currency'] : entry.currency), disabled: isDisable, style: "width: 100%;") %>
 		</td>
 
 		<td headers="cost_price">
@@ -130,7 +130,7 @@
 		</td>
 
 		<td class="lbl-txt-align" headers="currency">
-			<%= select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, selected: entry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : entry.currency), disabled: isDisable, style: "width: 100%;") %>
+			<%= select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, selected: entry.blank? ? Setting.plugin_erpmine['wktime_currency'] : entry.currency), disabled: isDisable, style: "width: 100%;") %>
 		</td>
 
 		<td headers="cost_price">

@@ -1,11 +1,11 @@
-<%= stylesheet_link_tag 'font-awesome.min', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'font-awesome.min', :plugin => "erpmine" %>
 <% wktime_helper = Object.new.extend(WktimeHelper) %>
 <% notification_helper = Object.new.extend(WknotificationHelper) %>
 <% if wktime_helper.isChecked('te_save_geo_location') ||
 		wktime_helper.isChecked('att_save_geo_location') ||
 		wktime_helper.isChecked('crm_save_geo_location') ||
 		wktime_helper.isChecked('asset_save_geo_location') %>
-			<%= javascript_include_tag 'geo_location', :plugin => "redmine_wktime" %>
+			<%= javascript_include_tag 'geo_location', :plugin => "erpmine" %>
 <% end %>
 <%
    lastAttnEntries = wktime_helper.findLastAttnEntry(true)
@@ -13,7 +13,7 @@
   	  @lastAttnEntry = lastAttnEntries[0]
    end
 %>
-<%= javascript_include_tag 'timer', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'timer', :plugin => "erpmine" %>
 
 <!-- For label -->
 <script>
@@ -142,10 +142,10 @@ var label_no_data = "<%= l(:label_no_data) %>";
 	<div id="clockINOUT">
 		<span id="appendlabel"><%= totalhours1 %></span>
 		<div id="startdiv">
-			<%= image_tag("widgetclockin.png", :id => 'clockin' , :plugin => "redmine_wktime", :style => hideStart ? "display:none;" : "display:block;" ) %>
+			<%= image_tag("widgetclockin.png", :id => 'clockin' , :plugin => "erpmine", :style => hideStart ? "display:none;" : "display:block;" ) %>
 		</div>
 		<div id="enddiv">
-			<%= image_tag("widgetclockout.png", :id => 'clockout', :plugin => "redmine_wktime", :style => hideEnd ? "display:none;" : "display:block;") %>
+			<%= image_tag("widgetclockout.png", :id => 'clockout', :plugin => "erpmine", :style => hideEnd ? "display:none;" : "display:block;") %>
 		</div>
 	</div>
 	<div style="clear: both;"></div>
@@ -205,7 +205,7 @@ var label_no_data = "<%= l(:label_no_data) %>";
 <% if wktime_helper.isChecked("label_enable_issue_logger") && User.current.logged? && wktime_helper.checkViewPermission
 		lastIssueLog = WkSpentFor.getIssueLog.first
 		imgName = lastIssueLog.present? ? "finish" : "start"
-		image = image_tag(imgName + '.png', plugin: "redmine_wktime", style: "height: 25px")
+		image = image_tag(imgName + '.png', plugin: "erpmine", style: "height: 25px")
 		trigger = content_tag("span", image, id: 'issueImg', class: "drdn-trigger")
 		issueURL = "/wktime/get_issue_loggers?autocomplete=true"
 		issue = text_field_tag("issue", "", id: "issues-quick-search", class: "autocomplete", data: {automcomplete_url: issueURL},

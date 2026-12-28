@@ -102,7 +102,7 @@ include WkinventoryHelper
 			@shipment = WkShipment.find(params[:shipment_id].to_i)
 			@shipmentItem = @shipment.inventory_items.shipment_item
 		else
-			@shipmentItem << @shipment.inventory_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency'])
+			@shipmentItem << @shipment.inventory_items.new(currency: Setting.plugin_erpmine['wktime_currency'])
 		end
 		if !params[:populate_items].blank? && params[:populate_items] == '1' && !params[:si_id].blank?
 			@shipment.parent_type = params[:related_to]
@@ -162,7 +162,7 @@ include WkinventoryHelper
 		totalRow = params[:totalrow].to_i
 		savedRows = 0
 		deletedRows = 0
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		assetAccountingHash = Hash.new
 		assetTotal = 0
 		while savedRows < totalRow

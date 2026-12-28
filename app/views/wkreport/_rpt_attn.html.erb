@@ -1,5 +1,5 @@
 <%= stylesheet_link_tag 'application' , :media => "all" %>
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-time', :plugin => "erpmine" %>
 
 <style type="text/css">		
 		.tbl-report{
@@ -51,7 +51,7 @@
 </thead>
 <tbody>
 <%
-	showSlno = false #if Setting.plugin_redmine_wktime['wktime_attn_employee_id_cf'].blank? || Setting.plugin_redmine_wktime['wktime_attn_employee_id_cf'].to_i == 0
+	showSlno = false #if Setting.plugin_erpmine['wktime_attn_employee_id_cf'].blank? || Setting.plugin_erpmine['wktime_attn_employee_id_cf'].to_i == 0
 %>
 <% data[:user_data].each do |key, entry| -%>
 <tr class="<%= cycle("odd", "even") %>">

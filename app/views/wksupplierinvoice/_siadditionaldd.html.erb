@@ -16,7 +16,7 @@
 		rfqId = rfq_arr.blank? ? 0 : rfq_arr[0][1]
 		accountArr = options_for_wktime_account(false, controller.getOrderAccountType, controller.additionalAccountType)
 		parent_id = accountArr.blank? ? 0 : accountArr[0][1]
-		purchase_order_optional = Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].to_i == 1
+		purchase_order_optional = Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'].to_i == 1
 		purchase_order_required = required_fields && !purchase_order_optional
 	%>
 	<th align="left"><label for="po_id"><%= l(:label_purchase_order) %><%= ' ' if purchase_order_required %><%= content_tag(:span, '*', class: 'required', 'aria-hidden': true) if purchase_order_required %></label></th>

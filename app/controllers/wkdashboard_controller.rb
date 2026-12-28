@@ -240,7 +240,7 @@ class WkdashboardController < WkbaseController
 				.select('wk_payments.parent_id, wk_payments.parent_type, SUM(wk_payment_items.amount) AS total_amount')
 
 
-			currency =  Setting.plugin_redmine_wktime['wktime_currency']
+			currency =  Setting.plugin_erpmine['wktime_currency']
 
 			inv_tot = invoices.each_with_object({}) do |r, h|
 				next unless r.parent_id && r.parent_type

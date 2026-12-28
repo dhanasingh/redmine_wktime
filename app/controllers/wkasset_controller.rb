@@ -102,7 +102,7 @@ class WkassetController < WkproductitemController
 	end
 
 	def update_disposed_asset
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		assetProperty = WkAssetProperty.find(params[:asset_property_id])
 		assetProperty.is_disposed = true
 		assetProperty.disposed_rate = params[:dispose_amount].to_f
@@ -124,7 +124,7 @@ class WkassetController < WkproductitemController
 				transAmounts << {assetLedgerId => params[:asset_current_value].to_f, "detail_type" => "c"}
 				transAmounts << {assetSaleLedgerId => asset_value.abs, "detail_type" => asset_value > 0 ? "c" : "d"}
 				transAmounts << {assetReceiptLedgerId => assetProperty.disposed_rate, "detail_type" => "d"}
-				isDiffCur = Setting.plugin_redmine_wktime['wktime_currency'] != assetProperty.currency
+				isDiffCur = Setting.plugin_erpmine['wktime_currency'] != assetProperty.currency
 				glTransaction = saveGlTransaction("asset", nil, Date.today, 'J', nil, transAmounts, sysCurrency, isDiffCur, nil)
 				unless glTransaction.blank?
 					WkAssetProperty.where(:id => assetProperty.id).update(gl_transaction_id: glTransaction.id)

@@ -132,11 +132,11 @@ namespace :erpmine do
       public_holiday_id = public_holiday&.id&.to_s
       loss_of_pay_id    = loss_of_pay&.id&.to_s
 
-      # --- Update or create plugin_redmine_wktime settings hash ---
-      current = (Setting.plugin_redmine_wktime || {}).to_h
+      # --- Update or create plugin_erpmine settings hash ---
+      current = (Setting.plugin_erpmine || {}).to_h
       current['wktime_holiday']   = public_holiday_id if public_holiday_id.present?
       current['wktime_loss_of_pay'] = loss_of_pay_id if loss_of_pay_id.present?
-      Setting.plugin_redmine_wktime = current
+      Setting.plugin_erpmine = current
     end
   end
 

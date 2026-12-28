@@ -55,5 +55,35 @@ class CreateWkAttributeLinks < ActiveRecord::Migration[4.2]
     change_column_null :wk_products, :attribute_group_id, false
     drop_table :wk_inv_item_attributes
     drop_table :wk_product_attr_groups
+    restore_redmine_wktime
+  end
+
+  private
+
+  # Downgrade to 5.1.2 or older: old plugin name, no partial statuses
+  def restore_redmine_wktime
+    target = ENV['VERSION'].to_i
+    return unless target.positive? # 0 = uninstall
+
+    versions = connection.select_values("SELECT version FROM schema_migrations WHERE version LIKE '%-erpmine'")
+    # Newer rows keep the name, Redmine deletes them by it
+    versions = versions.select { |version| version.to_i <= target }.map { |version| connection.quote(version) }
+    execute <<~SQL
+      UPDATE schema_migrations SET version = REPLACE(version, '-erpmine', '-redmine_wktime')
+      WHERE version IN (#{versions.join(', ')})
+    SQL
+    execute "UPDATE settings SET name = 'plugin_redmine_wktime' WHERE name = 'plugin_erpmine'"
+
+    # 5.1.2 never approves an entry that has an n or s row
+    execute <<~SQL
+      DELETE FROM wk_statuses
+      WHERE status_for_type IN ('TimeEntry', 'WkExpenseEntry') AND status IN ('n', 's')
+    SQL
+    %w[wktimes wkexpenses].each do |table|
+      execute <<~SQL
+        UPDATE #{table} SET status = CASE status WHEN 'pr' THEN 'r' WHEN 'pa' THEN 's' ELSE 'n' END
+        WHERE status IN ('pr', 'pa', 'ps')
+      SQL
+    end
   end
 end

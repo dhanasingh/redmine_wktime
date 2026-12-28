@@ -776,7 +776,7 @@ class WkorderentityController < WkbillingController
 		listTotal(pdf, columnWidth, @invoiceItem, l(:label_grand_total))
 		pdf.ln(7)
 		pdf.SetFontStyle('B',10)
-		if (Setting.plugin_redmine_wktime['wktime_hide_amount_in_words'].to_i != 1)
+		if (Setting.plugin_erpmine['wktime_hide_amount_in_words'].to_i != 1)
 			pdf.RDMCell(35, 5, l(:label_amount_in_words) + " :  ", 'LTB')
 			pdf.SetFontStyle('',10)
 			pdf.RDMCell(table_width - 35, 5, numberInWords(@invoiceItem.sum(:original_amount)) + " " + l(:label_only), 'TBR')
@@ -1133,7 +1133,7 @@ class WkorderentityController < WkbillingController
 	private
 
 	def requested_order_currency
-		params[:inv_currency].presence || Setting.plugin_redmine_wktime['wktime_currency']
+		params[:inv_currency].presence || Setting.plugin_erpmine['wktime_currency']
 	end
 
 	def next_order_number
@@ -1193,7 +1193,7 @@ class WkorderentityController < WkbillingController
 				errors << l(:error_please_select_winning_quote) if params[:quote_id].blank?
 			end
 		when 'SI'
-			purchase_order_optional = Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].to_i == 1
+			purchase_order_optional = Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'].to_i == 1
 			errors << l(:error_please_select_po) if params[:rfq_id].present? && !purchase_order_optional && params[:po_id].blank?
 		end
 

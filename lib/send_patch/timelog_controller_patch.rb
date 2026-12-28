@@ -491,7 +491,7 @@ module SendPatch::TimelogControllerPatch
 				@modelEntry.quantity = quantity
 				@modelEntry.selling_price = row['selling_price'].to_f
 				@modelEntry.uom_id = row['uom_id']
-				@modelEntry.currency = params[:log_type] == 'M' ? inventory_item.currency : Setting.plugin_redmine_wktime['wktime_currency']
+				@modelEntry.currency = params[:log_type] == 'M' ? inventory_item.currency : Setting.plugin_erpmine['wktime_currency']
 				@modelEntry
 			end
 
@@ -528,7 +528,7 @@ module SendPatch::TimelogControllerPatch
 					sameItem = previousItem&.id == inventoryItemObj&.id && previousItem.present?
 					availableQuantity = inventoryItemObj&.available_quantity.to_f + (sameItem ? previousQuantity : 0)
 					inventoryId = inventoryItemObj&.id
-					currency = params[:log_type] == 'M' ? inventoryItemObj&.currency : Setting.plugin_redmine_wktime['wktime_currency']
+					currency = params[:log_type] == 'M' ? inventoryItemObj&.currency : Setting.plugin_erpmine['wktime_currency']
 					if inventoryId.blank?
 						errorMsg += l(:error_item_not_available)
 					elsif params[:product_quantity].to_f > availableQuantity

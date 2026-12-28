@@ -1,4 +1,4 @@
-<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'index', :plugin => "erpmine" %>
 <script type="text/javascript">
 	actRelatedUrl="<%= "#{url_for(:controller => "wkcrm", :action => 'get_act_related_ids', :additionalContactType => controller.additionalContactType, :additionalAccountType => controller.additionalAccountType)}" %>";
 	accountUrl="<%= "#{url_for(:controller => "wkinvoice", :action => 'get_account_proj_ids', :all_projects_label => 1)}" %>";
@@ -16,7 +16,7 @@
 	isAccBilling = account&.account_billing || false
 
 	selected_filter = params[:polymorphic_filter].presence || params[:filter_session].presence || '3'
-	selected_currency = params[:inv_currency].presence || @currency || Setting.plugin_redmine_wktime['wktime_currency']
+	selected_currency = params[:inv_currency].presence || @currency || Setting.plugin_erpmine['wktime_currency']
 	selected_start_date = params[:start_date].presence || @invoice&.start_date || Date.today
 	selected_end_date = params[:end_date].presence || @invoice&.end_date || Date.today + 30
 %>

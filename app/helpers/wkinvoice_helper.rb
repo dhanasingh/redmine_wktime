@@ -133,7 +133,7 @@ include WkpayrollHelper
 		else
 			# Add invoice item for fixed cost from the scheduled entries
 			errorMsg = nil
-			# genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+			# genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 			genInvFrom = getUnbillEntryStart(@invoice.start_date) #genInvFrom.blank? ? @invoice.start_date : genInvFrom.to_date
 			scheduledEntries = accountProject.wk_billing_schedules.where(:account_project_id => accountProject.id, :bill_date => genInvFrom .. @invoice.end_date, :invoice_id => nil)
 			totalAmount = 0
@@ -178,7 +178,7 @@ include WkpayrollHelper
 	def saveTAMInvoiceItem(accountProject, isCreate)
 		# Get the rate and currency in rateHash
 		rateHash = getProjectRateHash(accountProject.project_id)
-		# genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+		# genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 		genInvFrom = getUnbillEntryStart(@invoice.start_date) #genInvFrom.blank? ? @invoice.start_date : genInvFrom.to_date
 		# timeEntries = TimeEntry.joins("left outer join custom_values on time_entries.id = custom_values.customized_id and custom_values.customized_type = 'TimeEntry' and custom_values.custom_field_id = #{getSettingCfId('wktime_billing_id_cf')}").where(project_id: accountProject.project_id, spent_on: genInvFrom .. @invoice.end_date).where("custom_values.value is null OR #{getSqlLengthQry("custom_values.value")} = 0 ")
 
@@ -219,7 +219,7 @@ include WkpayrollHelper
 				end
 			end
 			userTotalHours = timeEntries.group(:user_id).sum(:hours)
-			invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+			invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 			invMonthDay = getMonthStartDay #should get from settings
 			invoicedUsers = Array.new # In user billing avoid repeated entry for same user in generate invoice
 			invoiced_users = Array.new # In user billing avoid repeated entry for same user in unbilled invoice
@@ -410,7 +410,7 @@ include WkpayrollHelper
 
 	# Update invoice item by the given invoice item Object
 	def updateInvoiceItem(invItem, projectId, description, rate, quantity, org_currency, itemType, org_amount, creditInvoiceId, crPaymentItemId, productId, invoiceItemType=nil, invoiceItemID=nil)
-		toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		toCurrency = Setting.plugin_erpmine['wktime_currency']
 		amount = getExchangedAmount(org_currency, org_amount)
 		invItem.project_id = projectId unless projectId.blank?
 		invItem.name = description
@@ -623,7 +623,7 @@ include WkpayrollHelper
 	end
 
 	def autoPostGL(transModule)
-		(!Setting.plugin_redmine_wktime["#{transModule}_auto_post_gl"].blank? && Setting.plugin_redmine_wktime["#{transModule}_auto_post_gl"].to_i == 1)
+		(!Setting.plugin_erpmine["#{transModule}_auto_post_gl"].blank? && Setting.plugin_erpmine["#{transModule}_auto_post_gl"].to_i == 1)
 	end
 
 	def isAccountBilling(accountProject)
@@ -717,7 +717,7 @@ include WkpayrollHelper
 		unless @firstInterval.blank? || @firstInterval[0] == invStartDate
 			genInvFrom = invStartDate
 		else
-			genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+			genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 			genInvFrom = genInvFrom.blank? ? invStartDate : genInvFrom.to_date
 		end
 		genInvFrom
@@ -897,12 +897,12 @@ include WkpayrollHelper
 	end
 
 	def getInvoiceFrequency
-		Setting.plugin_redmine_wktime['wktime_generate_invoice_period']
+		Setting.plugin_erpmine['wktime_generate_invoice_period']
 	end
 
 	def getInvFreqAndFreqStart
 		invFreq = getInvoiceFrequency
-		invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+		invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 		invMonthDay = getMonthStartDay #should get from settings
 		periodStart = invFreq.upcase == 'W' ? invDay : invMonthDay
 		invoiceFreq = {"frequency" => invFreq, "start" => periodStart}
@@ -920,7 +920,7 @@ include WkpayrollHelper
 
 	# Return the start of the give periodType
 	def getPeriodStart(periodType)
-		invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+		invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 		invMonthDay = getMonthStartDay #should get from settings
 		periodStart = periodType&.upcase == 'W' ? invDay : invMonthDay
 		periodStart
@@ -948,8 +948,8 @@ include WkpayrollHelper
 				end
 			end
 		else
-			unless Setting.plugin_redmine_wktime[componetsId].blank?
-				Setting.plugin_redmine_wktime[componetsId].each do |element|
+			unless Setting.plugin_erpmine[componetsId].blank?
+				Setting.plugin_erpmine[componetsId].each do |element|
 					comp = element.split('|')
 					invoiceComponents << {name: comp[0], value: comp[1] || ''}
 				end

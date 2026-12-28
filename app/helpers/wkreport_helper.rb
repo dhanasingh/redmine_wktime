@@ -35,7 +35,7 @@ module WkreportHelper
 	def getReportType
 		reportTypeArr = [ [l(:label_wk_timesheet), 'report_time'], [l(:label_wk_expensesheet), 'report_expense']]
 
-		reportLoc = Rails.root.join("plugins", "redmine_wktime", "app", "views", "wkreport")
+		reportLoc = Rails.root.join("plugins", "erpmine", "app", "views", "wkreport")
 		Dir["#{reportLoc}/_report*"].each do |path|
 		  fileName = File.basename(path, ".html.erb")
 		  fileName.slice!(0)
@@ -231,7 +231,7 @@ module WkreportHelper
 	end
 
 	def decrypt_values(value)
-    key = YAML::load_file(Rails.root+'plugins/redmine_wktime/config/config.yml')
+    key = YAML::load_file(Rails.root+'plugins/erpmine/config/config.yml')
     crypt = ActiveSupport::MessageEncryptor.new(key['encryption_key'])
     decryptVal = crypt.decrypt_and_verify(value) if value.present?
     decryptVal

@@ -100,7 +100,7 @@ class WkdeliveryController < WkinventoryController
 	def edit
 		@shipment = WkShipment.new
 		@deliveryItem = Array.new
-		@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency']) if !params[:populate_items]
+		@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_erpmine['wktime_currency']) if !params[:populate_items]
 		if params[:populate_items]
 			@shipment.parent_id = params[:related_parent].to_i
 			@shipment.parent_type = params[:related_to]
@@ -124,7 +124,7 @@ class WkdeliveryController < WkinventoryController
 					@deliveryItem << delivery
 				end
 			else
-				@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency'])
+				@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_erpmine['wktime_currency'])
 			end
 		end
 		unless params[:delivery_id].blank?
@@ -164,7 +164,7 @@ class WkdeliveryController < WkinventoryController
 		end
 		totalRow = params[:totalrow].to_i
 		i = 1
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		while i <= totalRow
 			if params["item_id_#{i}"].blank?
 				deliveryItem = @shipment.delivery_items.new

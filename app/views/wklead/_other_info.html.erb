@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'select2.min', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'select2.min', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'select2.min', :plugin => "erpmine" %>
+<%= stylesheet_link_tag 'select2.min', :plugin => "erpmine" %>
 <% status_items = controller.deletePermission ? getLeadStatusArr : getLeadStatusArr.except!("C") %>
 <fieldset class="box tabular">
 	<legend><%=l(:label_content_information, l(:label_more))%></legend>

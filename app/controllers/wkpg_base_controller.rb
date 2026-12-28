@@ -56,7 +56,7 @@ class WkpgBaseController < ApplicationController
 
   # Load payment gateway configuration from plugin settings
   def config_setup(adapter)
-    settings = Setting.plugin_redmine_wktime
+    settings = Setting.plugin_erpmine
     @brand = settings['wktime_brand_name'].presence || 'ERPmine'
     
     (settings['wktime_pg_config'] || []).each do |item|
@@ -145,7 +145,7 @@ class WkpgBaseController < ApplicationController
   def initiate_pg_payment(invoices, parent_type, parent_id)
     total_amount = invoices.sum(&:total_invoice_amount)
     original_currency = invoices.first.invoice_items.first&.original_currency || '₹'
-    to_currency = Setting.plugin_redmine_wktime['wktime_currency']
+    to_currency = Setting.plugin_erpmine['wktime_currency']
 
     pg_items_attributes = invoices.map do |invoice|
       org_amount = invoice.total_invoice_amount
@@ -189,7 +189,7 @@ class WkpgBaseController < ApplicationController
     return [false, l(:error_payment_not_successful)] unless pg_payment.successful?
 
     pg_items = pg_payment.wk_pg_payment_items
-    to_currency = Setting.plugin_redmine_wktime['wktime_currency']
+    to_currency = Setting.plugin_erpmine['wktime_currency']
     result = [false, 'Unknown error']
     payment = nil
 
@@ -209,7 +209,7 @@ class WkpgBaseController < ApplicationController
       payment.parent_type = invoice_parent.class.name
       payment.parent_id = invoice_parent.id
       payment.payment_date = pg_payment.pg_trans_date&.to_date || Date.current
-      payment.payment_type_id = Setting.plugin_redmine_wktime['wktime_pg_payment_type_id'].presence&.to_i ||
+      payment.payment_type_id = Setting.plugin_erpmine['wktime_pg_payment_type_id'].presence&.to_i ||
                                 WkCrmEnumeration.where(enum_type: 'PT').order(:position, :name).first&.id
       payment.reference_number = pg_payment.pg_id
       payment.created_by_user_id = modifier_id

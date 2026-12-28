@@ -192,12 +192,12 @@ WkPoQuote.acts_as_webhookable %w(generated)
 WkShipment.acts_as_webhookable %w(received)
 WkSurvey.acts_as_webhookable %w(closed filled)
 
-Redmine::Plugin.register :redmine_wktime do
+Redmine::Plugin.register :erpmine do
   name 'ERPmine'
   author 'Adhi Software Pvt Ltd'
   description 'ERPmine is an ERP for Service Industries. It has the following modules: Time & Expense, Attendance, Payroll, CRM, Billing, Accounting, Purchasing, Inventory, Asset , Reports, Dashboards and Survey'
-  version '5.1.2'
-  url 'https://www.redmine.org/plugins/wk-time'
+  version '5.2'
+  url 'https://www.redmine.org/plugins/erpmine'
   author_url 'http://www.adhisoftware.co.in/'
 
   settings(:partial => 'settings',

@@ -178,7 +178,7 @@ class WkproductController < WkinventoryController
 				return
 			end
 			record = WkLedger.new(name: name, ledger_type: ledger_type, owner: 'u', opening_balance: 0,
-				currency: Setting.plugin_redmine_wktime['wktime_currency'])
+				currency: Setting.plugin_erpmine['wktime_currency'])
 			label = name
 		when 'tax'
 			rate_text = params[:rate_pct].to_s.strip

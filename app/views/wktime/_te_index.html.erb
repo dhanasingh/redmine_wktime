@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'index', :plugin => "erpmine" %>
+<%= stylesheet_link_tag 'wk-time', :plugin => "erpmine" %>
 <script type="text/javascript">
 	prevTab = 'tab-<%= "#{controller_name}" %>';
 	grpUrl="<%= "#{url_for(:controller => controller_name, :action => 'get_membersby_group')}" %>";
@@ -120,7 +120,7 @@
 		<p class="buttons">
 			<%= link_to_function sprite_icon('checked', l(:button_apply)), '$("#query_form").submit(); return false;', :class => 'icon icon-checked' %>
 			<%= link_to sprite_icon('reload', l(:button_clear)), {project_id: @project, issue_id: @issue, tab: controller_name, clear: true}, class: 'icon icon-reload' %>
-			<% if (!Setting.plugin_redmine_wktime['wktime_use_approval_system'].blank? && Setting.plugin_redmine_wktime['wktime_use_approval_system'].to_i == 1) %>
+			<% if (!Setting.plugin_erpmine['wktime_use_approval_system'].blank? && Setting.plugin_erpmine['wktime_use_approval_system'].to_i == 1) %>
 				<% if !@manage_projects.blank? %>
 					<%= link_to sprite_icon('email', l(:label_wk_reminder)), "javascript:showReminderEmailDlg('Send Reminder Email');", :class => 'icon icon-email-add'%>
 				<% end %>

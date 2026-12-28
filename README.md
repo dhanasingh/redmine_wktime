@@ -87,24 +87,42 @@ For more information on features, please refer to the user guide
 (https://erpmine.org/attachments/download/223/ERPmine-User-Guide_v4.7.pdf)
 ## Installation
 
-- Unpack the zip file to the plugins folder of Redmine.
+- Unpack the zip file to the plugins folder of Redmine. The folder name must be `erpmine`, so rename it if you got the plugin from GitHub
 
-- Run the following command to install the rufus-scheduler gem
+- For a new server, first complete the Redmine installation (db migration and default data) and then add ERPmine
+
+- When upgrading from v5.1.2 or older, note that the plugin folder is now `erpmine` instead of `redmine_wktime`
+  1. Stop Redmine and move the old `redmine_wktime` folder out of the plugins folder
+  2. Copy `config/config.yml` from the old folder to the `erpmine` folder
+  3. Update the ERPmine Resident plugin and the Sidebar White theme together with ERPmine
+  4. Run all the commands below before starting Redmine. The db migration also moves the existing settings to the new name
+
+- Run the following command to install the gems
   ```sh
   bundle install
   ```
 
 - Run the following command for db migration
   ```sh
-  bundle exec rake redmine:plugins:migrate NAME=redmine_wktime RAILS_ENV=production
+  bundle exec rake redmine:plugins:migrate NAME=erpmine RAILS_ENV=production
   ```
 
-- Run the following command to load default data
+- Run the following command to compile the assets
+  ```sh
+  bundle exec rake assets:precompile RAILS_ENV=production
+  ```
+
+- When upgrading to v5.2, run the following command to update the weekly status of existing time and expense entries (Optional)
+  ```sh
+  bundle exec rake erpmine:update_missing_te_status RAILS_ENV=production
+  ```
+
+- Run the following command to load default data (Optional)
   ```sh
   bundle exec rake erpmine:load_default_data RAILS_ENV=production
   ```
 
-- Please make sure public/plugin_asset/redmine_wktime has proper access.
+- Please make sure public/plugin_asset/erpmine has proper access.
 
 - For rufus-scheduler to work, the rails application should be up all the time.
   If an apache passenger module is used then make sure the following settings are made
@@ -112,18 +130,36 @@ For more information on features, please refer to the user guide
     2. RailsAppSpawnerIdleTime 0
     3. PassengerPreStart https://rails-app-url/
 
+## Downgrading from v5.2 to v5.1.2
+
+- If nothing was entered after the upgrade, restore the database backup taken before it and skip the db command below
+
+- To keep the data entered in v5.2
+  1. Stop Redmine and take a backup of the database
+  2. Run the following command while the `erpmine` folder is still in the plugins folder
+     ```sh
+     bundle exec rake redmine:plugins:migrate NAME=erpmine VERSION=20260701000000 RAILS_ENV=production
+     ```
+  3. Move the `erpmine` folder out of the plugins folder and put the old `redmine_wktime` folder back. If the encryption key was changed in v5.2, copy `config/config.yml` to the old folder
+  4. Go back to ERPmine Resident v2.1.1 and Sidebar White v2.1.1, if you use them
+  5. Run `bundle install` and `bundle exec rake assets:precompile RAILS_ENV=production`, and then start Redmine
+
+- After the downgrade
+  - A product keeps only its first attribute group, and an inventory item only its first attribute
+  - Partially submitted sheets become New, partially approved sheets become Submitted and partially rejected sheets become Rejected
+
 ## Uninstallation
 
 - When uninstalling the plugin, be sure to remove the db changes by running
   ```sh
-  bundle exec rake redmine:plugins:migrate NAME=redmine_wktime VERSION=0 RAILS_ENV=production
+  bundle exec rake redmine:plugins:migrate NAME=erpmine VERSION=0 RAILS_ENV=production
   ```
 
 ## Compatibility Matrix
 
 | **Redmine** | **ERPmine** |
 |-------------|-------------|
-| 7.0.0 | 5.0, 5.1, 5.1.1, 5.1.2 |
+| 7.0.0 | 5.0, 5.1, 5.1.1, 5.1.2, 5.2 |
 | 6.1.x | 4.9.1, 4.9.2, 4.9.3, 4.9.4 |
 | 6.0.x | 4.8, 4.8.1, 4.8.2, 4.8.3, 4.8.4, 4.8.5, 4.9 |
 | 5.1.x | 4.7.1, 4.7.2, 4.7.3, 4.7.4, 4.7.5, 4.7.6 |
@@ -134,16 +170,25 @@ For more information on features, please refer to the user guide
 | 4.0.x | 3.4, 3.5, 3.6, 3.7, 3.8, 3.9 |
 | 3.4.x | 2.9, 3.0, 3.1, 3.2, 3.3 |
 
-## Release Notes for v5.1.2
+## Release Notes for v5.2
 
 - **Features**
   ```text
-  - Added material bulk entry feature in new log page.
-  - Added ERPmine MCP tools.
+  - Added product variants
+  - Added webhook support
+  - Added custom template (DOCX) export for sales quotes
+  - Added card view for lists
+  - Removed intermediate page when creating Invoice, Quote, Purchase Order
+  - Show individual status instead of weekly status in the Spent Time list
+  - Filter logged hours by selected project in the Time list
+  - Added partial submission, approval and rejection timesheets
+  - Added quick access to product setup on new page
+  - Updated employer contribution limit in PF report
   ```
 - **Bug fixes**
   ```text
-  - Moved Devices tab to HR module.
+  - Fixed member dropdown loading issue in the Timesheet list
+  - Fixed expense sheet save error with custom fields
   ```
 
 ## Customization
@@ -166,7 +211,7 @@ Here are the Customizations we have done for our clients:
 2. Supervisor Approvals - Fotonation
 3. Hide Modules and Limit Non Submission Mail - Lyra Network
 
-Please provide your rating at [https://www.redmine.org/plugins/wk-time](https://www.redmine.org/plugins/wk-time)
+Please provide your rating at [https://www.redmine.org/plugins/erpmine](https://www.redmine.org/plugins/erpmine)
 
 ## Resources
 

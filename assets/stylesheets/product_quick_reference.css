@@ -203,3 +203,7 @@ html[data-sw-theme="dark"] .wk-product-reference-control .ui.dropdown .menu .ite
 .wk-product-brand-model {
   margin-top: 24px;
 }
+
+.wk-product-quick-reference > .wk-product-quick-open.icon {
+  display: none;
+}

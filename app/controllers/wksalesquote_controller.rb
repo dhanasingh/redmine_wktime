@@ -83,7 +83,7 @@ class WksalesquoteController < WkquoteController
 		@invItems[@itemCount].store 'item_desc', invoice_items[:item_desc]
 		@invItems[@itemCount].store 'item_type', 'i'
 		@invItems[@itemCount].store 'rate', invoice_items[:rate]
-		@invItems[@itemCount].store 'currency', @currency || Setting.plugin_redmine_wktime['wktime_currency']
+		@invItems[@itemCount].store 'currency', @currency || Setting.plugin_erpmine['wktime_currency']
 		@invItems[@itemCount].store 'item_quantity', invoice_items[:item_quantity]
 		@invItems[@itemCount].store 'item_amount', invoice_items[:item_amount]
 		@invItems[@itemCount].store 'issue_id', invoice_items[:issue_id]  if invoice_items[:billing_type] == 'TM'
@@ -228,7 +228,7 @@ class WksalesquoteController < WkquoteController
 	end
 
 	def includeClosedIssues
-		Setting.plugin_redmine_wktime['wktime_sales_quote_closed_issues'].present? && Setting.plugin_redmine_wktime['wktime_sales_quote_closed_issues'].to_i == 1
+		Setting.plugin_erpmine['wktime_sales_quote_closed_issues'].present? && Setting.plugin_erpmine['wktime_sales_quote_closed_issues'].to_i == 1
 	end
 
 	def download_docx

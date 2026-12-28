@@ -83,7 +83,7 @@ module WkpgHelper
 
   # Get payment gateway timeout from settings (in minutes)
   def get_pg_timeout
-    settings = Setting.plugin_redmine_wktime
+    settings = Setting.plugin_erpmine
     timeout = settings['wktime_pg_timeout'].to_i
     timeout > 0 ? timeout : 15  # Default 15 minutes
   end

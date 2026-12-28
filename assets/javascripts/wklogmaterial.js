@@ -59,7 +59,7 @@
 			$('#h_'+entry+'_spent_on').prop('name', ''+entry+'[spent_on]');
 			$('#'+entry+'_hours').val(0.1).prop('disabled', true);
 			$('#h_'+entry+'_hours').prop('name', ''+entry+'[hours]');
-			$('.issueLog img').prop('src','/plugin_assets/redmine_wktime/images/finish.png');
+			$('.issueLog img').prop('src','/plugin_assets/erpmine/images/finish.png');
 			$('#issueLogger').appendTo('#e_issueLogger').css({ background: 'red' }).html('stop');
 			$('#end_on').val('');
 			$('#start_on').val(newDate.toISOString());

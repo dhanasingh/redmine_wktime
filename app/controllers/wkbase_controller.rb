@@ -124,7 +124,7 @@ class WkbaseController < ApplicationController
 		addr = (IPAddr.new(request.remote_ip) rescue nil)
 		return nil if addr.nil? || addr.loopback? || addr.private? || addr.link_local?
 		path = ENV['WKTIME_GEOIP_DB'].presence ||
-		       Rails.root.join('plugins', 'redmine_wktime', 'db', 'geoip', 'dbip-country-lite.mmdb').to_s
+		       Rails.root.join('plugins', 'erpmine', 'db', 'geoip', 'dbip-country-lite.mmdb').to_s
 		return nil unless File.exist?(path)
 		result = MaxMindDB.new(path).lookup(addr.to_s)
 		(result.found? ? result.country.name : nil).presence
@@ -193,7 +193,7 @@ class WkbaseController < ApplicationController
 		wkpermissons = WkPermission.getPermissions
 		settings = {}
 		languageFiles = []
-		Dir["plugins/redmine_wktime/config/locales/*"].each do |path|
+		Dir["plugins/erpmine/config/locales/*"].each do |path|
 			languageFiles << File.basename(path, ".yml")
 		end
 
@@ -210,7 +210,7 @@ class WkbaseController < ApplicationController
 		end
 
 		permissons = (wkpermissons || []).map{ |perm| perm.short_name }
-		Setting.plugin_redmine_wktime.each{ |key, val| settings[key] = val if val != "" }
+		Setting.plugin_erpmine.each{ |key, val| settings[key] = val if val != "" }
 		configs = {
 			permissions: permissons,
 			logEditPermission: getEditLogPermission,

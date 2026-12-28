@@ -173,7 +173,7 @@ lblYear = "<%=l(:label_year) %>";
 			cfs << [ "", 0]
 		end
 		available_fields = allFields
-		selectedfld = Setting.plugin_redmine_wktime['wktime_fields_in_file']
+		selectedfld = Setting.plugin_erpmine['wktime_fields_in_file']
 		if !selectedfld.blank?
 			selectedfld.each do |field|
 				fldInFiles[field] = allFields[field]

@@ -32,7 +32,7 @@
 # supplier payments wkpaymententity/*, supplier accounts and contacts wkaccount/*
 # and wkcontact/*, assets wkproductitem/*.
 #
-# ORDER: ERPmine's top-menu order (the wktime_menu map in redmine_wktime's
+# ORDER: ERPmine's top-menu order (the wktime_menu map in erpmine's
 # init.rb) — Dashboards, Time & Expense, HR, CRM, Billing, Accounting,
 # Purchasing, Inventory, Survey, Reports, Settings — then each entry's tab order,
 # then the three groups with no menu entry of their own (material logs,
@@ -469,6 +469,6 @@ class ErpmineMcpHook < Redmine::Hook::Listener
   # rows above under this plugin's name, in their own table, instead of mixing
   # them into the core Redmine tool list (see RedmineMcp::Catalog#group_label).
   def mcp_plugin_id
-    :redmine_wktime
+    :erpmine
   end
 end

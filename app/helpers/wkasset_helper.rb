@@ -47,7 +47,7 @@ include WktimeHelper
 
 	def getRemainingDepreciation(entry, inventory_item_id)
 		depreciationAmt = 0
-		sourceAmount = Setting.plugin_redmine_wktime['wktime_depreciation_type'] == 'SL' ?  entry.current_value : entry.previous_value
+		sourceAmount = Setting.plugin_erpmine['wktime_depreciation_type'] == 'SL' ?  entry.current_value : entry.previous_value
 		noOfdays = (Date.today - entry.depreciation_date).to_i
 		leapYear = Date.today.leap? ? 366 : 365
 		depreciationRate = WkInventoryItem.asset.joins(:asset_property, :product_item).where(:id => inventory_item_id ).order("wk_product_items.product_id").first

@@ -1,4 +1,4 @@
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-time', :plugin => "erpmine" %>
 <% helperObj = Object.new.extend(WkorderentityHelper) %>
 <div class="autoscroll">
 	<table class="list time-entries">
@@ -85,7 +85,7 @@
 					<% list.each do |key, value| %>
 						<% unless value.empty?  %>
 							<%
-								toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+								toCurrency = Setting.plugin_erpmine['wktime_currency']
 								amount = getExchangedAmount(@currency, value['amount'])
 							%>
 							<tr class="<%= cycle("odd", "even") %> col-status-<%=(value['status'] == 'o' ? 'open' : 'closed').capitalize%>">

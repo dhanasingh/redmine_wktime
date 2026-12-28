@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
-<%= javascript_include_tag 'invoice', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'index', :plugin => "erpmine" %>
+<%= javascript_include_tag 'invoice', :plugin => "erpmine" %>
 <%= hidden_field_tag 'back_url', url_for(:controller => params[:controller], :action => params[:action]) %>
 
 
@@ -44,7 +44,7 @@
 	<% if @invoiceEntries.present? || @invList.present?%>
 	<div class="total-hours">
 		<p><%= l(:label_total) %>: &nbsp;
-		<%= Setting.plugin_redmine_wktime['wktime_currency']%>
+		<%= Setting.plugin_erpmine['wktime_currency']%>
 		<%= html_hours("%.2f" % @totalInvAmt) %></p>
 	</div>
 		<%= render :partial => 'wkorderentity/order_list'%>

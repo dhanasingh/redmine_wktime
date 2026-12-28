@@ -66,7 +66,7 @@
 	<td headers="running_serial_number" style="width: 150px; min-width: 150px; white-space: nowrap;">
 		<div style="display:flex;align-items:center;gap:4px;margin-top: 18px;">
 			<%= text_field_tag "running_sn_#{row_index}",  entry&.running_sn || '', disabled: isDisable, style: "width: 127px;" %>
-			<span><%= image_tag("withoutcommant.png", plugin: "redmine_wktime", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer; display:block;", onclick: "getReceiptAssignedSNs(this.id);") %></span>
+			<span><%= image_tag("withoutcommant.png", plugin: "erpmine", title: l(:label_assigned_serial_numbers), id: "running_sn_#{row_index}", style: "cursor: pointer; display:block;", onclick: "getReceiptAssignedSNs(this.id);") %></span>
 		</div>
 		<p style="text-align: center;color: grey;"><%= l(:label_running) %></p>
 	</td>
@@ -75,7 +75,7 @@
 	</td>
 	<td class="lbl-txt-align" headers="currency">
 		<% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
-		<%=h select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, :selected => entry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : entry.currency), :disabled => isDisable, :style => "width: 100%;") %>
+		<%=h select_tag("currency_#{row_index}",options_for_select(wkexpense_helper.options_for_currency, :selected => entry.blank? ? Setting.plugin_erpmine['wktime_currency'] : entry.currency), :disabled => isDisable, :style => "width: 100%;") %>
 	</td>
 	<td class="lbl-txt-align" headers="cost_price"><%= text_field_tag "cost_price_#{row_index}",   ("%.2f" % entry.cost_price unless entry.cost_price.blank?) ,:maxlength => 14, :size => "#{controller.textfield_size}",  :disabled => isDisable %>
 	</td>

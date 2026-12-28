@@ -321,7 +321,7 @@ class WkproductitemController < WkinventoryController
 				targetItem = updateInventoryItem(params[:product_item_id].to_i, params[:location_id].to_i, params[:project_id])
 				targetItem.replace_variant_attributes!(sourceItem.variant_attribute_values.pluck(:product_attribute_id)) if targetItem.persisted?
 				if sourceItem.product_type == 'A'
-					depreciationFreq = Setting.plugin_redmine_wktime['wktime_depreciation_frequency']
+					depreciationFreq = Setting.plugin_erpmine['wktime_depreciation_frequency']
 					finacialPeriodArr = getFinancialPeriodArray(Date.today, Date.today, depreciationFreq, 1)
 					finacialPeriod = finacialPeriodArr[0]
 					targetAssetProp = sourceItem.asset_property.dup
@@ -343,7 +343,7 @@ class WkproductitemController < WkinventoryController
 	end
 
 	def updateInventoryItem(productItemId, locationId, projId)
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		if params[:inventory_item_id].blank?
 			inventoryItem = WkInventoryItem.new
 			inventoryItem.product_type = params[:product_type].blank? ? getItemType : params[:product_type]
@@ -394,7 +394,7 @@ class WkproductitemController < WkinventoryController
 	end
 
 	def updateAssetProperty(inventoryItem)
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		if params[:asset_property_id].blank?
 			assetProperty = WkAssetProperty.new
 			updateShipment(inventoryItem)

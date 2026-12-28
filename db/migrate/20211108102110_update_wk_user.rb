@@ -1,9 +1,9 @@
 class UpdateWkUser < ActiveRecord::Migration[5.2]
   def change
     reversible do |dir|
-      if File.exist?(Rails.root+'plugins/redmine_wktime/config/config.yml')
+      if File.exist?(Rails.root+'plugins/erpmine/config/config.yml')
         columnName =  ['account_number', 'tax_id', 'ss_id', 'retirement_account']
-        data = YAML::load_file(Rails.root+'plugins/redmine_wktime/config/config.yml')
+        data = YAML::load_file(Rails.root+'plugins/erpmine/config/config.yml')
         key = data['encryption_key']
         crypt = ActiveSupport::MessageEncryptor.new(key)
         dir.up do

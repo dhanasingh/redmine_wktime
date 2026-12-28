@@ -131,7 +131,7 @@ module SendPatch
       end
 
       def module_enabled?(rule)
-        Setting.plugin_redmine_wktime[rule[:setting]].to_i == 1
+        Setting.plugin_erpmine[rule[:setting]].to_i == 1
       end
 
       def permitted?(user, rule)

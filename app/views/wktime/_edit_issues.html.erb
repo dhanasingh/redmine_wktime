@@ -123,7 +123,7 @@
 		<%= submit_tag l(:button_save_continue), id: 'wktime_save_continue', name: 'wktime_save_continue', disabled: !(@row > 0) %>
 			<% end %>
 	<% if actions[:submit] %>
-		<% defaultHours = Setting.plugin_redmine_wktime['wktime_default_work_time'].to_i.nonzero? || 8 %>
+		<% defaultHours = Setting.plugin_erpmine['wktime_default_work_time'].to_i.nonzero? || 8 %>
 		<%= submit_tag l(:button_submit), id: 'wktime_submit', name: 'wktime_submit', disabled: !(@row > 0),
 			onclick: "return validateMinhour('#{controller.maxHour}','#{controller.minHour}','#{getNonWorkingDayColumn(params[:startday])}','#{controller.minHourPerWeek}', '#{controller.maxHourPerWeek}', '#{defaultHours}');" %>
 		<% end %>
