@@ -10,6 +10,7 @@ namespace :erpmine do
   end
 end
 
-if ['', 'erpmine'].include?(ENV['NAME'].to_s) && ENV['VERSION'].to_i.zero?
+version = ENV['VERSION'].to_i
+if ['', 'erpmine'].include?(ENV['NAME'].to_s) && (version.zero? || version >= 20261027000000)
   task 'redmine:plugins:migrate' => 'erpmine:rename_plugin'
 end
