@@ -158,6 +158,7 @@ For more information on features, please refer to the user guide
 
 - **Features**
   ```text
+  - Renamed plugin from redmine_wktime to erpmine
   - Added product variants
   - Added webhook support
   - Added custom template (DOCX) export for sales quotes
@@ -168,7 +169,6 @@ For more information on features, please refer to the user guide
   - Added partial submission, approval and rejection timesheets
   - Added quick access to product setup on new page
   - Updated employer contribution limit in PF report
-  - Renamed plugin from redmine_wktime to erpmine
   ```
 - **Bug fixes**
   ```text
