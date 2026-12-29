@@ -87,7 +87,7 @@ For more information on features, please refer to the user guide
 (https://erpmine.org/attachments/download/223/ERPmine-User-Guide_v4.7.pdf)
 ## Installation
 
-- Unpack the zip file to the plugins folder of Redmine. 
+- Extract the ZIP file into Redmine's plugins directory. Ensure the plugin folder is named `erpmine`.
 
 - Run the following command to install the gems
   ```sh
