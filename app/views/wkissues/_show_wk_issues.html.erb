@@ -31,7 +31,7 @@
 	material_entries = WkMaterialEntry.getMaterialConsumption(@issue.id)
 %>
 
-<% if(Setting.plugin_redmine_wktime['label_no_additional_details_for_issue'].blank? && Setting.plugin_redmine_wktime['label_no_additional_details_for_issue'].to_i == 0) %>
+<% if(Setting.plugin_erpmine['label_no_additional_details_for_issue'].blank? && Setting.plugin_erpmine['label_no_additional_details_for_issue'].to_i == 0) %>
 	<fieldset>
 	<legend><b><%= l(:label_additional_details) %></b></legend>
 	<table>

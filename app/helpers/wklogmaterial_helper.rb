@@ -75,8 +75,8 @@ module WklogmaterialHelper
 	end
 
 	def getProductItemArr(productId, needBlank)
-		pItemObj = WkProductItem.where(:product_id => productId)
-		pctItemArr = pItemObj.collect{|i| [ "#{i.part_number} - #{i.product_attribute.name} - #{i.currency}#{i.selling_price} ", i.id ] }
+		pItemObj = WkProductItem.where(:product_id => productId).includes(inventory_items: :variant_attributes)
+		pctItemArr = pItemObj.collect{|i| [ "#{i.part_number} - #{i.inventory_items.flat_map { |item| item.variant_attributes.map(&:name) }.uniq.join(', ')}", i.id ] }
 		pctItemArr.unshift(["",'']) if needBlank
 		pctItemArr
 	end
@@ -86,7 +86,7 @@ module WklogmaterialHelper
 		assetLogTypes = ['A'] + Array(call_hook(:modify_product_log_type)).flat_map { |type| type.to_s.split }
 
 		quantityCondition = currentItemId.to_i > 0 ? "(it.available_quantity > 0 or it.id = #{currentItemId.to_i})" : "it.available_quantity > 0"
-		sqlQuery = "select it.id, pi.product_id, pi.brand_id, wap.name as asset_name, wap.rate, wap.rate_per, wb.name as brand_name, it.product_attribute_id, pi.product_model_id, wpm.name as product_model_name, pi.part_number, it.cost_price, it.selling_price, it.currency, it.available_quantity, it.uom_id, it.serial_number, it.running_sn from wk_inventory_items it
+		sqlQuery = "select it.id, pi.product_id, pi.brand_id, wap.name as asset_name, wap.rate, wap.rate_per, wb.name as brand_name, pi.product_model_id, wpm.name as product_model_name, pi.part_number, it.cost_price, it.selling_price, it.currency, it.available_quantity, it.uom_id, it.serial_number, it.running_sn from wk_inventory_items it
 		left outer join wk_product_items pi on pi.id = it.product_item_id "+get_comp_cond('pi')+"
 		left outer join wk_brands wb on wb.id = pi.brand_id "+get_comp_cond('wb')+"
 		left outer join wk_product_models wpm on wpm.id = pi.product_model_id "+get_comp_cond('wpm')+"
@@ -105,11 +105,12 @@ module WklogmaterialHelper
 
 	def getPdtItemArr(productId, needBlank, logType, locationId, currentItemId = nil)
 		pctObj = mergePItemInvItemQuery(productId, logType, locationId, currentItemId)
+		attributeNames = WkInventoryItem.attribute_names_by_id(pctObj.map(&:id))
 		pctArr = Array.new
 		rateperhash = getRatePerHash(false)
 		assetLogTypes = ['A'] + Array(call_hook(:modify_product_log_type)).flat_map { |type| type.to_s.split }
 		pctObj.each do | entry|
-			attributeName = entry.product_attribute.blank? ? "" : entry.product_attribute.name
+			attributeName = attributeNames[entry.id] || ''
 			if assetLogTypes.include?(logType)
 
 				pctArr << [(entry.asset_name.to_s() + ' - ' + entry.rate.to_s() + ' - ' + rateperhash[entry.rate_per].to_s()), entry.id.to_s() ]

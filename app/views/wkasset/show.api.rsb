@@ -1,0 +1,21 @@
+api.wk_asset_property do
+  api.asset_property_id @wk_asset_property.id
+  api.name @wk_asset_property.name
+  api.owner_type @wk_asset_property.owner_type
+  api.currency @wk_asset_property.currency
+  api.rate @wk_asset_property.rate
+  api.rate_per @wk_asset_property.rate_per
+  api.disposed @wk_asset_property.is_disposed
+  api.disposed_rate @wk_asset_property.disposed_rate
+  api.current_value @wk_asset_property.current_value
+  project = @wk_asset_property.webhook_project
+  api.project(id: project&.id, name: project&.name)
+
+  if @wk_asset_property.inventory_item
+    api.inventory_item(
+      id: @wk_asset_property.inventory_item.id,
+      serial_number: @wk_asset_property.inventory_item.serial_number,
+      product_type: @wk_asset_property.inventory_item.product_type
+    )
+  end
+end

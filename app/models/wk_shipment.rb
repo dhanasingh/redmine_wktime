@@ -45,4 +45,8 @@ class WkShipment < ApplicationRecord
     self ? self&.wkstatus&.last&.status : ''
   end
 
+  def webhook_payload_api_template
+    File.expand_path('../views/wkshipment/show.api.rsb', __dir__)
+  end
+
 end

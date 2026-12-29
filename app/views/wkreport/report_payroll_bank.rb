@@ -50,7 +50,7 @@ module ReportPayrollBank
     totdeduction = 0
     reimbursement = 0
     last_salary_date = 	nil
-    syscurrency = Setting.plugin_redmine_wktime['wktime_currency']
+    syscurrency = Setting.plugin_erpmine['wktime_currency']
     @salary_data.each do |entry|
       @salaryval["#{entry.user_id}"].store "#{entry.component_name}", "#{entry.amount}"
       if entry.user_id != last_id || entry.salary_date.to_date != last_salary_date

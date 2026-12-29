@@ -6,6 +6,13 @@ api.wk_product_item do
     api.brand_id @productItem.brand_id
     api.product_model_id @productItem.product_model_id
     api.part_number @productItem.part_number
+    attributes = @inventoryItem&.variant_attributes || []
+    first_attribute = attributes.first
+    api.product_attribute_id first_attribute&.id
+    api.product_attribute_name attributes.map(&:name).join(', ')
+    api.array :product_attribute_ids do
+      attributes.each { |attribute| api.id attribute.id }
+    end
   end
   if @inventoryItem.present?
     api.inventory_item_id @inventoryItem.id
@@ -20,7 +27,6 @@ api.wk_product_item do
     api.uom_id @inventoryItem.uom_id
     api.location_id @inventoryItem.location_id
     api.project_id @inventoryItem.project_id
-    api.product_attribute_id @inventoryItem.product_attribute_id
     api.product_type @inventoryItem.product_type
     api.is_loggable @inventoryItem.is_loggable
     api.shipment_id @inventoryItem.shipment_id

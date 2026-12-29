@@ -1,0 +1,22 @@
+api.shipment do
+  api.id @wk_shipment.id
+  api.serial_number @wk_shipment.serial_number
+  api.shipment_type @wk_shipment.shipment_type
+  api.shipment_date @wk_shipment.shipment_date
+  api.parent(type: @wk_shipment.parent_type, id: @wk_shipment.parent_id, name: @wk_shipment.parent&.name)
+  api.supplier_invoice_ids @wk_shipment.inventory_items.map(&:supplier_invoice_id).compact.uniq
+
+  api.array :inventory_items do
+    @wk_shipment.inventory_items.each do |item|
+      api.inventory_item do
+        api.id item.id
+        api.product_item_id item.product_item_id
+        api.project_id item.project_id
+        api.serial_number item.serial_number
+        api.location_id item.location_id
+        api.total_quantity item.total_quantity
+        api.available_quantity item.available_quantity
+      end
+    end
+  end
+end

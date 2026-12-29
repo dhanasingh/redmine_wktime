@@ -1,0 +1,18 @@
+latest_status = @wk_leave_req.wkstatus.order(status_date: :desc).first
+status_by = User.find_by(id: latest_status&.status_by_id)
+
+api.wk_leave_req do
+  api.id @wk_leave_req.id
+  api.user(:id => @wk_leave_req.user_id, :name => @wk_leave_req.user.name) unless @wk_leave_req.user.nil?
+  api.leave_type(:id => @wk_leave_req.leave_type_id, :name => @wk_leave_req.leave_type.subject) unless @wk_leave_req.leave_type.nil?
+  project = @wk_leave_req.leave_type&.project
+  api.project(:id => project.id, :name => project.name) if project
+  api.start_date @wk_leave_req.start_date
+  api.end_date @wk_leave_req.end_date
+  api.leave_reasons @wk_leave_req.leave_reasons
+  api.reviewer_comment @wk_leave_req.reviewer_comment
+  api.status latest_status&.status
+  api.status_date latest_status&.status_date
+  api.status_by(:id => status_by.id, :name => status_by.name) unless status_by.nil?
+  api.created_on @wk_leave_req.created_at
+end

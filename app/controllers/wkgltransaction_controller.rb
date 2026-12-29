@@ -182,7 +182,7 @@ class WkgltransactionController < WkaccountingController
 						wktxnDetail.detail_type = 'd'
 						wktxnDetail.amount = params["txn_debit_#{i}"]
 					end
-					wktxnDetail.currency = Setting.plugin_redmine_wktime['wktime_currency']
+					wktxnDetail.currency = Setting.plugin_erpmine['wktime_currency']
 					unless wktxnDetail.valid?
 						errorMsg = errorMsg.blank? ? wktxnDetail.errors.full_messages.join("<br>") : wktxnDetail.errors.full_messages.join("<br>") + "<br/>" + errorMsg
 					else
@@ -341,7 +341,7 @@ class WkgltransactionController < WkaccountingController
 					wktxnDetail.detail_type = 'd'
 					wktxnDetail.amount = params["txn_debit_#{i}"]
 				end
-				wktxnDetail.currency = Setting.plugin_redmine_wktime['wktime_currency']
+				wktxnDetail.currency = Setting.plugin_erpmine['wktime_currency']
 				@tempwktxnDetail << wktxnDetail
 
 			end

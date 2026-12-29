@@ -98,6 +98,9 @@ pl:
   wk_status_empty: Pusty
   wk_status_submitted: Wysłany
   wk_status_approved: Zatwierdzony
+  wk_status_partially_submitted: Partially Submitted
+  wk_status_partially_approved: Partially Approved
+  wk_status_partially_rejected: Partially Rejected
 
   text_start_of_week_confirmation: "Czy jesteś pewien? Status zostanie utracony na wcześniej wysłanym %{value}"
   text_wk_warning_min_hour: "Nie podałeś minimalnej ilości godzin (%{value}) wymaganych na dzień"
@@ -131,6 +134,7 @@ pl:
   label_wk_timesheet: Lista obecności
   label_wk_expensesheet: Arkusz kalkulacyjny
   text_wk_no_reminder: Brak przypomnień do wysłania
+  label_wk_project_total: Project total
 
 
   label_attendance: Frekwencja
@@ -298,6 +302,9 @@ pl:
   label_rate: Stawka
   label_tax_detail: Szczegóły podatku
   label_new_tax: Nowy podatek
+  label_quick_create_error: "Nie udało się utworzyć nowej wartości."
+  label_quick_required_error: "Uzupełnij wymagane pola."
+  label_new_uom: "Nowa jednostka miary"
   label_invoice_name: Opis pozycji
   label_item_type: Rodzaj pozycji
   label_invoice_number: Numer faktury
@@ -689,6 +696,11 @@ pl:
   label_new_category: Nowa kategoria
   label_new_brand: Nowa marka
   label_new_model: Nowy model
+  label_save_add_item: "Zapisz i dodaj pozycję"
+  error_product_save_failed: "Nie udało się zapisać produktu."
+  label_variants: "Warianty"
+  label_new_variant_value: "Nowy: %{group}"
+  error_invalid_variant_attributes: "Wybierz najwyżej jedną wartość z każdej grupy atrybutów tego produktu."
   label_location_type: Rodzaj lokalizacji
   label_new_location: Nowa lokalizacja
   label_location_detail: Szczegóły lokalizacji
@@ -697,6 +709,7 @@ pl:
   label_new_product_attribute: Nowe Właściwości
   label_new_attribute_group: Nowa właściwość grupy
   label_models: Modele
+  label_brands: Marki
   label_transfer: Transfer
   label_selling_price_error: Cena sprzedaży nie może być pusta
   label_quantity_error: Stan nie może być pusty

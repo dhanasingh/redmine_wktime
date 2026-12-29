@@ -59,7 +59,7 @@ module ReportPf
 			key = entry.id
 			pf_data[key] = {} if pf_data[key].blank?
 			basic = entry.amount || 0
-			wages = basic < 15000 ? basic : 15000
+			wages = basic < 25000 ? basic : 25000
 			emp_share = (basic * 0.12).round()
 			eps_share = (wages * 0.0833).round()
 			emr_share = (wages * 0.0367).round()

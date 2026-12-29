@@ -529,9 +529,10 @@ function progrpChanged(btnoption, userid, needBlankOption) {
 }
 
 function accProjChanged(uid, fldId, isparent, blankOptions) {
-	var acc_name = document.getElementById(fldId);
-	var parentId = 0
-	if (acc_name.length > 0) {
+	var acc_name = fldId ? document.getElementById(fldId) : null;
+	// no parent field ('All' filter) lists every project; an empty parent dropdown lists none
+	var parentId = acc_name ? 0 : "";
+	if (acc_name && acc_name.length > 0) {
 		parentId = acc_name.options[acc_name.selectedIndex].value;
 	}
 	var parentType = "WkAccount";
@@ -550,14 +551,23 @@ function accProjChanged(uid, fldId, isparent, blankOptions) {
 	var needBlankOption = blankOptions;
 	var projDropdown = document.getElementById("project_id");
 	userid = uid;
-	$.ajax({
+	// only the latest request may fill the list
+	if (projDropdown && projDropdown.wkOptionsRequest) projDropdown.wkOptionsRequest.abort();
+	var request = $.ajax({
 		url: accountUrl,
 		type: 'get',
 		data: { parent_id: parentId, parent_type: parentType },
-		success: function (data) { updateUserDD(data, projDropdown, userid, needBlankOption, false, ""); },
+		success: function (data) {
+			updateUserDD(data, projDropdown, userid, needBlankOption, false, "");
+			$(projDropdown).trigger('wk:options-updated');
+		},
+		error: function (xhr, status) {
+			if (status !== 'abort') $(projDropdown).trigger('wk:options-failed');
+		},
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
+	if (projDropdown) projDropdown.wkOptionsRequest = request;
 }
 
 function actRelatedDd(uid, loadProjects, needBlankOption, actType, contactType, loadPayment, loadInvoiceNo = false, loadSIDD = '') {
@@ -597,30 +607,37 @@ function submitFiletrForm() {
 }
 
 function rfqTOQuoteChanged(uid, loadDdId) {
-	var rfqDD = document.getElementById("rfq_id");
-	var rfqId = rfqDD.options[rfqDD.selectedIndex].value;
+	// .val() so an empty dropdown (no suppliers or RFQs yet) does not throw
+	var rfqId = $("#rfq_id").val() || "";
 	var parentId = "", ParentType = "WkAccount";
-	if (document.getElementById("polymorphic_filter_2").checked) {
-		var contactDD = document.getElementById("contact_id");
-		parentId = contactDD.options[contactDD.selectedIndex].value;
+	if ($("#polymorphic_filter").val() == "2") {
+		parentId = $("#contact_id").val() || "";
 		ParentType = "WkCrmContact";
 	}
 	else {
-		var actDD = document.getElementById("account_id");
-		parentId = actDD.options[actDD.selectedIndex].value;
+		parentId = $("#account_id").val() || "";
 	}
 	var loadDropdown = document.getElementById(loadDdId);
 	var needBlankOption = false;
 	userid = uid;
 	var $this = $(this);
-	$.ajax({
+	// only the latest request may fill the list
+	if (loadDropdown && loadDropdown.wkOptionsRequest) loadDropdown.wkOptionsRequest.abort();
+	var request = $.ajax({
 		url: rfqQuoteUrl,
 		type: 'get',
 		data: { rfq_id: rfqId, parent_id: parentId, parent_type: ParentType },
-		success: function (data) { updateUserDD(data, loadDropdown, userid, needBlankOption, false, ""); },
+		success: function (data) {
+			updateUserDD(data, loadDropdown, userid, needBlankOption, false, "");
+			$(loadDropdown).trigger('wk:options-updated');
+		},
+		error: function (xhr, status) {
+			if (status !== 'abort') $(loadDropdown).trigger('wk:options-failed');
+		},
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
+	if (loadDropdown) loadDropdown.wkOptionsRequest = request;
 }
 
 function dateRangeValidation(fromId, toId) {
@@ -684,6 +701,46 @@ function productCategoryChanged(changeDDId, uid, logType) {
 	});
 }
 
+function updateReceiptAttributeColumns() {
+	var table = document.getElementById('shipmentTable');
+	if (!table || !window.receiptProductGroupIds) return;
+	jQuery(table).find('tbody tr').each(function () {
+		var row = jQuery(this);
+		var product = row.find('select[id^="product_id_"]').first();
+		if (!product.length) return;
+		var rowNumber = product.attr('id').replace('product_id_', '');
+		var groupIds = window.receiptProductGroupIds[product.val()] || [];
+		var cell = row.find('.receipt-attribute-cell');
+		var disabled = row.find('input[id^="is_editable_"]').val() === 'true';
+		// Compare as sets: server and client may sort group names differently.
+		var current = cell.find('select').map(function () { return this.id.split('_')[3]; }).get().sort().join(',');
+		if (current === groupIds.map(String).sort().join(',')) return;
+		cell.empty();
+		groupIds.forEach(function (groupId) {
+			var id = 'product_attribute_id_' + groupId + '_' + rowNumber;
+			var name = (window.receiptProductGroupNames || {})[groupId] || '';
+			var box = jQuery('<div class="receipt-attribute" style="display:inline-block;margin-right:6px;margin-bottom:10px;vertical-align:top;"></div>');
+			box.append(jQuery('<label style="display:block;font-size:11px;color:grey;"></label>').text(name));
+			box.append(jQuery('<select style="width: 100px;"></select>').attr({id: id, name: id}).prop('disabled', disabled).append(new Option('', '', true, true)));
+			cell.append(box);
+		});
+	});
+}
+
+function receiptProductChanged(productSelect) {
+	var row = jQuery(productSelect).closest('tr');
+	var rowNumber = productSelect.id.replace('product_id_', '');
+	var itemSelect = document.getElementById('product_item_id_' + rowNumber);
+	if (itemSelect) updateUserDD('', itemSelect, null, true, false, '');
+	updateReceiptAttributeColumns();
+	productChanged(productSelect.id, 'product_item_id_' + rowNumber, null, false, false, null, null);
+	row.find('.receipt-attribute-cell select').each(function () {
+		if (!this.disabled) productChanged(productSelect.id, this.id, null, false, true, null, null);
+	});
+	productChanged(productSelect.id, 'product_type_' + rowNumber, null, false, false, null, null);
+	setUOMValue(productSelect.id);
+}
+
 function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank, logTypeId, locationId) {
 	var currDD = document.getElementById(curDDId);
 	var needBlankOption = needBlank;
@@ -700,7 +757,7 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 		rowNum = curDDId.replace("product_id", "")
 		if (changeDDId.includes("product_attribute_id")) {
 			updateDD = "product_attribute_id"
-			changeDD = document.getElementById("product_attribute_id" + rowNum);
+			changeDD = document.getElementById(changeDDId);
 		}
 		if (changeDDId.includes("product_item_id")) {
 			updateDD = "product_item_id"
@@ -735,6 +792,7 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 	var materialEntryId = editingMaterial ? jQuery('#matterial_entry_id').val() : null;
 	var currentItemId = editingMaterial && materialEntryId ? jQuery('#product_item').data('currentItemId') : null;
 	var requestData = { id: currDD.value, ptype: changeDDId, product_id: productId, update_DD: updateDD, log_type: logType, location_id: locId };
+	if (updateDD == "product_attribute_id" && changeDDId.indexOf("product_attribute_id_") == 0) requestData.group_id = changeDDId.split('_')[3];
 	if (materialEntryId) requestData.matterial_entry_id = materialEntryId;
 	var request = $.ajax({
 		url: productModifyUrl,
@@ -746,7 +804,17 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 				(logTypeId == null || (currentLogType == 'M' ? 'I' : currentLogType) == requestedLogType) &&
 				jQuery(changeDD).data('productChangedRequest') === request;
 			if (!isCurrentRequest) return;
-			updateUserDD(data, changeDD, userid, needBlankOption, false, "");
+			updateUserDD(data, changeDD, updateDD === 'product_attribute_id' ? null : userid, needBlankOption, false, "");
+			if (changeDD && window.jQuery && jQuery.fn.dropdown) {
+				var $dropdown = jQuery(changeDD).closest('.ui.dropdown');
+				if (!$dropdown.length) $dropdown = jQuery(changeDD).siblings('.ui.dropdown').first();
+				if ($dropdown.length) {
+					$dropdown.dropdown('refresh');
+					var selected = changeDD.options[changeDD.selectedIndex];
+					$dropdown.dropdown('set text', selected ? selected.text : '');
+					$dropdown.dropdown('set selected', changeDD.value || '');
+				}
+			}
 			// On the Log Material form, dependent product items should immediately
 			// use the first available inventory item. An empty response remains an
 			// empty dropdown, which is the only time a blank value is shown.
@@ -779,6 +847,20 @@ function productChanged(curDDId, changeDDId, uid, changeAdditionalDD, needBlank,
 		}
 	});
 	jQuery(changeDD).data('productChangedRequest', request);
+}
+
+function updateProductVariantSelectors(productSelect) {
+	// Scope to the changed select's form: the apartment page and the bed popup both render this id.
+	var container = jQuery(productSelect).closest('form').find('#product-variant-selectors')[0];
+	if (!container) return;
+	var productId = productSelect.value;
+	container.innerHTML = '';
+	if (!productId) return;
+	$.get(container.getAttribute('data-url'), {product_id: productId, html: 1, quick: container.getAttribute('data-quick') || ''}, function (html) {
+		if (productSelect.value !== productId || !document.documentElement.contains(container)) return;
+		container.innerHTML = html;
+		if (typeof window.wkInitProductQuickReferences === 'function') window.wkInitProductQuickReferences(container);
+	}, 'html');
 }
 
 function productAssetChanged(curDDId, changeDDId, uid, needBlank) {
@@ -929,14 +1011,13 @@ function setProductLogAttribute(data, qtyDD, cpDD, spDD, logType) {
 
 function getSupplierInvoice(uid, loadDdId) {
 	var parentId = "", ParentType = "WkAccount";
-	if (document.getElementById("polymorphic_filter_2").checked) {
-		var contactDD = document.getElementById("contact_id");
-		parentId = contactDD.options[contactDD.selectedIndex].value;
+	// .val() so an empty dropdown (no suppliers yet) does not throw
+	if ($("#polymorphic_filter").val() == "2") {
+		parentId = $("#contact_id").val() || "";
 		ParentType = "WkCrmContact";
 	}
 	else {
-		var actDD = document.getElementById("account_id");
-		parentId = actDD.options[actDD.selectedIndex].value;
+		parentId = $("#account_id").val() || "";
 	}
 	var loadDropdown = document.getElementById(loadDdId);
 	var needBlankOption = true;
@@ -1163,13 +1244,13 @@ function myReportUser(optionID, userID) {
 		url: userCurrentUrl,
 		type: 'get',
 		data: { filter_type: value, user_id: userID, format: fmt },
-		success: function (data) { updateUserDD(data, userDropdown, userID, true, false, "All Users"); },
+		success: function (data) { updateUserDD(data, userDropdown, userID, true, false, "All Users", "0"); },
 		beforeSend: function () { $this.addClass('ajax-loading'); },
 		complete: function () { $this.removeClass('ajax-loading'); }
 	});
 }
 
-function reportersChanged(ele) {
+function reportersChanged(ele, userid) {
 	switch (ele.value) {
 		case '3':
 			$("#group_id").attr("disabled", true);
@@ -1177,35 +1258,17 @@ function reportersChanged(ele) {
 			$("#user_id").attr("disabled", true);
 			break;
 		case '4':
-			myReportUser(ele, "#{User.current.id}");
+			myReportUser(ele, userid);
 			$("#group_id").attr("disabled", true);
 			$("#project_id").attr("disabled", true);
 			$("#user_id").removeAttr("disabled");
 			break;
 		case '5':
-			myReportUser(ele, "#{User.current.id}");
+			myReportUser(ele, userid);
 			$("#group_id").attr("disabled", true);
 			$("#project_id").attr("disabled", true);
 			$("#user_id").removeAttr("disabled");
 			break;
-	}
-}
-
-function getprojects(ele, isAccProj, isSIProj) {
-	switch (ele.value) {
-		case '2': ddeleID = 'contact_id'
-			break;
-		case '3': ddeleID = 'account_id'
-			break;
-		case '4': ddeleID = 'lead_id'
-			break;
-		default: ddeleID = ele.id
-	}
-	if (isAccProj) {
-		accProjChanged('', ddeleID, false, true);
-	}
-	if (isSIProj) {
-		getSupplierInvoice('', 'si_id')
 	}
 }
 
@@ -1232,7 +1295,7 @@ function profitLossAmount(disposeAmnt) {
 
 function setUOMValue(product_id) {
 	var productId = document.getElementById(product_id).value;
-	rowNum = product_id.replace("product_id", "")
+	var rowNum = product_id.replace("product_id", "")
 	var url = "/wkshipment/get_product_uom?product_id=" + productId;
 	$.ajax({
 		url: url,

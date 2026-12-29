@@ -1,7 +1,7 @@
 
-<%= javascript_include_tag 'wklogmaterial', :plugin => "redmine_wktime" %>
-<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'wk-time', plugin: 'redmine_wktime' %>
+<%= javascript_include_tag 'wklogmaterial', :plugin => "erpmine" %>
+<%= javascript_include_tag 'index', :plugin => "erpmine" %>
+<%= stylesheet_link_tag 'wk-time', plugin: 'erpmine' %>
 <%
 	Issue.class_eval do
 		has_one :wk_issue, :dependent => :destroy, :class_name => 'WkIssue'
@@ -35,13 +35,13 @@
 <% rateperHash = wkasset_helper.getRatePerHash(false) %>
 <% logtype = logmaterial_helper.getLogHash %>
 <% spentForsValue = wktime_helper.getSpentFors(User.current.id, @time_entry.project_id) %>
-<% if (Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].to_i == 0 ) %>
+<% if (Setting.plugin_erpmine['wktime_enable_inventory_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_inventory_module'].to_i == 0 ) %>
 			<% logtype.delete("M") %>
 			<% logtype.delete("A") %>
 <% end %>
-<% if (Setting.plugin_redmine_wktime['wktime_enable_expense_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_expense_module'].to_i == 0 ) %>
+<% if (Setting.plugin_erpmine['wktime_enable_expense_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_expense_module'].to_i == 0 ) %>
 			<% logtype.delete("E") %>
 <% end %>
 <% 	productArr = ""
@@ -286,7 +286,7 @@
 </script>
 
 <% wkexpense_helper = Object.new.extend(WkexpenseHelper) %>
-<% currency = @expenseEntry.blank? ? Setting.plugin_redmine_wktime['wktime_currency'] : @expenseEntry.currency %>
+<% currency = @expenseEntry.blank? ? Setting.plugin_erpmine['wktime_currency'] : @expenseEntry.currency %>
 <table id="expensetable" style="padding-left:110px; display:none;">
 	<tr>
 		<th align="right"><%= l(:field_currency) %></th>

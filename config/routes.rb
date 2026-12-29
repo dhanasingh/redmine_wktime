@@ -139,7 +139,7 @@ get 'projects/wk_expense_entries/report' , :to => 'wkexpense#report'
 
 #For HR Attendance (Leave & Clock)
 
-resources :wk_attendances, :controller => 'wkimportattendance'  do
+resources :wk_attendances, :controller => 'wkimportattendance', :only => [:new] do
 	collection do
 		post 'show'
 	end
@@ -383,6 +383,8 @@ get 'wksalesquote', :to => 'wksalesquote#index'
 
 get 'wksalesquote/new', :to => 'wksalesquote#new'
 
+get 'wksalesquote/load_order_items', :to => 'wksalesquote#load_order_items'
+
 get 'wksalesquote/edit', :to => 'wksalesquote#edit'
 
 get 'wksalesquote/:id/edit', :to => 'wksalesquote#edit'
@@ -395,11 +397,15 @@ get 'wksalesquote/invreport', :to => 'wksalesquote#invreport'
 
 get 'wksalesquote/export', :to => 'wksalesquote#export'
 
+get 'wksalesquote/docx', :to => 'wksalesquote#download_docx'
+
 # For Billing Invoice
 
 get 'wkinvoice', :to => 'wkinvoice#index'
 
 get 'wkinvoice/new', :to => 'wkinvoice#new'
+
+get 'wkinvoice/load_order_items', :to => 'wkinvoice#load_order_items'
 
 get 'wkinvoice/edit', :to => 'wkinvoice#edit'
 
@@ -527,6 +533,8 @@ get 'wkquote', :to => 'wkquote#index'
 
 get 'wkquote/new', :to => 'wkquote#new'
 
+get 'wkquote/load_order_items', :to => 'wkquote#load_order_items'
+
 get 'wkquote/edit', :to => 'wkquote#edit'
 
 get 'wkquote/:id/edit', :to => 'wkquote#edit'
@@ -544,6 +552,8 @@ get 'wkquote/export', :to => 'wkquote#export'
 get 'wkpurchaseorder', :to => 'wkpurchaseorder#index'
 
 get 'wkpurchaseorder/new', :to => 'wkpurchaseorder#new'
+
+get 'wkpurchaseorder/load_order_items', :to => 'wkpurchaseorder#load_order_items'
 
 get 'wkpurchaseorder/edit', :to => 'wkpurchaseorder#edit'
 
@@ -564,6 +574,8 @@ get 'wkpurchaseorder/export', :to => 'wkpurchaseorder#export'
 get 'wksupplierinvoice', :to => 'wksupplierinvoice#index'
 
 get 'wksupplierinvoice/new', :to => 'wksupplierinvoice#new'
+
+get 'wksupplierinvoice/load_order_items', :to => 'wksupplierinvoice#load_order_items'
 
 get 'wksupplierinvoice/edit', :to => 'wksupplierinvoice#edit'
 
@@ -627,6 +639,8 @@ get 'wkproduct/:id/edit', :to => 'wkproduct#edit'
 
 post 'wkproduct/update', :to => 'wkproduct#update'
 
+post 'wkproduct/create_reference', :to => 'wkproduct#create_reference'
+
 delete 'wkproduct/:id', :to => 'wkproduct#destroy'
 
 get 'wkproduct/category', :to => 'wkproduct#category'
@@ -686,6 +700,8 @@ get 'wkproductitem', :to => 'wkproductitem#index'
 post 'wkproductitem/index', :to => 'wkproductitem#index'
 
 get 'wkproductitem/edit', :to => 'wkproductitem#edit'
+
+get 'wkproductitem/variant_options', :to => 'wkproductitem#variant_options'
 
 get 'wkproductitem/:id/edit', :to => 'wkproductitem#edit'
 
@@ -924,6 +940,8 @@ get 'wkbase/my_account', to: 'wkbase#my_account'
 get 'wkbase/get_groups', to: 'wkbase#get_groups'
 
 post 'wkbase/update_clockinout', :to => 'wkbase#update_clockinout'
+
+post 'wkbase/board_view', :to => 'wkbase#board_view'
 
 get 'wkbase/get_user_permissions', :to => 'wkbase#get_user_permissions'
 

@@ -27,6 +27,7 @@
 
 <% if @rfqEntries.present? %>
 	<%= render :partial => 'wkrfq/rfq_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "rfqs" } %>
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

@@ -37,6 +37,27 @@ class WkPayment < ApplicationRecord
     .sum(:original_amount)
   }
 
+  def customer_payment?
+    (parent.is_a?(WkAccount) && parent.account_type == 'A') ||
+      (parent.is_a?(WkCrmContact) && parent.contact_type == 'C')
+  end
+
+  def supplier_payment?
+    (parent.is_a?(WkAccount) && parent.account_type == 'S') ||
+      (parent.is_a?(WkCrmContact) && parent.contact_type == 'SC')
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkpaymententity/show.api.rsb', __dir__)
+  end
+
+  def webhook_project
+    projects = payment_items.current_items.includes(invoice: {invoice_items: :project}).flat_map do |payment_item|
+      payment_item.invoice&.invoice_items&.filter_map(&:project) || []
+    end.uniq
+    projects.one? ? projects.first : nil
+  end
+
   def self.send_notification(payment)
     if WkNotification.notify('paymentReceived') && (payment.parent.class.name == 'WkAccount' && payment&.parent&.account_type == 'A' || payment.parent.class.name == 'WkCrmContact' && payment&.parent&.contact_type == 'C')
       emailNotes = l(:label_received_payment)+" #"+payment.id.to_s+": "+payment.payment_items.first.original_currency.to_s+""+WkPayment.getPaymentItems(payment).to_s+" "+l(:label_from)+" "+ payment.parent.name.to_s+" "+l(:label_for)+" "+payment.payment_date.to_s + "\n\n" + l(:label_redmine_administrator)

@@ -132,6 +132,7 @@ accept_api_auth :index, :edit
 	    else
 		    wkContract = WkContract.find(params[:contract_id].to_i)
 	    end
+		new_contract = wkContract.new_record?
 		wkContract.project_id = params[:project_id]
 		wkContract.parent_id = params[:related_parent].to_i
 		wkContract.parent_type = params[:related_to]
@@ -143,7 +144,9 @@ accept_api_auth :index, :edit
 		end
 		if errorMsg.blank?
 			wkContract.contract_number = getPluginSetting('wktime_contract_no_prefix') + wkContract.id.to_s
-			wkContract.save
+			if wkContract.save && new_contract
+				Webhook.trigger(wkContract.event_name('signed'), wkContract)
+			end
 			#for attachment save
 			errorMsg = save_attachments(wkContract.id) if params[:attachments].present?
 			#for mail notification

@@ -19,11 +19,25 @@ class Wktime < ApplicationRecord
 
 include Redmine::SafeAttributes
 
+  def self.status_from_entries(statuses)
+    values = statuses.map(&:to_s).map { |status| status.blank? ? 'n' : status }.uniq
+    return 'n' if values.empty?
+    return values.first if values.one?
+    return 'pr' if values.include?('r')
+    return 'pa' if values.include?('a')
+    return 'ps' if values.include?('s')
+
+    'n'
+  end
+
   belongs_to :user
   belongs_to :submitter, :class_name => 'User', :foreign_key => 'submitter_id'
   belongs_to :updater, :class_name => 'User', :foreign_key => 'statusupdater_id'
 
   acts_as_customizable
+
+  after_save :set_webhook_action
+  after_commit :trigger_webhook, on: [:create, :update]
 
   # attr_protected :user_id, :submitter_id, :statusupdater_id
   safe_attributes 'hours', 'notes', 'begin_date', 'status', 'submitted_on', 'statusupdate_on'
@@ -82,4 +96,34 @@ include Redmine::SafeAttributes
     issues
   end
 
+  def entries
+    TimeEntry.where(user_id: user_id, spent_on: begin_date..(begin_date + 6.days))
+  end
+
+  def project_id
+    entries.distinct.pluck(:project_id)
+  end
+
+  def project
+    Project.where(id: project_id).to_a
+  end
+
+  def visible?(user = User.current)
+    entries.all? { |entry| entry.visible?(user) }
+  end
+
+  def webhook_payload_api_template
+    File.expand_path("../views/#{model_name.singular}/show.api.rsb", __dir__)
+  end
+
+  private
+
+  def set_webhook_action
+    @webhook_action = { 's' => 'submitted', 'a' => 'approved', 'r' => 'rejected' }[status] if saved_change_to_status?
+  end
+
+  def trigger_webhook
+    Webhook.trigger(event_name(@webhook_action), self) if @webhook_action
+    @webhook_action = nil
+  end
 end

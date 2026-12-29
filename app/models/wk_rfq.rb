@@ -23,6 +23,16 @@ class WkRfq < ApplicationRecord
   after_create_commit :send_notification
   has_many :notifications, as: :source, class_name: "WkUserNotification", :dependent => :destroy
 
+  def webhook_payload_api_template
+    File.expand_path('../views/wkrfq/show.api.rsb', __dir__)
+  end
+
+  # ERPmine uses created_at/updated_at, not created_on/updated_on.
+  def webhook_payload_timestamp(action)
+    timestamp = action == 'created' ? created_at : updated_at
+    (timestamp || Time.current).iso8601
+  end
+
   def send_notification
     if WkNotification.notify('rfqCreated')
       emailNotes = l(:label_rfq)+": " + (self.name) +" "+l(:label_has_created)+ "\n\n" + l(:label_redmine_administrator)

@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'survey', plugin: 'redmine_wktime' %>
-<%= stylesheet_link_tag 'wk-time', plugin: 'redmine_wktime' %>
+<%= javascript_include_tag 'survey', plugin: 'erpmine' %>
+<%= stylesheet_link_tag 'wk-time', plugin: 'erpmine' %>
 <script type="text/javascript">
 	delImg = '<%= sprite_icon("del") %>';
 	deleteQues = "<%=l(:text_are_you_sure_want_to, l(:button_delete_question)) %>";
@@ -309,8 +309,7 @@
 <style>
 /* Redmine sticky fix — needed so sidebar position:sticky works inside #content */
 #wrapper, #content { overflow: visible !important; }
-/* Remove default Redmine page padding around #content so shell is edge-to-edge */
-.ed-root { margin: -10px -10px 0; }
-/* Kill the inner padding too so sidebar truly sits at left edge */
+/* Remove Redmine's page padding so the shell is edge-to-edge */
 #content { padding: 0 !important; }
+#content > h2 { padding: 14px 20px 6px; margin: 0; }
 </style>

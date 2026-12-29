@@ -9,9 +9,9 @@ class AddWkUserColumns < ActiveRecord::Migration[6.1]
       add_reference :wk_users, :dept_section, :class => "WkCrmEnumeration"
 
       reversible do |dir|
-        if File.exist?(Rails.root+'plugins/redmine_wktime/config/config.yml')
+        if File.exist?(Rails.root+'plugins/erpmine/config/config.yml')
           cols =  ['retirement_account']
-          data = YAML::load_file(Rails.root+'plugins/redmine_wktime/config/config.yml')
+          data = YAML::load_file(Rails.root+'plugins/erpmine/config/config.yml')
           crypt = ActiveSupport::MessageEncryptor.new(data['encryption_key'])
 
           dir.up do

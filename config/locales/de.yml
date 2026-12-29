@@ -96,6 +96,9 @@ de:
   wk_status_empty: Leer
   wk_status_submitted: Versendet
   wk_status_approved: Genehmigt
+  wk_status_partially_submitted: Partially Submitted
+  wk_status_partially_approved: Partially Approved
+  wk_status_partially_rejected: Partially Rejected
 
   text_start_of_week_confirmation: "Sicher? Der zuvor eingereichte Status %{value} wird dabei gelöscht"
   text_wk_warning_min_hour: "Sie haben nicht die pro Tag erforderlichen Mindeststunden (%{value}) eingegeben"
@@ -128,6 +131,7 @@ de:
   label_wk_timesheet: Arbeitszeittabelle
   label_wk_expensesheet: Spesenabrechnung
   text_wk_no_reminder: Keine Erinnerungen zu senden
+  label_wk_project_total: Project total
 
   label_attendance: Anwesenheit
   report_attendance: Anwesenheit
@@ -295,6 +299,9 @@ de:
   label_rate: Rate
   label_tax_detail: Steuerdetails
   label_new_tax: Neue Steuer
+  label_quick_create_error: "Der neue Wert konnte nicht angelegt werden."
+  label_quick_required_error: "Füllen Sie die Pflichtfelder aus."
+  label_new_uom: "Neue Mengeneinheit"
   label_invoice_name: Artikelbeschreibung
   label_item_type: Artikelart
   label_invoice_number: Rechnungsnummer
@@ -686,6 +693,11 @@ de:
   label_new_category: Neue Kategorie
   label_new_brand: Neue Marke
   label_new_model: Neues Modell
+  label_save_add_item: "Speichern & Artikel hinzufügen"
+  error_product_save_failed: "Das Produkt konnte nicht gespeichert werden."
+  label_variants: "Varianten"
+  label_new_variant_value: "Neu: %{group}"
+  error_invalid_variant_attributes: "Wählen Sie höchstens einen Wert aus jeder Attributgruppe dieses Produkts."
   label_location_type: Standorttyp
   label_new_location: Neuer Standort
   label_location_detail: Standortdetails
@@ -694,6 +706,7 @@ de:
   label_new_product_attribute: Neues Attribut
   label_new_attribute_group: Neue Attributen Gruppe
   label_models: Modelle
+  label_brands: Marken
   label_transfer: Transfer
   label_selling_price_error: Verkaufspreis kann nicht leer sein
   label_quantity_error: Menge kann nicht leer sein

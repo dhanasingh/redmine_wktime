@@ -63,6 +63,15 @@ class WkInvoice < ApplicationRecord
     total_invoice_amount - total_paid_amount > 0
   end
 
+  def webhook_payload_api_template
+    File.expand_path('../views/wkinvoice/show.api.rsb', __dir__)
+  end
+
+  def webhook_project
+    projects = invoice_items.includes(:project).filter_map(&:project).uniq
+    projects.one? ? projects.first : nil
+  end
+
   def increase_inv_key
 	lastInvKey = WkInvoice.where(:invoice_type => invoice_type).maximum(:invoice_num_key)
 	self.invoice_num_key = lastInvKey.blank? ? 1 : (lastInvKey + 1) if self.new_record?

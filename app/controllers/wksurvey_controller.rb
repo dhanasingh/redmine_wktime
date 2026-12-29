@@ -172,7 +172,7 @@ class WksurveyController < WkbaseController
     sort_init "id", "asc"
 
     sort_update "Response_By" => "CONCAT(U.firstname, U.lastname)",
-                "Response_status" => "ST.status",
+                "Response_status" => "wk_statuses.status",
                 "Response_date" => "status_date"
 
     getSurveyForType(params)
@@ -298,7 +298,9 @@ class WksurveyController < WkbaseController
       if survey_response.valid? && (!surveyAnswers.blank? || !surveyReviews.blank? || api_request?)
         del_answers.destroy_all if !del_answers.blank?
         del_reviews.destroy_all if !del_reviews.blank?
-        survey_response.save
+        if survey_response.save && params[:commit] == "Submit" && !to_boolean(params[:isReview]) && @response.try(:status) != "C"
+          Webhook.trigger(survey.event_name('filled'), survey)
+        end
         params[:saved_survey_response_id] = survey_response.id
       end
     end

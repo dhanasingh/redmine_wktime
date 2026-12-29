@@ -1,0 +1,74 @@
+<%= error_messages_for @webhook %>
+
+<div class="splitcontent">
+  <div class="splitcontentleft">
+    <div class="box tabular">
+      <% if @webhook.persisted? && @webhook.user != User.current %>
+        <p><label for="webhook_user"><%= l :field_user %></label><%= text_field_tag 'webhook_user', @webhook.user.name, disabled: true %></p>
+      <% end %>
+      <p><%= f.text_field :url, required: true, size: 60 %>
+        <em class="info"><%= l :webhook_url_info %></em>
+      </p>
+      <p>
+        <%= f.text_field :secret, :value => (@webhook.persisted? && @webhook.user != User.current ? '' : @webhook.secret) %>
+        <em class="info"><%= raw l :webhook_secret_info_html %></em>
+        <% if @webhook.persisted? && @webhook.user != User.current %><em class="info"><%= l :webhook_secret_keep_info %></em><% end %>
+      </p>
+      <p><%= f.check_box :active %></p>
+    </div>
+
+    <h3><%= l :label_webhook_events %></h3>
+    <div class="box tabular" id="events">
+      <% @webhook.non_erpmine_setable_events.keys.sort.each do |type| %>
+        <fieldset id="<%= type %>_events"><legend><%= toggle_checkboxes_link("##{type}_events input") %><%= l(:"label_#{type}_plural", default: type.to_s.humanize.pluralize) %></legend>
+          <% @webhook.non_erpmine_setable_events[type].each do |action| %>
+            <% name = "#{type}.#{action}" %>
+            <label class="floating">
+              <%= check_box_tag 'webhook[events][]', name, @webhook.events.include?(name), id: "webhook_events_#{name}", data: {project_scoped: true} %>
+              <%= l(:"webhook_event_#{name.split('.').last}", object_name: type.to_s.humanize, default: name.gsub('.', ' ').humanize).capitalize %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+
+      <% @webhook.erpmine_setable_event_groups.each do |group| %>
+        <% fieldset_id = "erpmine_#{group[:label]}_events" %>
+        <fieldset id="<%= fieldset_id %>"><legend><%= toggle_checkboxes_link("##{fieldset_id} input") %><%= l(group[:label], default: group[:default]) %></legend>
+          <% group[:events].each do |name, event| %>
+            <label class="floating">
+              <%= check_box_tag 'webhook[events][]', name, @webhook.events.include?(name), id: "webhook_events_#{name}",
+                    data: {project_scoped: SendPatch::WebhookPatch.project_scoped?(name) || nil} %>
+              <%= l(event[:label], default: event[:default]) %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <br /><%= check_all_links 'events' %>
+      <%= hidden_field_tag 'webhook[events][]', '' %>
+    </div>
+  </div>
+
+  <div class="splitcontentright">
+    <fieldset class="box" id="webhook_project_ids"><legend><%= toggle_checkboxes_link('#webhook_project_ids input[type=checkbox]') %><%= l(:label_project_plural) %></legend>
+      <% project_ids = @webhook.project_ids.to_a %>
+      <%= render_project_nested_lists(@webhook.setable_projects) do |p|
+        content_tag('label', check_box_tag('webhook[project_ids][]', p.id, project_ids.include?(p.id), id: nil) + ' ' + h(p))
+      end %>
+      <%= hidden_field_tag('webhook[project_ids][]', '', :id => nil) %>
+    </fieldset>
+    <p id="webhook_projects_not_applicable" class="info" style="display:none;"><%= l(:label_webhook_projects_not_applicable) %></p>
+  </div>
+</div>
+
+<%= javascript_tag do %>
+  $(function() {
+    function toggleWebhookProjects() {
+      var checked = $('#events input[type=checkbox]:checked');
+      var scoped = checked.length === 0 || checked.filter('[data-project-scoped]').length > 0;
+      $('#webhook_project_ids').toggle(scoped);
+      $('#webhook_projects_not_applicable').toggle(!scoped);
+    }
+    $('#events').on('change click', toggleWebhookProjects);
+    toggleWebhookProjects();
+  });
+<% end %>

@@ -57,7 +57,7 @@ include WkaccountingHelper
 		if isDiffCur
 			#orgAmount = amount
 			orgCurrency = currency
-			toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+			toCurrency = Setting.plugin_erpmine['wktime_currency']
 			exchangeRate = getExchangeRate(orgCurrency, toCurrency)
 			# unless exchangeRate.blank?
 				# amount = orgAmount * exchangeRate
@@ -129,12 +129,12 @@ include WkaccountingHelper
 		# transType = 'c'
 		# transType = 'd' if fluctuation < 0
 		# fluctLedgerId = getSettingCfId("payment_fluctuation_ledger")
-		# transDetail = saveTransDetail(fluctLedgerId, transId, transType, fluctuation.abs, Setting.plugin_redmine_wktime['wktime_currency'], nil, nil)
+		# transDetail = saveTransDetail(fluctLedgerId, transId, transType, fluctuation.abs, Setting.plugin_erpmine['wktime_currency'], nil, nil)
 	# end
 	
 	def getExchangedAmount(currency, amount)
 		amount = amount.to_f
-		toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		toCurrency = Setting.plugin_erpmine['wktime_currency']
 		if currency != toCurrency
 			exchangeRate = getExchangeRate(currency, toCurrency)
 			unless exchangeRate.blank?

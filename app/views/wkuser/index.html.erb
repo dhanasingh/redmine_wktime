@@ -21,6 +21,7 @@
 
 <% if @userEntries.present? %>
 <%= render :partial => 'user_list'%>
+<%= render partial: "wkbase/board", locals: { page: "employee" } %>
 <span class="pagination"><%= pagination_links_full @user_pages, @user_count %></span>
 <% other_formats_links do |f| %>
 <%= f.link_to_with_query_parameters 'CSV', {} %>

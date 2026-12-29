@@ -74,6 +74,18 @@ form#wkdelivery_edit div.autoscroll{
   overflow: visible;
 }
 
+form#wkshipment_edit div.autoscroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Keep the horizontal scrollbar while a dropdown is open: extra bottom space lets the menu
+   show inside the container instead of switching overflow to visible (which reset the scroll). */
+form#wkshipment_edit div.autoscroll:has(.ui.dropdown.active),
+form#wkshipment_edit div.autoscroll:has(.ui.dropdown.visible) {
+  padding-bottom: 280px;
+}
+
 form#wktime_edit .contextual{
   float: none;
   text-align: right;
@@ -98,10 +110,24 @@ form#query_form .autoscroll {
   width: auto;
 }
 
+#comment-dlg #_edit_comments_ {
+  flex: 1;
+}
+
 .ui-dialog .ui-dialog-buttonpane button {
   margin-left: 10px;
 }
 
 table#wktimeHeader #mapContainer #map {
   position: unset !important;
+}
+
+/* CRM activity: hide the theme wrapper with its select, narrow time dropdowns */
+.controller-wkcrmactivity .ui.dropdown:has(> select[style*="display: none"]) {
+  display: none;
+}
+
+.controller-wkcrmactivity .ui.dropdown.selection:has(> select[id$="_hour"], > select[id$="_min"], > select#rating) {
+  min-width: 0;
+  width: 70px;
 }

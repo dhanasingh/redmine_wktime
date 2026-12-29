@@ -491,7 +491,7 @@ module SendPatch::TimelogControllerPatch
 				@modelEntry.quantity = quantity
 				@modelEntry.selling_price = row['selling_price'].to_f
 				@modelEntry.uom_id = row['uom_id']
-				@modelEntry.currency = params[:log_type] == 'M' ? inventory_item.currency : Setting.plugin_redmine_wktime['wktime_currency']
+				@modelEntry.currency = params[:log_type] == 'M' ? inventory_item.currency : Setting.plugin_erpmine['wktime_currency']
 				@modelEntry
 			end
 
@@ -528,7 +528,7 @@ module SendPatch::TimelogControllerPatch
 					sameItem = previousItem&.id == inventoryItemObj&.id && previousItem.present?
 					availableQuantity = inventoryItemObj&.available_quantity.to_f + (sameItem ? previousQuantity : 0)
 					inventoryId = inventoryItemObj&.id
-					currency = params[:log_type] == 'M' ? inventoryItemObj&.currency : Setting.plugin_redmine_wktime['wktime_currency']
+					currency = params[:log_type] == 'M' ? inventoryItemObj&.currency : Setting.plugin_erpmine['wktime_currency']
 					if inventoryId.blank?
 						errorMsg += l(:error_item_not_available)
 					elsif params[:product_quantity].to_f > availableQuantity
@@ -757,7 +757,7 @@ module SendPatch::TimelogControllerPatch
 						@time_entries.each do |t|
 					# ============= ERPmine_patch Redmine 7.0  =====================
 						status = wktime_helper.getTimeEntryStatus(t.spent_on, t.user_id)
-						if !status.blank? && ('a' == status || 's' == status || 'l' == status)
+						if !status.blank? && wktime_helper.te_entry_locked?(t, status)
 							errMsg = "#{l(:error_time_entry_delete)}"
 							raise ActiveRecord::Rollback
 						end
@@ -777,7 +777,7 @@ module SendPatch::TimelogControllerPatch
 						destroyed = WkExpenseEntry.transaction do
 							@time_entries.each do |e|
 								status = wktime_helper.getExpenseEntryStatus(e.spent_on, e.user_id)
-								errMsg = "#{l(:error_expense_delete)}" if !status.blank? && ('a' == status || 's' == status || 'l' == status)
+								errMsg = "#{l(:error_expense_delete)}" if !status.blank? && wktime_helper.te_entry_locked?(e, status)
 								raise ActiveRecord::Rollback unless errMsg.blank? && e.destroy && e.destroyed?
 							end
 						end

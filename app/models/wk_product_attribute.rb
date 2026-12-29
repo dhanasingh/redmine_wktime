@@ -18,7 +18,7 @@
 class WkProductAttribute < ApplicationRecord
 
   belongs_to :attribute_group, foreign_key: "group_id", class_name: "WkAttributeGroup"
-  has_many :inventory_items, foreign_key: "product_attribute_id", class_name: "WkInventoryItem", :dependent => :restrict_with_error
+  has_many :variant_attribute_values, class_name: 'WkInvItemAttribute', foreign_key: :product_attribute_id, dependent: :restrict_with_error
 
   scope :getGrpAttribute, ->(grpID){
     where(group_id: grpID).order(:name)

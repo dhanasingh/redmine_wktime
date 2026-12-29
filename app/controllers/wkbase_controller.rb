@@ -21,7 +21,7 @@ class WkbaseController < ApplicationController
 
 	skip_before_action :check_if_login_required, only: [:login]
 	before_action :require_login, except: [:login]
-	before_action :clear_sort_session, :unseen
+	before_action :clear_sort_session, :unseen, except: [:board_view]
 	before_action :activate_location_scope
 	before_action :check_update_user_permissions, :only => [:update_wkuser_data, :update_wkuser_val]
 	accept_api_auth :get_user_permissions, :update_clockinout, :my_account, :get_groups, :save_issue_log
@@ -49,6 +49,11 @@ class WkbaseController < ApplicationController
 
 	def render_user_login(user)
 		render json: { user: user.as_json(only: [:id, :login, :firstname, :lastname, :mail, :admin]).merge(api_key: user.api_key) }
+	end
+
+	def board_view
+		session[:wk_board_view] = params[:view] == 'table' ? 'table' : 'board'
+		head :no_content
 	end
 
 	def update_clockinout
@@ -119,7 +124,7 @@ class WkbaseController < ApplicationController
 		addr = (IPAddr.new(request.remote_ip) rescue nil)
 		return nil if addr.nil? || addr.loopback? || addr.private? || addr.link_local?
 		path = ENV['WKTIME_GEOIP_DB'].presence ||
-		       Rails.root.join('plugins', 'redmine_wktime', 'db', 'geoip', 'dbip-country-lite.mmdb').to_s
+		       Rails.root.join('plugins', 'erpmine', 'db', 'geoip', 'dbip-country-lite.mmdb').to_s
 		return nil unless File.exist?(path)
 		result = MaxMindDB.new(path).lookup(addr.to_s)
 		(result.found? ? result.country.name : nil).presence
@@ -188,7 +193,7 @@ class WkbaseController < ApplicationController
 		wkpermissons = WkPermission.getPermissions
 		settings = {}
 		languageFiles = []
-		Dir["plugins/redmine_wktime/config/locales/*"].each do |path|
+		Dir["plugins/erpmine/config/locales/*"].each do |path|
 			languageFiles << File.basename(path, ".yml")
 		end
 
@@ -205,7 +210,7 @@ class WkbaseController < ApplicationController
 		end
 
 		permissons = (wkpermissons || []).map{ |perm| perm.short_name }
-		Setting.plugin_redmine_wktime.each{ |key, val| settings[key] = val if val != "" }
+		Setting.plugin_erpmine.each{ |key, val| settings[key] = val if val != "" }
 		configs = {
 			permissions: permissons,
 			logEditPermission: getEditLogPermission,

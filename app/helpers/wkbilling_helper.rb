@@ -28,7 +28,7 @@ module WkbillingHelper
 		dbLedger = WkLedger.where(:id => transAmountArr[1].keys[0].to_i)
 		unless crLedger[0].blank? || dbLedger[0].blank?
 			transType = getTransType(crLedger[0].ledger_type, dbLedger[0].ledger_type)
-			if Setting.plugin_redmine_wktime['wktime_currency'] == currency
+			if Setting.plugin_erpmine['wktime_currency'] == currency
 				isDiffCur = false
 			else
 				isDiffCur = true

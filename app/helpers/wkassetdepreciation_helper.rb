@@ -24,16 +24,16 @@ module WkassetdepreciationHelper
 	include WkbillingHelper
 	
 	def previewOrSaveDepreciation(startDate, endDate, assetId, isPreview)
-		depreciationFreq = Setting.plugin_redmine_wktime['wktime_depreciation_frequency']
+		depreciationFreq = Setting.plugin_erpmine['wktime_depreciation_frequency']
 		depFreqValue = getFrequencyMonth(depreciationFreq)
 		depreciationArr = Array.new 
 		finacialPeriodArr = getFinancialPeriodArray(startDate, endDate, depreciationFreq, 1)
 		assetEntries = WkInventoryItem.asset.joins(:asset_property, :product_item).where("wk_asset_properties.owner_type = ? and wk_inventory_items.available_quantity > ? and  (is_disposed = #{booleanFormat(false)} OR is_disposed IS NULL) ", 'O', 0).order("wk_product_items.product_id")
 		assetEntries = assetEntries.where("wk_inventory_items.id IN (?)",assetId) unless assetId.blank?
 		errorMsg = ""
-		localCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		localCurrency = Setting.plugin_erpmine['wktime_currency']
 		invCrLedger = getSettingCfId("inventory_cr_ledger")
-		depreciationType = Setting.plugin_redmine_wktime['wktime_depreciation_type'] 
+		depreciationType = Setting.plugin_erpmine['wktime_depreciation_type'] 
 		finacialPeriodArr.each do|finacialPeriod|
 			depreciationIds = Array.new
 			glTransIds = Array.new

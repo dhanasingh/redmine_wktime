@@ -1,6 +1,6 @@
 <%= title l(:label_delivery) %>
-<%= javascript_include_tag 'index', plugin: "redmine_wktime" %>
-<%= stylesheet_link_tag 'wk-time', plugin: "redmine_wktime" %>
+<%= javascript_include_tag 'index', plugin: "erpmine" %>
+<%= stylesheet_link_tag 'wk-time', plugin: "erpmine" %>
 
 <%= render partial: "wkproduct/render_inventory_tabs" %>
 
@@ -40,6 +40,7 @@
 
 <% if @deliveryEntries.present? %>
 	<%= render partial: 'wkdelivery/delivery_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "shipments" } %>
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>
 	<% end %>

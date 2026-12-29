@@ -76,10 +76,10 @@ class WkdeliveryController < WkinventoryController
 			) AS CS ON CS.status_for_id = wk_statuses.status_for_id AND CS.status_date = wk_statuses.status_date")
 			sqlwhere = sqlwhere + " and wk_statuses.status = '#{delivery_status}'  "
 		end
-		projectId = nil if projectId.blank?
-		shipmentIDs = projectId != 'AP' ? delivery.where(wk_delivery_items: {project_id: projectId}).pluck(:id) : []
 		delivery = delivery.where(sqlwhere)
-		delivery = delivery.where(" wk_shipments.id IN (?)", shipmentIDs) if shipmentIDs.length > 0
+		if projectId.present? && projectId != 'AP'
+			delivery = delivery.where(id: WkShipment.joins(:delivery_items).where(wk_delivery_items: {project_id: projectId}).select(:id))
+		end
 		delivery = delivery.reorder(sort_clause)
 		respond_to do |format|
 			format.html {
@@ -100,7 +100,7 @@ class WkdeliveryController < WkinventoryController
 	def edit
 		@shipment = WkShipment.new
 		@deliveryItem = Array.new
-		@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency']) if !params[:populate_items]
+		@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_erpmine['wktime_currency']) if !params[:populate_items]
 		if params[:populate_items]
 			@shipment.parent_id = params[:related_parent].to_i
 			@shipment.parent_type = params[:related_to]
@@ -124,7 +124,7 @@ class WkdeliveryController < WkinventoryController
 					@deliveryItem << delivery
 				end
 			else
-				@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency'])
+				@deliveryItem << @shipment.delivery_items.new(currency: Setting.plugin_erpmine['wktime_currency'])
 			end
 		end
 		unless params[:delivery_id].blank?
@@ -164,7 +164,7 @@ class WkdeliveryController < WkinventoryController
 		end
 		totalRow = params[:totalrow].to_i
 		i = 1
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		while i <= totalRow
 			if params["item_id_#{i}"].blank?
 				deliveryItem = @shipment.delivery_items.new

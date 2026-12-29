@@ -23,7 +23,7 @@ include WkcrmHelper
 require 'json'
 
 before_action :require_login
-before_action :check_perm_and_redirect, :only => [:edit, :update, :destroy] # user without edit permission can't destroy
+before_action :check_perm_and_redirect, :only => [:edit, :update, :destroy, :export] # user without edit permission can't destroy
 before_action :check_editperm_redirect, :only => [:destroy]
 before_action :check_view_redirect, :only => [:index]
 before_action :check_log_time_redirect, :only => [:new]
@@ -66,7 +66,17 @@ include ActionView::Helpers::TagHelper
 		if (!@manage_view_spenttime_projects.blank? && @manage_view_spenttime_projects.size > 0)
 			@selected_project = getSelectedProject(@manage_view_spenttime_projects, false)
 		end
+		filter_type = session[controller_name].try(:[], :filter_type)
+		project_filter_active = filter_type == '1' ||
+			(filter_type.blank? && (!isSupervisorApproval || (validateERPPermission('A_TE_PRVLG') && !isSupervisor)))
+		# Project view shows only weeks with logged hours in the selected project and includes its hours column.
+		@show_logged_project_hours = controller_name == 'wktime' && @selected_project.present? && project_filter_active
 		setMembers
+		# A blank or stale member selection in group view means all members of that group.
+		if filter_type == '2' && group_id.present? && !@members.any? { |member| member[1].to_s == user_id.to_s }
+			user_id = '0'
+			session[controller_name][:user_id] = user_id
+		end
 		unless permitted_list_user?(user_id)
 			render_403
 			return
@@ -81,17 +91,7 @@ include ActionView::Helpers::TagHelper
 		#	ids = User.current.id.to_s
 		#elsif user_id.to_i == 0
 		if user_id.to_i == 0
-			unless @members.blank?
-				@members.each_with_index do |users,i|
-					if i == 0
-						ids =  users[1].to_s
-					else
-						ids +=',' + users[1].to_s
-					end
-				end
-			end
-			ids = '0' if ids.nil?
-			setUserIdsInSession(ids) #set user ids in session if "All User" is chosen
+			ids = getMemberIds || '0'
 		else
 			ids = user_id
 		end
@@ -122,17 +122,21 @@ include ActionView::Helpers::TagHelper
 				get_TE_entries(queries[0] + queries[1] + orderStr)
 			end
 			format.pdf do
-				get_TE_entries(queries[0] + queries[1] + orderStr)
 				findBySql(queries[0], queries[1], orderStr)
+				get_TE_entries(queries[0] + queries[1] + orderStr)
 				send_data(list_to_pdf(@entries, setEntityLabel), :type => 'application/pdf', :filename => "#{setEntityLabel}.pdf")
 			end
       format.csv do
 				get_TE_entries(queries[0] + queries[1] + orderStr)
-        headers = {cal_week: l(:label_week), date: l(:field_start_date), user: l(:field_user), type: getLabelforSpField, status: l(:field_status), modifiedby: l(:field_status_modified_by) }
+        headers = {cal_week: l(:label_week), date: l(:field_start_date), user: l(:field_user), type: getLabelforSpField}
+        headers[:project_hours] = l(:field_project) if @show_logged_project_hours
+        headers.merge!(status: l(:field_status), modifiedby: l(:field_status_modified_by))
 				headers[:supervisor] = l(:label_ftte_supervisor) if isSupervisorApproval
         data = @entries.map do |e|
 					status = e.status.present? ? statusString(e.status) : nil
-					rowData = {cal_week: e.spent_on&.cweek, date: format_date(e.spent_on), user: e.user&.name, type: getUnit(e).to_s + (e.hours || e.amount || 0).round(2).to_s, status: status, modifiedby: e.status_updater}
+					rowData = {cal_week: e.spent_on&.cweek, date: format_date(e.spent_on), user: e.user&.name, type: getUnit(e).to_s + (e.hours || e.amount || 0).round(2).to_s}
+					rowData[:project_hours] = project_hours_for(e) if @show_logged_project_hours
+					rowData.merge!(status: status, modifiedby: e.status_updater)
 					rowData[:supervisor] = e.user&.supervisor&.name if isSupervisorApproval
 					rowData
 				end
@@ -166,6 +170,7 @@ include ActionView::Helpers::TagHelper
 		end
 
 		@editable = @wktime.nil? || @wktime.status == 'n' || @wktime.status == 'r'
+		@editable ||= wk_partial_status?(@wktime&.status) && (@user == User.current || validateERPPermission('A_TE_PRVLG'))
 		@editable = canSupervisorEdit if isSupervisorApproval && @editable && isSupervisor
 		@locked  = isLocked(@startday)
 		@editable = false if @locked
@@ -190,14 +195,16 @@ include ActionView::Helpers::TagHelper
 			end
 			@entries = $tempEntries
 		end
+		@entries = @entries.select { |entry| wk_entry_visible?(entry) }
 		set_project_issues(@entries)
-		if @entries.blank? && params[:prev_template].present? && (Setting.plugin_redmine_wktime['wktime_previous_template_week']).to_i > 0
+		if @entries.blank? && params[:prev_template].present? && (Setting.plugin_erpmine['wktime_previous_template_week']).to_i > 0
 			@prev_entries = prevTemplate(@user.id)
 			if !@prev_entries.blank?
 				set_project_issues(@prev_entries)
 				@prev_template = true
 			end
 		end
+		prepare_wk_sheet_ui
 		respond_to do |format|
 			format.html {
 				render :layout => !request.xhr?
@@ -221,6 +228,8 @@ include ActionView::Helpers::TagHelper
 		wkattendance = nil
 		findWkTE(@startday)
 		@wktime = getWkEntity if @wktime.nil?
+		# Keep the original sheet status as the fallback for entries without status records.
+		status_before_update = @wktime.status.to_s
 		allowApprove = false
 		if getSheetView == 'W'
 			getUserwkStatuses
@@ -240,14 +249,18 @@ include ActionView::Helpers::TagHelper
 			gatherEntries if errorMsg.blank?
 			allowApprove = true
 		end
+		new_entries = (@entries || []).select(&:new_record?)
+		editable_partial_entries = wk_partial_status?(status_before_update) &&
+			(@user.id == User.current.id || validateERPPermission('A_TE_PRVLG')) &&
+			(@entries || []).any? { |entry| entry.new_record? || ['n', 'r'].include?(entry.wkstatus&.status) }
 		#IssueLogs validation
 		errorMsg = issueLogValidation if errorMsg.blank?
 
 		errorMsg = gatherWkCustomFields(@wktime) if @wkvalidEntry && errorMsg.blank?
 		wktimeParams = params[:wktime]
 		cvParams = wktimeParams[:custom_field_values] unless wktimeParams.blank?
-		useApprovalSystem = (!Setting.plugin_redmine_wktime['wktime_use_approval_system'].blank? &&
-							Setting.plugin_redmine_wktime['wktime_use_approval_system'].to_i == 1)
+		useApprovalSystem = (!Setting.plugin_erpmine['wktime_use_approval_system'].blank? &&
+							Setting.plugin_erpmine['wktime_use_approval_system'].to_i == 1)
 		approvalAction = !params[:wktime_approve].blank? || !params[:wktime_reject].blank? ||
 			!params[:hidden_wk_reject].blank? || !params[:wktime_unapprove].blank?
 		if approvalAction
@@ -257,12 +270,10 @@ include ActionView::Helpers::TagHelper
 			@entries = findEntries
 			allowApprove = check_approvable_status
 			@entries = actionEntries
-			approverIds = @approverEntries.pluck(:id)
-			approvedIds = @approverwkStatuses.pluck(:id)
-			pendingApproval = (approverIds - approvedIds).any?
+			approverStates = approver_entry_states
 			isUnapprove = !params[:wktime_unapprove].blank?
-			allowedStatus = isUnapprove ? (@wktime.status == 'a' && approvedIds.any?) :
-				(@wktime.status == 's' && pendingApproval)
+			allowedStatus = isUnapprove ? (!approverStates.include?('s') && approverStates.include?('a')) :
+				approverStates.include?('s')
 			errorMsg = l(:error_not_permitted_save) unless useApprovalSystem && allowApprove &&
 				!isLocked(@startday) && allowedStatus
 		end
@@ -270,12 +281,13 @@ include ActionView::Helpers::TagHelper
 			begin
 				if errorMsg.blank? && (!params[:wktime_save].blank? || !params[:wktime_save_continue].blank? ||
 					(!params[:wktime_submit].blank? && @wkvalidEntry && useApprovalSystem))
-					if !@wktime.nil? && ( @wktime.status == 'n' || @wktime.status == 'r')
-						@wktime.status = :n
+					if !@wktime.nil? && ( @wktime.status == 'n' || @wktime.status == 'r' || editable_partial_entries)
+						@wktime.status = :n unless wk_partial_status?(status_before_update)
 						# save each entry
 						entrycount=0
 						entrynilcount=0
 						@entries.each do |entry|
+							next if entry.persisted? && ['a', 's'].include?(wk_entry_status(entry, status_before_update))
 							entrycount += 1
 							entrynilcount += 1 if (entry.hours).blank?
 							allowSave = can_log_time?(entry.project_id) && !isBilledTimeEntry(entry) &&
@@ -291,10 +303,10 @@ include ActionView::Helpers::TagHelper
 						if !params[:wktime_submit].blank? && useApprovalSystem
 							@wktime.submitted_on = Date.today
 							@wktime.submitter_id = User.current.id
-							@wktime.status = :s
-							if !Setting.plugin_redmine_wktime['wktime_uuto_approve'].blank? &&
-								Setting.plugin_redmine_wktime['wktime_uuto_approve'].to_i == 1
-								@wktime.status = :a
+							@wktime.status = :s unless wk_partial_status?(status_before_update)
+							if !Setting.plugin_erpmine['wktime_uuto_approve'].blank? &&
+								Setting.plugin_erpmine['wktime_uuto_approve'].to_i == 1
+								@wktime.status = :a unless wk_partial_status?(status_before_update)
 							end
 						end
 					end
@@ -303,27 +315,49 @@ include ActionView::Helpers::TagHelper
 					errorMsg = 	updateWktime if (errorMsg.blank? && ((!@entries.blank? && entrycount!=entrynilcount) || @teEntrydisabled))
 				end
 
-				if errorMsg.blank? && getSheetView == 'W' && (!params[:wktime_save].blank? || !params[:wktime_save_continue].blank? || !params[:wktime_submit].blank?)
-					destroyWKstatuses(status='r', @userEntries)
-				elsif errorMsg.blank? && useApprovalSystem && !params[:wktime_unapprove].blank?
-					destroyWKstatuses(status='a', @approverEntries)
-				end
-
-				if errorMsg.blank? && (!params[:wktime_approve].blank? || !params[:wktime_reject].blank? || !params[:hidden_wk_reject].blank?)
-					@approverEntries.each do | entry |
-						next if entry.wkstatus.present?
-						saveWKstatuses(entry)
-					end
-				elsif errorMsg.blank? && (!Setting.plugin_redmine_wktime['wktime_uuto_approve'].blank? &&
-								Setting.plugin_redmine_wktime['wktime_uuto_approve'].to_i == 1 && !params[:wktime_submit].blank?)
-					@userEntries.each do | entry |
-						next if entry.wkstatus.present?
-						saveWKstatuses(entry)
+				if errorMsg.blank?
+					new_entry_ids = new_entries.map(&:id)
+					if !params[:wktime_approve].blank? || !params[:wktime_reject].blank? || !params[:hidden_wk_reject].blank?
+						entry_status = !params[:wktime_approve].blank? ? 'a' : 'r'
+						(@approverEntries || []).each do |entry|
+							next unless wk_entry_status(entry, status_before_update) == 's'
+							saveWKstatuses(entry, entry_status)
+						end
+					elsif (!params[:wktime_submit].blank? || !params[:wktime_save].blank? || !params[:wktime_save_continue].blank?) && (['n', 'r'].include?(status_before_update) || editable_partial_entries)
+						entry_status = if !params[:wktime_submit].blank?
+							Setting.plugin_erpmine['wktime_uuto_approve'].to_i == 1 ? 'a' : 's'
+						else
+							'n'
+						end
+						status_entries = ((@userEntries || []) + (@entries || [])).uniq { |entry| entry.id }
+						if params[:wktime_submit].present?
+							project_ids = @projectId.present? ? [@projectId.to_i] : Array(params[:time_entry]).map { |row| row[:project_id].to_i }
+							project_ids = (@entries || []).map(&:project_id) if project_ids.empty? && api_request?
+							if @user.id != User.current.id && !validateERPPermission('A_TE_PRVLG')
+								project_ids &= [@manage_projects, @manage_others_log, @approvable_projects].compact.flat_map { |projects| projects.map(&:id) }
+							end
+							status_entries.select! { |entry| project_ids.include?(entry.project_id) }
+						end
+						status_entries.each do |entry|
+							next unless entry.persisted?
+							current_status = new_entry_ids.include?(entry.id) ? 'n' : wk_entry_status(entry, status_before_update)
+							next if ['a', 's'].include?(current_status) && current_status != entry_status
+							saveWKstatuses(entry, entry_status)
+						end
+					elsif !params[:wktime_unsubmit].blank?
+						unsubmit_entries = (@user.id == User.current.id || validateERPPermission('A_TE_PRVLG')) ? @userEntries : @approverEntries
+						(unsubmit_entries || []).each do |entry|
+							saveWKstatuses(entry, 'n') if wk_entry_status(entry, status_before_update) == 's'
+						end
+					elsif !params[:wktime_unapprove].blank?
+						(@approverEntries || []).each do |entry|
+							saveWKstatuses(entry, 's') if wk_entry_status(entry, status_before_update) == 'a'
+						end
 					end
 				end
 
 				if errorMsg.blank? && useApprovalSystem
-					if !@wktime.nil? && @wktime.status == 's' || !params[:wktime_reject].blank? || !params[:hidden_wk_reject].blank?
+					if !@wktime.nil? && ['s', 'pa'].include?(@wktime.status) || !params[:wktime_reject].blank? || !params[:hidden_wk_reject].blank?
 						approvedEntryIds = WkStatus.where(status_for_type: getModelName, status: 'a',
 							status_for_id: @userEntries.pluck(:id)).distinct.pluck(:status_for_id)
 						if !params[:wktime_approve].blank? && allowApprove &&
@@ -342,20 +376,32 @@ include ActionView::Helpers::TagHelper
 							if email_delivery_enabled? && WkNotification.notify('timeRejected')
 								sendRejectionEmail
 							end
-						elsif !params[:wktime_unsubmit].blank?
+						elsif !params[:wktime_unsubmit].blank? && @wk_status_saved
 							errorMsg = updateStatus(:n)
 						end
 					elsif !params[:wktime_unapprove].blank? && !@wktime.nil? && @wktime.status == 'a' && allowApprove
 						errorMsg = updateStatus(:s)
-					elsif !params[:wktime_submit].blank? && !@wktime.nil? && ( @wktime.status == 'n' || @wktime.status == 'r')
+					elsif !params[:wktime_submit].blank? && !@wktime.nil? && ( @wktime.status == 'n' || @wktime.status == 'r' || editable_partial_entries)
 						#if TE sheet is read only mode with submit button
 						@wktime.submitted_on = Date.today
 						@wktime.submitter_id = User.current.id
-						if !Setting.plugin_redmine_wktime['wktime_uuto_approve'].blank? &&
-							Setting.plugin_redmine_wktime['wktime_uuto_approve'].to_i == 1
+						if !Setting.plugin_erpmine['wktime_uuto_approve'].blank? &&
+							Setting.plugin_erpmine['wktime_uuto_approve'].to_i == 1
 							errorMsg = updateStatus(:a)
 						else
 							errorMsg = updateStatus(:s)
+						end
+					end
+				end
+				if errorMsg.blank? && useApprovalSystem && (@wk_status_saved || params[:wktime_submit].present?)
+					entry_statuses = getModelName.constantize.where(user_id: @user.id, spent_on: @startday..(@startday + 6)).includes(:wkstatus).map { |entry| wk_entry_status(entry, status_before_update) }
+					if entry_statuses.any?
+						computed_status = Wktime.status_from_entries(entry_statuses)
+						if @wktime.status != computed_status
+							@wktime.status = computed_status
+							@wktime.statusupdater_id = User.current.id
+							@wktime.statusupdate_on = Date.today
+							@wktime.save!
 						end
 					end
 				end
@@ -365,7 +411,7 @@ include ActionView::Helpers::TagHelper
 			end
 
 			# Time exceeded notify trigger
-			if errorMsg.blank? && params[:wktime_submit].present? && WkNotification.notify('timeExceeded')
+			if errorMsg.blank? && params[:wktime_submit].present? && (WkNotification.notify('timeExceeded') || Webhook.enabled?)
 				notify_time_exceeded(params[:startday], params[:user_id])
 			end
 
@@ -501,7 +547,7 @@ include ActionView::Helpers::TagHelper
 		issueAssignToUsrCond=nil
 		user_id = params[:user_id] || User.current.id
 		groupIDs = Wktime.getUserGrp(user_id).join(',')
-		if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
+		if (!Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1)
 			assignedCnd = groupIDs.present? ? "OR #{Issue.table_name}.assigned_to_id in (#{groupIDs})" : ''
 			issueAssignToUsrCond ="and (#{Issue.table_name}.assigned_to_id=#{user_id} #{assignedCnd} OR #{Issue.table_name}.author_id=#{user_id})"
 		end
@@ -524,13 +570,13 @@ include ActionView::Helpers::TagHelper
 		trackerid=nil
 		#If click add row or project changed, tracker list does not show, get tracker value from settings page
 		if (params[:tracker_id].blank? || !params[:term].blank?)
-			params[:tracker_id] = Setting.plugin_redmine_wktime[getTFSettingName()]
+			params[:tracker_id] = Setting.plugin_erpmine[getTFSettingName()]
 			params[:tracker_id].reject! {|id| id.to_s == "0" } if params[:tracker_id].present?
-			trackerIDCond= "AND #{Issue.table_name}.tracker_id in(#{(Setting.plugin_redmine_wktime[getTFSettingName()]).join(',')})" if !params[:tracker_id].blank? && params[:tracker_id] != ["0"]
+			trackerIDCond= "AND #{Issue.table_name}.tracker_id in(#{(Setting.plugin_erpmine[getTFSettingName()]).join(',')})" if !params[:tracker_id].blank? && params[:tracker_id] != ["0"]
 		else
 			params[:tracker_id] = params[:tracker_id].split(' ') if params[:tracker_id].present?
 		end
-		if Setting.plugin_redmine_wktime['wktime_closed_issue_ind'].to_i == 1
+		if Setting.plugin_erpmine['wktime_closed_issue_ind'].to_i == 1
 			if !params[:tracker_id].blank? && params[:tracker_id] != ["0"] && params[:term].blank?
 				projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : ''))}"
 				projCond = !projIds.blank? ? "AND #{Issue.table_name}.project_id in (#{projIds})" : ""
@@ -547,7 +593,7 @@ include ActionView::Helpers::TagHelper
 						issues = Issue.where(cond).order('project_id')
 					end
 			else
-				if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
+				if (!Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1)
 					user_id = params[:user_id] || User.current.id
 					groupIDs = Wktime.getUserGrp(user_id).join(',')
 					projIds = "#{(params[:project_id] || (!params[:project_ids].blank? ? params[:project_ids].join(",") : '') || projectids)}"
@@ -581,7 +627,7 @@ include ActionView::Helpers::TagHelper
 		end
 		issues = issues.where(project_id: permitted_project_ids) if issues.respond_to?(:where)
 		user = params[:user_id].present? ? User.find(params[:user_id]) : User.current
-		if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
+		if (!Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1)
 			# adding additional assignee
 			userIssues = getGrpUserIssues(params).select { |issue| permitted_project_ids.include?(issue.project_id) }
 			issues = userIssues.present? ? (issues + userIssues).uniq : issues
@@ -920,6 +966,7 @@ include ActionView::Helpers::TagHelper
 		@new_custom_field_values = getNewCustomField
 		@entries = findEntries()
 		findWkTE(@startday)
+		@entries = @entries.select { |entry| wk_entry_visible?(entry) }
 		unitLabel = getUnitLabel
 		format.pdf {
 			send_data(wktime_to_pdf(@entries, @user, @startday,unitLabel), :type => 'application/pdf', :filename => "#{@startday}-#{params[:user_id]}.pdf")
@@ -950,6 +997,11 @@ include ActionView::Helpers::TagHelper
 		true
 	end
 
+	# Whether the entry's custom field values are validated on save.
+	def validateCustomFields
+		true
+	end
+
 	def getUnit(entry)
 		nil
 	end
@@ -963,14 +1015,14 @@ include ActionView::Helpers::TagHelper
 	end
 
 	def showWorktimeHeader
-		(!Setting.plugin_redmine_wktime['wktime_work_time_header'].blank? &&
-		Setting.plugin_redmine_wktime['wktime_work_time_header'].to_i == 1) && (!Setting.plugin_redmine_wktime['wktime_enable_clock_in_out'].blank? &&
-		Setting.plugin_redmine_wktime['wktime_enable_clock_in_out'].to_i == 1) && (!Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].blank? && Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].to_i == 1 )
+		(!Setting.plugin_erpmine['wktime_work_time_header'].blank? &&
+		Setting.plugin_erpmine['wktime_work_time_header'].to_i == 1) && (!Setting.plugin_erpmine['wktime_enable_clock_in_out'].blank? &&
+		Setting.plugin_erpmine['wktime_enable_clock_in_out'].to_i == 1) && (!Setting.plugin_erpmine['wktime_enable_attendance_module'].blank? && Setting.plugin_erpmine['wktime_enable_attendance_module'].to_i == 1 )
 	end
 
 	def enterCommentInRow
-		!Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? &&
-		Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enter_comment_in_row'].blank? &&
+		Setting.plugin_erpmine['wktime_enter_comment_in_row'].to_i == 1
 	end
 
 	def enterCustomFieldInRow(row)
@@ -978,26 +1030,43 @@ include ActionView::Helpers::TagHelper
 		custom_field_values = entry.nil? ? @new_custom_field_values : entry.custom_field_values
 		cf_value = nil
 		if row.to_i == 1
-			!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].blank? &&
+			!Setting.plugin_erpmine['wktime_enter_cf_in_row1'].blank? &&
 			(cf_value = custom_field_values.detect { |cfv|
-				cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].to_i }) != nil
+				cfv.custom_field.id == Setting.plugin_erpmine['wktime_enter_cf_in_row1'].to_i }) != nil
 		else
-			!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].blank? &&
+			!Setting.plugin_erpmine['wktime_enter_cf_in_row2'].blank? &&
 			(cf_value = custom_field_values.detect { |cfv|
-				cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i }) != nil
+				cfv.custom_field.id == Setting.plugin_erpmine['wktime_enter_cf_in_row2'].to_i }) != nil
 		end
 	end
 
 	def maxHour
-		Setting.plugin_redmine_wktime['wktime_max_hour_day'].blank? ? 0 : Setting.plugin_redmine_wktime['wktime_max_hour_day']
+		Setting.plugin_erpmine['wktime_max_hour_day'].blank? ? 0 : Setting.plugin_erpmine['wktime_max_hour_day']
 	end
 
 	def minHour
-		Setting.plugin_redmine_wktime['wktime_min_hour_day'].blank? ? 0 : Setting.plugin_redmine_wktime['wktime_min_hour_day']
+		Setting.plugin_erpmine['wktime_min_hour_day'].blank? ? 0 : Setting.plugin_erpmine['wktime_min_hour_day']
 	end
 
 	def total_all(total)
 		html_hours(l_hours(total))
+	end
+
+	def board_days(entries)
+		entries = entries.select(&:spent_on)
+		return {} if entries.empty?
+		dates = entries.map(&:spent_on)
+		spField = getSpecificField()
+		sql = "select t.user_id, t.spent_on, sum(t.#{spField}) as total from #{getEntityNames[1]} t" +
+			" where t.user_id in (?) and t.spent_on between ? and ?" + eligible_projects('t') + get_comp_condition('t') +
+			" group by t.user_id, t.spent_on"
+		sql = ActiveRecord::Base.sanitize_sql_array([sql, entries.map(&:user_id).uniq, dates.min, dates.max + 6])
+		totals = ActiveRecord::Base.connection.select_all(sql).each_with_object({}) do |row, days|
+			days[[row['user_id'].to_i, row['spent_on'].to_s.to_date]] = row['total'].to_f
+		end
+		entries.to_h do |entry|
+			["#{entry.user_id}:#{entry.spent_on}", (0..6).map { |i| totals[[entry.user_id, entry.spent_on + i]] || 0 }]
+		end
 	end
 
 	 def get_status
@@ -1056,8 +1125,8 @@ include ActionView::Helpers::TagHelper
 			ret = isSupervisor #hookPerm[0]
 		end
 		ret = true if validateERPPermission('A_TE_PRVLG')
-		ret = ((ret || !te_projects.blank?) && (@user.id != User.current.id || (!Setting.plugin_redmine_wktime['wktime_own_approval'].blank? &&
-							Setting.plugin_redmine_wktime['wktime_own_approval'].to_i == 1 )))? true: false
+		ret = ((ret || !te_projects.blank?) && (@user.id != User.current.id || (!Setting.plugin_erpmine['wktime_own_approval'].blank? &&
+							Setting.plugin_erpmine['wktime_own_approval'].to_i == 1 )))? true: false
 
 		ret
 	end
@@ -1077,7 +1146,7 @@ include ActionView::Helpers::TagHelper
 	def get_tracker
 		ret = false;
 		tracker = get_trackerbyIssue(params[:issue_id])
-		settingstracker = Setting.plugin_redmine_wktime[getTFSettingName()]
+		settingstracker = Setting.plugin_erpmine[getTFSettingName()]
 		if settingstracker != ["0"]
 			if ((settingstracker.include?("#{tracker}")) || (tracker == '0'))
 				ret = true
@@ -1285,7 +1354,7 @@ include ActionView::Helpers::TagHelper
 	end
 
 	def getTotalBreakTime
-		breakTimes = Setting.plugin_redmine_wktime['wktime_break_time']
+		breakTimes = Setting.plugin_erpmine['wktime_break_time']
 		totalBT = 0
 		if !breakTimes.blank?
 			breakTimes.each do |bt|
@@ -1341,24 +1410,34 @@ include ActionView::Helpers::TagHelper
 		end
 	end
 
+	# Entry statuses in the approver's projects; same rules as wk_sheet_actions.
+	def approver_entry_states
+		(@approverEntries || []).map { |entry| wk_entry_status(entry, @wktime&.status) }
+	end
+
 	def can_approve_sheet?
-		return false unless hasApprovalSystem && !@locked && @wktime && @wktime.status == 's'
+		return false unless hasApprovalSystem && !@locked && @wktime
 		return false unless check_approvable_status
-		(@approverEntries.pluck(:id) - @approverwkStatuses.pluck(:id)).any?
+		approver_entry_states.include?('s')
 	end
 
 	def can_unapprove_sheet?
-		return false unless hasApprovalSystem && !@locked && @wktime && @wktime.status == 'a'
-		check_approvable_status && @approverwkStatuses.any?
+		return false unless hasApprovalSystem && !@locked && @wktime
+		states = approver_entry_states
+		check_approvable_status && !states.include?('s') && states.include?('a')
 	end
 
 	def can_edit_sheet?
 		return false if isLocked(@startday)
-		return false if @wktime && @wktime.status.present? && !['n', 'e', 'r'].include?(@wktime.status)
+		sheetStatus = @wktime&.status
+		if sheetStatus.present? && !['n', 'e', 'r'].include?(sheetStatus)
+			return false unless wk_partial_status?(sheetStatus) && (@user.id == User.current.id || validateERPPermission('A_TE_PRVLG'))
+		end
 		return true if isSupervisorApproval && canSupervisorEdit && isSupervisorForUser(@user.id)
 		allowedProjectIds = (@logtime_projects || []).pluck(:id)
 		return false if allowedProjectIds.blank?
-		entries = @entries || []
+		# Rows outside the viewer's projects are hidden and never posted.
+		entries = (@entries || []).select { |entry| wk_entry_visible?(entry) }
 		return false if entries.any? { |entry| !allowedProjectIds.include?(entry.project_id) }
 		return true if @user.id == User.current.id || entries.blank?
 		entries.all? { |entry| entry.editable_by?(User.current) }
@@ -1367,16 +1446,16 @@ include ActionView::Helpers::TagHelper
 	############ Moved from private ##############
 
 	def showClockInOut
-		(!Setting.plugin_redmine_wktime['wktime_enable_clock_in_out'].blank? &&
-		Setting.plugin_redmine_wktime['wktime_enable_clock_in_out'].to_i == 1) && (!Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].blank? && Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].to_i == 1 ) && showWorktimeHeader
+		(!Setting.plugin_erpmine['wktime_enable_clock_in_out'].blank? &&
+		Setting.plugin_erpmine['wktime_enable_clock_in_out'].to_i == 1) && (!Setting.plugin_erpmine['wktime_enable_attendance_module'].blank? && Setting.plugin_erpmine['wktime_enable_attendance_module'].to_i == 1 ) && showWorktimeHeader
 	end
 
 	def maxHourPerWeek
-		Setting.plugin_redmine_wktime['wktime_max_hour_week'].blank? ? 0 : Setting.plugin_redmine_wktime['wktime_max_hour_week']
+		Setting.plugin_erpmine['wktime_max_hour_week'].blank? ? 0 : Setting.plugin_erpmine['wktime_max_hour_week']
 	end
 
 	def minHourPerWeek
-		Setting.plugin_redmine_wktime['wktime_min_hour_week'].blank? ? 0 : Setting.plugin_redmine_wktime['wktime_min_hour_week']
+		Setting.plugin_erpmine['wktime_min_hour_week'].blank? ? 0 : Setting.plugin_erpmine['wktime_min_hour_week']
 	end
 
 	def lockte
@@ -1430,8 +1509,8 @@ include ActionView::Helpers::TagHelper
 	end
 
 	def hasApprovalSystem
-		!Setting.plugin_redmine_wktime['wktime_use_approval_system'].blank? &&
-				Setting.plugin_redmine_wktime['wktime_use_approval_system'].to_i == 1
+		!Setting.plugin_erpmine['wktime_use_approval_system'].blank? &&
+				Setting.plugin_erpmine['wktime_use_approval_system'].to_i == 1
 	end
 
 	def getEntityLabel
@@ -1511,14 +1590,16 @@ include ActionView::Helpers::TagHelper
 		'TimeEntry'
 	end
 
-	def saveWKstatuses(entry)
-		wkStatuses = WkStatus.new
+	def saveWKstatuses(entry, status)
+		wkStatuses = WkStatus.find_or_initialize_by(status_for_type: getModelName, status_for_id: entry.id)
+		return if wkStatuses.persisted? && wkStatuses.status == status
 		wkStatuses.status_for_type = getModelName
 		wkStatuses.status_for_id = entry.id
-		wkStatuses.status = !params[:wktime_approve].blank? || !params[:wktime_submit].blank? ? 'a' : 'r'
+		wkStatuses.status = status
 		wkStatuses.status_date = Time.now
 		wkStatuses.status_by_id = User.current.id
-		wkStatuses.save
+		wkStatuses.save!
+		@wk_status_saved = true
 	end
 
 	def destroyWKstatuses(status, entries)
@@ -1559,7 +1640,7 @@ include ActionView::Helpers::TagHelper
 	end
 
 	def get_holiday
-		issue_id = Setting.plugin_redmine_wktime['wktime_holiday'].to_i
+		issue_id = Setting.plugin_erpmine['wktime_holiday'].to_i
 		issue = Issue.where(id: issue_id).first
 		holidayEntries = {}
 		if issue_id > 0 && issue.present?
@@ -1589,7 +1670,7 @@ private
 		if !hookMgr.blank?
 			mngrArr = hookMgr[0] if !hookMgr[0].blank?
 		else
-			#includeAppr = (!Setting.plugin_redmine_wktime['wktime_own_approval'].blank? && Setting.plugin_redmine_wktime['wktime_own_approval'].to_i == 1 )
+			#includeAppr = (!Setting.plugin_erpmine['wktime_own_approval'].blank? && Setting.plugin_erpmine['wktime_own_approval'].to_i == 1 )
 			apprPerm = "and r.permissions like '%approve_time_entries%'"
 			queryStr = "select distinct u.* from projects p" +
 					" inner join members m on p.id = m.project_id and p.status = 1 " +
@@ -1626,8 +1707,10 @@ private
 		if user_id.blank?
 			ids = User.current.id.to_s
 		elsif user_id.to_i == 0
-			ids = getUserIdsFromSession
-			ids = '0' if ids.nil?
+			set_user_projects
+			@selected_project = getSelectedProject(@manage_view_spenttime_projects, false) if @manage_view_spenttime_projects.present?
+			setMembers
+			ids = getMemberIds || '0'
 		else
 			ids = user_id
 		end
@@ -1648,7 +1731,8 @@ private
 
 		project_ids = viewable_projects.map(&:id)
 		entries = getModelName.constantize.where(user_id: @user.id, spent_on: @startday..(@startday + 6))
-		return entries.all? { |entry| project_ids.include?(entry.project_id) } if entries.exists?
+		# Mixed-project sheets: the sheet shows only rows in these projects (wk_entry_visible?).
+		return entries.any? { |entry| project_ids.include?(entry.project_id) } if entries.exists?
 
 		Principal.member_of(Project.where(id: project_ids)).where(id: @user.id).exists?
 	end
@@ -1697,7 +1781,7 @@ private
 
 	def prevTemplate(user_id)
 		prev_entries = nil
-		noOfWeek = Setting.plugin_redmine_wktime['wktime_previous_template_week']
+		noOfWeek = Setting.plugin_erpmine['wktime_previous_template_week']
 
 		if !noOfWeek.blank?
 			entityNames = getEntityNames
@@ -1727,8 +1811,8 @@ private
 		custom_values = Hash.new
 		#setup
 		decimal_separator = l(:general_csv_decimal_separator)
-		use_detail_popup = !Setting.plugin_redmine_wktime['wktime_use_detail_popup'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_use_detail_popup'].to_i == 1
+		use_detail_popup = !Setting.plugin_erpmine['wktime_use_detail_popup'].blank? &&
+			Setting.plugin_erpmine['wktime_use_detail_popup'].to_i == 1
 		custom_fields = TimeEntryCustomField.all
 		@wkvalidEntry=false
 		@teEntrydisabled=false
@@ -1754,6 +1838,7 @@ private
 							if(!id.blank? || !hours[j].blank?)
 								teEntry = nil
 								teEntry = getTEEntry(id)
+								teEntry.define_singleton_method(:validate_custom_field_values) {} unless validateCustomFields
 								setSpentForID(entry, spentForIds, k)
 								entry.permit!
 								teEntry.attributes = entry
@@ -1786,12 +1871,13 @@ private
 										custom_field = custom_value.custom_field
 
 										#if it is from the row, it should be automatically loaded
-										if !((!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].blank? &&
-											Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].to_i == custom_field.id) ||
-											(!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].blank? &&
-											Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i == custom_field.id))
+										if !((!Setting.plugin_erpmine['wktime_enter_cf_in_row1'].blank? &&
+											Setting.plugin_erpmine['wktime_enter_cf_in_row1'].to_i == custom_field.id) ||
+											(!Setting.plugin_erpmine['wktime_enter_cf_in_row2'].blank? &&
+											Setting.plugin_erpmine['wktime_enter_cf_in_row2'].to_i == custom_field.id))
 											if use_detail_popup
 												cvs = custom_values[custom_field.id]
+												next if cvs.nil?
 												#custom_value.value = cvs[k].blank? ? nil : (custom_field.multiple? ? cvs[k].split(',') : cvs[k])
 												teEntry.custom_field_values = {custom_field.id => cvs[k].blank? ? nil : (custom_field.multiple? ? cvs[k].split(',') : cvs[k])}
 											end
@@ -1870,6 +1956,7 @@ private
 					id = entry[:id]
 					teEntry = nil
 					teEntry = getTEEntry(id)
+					teEntry.define_singleton_method(:validate_custom_field_values) {} unless validateCustomFields
 					if teEntry.persisted? && (teEntry.user_id != @user.id || teEntry.spent_on < @startday || teEntry.spent_on > @startday + 6)
 						raise l(:error_not_permitted_save)
 					end
@@ -1884,7 +1971,7 @@ private
 						raise "#{l(:label_date)} #{l('activerecord.errors.messages.invalid')}"
 					end
 					teEntry.project_id = entry[:project][:id] if !entry[:project].blank?
-					if (Setting.plugin_redmine_wktime['wktime_allow_blank_issue'].blank? && (entry[:issue].blank? || entry[:issue][:id].blank?))
+					if (Setting.plugin_erpmine['wktime_allow_blank_issue'].blank? && (entry[:issue].blank? || entry[:issue][:id].blank?))
 						raise "#{l(:field_issue)} #{l('activerecord.errors.messages.blank')} "
 					else
 						if !entry[:issue].blank? && !entry[:issue][:id].blank?
@@ -1996,12 +2083,15 @@ private
 	def deletable_sheet_status?(spent_on, user_id)
 		return false if isLocked(spent_on)
 		status = getTEName == 'time' ? getTimeEntryStatus(spent_on, user_id) : getExpenseEntryStatus(spent_on, user_id)
-		%w[n e r].include?(status)
+		return true if %w[n e r].include?(status)
+		# Partial sheets: only the owner or admin may delete, and only new/rejected entries.
+		wk_partial_status?(status) && (user_id.to_i == User.current.id || validateERPPermission('A_TE_PRVLG'))
 	end
 
 	# Uses the same own-log and delegated edit permissions as the sheet editor.
 	def deletable_sheet_entry_by_user?(entry)
-		return false if entry.wkstatus&.status == 'a'
+		sheetStatus = getTEName == 'time' ? getTimeEntryStatus(entry.spent_on, entry.user_id) : getExpenseEntryStatus(entry.spent_on, entry.user_id)
+		return false unless %w[n r].include?(wk_entry_status(entry, sheetStatus))
 		return false if isBilledTimeEntry(entry)
 		return true if validateERPPermission('A_TE_PRVLG')
 		return true if isSupervisorApproval && canSupervisorEdit && isSupervisorForUser(entry.user_id)
@@ -2034,8 +2124,8 @@ private
 					entry.activity_id = ''
 				end
 
-				if ((Setting.plugin_redmine_wktime['wktime_allow_blank_issue'].blank? ||
-						Setting.plugin_redmine_wktime['wktime_allow_blank_issue'].to_i == 0) &&
+				if ((Setting.plugin_erpmine['wktime_allow_blank_issue'].blank? ||
+						Setting.plugin_erpmine['wktime_allow_blank_issue'].to_i == 0) &&
 						entry.issue.blank?)
 					errorMsg = "#{l(:field_issue)} #{l('activerecord.errors.messages.blank')} "
 				end
@@ -2365,7 +2455,7 @@ private
 	end
 
 	def set_visible_issues(entry)
-		holidayProj = getProjByIssue(Setting.plugin_redmine_wktime['wktime_holiday']) if Setting.plugin_redmine_wktime['wktime_holiday'].to_i > 0 && @holidayEntries.present? && getTELabel == 'Timesheet'
+		holidayProj = getProjByIssue(Setting.plugin_erpmine['wktime_holiday']) if Setting.plugin_erpmine['wktime_holiday'].to_i > 0 && @holidayEntries.present? && getTELabel == 'Timesheet'
 		hProj = Project.where(:id => holidayProj.to_i)
 		project = entry.nil? ? (holidayProj.present? ? hProj[0] : @logtime_projects.present? ? @logtime_projects[0] : nil) : entry.project
 		project_id = project.nil? ? 0 : project.id
@@ -2376,13 +2466,13 @@ private
 			if(!params[:tracker_ids].blank? && params[:tracker_ids] != "0")
 				trackerids = " AND #{Issue.table_name}.tracker_id in(#{params[:tracker_ids]})"
 			end
-			if Setting.plugin_redmine_wktime['wktime_closed_issue_ind'].to_i == 1
-				if !Setting.plugin_redmine_wktime[getTFSettingName()].blank? &&  Setting.plugin_redmine_wktime[getTFSettingName()] != ["0"] && params[:tracker_ids].blank?
-					cond=["(#{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond} ) and #{Issue.table_name}.project_id in ( #{project_id} )",Setting.plugin_redmine_wktime[getTFSettingName()]]
-          #allIssues = Issue.find_all_by_project_id(project_id , :conditions =>  ["#{Issue.table_name}.tracker_id in ( ?) ",Setting.plugin_redmine_wktime[getTFSettingName()]])
+			if Setting.plugin_erpmine['wktime_closed_issue_ind'].to_i == 1
+				if !Setting.plugin_erpmine[getTFSettingName()].blank? &&  Setting.plugin_erpmine[getTFSettingName()] != ["0"] && params[:tracker_ids].blank?
+					cond=["(#{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond} ) and #{Issue.table_name}.project_id in ( #{project_id} )",Setting.plugin_erpmine[getTFSettingName()]]
+          #allIssues = Issue.find_all_by_project_id(project_id , :conditions =>  ["#{Issue.table_name}.tracker_id in ( ?) ",Setting.plugin_erpmine[getTFSettingName()]])
 					allIssues = Issue.where(cond)
         else
-					if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
+					if (!Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1)
 						#allIssues = Issue.find_all_by_project_id(project_id,:conditions =>["(#{Issue.table_name}.assigned_to_id= ? OR #{Issue.table_name}.author_id= ?) #{trackerids}", params[:user_id],params[:user_id]])
 						user_id = params[:user_id] || User.current.id
 						groupIDs = Wktime.getUserGrp(user_id).join(',')
@@ -2394,15 +2484,15 @@ private
 					end
         end
 			else
-				if !Setting.plugin_redmine_wktime[getTFSettingName()].blank? &&  Setting.plugin_redmine_wktime[getTFSettingName()] != ["0"] && params[:tracker_ids].blank?
-							cond = ["((#{IssueStatus.table_name}.is_closed = ? OR #{Issue.table_name}.closed_on >= ?) AND  #{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond}) and #{Issue.table_name}.project_id in ( #{project_id} )",false, @startday,Setting.plugin_redmine_wktime[getTFSettingName()]]
+				if !Setting.plugin_erpmine[getTFSettingName()].blank? &&  Setting.plugin_erpmine[getTFSettingName()] != ["0"] && params[:tracker_ids].blank?
+							cond = ["((#{IssueStatus.table_name}.is_closed = ? OR #{Issue.table_name}.closed_on >= ?) AND  #{Issue.table_name}.tracker_id in ( ?) #{issueAssignToUsrCond}) and #{Issue.table_name}.project_id in ( #{project_id} )",false, @startday,Setting.plugin_erpmine[getTFSettingName()]]
 				else
 						cond =["((#{IssueStatus.table_name}.is_closed = ? OR #{Issue.table_name}.closed_on >= ?) #{issueAssignToUsrCond} #{trackerids}) and #{Issue.table_name}.project_id in ( #{project_id})",false, @startday]
 				end
 				#allIssues = Issue.find_all_by_project_id(project_id, :conditions => cond, :include => :status)
 				allIssues = Issue.includes(:status).references(:status).where(cond)
 			end
-			if (!Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1)
+			if (!Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1)
 				# adding additional assignee
 				userIssues = getGrpUserIssues(params)
 				issues = userIssues.present? ? (allIssues + userIssues).uniq : allIssues
@@ -2431,14 +2521,16 @@ private
 		spField = getSpecificField()
 		entityNames = getEntityNames()
 		teSelectStr = "select v1.id, v1.user_id, v1.startday as spent_on, v1." + spField
+		teSelectStr += ", v1.project_hours" if @show_logged_project_hours
 		wkSelectStr = teSelectStr + ", case when w.status is null then 'n' else w.status end as status "
 		sqlStr = " from "
 		sDay = getDateSqlString('t.spent_on')
+		projectHoursSql = @show_logged_project_hours ? ", sum(case when t.project_id = #{@selected_project.id.to_i} then t.hours else 0 end) as project_hours" : ""
 		#Martin Dube contribution: 'start of the week' configuration
 		if ActiveRecord::Base.connection.adapter_name == 'SQLServer'
 			wkSelectStr = wkSelectStr +", un.firstname + ' ' + un.lastname as status_updater "
 			sqlStr += "(select " + sDay + " as startday, "
-			sqlStr += " t.user_id, sum(t." + spField + ") as " + spField + " ,max(t.id) as id" + " from " + entityNames[1] + " t, users u" +
+			sqlStr += " t.user_id, sum(t." + spField + ") as " + spField + " ,max(t.id) as id" + projectHoursSql + " from " + entityNames[1] + " t, users u" +
 					" where u.id = t.user_id and u.id in (#{ids})" + eligible_projects('t')
 			sqlStr += " and t.spent_on between '#{from}' and '#{to}'" unless from.blank? && to.blank?
 			sqlStr += " group by " + sDay + ", user_id ) as v1"
@@ -2449,7 +2541,7 @@ private
 				wkSelectStr = wkSelectStr +", concat(un.firstname,' ' ,un.lastname) as status_updater "
 			end
 			sqlStr += "(select " + sDay + " as startday, "
-			sqlStr += " t.user_id, sum(t." + spField + ") as " + spField + " ,max(t.id) as id" + " from " + entityNames[1] + " t, users u" +
+			sqlStr += " t.user_id, sum(t." + spField + ") as " + spField + " ,max(t.id) as id" + projectHoursSql + " from " + entityNames[1] + " t, users u" +
 					" where u.id = t.user_id and u.id in (#{ids})" + eligible_projects('t') + get_comp_condition('t') + get_comp_condition('u')
 			sqlStr += " and t.spent_on between '#{from}' and '#{to}'" unless from.blank? && to.blank?
 			sqlStr += " group by startday, user_id order by startday desc, user_id ) as v1"
@@ -2467,15 +2559,22 @@ private
 		teSqlStr = "(" + teQuery + ") tmp2"
 
 		selectStr = "select tmp3.id, tmp3.user_id as user_id , tmp3.spent_on as spent_on, tmp3.#{spField} as #{spField}, tmp3.status as status, tmp3.status_updater as status_updater, tmp3.created_on as created_on"
+		selectStr += ", tmp3.project_hours as project_hours" if @show_logged_project_hours
 		query = " from (select tmp2.id, tmp1.id as user_id, tmp1.created_on, tmp1.selected_date as spent_on, " +
 				"case when tmp2.#{spField} is null then 0 else tmp2.#{spField} end as #{spField}, " +
-				"case when tmp2.status is null then 'e' else tmp2.status end as status, tmp2.status_updater from " + dtRangeForUsrSqlStr +
+				"case when tmp2.status is null then 'e' else tmp2.status end as status, tmp2.status_updater"
+		query += ", tmp2.project_hours" if @show_logged_project_hours
+		query += " from " + dtRangeForUsrSqlStr +
 				" left join " + teSqlStr
 		query = query + " on tmp1.id = tmp2.user_id and tmp1.selected_date = tmp2.spent_on where tmp1.id in (#{ids})) tmp3 "
 		query = query + " left outer join (select min( #{getDateSqlString('t.spent_on')} ) as min_spent_on, t.user_id as usrid from time_entries t, users u "
 		query = query + " where u.id = t.user_id and u.id in (#{ids}) " + eligible_projects('t') + get_comp_condition('t') + get_comp_condition('u') + " group by t.user_id ) vw on vw.usrid = tmp3.user_id "
 		query = query + " left join users AS un on un.id = tmp3.user_id " + get_comp_condition('un')
 		query = query + getWhereCond(status)
+		if @show_logged_project_hours
+			project_hours_condition = "COALESCE(tmp3.project_hours, 0) <> 0 OR tmp3.user_id = #{User.current.id}"
+			query += " AND (#{project_hours_condition})"
+		end
 		return [selectStr, query]
 	end
 
@@ -2486,7 +2585,13 @@ private
 		rangeStr = formPaginationCondition()
 		get_TE_entries(selectStr + query + orderStr + rangeStr)
 		@unit = nil
+		if @show_logged_project_hours
+			totals = TimeEntry.find_by_sql("select sum(tmp3.#{spField}) as total_hours, sum(tmp3.project_hours) as total_project_hours " + query).first
+			@total_hours = totals&.total_hours&.round(2)
+			@total_project_hours = totals&.total_project_hours&.round(2)
+		else
 		@total_hours = findSumBySql(query, spField, TimeEntry)
+	end
 	end
 
 	def getWhereCond(status)
@@ -2499,7 +2604,7 @@ private
 		query = query + "and tmp3.status <> 'e') "
 		query = query + "OR (tmp3.spent_on > '#{current_date}' and tmp3.status <> 'e'))) "
 		if !status.blank?
-			selected_statuses = Array(status).map(&:to_s) & %w[e n r s a]
+			selected_statuses = Array(status).map(&:to_s) & %w[e n r s a ps pa pr]
 			query += selected_statuses.empty? ? ' and 1=0 ' : " and tmp3.status in ('#{selected_statuses.join("','")}') "
 		end
 		query
@@ -2590,7 +2695,43 @@ private
 	end
 
 	def delete(ids)
-		TimeEntry.delete(ids) == Array(ids).length
+		entry_ids = Array(ids).map(&:to_s).uniq
+		return false if entry_ids.empty? || entry_ids.any? { |id| !id.match?(/\A\d+\z/) }
+		entries = TimeEntry.where(:id => entry_ids).to_a
+		return false unless entries.length == entry_ids.length
+		affected_weeks = entries.map do |entry|
+			[entry.user_id, getStartDay(entry.spent_on)]
+		end.uniq
+
+		TimeEntry.transaction do
+			entries.each(&:destroy!)
+
+			affected_weeks.each do |user_id, startday|
+				wktime = Wktime.find_by(:user_id => user_id, :begin_date => startday)
+				next if wktime.nil?
+
+				remaining_entries = TimeEntry.
+					where(:user_id => user_id, :spent_on => startday..(startday + 6)).
+					includes(:wkstatus).to_a
+
+				if remaining_entries.empty?
+					wktime.destroy!
+				else
+					statuses = remaining_entries.map do |entry|
+						wk_entry_status(entry, wktime.status)
+					end
+					wktime.update!(
+						:hours => remaining_entries.sum {|entry| entry.hours.to_f},
+						:status => Wktime.status_from_entries(statuses),
+						:statusupdater_id => User.current.id,
+						:statusupdate_on => Date.today
+					)
+				end
+			end
+		end
+		true
+	rescue ActiveRecord::ActiveRecordError
+		false
 	end
 
 	def findTEEntries(ids)
@@ -2661,12 +2802,10 @@ private
 		elsif !session[controller_name].blank?
 			selected_proj_id = session[controller_name].try(:[], :project_id)
 		end
-		if !selected_proj_id.blank? && !setFirstProj #( !isAccountUser || !projList.blank? )
-			sel_project = projList.select{ |proj| proj.id == selected_proj_id.to_i } if !projList.blank?
-			selected_project ||= sel_project[0] if !sel_project.blank?
-		else
-			selected_project ||= projList[0] if !projList.blank?
+		if selected_proj_id.present? && !setFirstProj && projList.present?
+			selected_project = projList.find { |proj| proj.id.to_s == selected_proj_id.to_s || proj.identifier == selected_proj_id }
 		end
+		selected_project || projList&.first
 	end
 
 	def check_view_redirect
@@ -2752,12 +2891,8 @@ private
 		session[controller_name].try(:[], :status)
 	end
 
-	def setUserIdsInSession(ids)
-		session[controller_name][:all_user_ids] = ids
-	end
-
-	def getUserIdsFromSession
-		session[controller_name].try(:[], :all_user_ids)
+	def getMemberIds
+		(@members || []).map { |member| member[1].to_s }.join(',').presence
 	end
 
 	def setSpentForID(entry, spentForIds, k)
@@ -2790,32 +2925,49 @@ private
 	end
 
 	def getPDFHeaders()
+		if @show_logged_project_hours
+			return [[l(:label_week), 24], [l(:field_start_date), 32], [l(:field_user), 42],
+				[l(:field_status), 30], [getLabelforSpField, 30], [l(:field_project), 30]]
+		end
 		headers = [
-			[ l(:label_week), 40 ],
-			[ l(:field_start_date), 40 ],
-			[ l(:field_user), 60 ],
-			[ l(:field_status), 40 ],
-			[ getLabelforSpField, 40 ]
+			[ l(:label_week), 26 ],
+			[ l(:field_start_date), 36 ],
+			[ l(:field_user), 52 ],
+			[ l(:field_status), 36 ],
+			[ getLabelforSpField, 38 ]
 		]
+		headers
 	end
 
 	def getPDFcells(entry)
+		if @show_logged_project_hours
+			return [[entry.spent_on&.cweek.to_s, 24], [entry.spent_on.to_s, 32],
+				[entry.user.name.to_s, 42], [statusString(entry.status), 30],
+				[entry.hours.to_s, 30], [project_hours_for(entry).to_s, 30]]
+		end
 		list = [
-			[ entry.spent_on&.cweek.to_s, 40 ],
-			[ entry.spent_on.to_s, 40 ],
-			[ entry.user.name.to_s, 60 ],
-			[ statusString(entry.status), 40 ]
+			[ entry.spent_on&.cweek.to_s, 26 ],
+			[ entry.spent_on.to_s, 36 ],
+			[ entry.user.name.to_s, 52 ],
+			[ statusString(entry.status), 36 ]
 		]
 		list = getLastPDFCell(list, entry)
+		list
 	end
 
 	def getPDFFooter(pdf, row_Height)
-		pdf.RDMCell( 180, row_Height, l(:label_total), 1, 0, 'R', 1)
-		pdf.RDMCell( 40, row_Height, (@total_hours || 0).to_s, 1, 0, '', 1)
+		if @show_logged_project_hours
+			pdf.RDMCell(128, row_Height, l(:label_total), 1, 0, 'R', 1)
+			pdf.RDMCell(30, row_Height, (@total_hours || 0).to_s, 1, 0, '', 1)
+			pdf.RDMCell(30, row_Height, (@total_project_hours || 0).to_s, 1, 0, '', 1)
+			return
+		end
+		pdf.RDMCell( 150, row_Height, l(:label_total), 1, 0, 'R', 1)
+		pdf.RDMCell( 38, row_Height, (@total_hours || 0).to_s, 1, 0, '', 1)
 	end
 
 	def getLastPDFCell(list, entry)
-		list << [ entry.hours.to_s , 40 ]
+		list << [ entry.hours.to_s , 38 ]
 		list
 	end
 

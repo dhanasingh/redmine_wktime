@@ -24,6 +24,9 @@ class WkLeaveReq < ApplicationRecord
 
   validates_presence_of :leave_type, :start_date, :end_date
 
+  after_save :set_webhook_action
+  after_commit :trigger_webhook, on: [:create, :update]
+
   scope :get_all, ->{
     joins(:user)
     .joins("INNER JOIN wk_statuses ON wk_statuses.status_for_id = wk_leave_reqs.id AND wk_statuses.status_for_type = 'WkLeaveReq'"+get_comp_con('wk_statuses')+"
@@ -131,5 +134,20 @@ class WkLeaveReq < ApplicationRecord
   def self.getApprovedLeaves(user_id, startdate)
     get_all.where(user_id: user_id, "wk_statuses.status" => "A",
       start_date: startdate..(startdate.to_date + 7.days), end_date: startdate..(startdate.to_date + 7.days))
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkleaverequest/show.api.rsb', __dir__)
+  end
+
+  private
+
+  def set_webhook_action
+    new_status = wkstatus.target.find(&:previously_new_record?)&.status
+    @webhook_action = { 'S' => 'requested', 'A' => 'approved', 'R' => 'rejected' }[new_status]
+  end
+
+  def trigger_webhook
+    Webhook.trigger(event_name(@webhook_action), self) if @webhook_action
   end
 end

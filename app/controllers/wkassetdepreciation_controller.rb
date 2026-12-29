@@ -136,7 +136,7 @@ class WkassetdepreciationController < WkassetController
 		depreciation.actual_amount = params[:actual_amount].to_f
 		depreciation.depreciation_amount = params[:depreciation_amount].to_f
 		if depreciation.save()
-			depreciationFreq = Setting.plugin_redmine_wktime['wktime_depreciation_frequency']
+			depreciationFreq = Setting.plugin_erpmine['wktime_depreciation_frequency']
 			finacialPeriodArr = getFinancialPeriodArray(depreciation.depreciation_date, depreciation.depreciation_date, depreciationFreq, 1)
 			finacialPeriod = finacialPeriodArr[0]
 			assetLedgerId = depreciation.inventory_item&.product_item&.product&.ledger_id

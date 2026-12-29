@@ -25,7 +25,7 @@ class WksupplierinvoiceController < WksupplierorderentityController
 
 	def newSupOrderEntity(parentId, parentType)
 		super
-		if params[:rfq_id].present? && ((Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].blank? || Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'] == 0) && params[:po_id].blank?)
+		if params[:rfq_id].present? && ((Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'].blank? || Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'] == 0) && params[:po_id].blank?)
 			errorMsg = ""
 			errorMsg = l(:error_please_select_rfq) + " <br/>" if params[:rfq_id].blank?
 			errorMsg = errorMsg + l(:error_please_select_po) + " <br/>" if params[:po_id].blank?
@@ -69,7 +69,7 @@ class WksupplierinvoiceController < WksupplierorderentityController
 		quoteIds = ""
 		rfqObj = ""
 		rfqObj = WkInvoice.where(id: getInvoiceIds(params[:rfq_id].to_i, 'PO', false), parent_id: params[:parent_id].to_i, parent_type: params[:parent_type], status: 'o').order(:id)
-		if !Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].blank? && Setting.plugin_redmine_wktime['label_create_supplier_invoice_without_purchase_order'].to_i == 1
+		if !Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'].blank? && Setting.plugin_erpmine['label_create_supplier_invoice_without_purchase_order'].to_i == 1
 			quoteIds << "," + "\n"
 		end
 		rfqObj.each do | entry|

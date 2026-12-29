@@ -15,20 +15,20 @@ api.wk_time do
   api.array :holidays do
     getWdayForPublicHday(@startday).each { |day| api.holiday day.to_s }
   end
-  api.default_work_time (Setting.plugin_redmine_wktime['wktime_default_work_time'].presence || 8).to_i
+  api.default_work_time (Setting.plugin_erpmine['wktime_default_work_time'].presence || 8).to_i
   if controller.getSheetView != 'I'
     api.array :users do
       (@users || []).each { |name, id| api.user(:value => id, :label => name) }
     end
   end
   api.total @wktime.hours unless @wktime.nil?
-  if !@wktime.nil? && !@wktime.notes.blank? && @wktime.status == 'r'
+  if !@wktime.nil? && !@wktime.notes.blank? && ['r', 'pr'].include?(@wktime.status)
 	api.notes @wktime.notes
   end
   render_api_custom_values @wktime.nil? ? Wktime.new.custom_field_values : @wktime.custom_field_values, api
 
-  row_cf_ids = [Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'],
-                Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2']].reject(&:blank?).collect(&:to_i)
+  row_cf_ids = [Setting.plugin_erpmine['wktime_enter_cf_in_row1'],
+                Setting.plugin_erpmine['wktime_enter_cf_in_row2']].reject(&:blank?).collect(&:to_i)
   api.array :time_entry_custom_fields do
     (@new_custom_field_values || []).each do |custom_value|
       cf = custom_value.custom_field

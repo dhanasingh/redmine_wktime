@@ -278,11 +278,11 @@ function save_issue_log(ele){
 		data: data,
 		success: function(resMsg){
 			if(resMsg == 'finish'){
-				$('#issueImg img').prop('src','/plugin_assets/redmine_wktime/images/finish.png');
+				$('#issueImg img').prop('src','/plugin_assets/erpmine/images/finish.png');
 				$('#g_clock_action').val('S');
 			}
 			else if(resMsg == 'start'){
-				$('#issueImg img').prop('src','/plugin_assets/redmine_wktime/images/start.png');
+				$('#issueImg img').prop('src','/plugin_assets/erpmine/images/start.png');
 				$('#issue-content .quick-search').show();
 				$('#g_clock_action').val('');
 			}

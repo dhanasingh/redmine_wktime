@@ -102,7 +102,7 @@ include WkinventoryHelper
 			@shipment = WkShipment.find(params[:shipment_id].to_i)
 			@shipmentItem = @shipment.inventory_items.shipment_item
 		else
-			@shipmentItem << @shipment.inventory_items.new(currency: Setting.plugin_redmine_wktime['wktime_currency'])
+			@shipmentItem << @shipment.inventory_items.new(currency: Setting.plugin_erpmine['wktime_currency'])
 		end
 		if !params[:populate_items].blank? && params[:populate_items] == '1' && !params[:si_id].blank?
 			@shipment.parent_type = params[:related_to]
@@ -153,6 +153,7 @@ include WkinventoryHelper
 			@shipment.parent_id = params[:related_parent].to_i
 			@shipment.parent_type = params[:related_to]
 		end
+		new_shipment = @shipment.new_record?
 		@shipment.shipment_date = params[:shipment_date]
 		@shipment.serial_number = params[:serial_number]
 		@shipment.save()
@@ -161,7 +162,7 @@ include WkinventoryHelper
 		totalRow = params[:totalrow].to_i
 		savedRows = 0
 		deletedRows = 0
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		assetAccountingHash = Hash.new
 		assetTotal = 0
 		while savedRows < totalRow
@@ -178,7 +179,8 @@ include WkinventoryHelper
 			end
 			unless isUsedInventoryItem(shipmentItem)
 				shipmentItem.product_item_id = params["product_item_id_#{i}"].to_i
-				shipmentItem.product_attribute_id = params["product_attribute_id_#{i}"]
+				attributeGroupIds = WkProductItem.find_by(id: shipmentItem.product_item_id)&.product&.attribute_group_ids.to_a
+				selectedAttributeIds = attributeGroupIds.map { |groupId| params["product_attribute_id_#{groupId}_#{i}"] }.compact_blank
 				if sysCurrency != params["currency_#{i}"]
 					shipmentItem.org_currency = params["currency_#{i}"]
 					shipmentItem.org_cost_price = params["cost_price_#{i}"]
@@ -222,25 +224,29 @@ include WkinventoryHelper
 							dupItem.running_sn = ''
 						end
 						index += 1
-						dupItem.save
+						dupItem.replace_variant_attributes!(selectedAttributeIds) if dupItem.save
 						postAssetProperties(dupItem)
 					end
 					shipmentItem.serial_number = shipmentItem.serial_number.to_s + shipmentItem.running_sn.to_s
 					shipmentItem.running_sn = ''
 				end
-				shipmentItem.save()
+				shipmentItem.replace_variant_attributes!(selectedAttributeIds) if shipmentItem.save
 				postAssetProperties(shipmentItem)
 			end
 			savedRows = savedRows + 1
 		end
 
 		if !arrId.blank?
+			WkInvItemAttribute.where(inventory_item_id: arrId).delete_all
 			WkInventoryItem.where(:id => arrId).delete_all
 		end
 
 		postShipmentAccounting(@shipment, assetAccountingHash, assetTotal)
 		updateInvStatus(params["si_id"]) if params["si_id"].present?
 		if errorMsg.nil?
+			if new_shipment && @shipment.shipment_type == 'I'
+				Webhook.trigger(@shipment.event_name('received'), @shipment)
+			end
 			redirect_to :action => 'index' , :tab => controller_name
 			flash[:notice] = l(:notice_successful_update)
 	   else
@@ -319,7 +325,8 @@ include WkinventoryHelper
 			product = WkProduct.find(params[:product_id].to_i)
 			unless product.blank?
 				productAttr = product.product_attributes
-				itemArr << "" + ',' +  "" + "\n"
+				productAttr = productAttr.where(group_id: params[:group_id].to_i) if params[:group_id].present?
+				itemArr << "" + ',' +  "" + "\n" unless params[:group_id].present?
 				productAttr.each do |item|
 					itemArr << item.id.to_s() + ',' +  item.name + "\n"
 				end

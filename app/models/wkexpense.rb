@@ -40,4 +40,8 @@ class Wkexpense < Wktime
       h
     end
   end
+
+  def entries
+    WkExpenseEntry.where(user_id: user_id, spent_on: begin_date..(begin_date + 6.days))
+  end
 end

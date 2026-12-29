@@ -20,7 +20,7 @@ class WkbillingController < WkbaseController
 before_action :require_login
 
 include WktimeHelper
-before_action :check_perm_and_redirect, :only => [:index, :edit, :update, :destroy]
+before_action :check_perm_and_redirect, :only => [:index, :new, :edit, :update, :destroy, :load_order_items]
 
 
 	def check_perm_and_redirect

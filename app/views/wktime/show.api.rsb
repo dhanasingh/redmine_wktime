@@ -1,0 +1,26 @@
+api.wktime do
+  api.id @wktime.id
+  api.user(:id => @wktime.user_id, :name => @wktime.user.name) unless @wktime.user.nil?
+  api.begin_date @wktime.begin_date
+  api.status @wktime.status
+  api.hours @wktime.hours
+  api.notes @wktime.notes
+  api.submitted_on @wktime.submitted_on
+  api.submitter(:id => @wktime.submitter_id, :name => @wktime.submitter.name) unless @wktime.submitter.nil?
+  api.statusupdate_on @wktime.statusupdate_on
+  api.status_updater(:id => @wktime.statusupdater_id, :name => @wktime.updater.name) unless @wktime.updater.nil?
+
+  api.array :time_entries do
+    @wktime.entries.preload(:project, :issue, :activity).each do |entry|
+      api.time_entry do
+        api.id entry.id
+        api.project(:id => entry.project_id, :name => entry.project.name) unless entry.project.nil?
+        api.issue(:id => entry.issue_id, :subject => entry.issue.subject) unless entry.issue.nil?
+        api.activity(:id => entry.activity_id, :name => entry.activity.name) unless entry.activity.nil?
+        api.hours entry.hours.to_f
+        api.comments entry.comments
+        api.spent_on entry.spent_on
+      end
+    end
+  end
+end

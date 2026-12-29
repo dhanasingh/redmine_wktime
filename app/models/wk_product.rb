@@ -23,8 +23,9 @@ class WkProduct < ApplicationRecord
   has_many :product_brands, foreign_key: "product_id", class_name: "WkBrandProduct", :dependent => :destroy
   has_many :brands, through: :product_brands
   belongs_to :category, :class_name => 'WkProductCategory'
-  belongs_to :attribute_group, :class_name => 'WkAttributeGroup'
-  has_many :product_attributes, through: :attribute_group
+  has_many :attribute_group_values, class_name: 'WkProductAttrGroup', foreign_key: :product_id, dependent: :destroy
+  has_many :attribute_groups, through: :attribute_group_values, source: :attribute_group
+  has_many :product_attributes, through: :attribute_groups
   has_many :product_models, foreign_key: "product_id", class_name: "WkProductModel", :dependent => :destroy
   belongs_to :uom, class_name: "WkMesureUnit"
   has_many :product_taxes, foreign_key: "product_id", class_name: "WkProductTax", :dependent => :destroy
@@ -32,10 +33,19 @@ class WkProduct < ApplicationRecord
 
   validates_presence_of :category
   validates_presence_of :uom
-  validates_presence_of :attribute_group
+  validates_presence_of :attribute_groups
   validates_presence_of :category
 
   scope :getProducts, ->(type){
     where(product_type: type).order(:name)
   }
+
+  # Item screen whose form creates this product's stock. Untyped products are
+  # listed with inventory items; other (plugin) types have no inline section.
+  def item_controller
+    case product_type
+    when 'A' then 'wkasset'
+    when nil, '', 'I' then 'wkproductitem'
+    end
+  end
 end

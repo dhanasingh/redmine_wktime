@@ -1,5 +1,39 @@
 # English strings go here for Rails i18n
 en:
+  label_webhook_time_and_expense: Time & Expense
+  label_webhook_hr: HR
+  label_webhook_crm: CRM
+  label_webhook_billing: Billing
+  label_webhook_purchasing: Purchasing
+  label_webhook_inventory: Inventory
+  label_webhook_survey: Survey
+  webhook_event_time_submitted: Time Submitted
+  webhook_event_time_rejected: Time Rejected
+  webhook_event_time_approved: Time Approved
+  webhook_event_estimate_exceeded: Estimate Exceeded
+  webhook_event_expense_submitted: Expense Submitted
+  webhook_event_expense_approved: Expense Approved
+  webhook_event_expense_rejected: Expense Rejected
+  label_webhook_projects_not_applicable: ERPmine events are sent for all projects. Select a Redmine, Time or Expense event to choose projects.
+  webhook_event_leave_requested: Leave Requested
+  webhook_event_leave_approved: Leave Approved
+  webhook_event_leave_rejected: Leave Rejected
+  webhook_event_lead_generated: Lead Generated
+  webhook_event_lead_converted: Lead Converted
+  webhook_event_opportunity_stage_changed: Opportunity Stage Changed
+  webhook_event_sales_activity_completed: Sales Activity Completed
+  webhook_event_invoice_generated: Invoice Generated
+  webhook_event_payment_received: Payment Received
+  webhook_event_contract_signed: Contract Signed
+  webhook_event_rfq_created: RFQ Created
+  webhook_event_quote_received: Quote Received
+  webhook_event_po_generated: PO Generated
+  webhook_event_supplier_invoice_received: Supplier Invoice Received
+  webhook_event_supplier_payment_sent: Supplier Payment Sent
+  webhook_event_goods_received: Goods Received
+  webhook_event_asset_disposed: Asset Disposed
+  webhook_event_survey_closed: Survey Closed
+  webhook_event_survey_filled: Survey Filled
   label_wktime: Time
   label_wk_restr_max_hour: Enforce Max hour per day
   label_wk_max_hour_day: Max hour per day
@@ -86,6 +120,9 @@ en:
   wk_status_empty: Empty
   wk_status_submitted: Submitted
   wk_status_approved: Approved
+  wk_status_partially_submitted: Partially Submitted
+  wk_status_partially_approved: Partially Approved
+  wk_status_partially_rejected: Partially Rejected
 
   text_start_of_week_confirmation: "Are you Sure? Status will be lost on the previously submitted %{value}"
   text_wk_warning_min_hour: "You have not entered the Minimum hours (%{value}) required per day"
@@ -119,6 +156,7 @@ en:
   label_wk_timesheet: Timesheet
   label_wk_expensesheet: Expensesheet
   text_wk_no_reminder: No reminders to send
+  label_wk_project_total: Project total
 
 
   label_attendance: Attendance
@@ -302,6 +340,9 @@ en:
   label_rate: Rate
   label_tax_detail: Tax Detail
   label_new_tax: New Tax
+  label_quick_create_error: Could not create the new value.
+  label_quick_required_error: Complete the required fields.
+  label_new_uom: New UOM
   label_invoice_name: Item Description
   label_item_type: Item Type
   label_invoice_number: Invoice Number
@@ -694,6 +735,11 @@ en:
   label_new_category: New Category
   label_new_brand: New Brand
   label_new_model: New Model
+  label_save_add_item: "Save & Add Item"
+  error_product_save_failed: "Could not save the product."
+  label_variants: "Variants"
+  label_new_variant_value: "New %{group}"
+  error_invalid_variant_attributes: "Choose at most one value from each of this product's attribute groups."
   label_location_type: Location Type
   label_new_location: New Location
   label_location_detail: Location Detail
@@ -702,6 +748,7 @@ en:
   label_new_product_attribute: New  Attributes
   label_new_attribute_group: New Attribute Group
   label_models: Models
+  label_brands: Brands
   label_transfer: Transfer
   label_selling_price_error: Selling price cannot be empty
   label_quantity_error: Quantity cannot be empty
@@ -1246,6 +1293,9 @@ en:
   label_delivery_items: Delivery Items
   field_retirement_account: Retirement Account
   label_expenses: Expenses
+  label_wktime_plural: Timesheets
+  label_wkexpense_plural: Expense sheets
+  label_wk_leave_req_plural: Leave requests
   label_admin_dashboards: Admin Dashboards
   label_product: Product
   label_automatic_product_item: Automatically Create Product Item
@@ -1291,6 +1341,10 @@ en:
   label_sales_quote: Sales Quote
   label_sales_quote_items: Sales Quote Items
   label_new_sales_quote: New Sales Quote
+  label_download_docx: DOCX
+  label_select_docx_template: Select a DOCX template
+  error_account_contact_blank: "Account and Contacts can't be empty."
+  warn_reload_order_items: "Changing these details will reload the item rows. Continue?"
   label_sales_quote_no_prefix: Sales Quote Number Prefix
   label_add_all_rows: Add All Rows
   label_delete_all_rows: Delete All Rows

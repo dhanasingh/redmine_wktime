@@ -1,4 +1,4 @@
-<%= stylesheet_link_tag 'wk-time', plugin: "redmine_wktime" %>
+<%= stylesheet_link_tag 'wk-time', plugin: "erpmine" %>
 <%= hidden_field_tag 'back_url', url_for(:controller => params[:controller], :action => params[:action]) %>
 <script type="text/javascript">
 	productModifyUrl="<%= "#{url_for(:controller => "wklogmaterial", :action => 'modify_product_dd')}" %>";
@@ -85,6 +85,7 @@
 
 <% if @productInventory.present? %>
 	<%= render :partial => 'wkproductitem/product_item_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "product-items" } %>
  	<span class="pagination"><%= pagination_links_full @entry_pages, @entry_count %></span>
 	<% other_formats_links do |f| %>
 		<%= f.link_to_with_query_parameters 'CSV', {} %>

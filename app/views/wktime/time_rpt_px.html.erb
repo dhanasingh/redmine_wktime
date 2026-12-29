@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'index', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'wk-time', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'index', :plugin => "erpmine" %>
+<%= stylesheet_link_tag 'wk-time', :plugin => "erpmine" %>
 <style type="text/css">
 	table { 
 		table-layout: fixed; 
@@ -50,16 +50,16 @@
 		<th align="left" width="150px"><%= l(:field_project) %></th>
 		<th align="left" width="250px"><%= l(:field_issue) %></th>
 		<th align="left" width="100px"><%= l(:field_activity) %></th>
-		<% if !Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 1 %>
+		<% if !Setting.plugin_erpmine['wktime_enter_comment_in_row'].blank? &&
+			Setting.plugin_erpmine['wktime_enter_comment_in_row'].to_i == 1 %>
 			<th align="left"><%= l(:field_comments)%></th>
 			<% columnCount = columnCount + 1 %>
 		<% end %>
 		<% @new_custom_field_values = TimeEntry.new.custom_field_values %>
 		<%	cf_value = nil
-		if !Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].blank? &&
+		if !Setting.plugin_erpmine['wktime_enter_cf_in_row1'].blank? &&
 				(cf_value = @new_custom_field_values.detect { |cfv| 
-					cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].to_i }) != nil %>
+					cfv.custom_field.id == Setting.plugin_erpmine['wktime_enter_cf_in_row1'].to_i }) != nil %>
 				<th align="left">
 					<%= cf_value.custom_field.name %>
 				</th>
@@ -67,9 +67,9 @@
 		<%	end %>
 
 		<%	cf_value = nil
-		if !Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].blank? &&
+		if !Setting.plugin_erpmine['wktime_enter_cf_in_row2'].blank? &&
 				(cf_value = @new_custom_field_values.detect { |cfv| 
-					cfv.custom_field.id == Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i }) != nil %>
+					cfv.custom_field.id == Setting.plugin_erpmine['wktime_enter_cf_in_row2'].to_i }) != nil %>
 				<th align="left">
 					<%= cf_value.custom_field.name %>
 				</th>
@@ -130,7 +130,7 @@
 		</tr>
 	</tbody>		
 	</table>		
-	<% submissionAck = Setting.plugin_redmine_wktime['wktime_submission_ack'] %>
+	<% submissionAck = Setting.plugin_erpmine['wktime_submission_ack'] %>
 	<p><%= submissionAck %></p>
 	<div style="float:right;">
 		

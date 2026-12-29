@@ -1,5 +1,6 @@
-<th align="left" style="padding-left: 10px;"><label><%= l(:label_rfq) %></label></th>
+<% required_field = local_assigns.fetch(:requiredFields, false) %>
+<th align="left" style="padding-left: 10px;"><label for="rfq_id"><%= l(:label_rfq) %><%= ' ' if required_field %><%= content_tag(:span, '*', class: 'required', 'aria-hidden': true) if required_field %></label></th>
 <td>
-	<%=h select_tag('rfq_id', options_for_rfq_select((params[:rfq_id].blank? ? rfq_id : params[:rfq_id]), needRfqBlank), :onchange=>"#{onchngeMethodName} ") %>
+	<%=h select_tag('rfq_id', options_for_rfq_select((params[:rfq_id].blank? ? rfq_id : params[:rfq_id]), needRfqBlank), :onchange=>"#{onchngeMethodName} ", required: required_field) %>
 </td>
 	

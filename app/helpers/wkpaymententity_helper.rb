@@ -31,7 +31,7 @@ include WkbillingHelper
 	
 	def updatePaymentItem(payItem, paymentId, invoiceId, orgAmount, orgCurrency) # transId
 
-		toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		toCurrency = Setting.plugin_erpmine['wktime_currency']
 		amount = getExchangedAmount(orgCurrency, orgAmount)
 		payItem.payment_id = paymentId
 		payItem.invoice_id = invoiceId

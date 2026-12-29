@@ -40,8 +40,11 @@ module WktimeHelper
 							[l(:label_new), 'n'],
 							[l(:default_issue_status_rejected), 'r'],
 							[l(:wk_status_submitted), 's'],
-							[l(:wk_status_approved), 'a']],
-							value.blank? ? ['e','n','r','s','a'] : value)
+							[l(:wk_status_approved), 'a'],
+							[l(:wk_status_partially_submitted), 'ps'],
+							[l(:wk_status_partially_approved), 'pa'],
+							[l(:wk_status_partially_rejected), 'pr']],
+							value.blank? ? ['e','n','r','s','a','ps','pa','pr'] : value)
 	end
 
 	def options_for_sheet_select(value)
@@ -61,11 +64,94 @@ module WktimeHelper
 			statusStr = l(:wk_status_submitted)
 		when 'e'
 			statusStr = l(:wk_status_empty)
+		when 'ps'
+			statusStr = l(:wk_status_partially_submitted)
+		when 'pa'
+			statusStr = l(:wk_status_partially_approved)
+		when 'pr'
+			statusStr = l(:wk_status_partially_rejected)
 		else
 			statusStr = l(:label_new)
 		end
 		return statusStr
 	end
+
+  # Presentation rules only. Status persistence and action authorization stay in the controller.
+  def wk_partial_status?(status)
+    %w[ps pa pr].include?(status)
+  end
+
+  def wk_entry_status(entry, sheet_status = @wktime&.status)
+    return 'n' if @prev_template || entry&.new_record?
+    stored = entry&.wkstatus&.status
+    return stored if %w[n s a r].include?(stored)
+    # Legacy partial approvals/rejections recorded only the changed entries; the rest stayed submitted.
+    return 's' if %w[pa pr].include?(sheet_status)
+    %w[n s a r].include?(sheet_status) ? sheet_status : 'n'
+  end
+
+  def wk_entry_visible?(entry)
+    return true if @user == User.current || validateERPPermission('A_TE_PRVLG')
+    project_scopes = isSupervisorApproval ? [@approvable_projects] :
+      [@approvable_projects, @manage_projects, @manage_others_log]
+    visible_project_ids = project_scopes.
+      compact.flat_map { |projects| projects.map(&:id) }.uniq
+    visible_project_ids.include?(entry.project_id)
+  end
+
+  def wk_entry_editable?(entry)
+    return false if @locked || !@editable
+    return true if @prev_template || entry.nil? || entry.new_record?
+    return false unless %w[n r].include?(wk_entry_status(entry))
+    return false if isBilledTimeEntry(entry) || (entry.has_attribute?('payroll_id') && entry.payroll_id.to_i > 0)
+    return true if validateERPPermission('A_TE_PRVLG')
+    return true if @edittimelogs == 'true'
+    return false if @edittimelogs == 'false' && @manage_projects.present? && @user != User.current
+    entry.editable_by?(User.current)
+  end
+
+  def prepare_wk_sheet_ui
+    return unless @renderer.showTEStatus
+    records = (@entries.to_a + (@userEntries || []).to_a + (@approverEntries || []).to_a)
+    ActiveRecord::Associations::Preloader.new(records: records.compact, associations: :wkstatus).call
+    visible = @entries.select { |entry| wk_entry_visible?(entry) }
+    @editable &&= visible.empty? || @prev_template || visible.any? { |entry| wk_entry_editable?(entry) }
+    @wk_sheet_actions = wk_sheet_actions(visible)
+  end
+
+  def wk_sheet_actions(visible_entries)
+    actions = {save: false, submit: false, unsubmit: false, approve: false, reject: false, unapprove: false}
+    return actions if @locked
+    actions[:save] = @editable && (visible_entries.empty? || @prev_template || visible_entries.any? { |entry| wk_entry_editable?(entry) })
+    sheet_controller = respond_to?(:controller) ? controller : self
+    return actions unless sheet_controller.hasApprovalSystem && !@renderer.showSpentOnInRow
+    actions[:submit] = actions[:save]
+    all_entries = (@userEntries || []).to_a
+    all_states = all_entries.map { |entry| wk_entry_status(entry) }
+    # Owners may request recall of submitted entries in a partially approved sheet.
+    actions[:unsubmit] = !actions[:submit] &&
+      (@user == User.current || validateERPPermission('A_TE_PRVLG')) &&
+      all_states.include?('s') &&
+      (!all_states.include?('a') || @wktime&.status == 'pa')
+    if sheet_controller.check_approvable_status
+      scoped_states = (@approverEntries || []).map { |entry| wk_entry_status(entry) }
+      has_submitted = scoped_states.include?('s')
+      has_approved = scoped_states.include?('a')
+      actions[:unsubmit] ||= !actions[:submit] && has_submitted
+      actions[:approve] = actions[:reject] = has_submitted
+      actions[:unapprove] = !has_submitted && has_approved
+    end
+    actions
+  end
+
+  # Existing row subpartials use @editable for selectors, comments, currency and custom fields.
+  def with_wk_row_editability(editable)
+    previous = @editable
+    @editable = editable
+    yield
+  ensure
+    @editable = previous
+  end
 
 	# Indentation of Subprojects based on levels
 	def options_for_wktime_project(projects, needBlankRow=false)
@@ -150,14 +236,14 @@ module WktimeHelper
   def wktime_to_pdf(entries, user, startday, unitLabel)
 
 		# Landscape A4 = 210 x 297 mm
-		page_height   = Setting.plugin_redmine_wktime['wktime_page_height'].to_i
-		page_width    = Setting.plugin_redmine_wktime['wktime_page_width'].to_i
-		right_margin  = Setting.plugin_redmine_wktime['wktime_margin_right'].to_i
-		left_margin  = Setting.plugin_redmine_wktime['wktime_margin_left'].to_i
-		bottom_margin = Setting.plugin_redmine_wktime['wktime_margin_bottom'].to_i
-		top_margin = Setting.plugin_redmine_wktime['wktime_margin_top'].to_i
+		page_height   = Setting.plugin_erpmine['wktime_page_height'].to_i
+		page_width    = Setting.plugin_erpmine['wktime_page_width'].to_i
+		right_margin  = Setting.plugin_erpmine['wktime_margin_right'].to_i
+		left_margin  = Setting.plugin_erpmine['wktime_margin_left'].to_i
+		bottom_margin = Setting.plugin_erpmine['wktime_margin_bottom'].to_i
+		top_margin = Setting.plugin_erpmine['wktime_margin_top'].to_i
 		col_id_width  = 10
-		row_height    = Setting.plugin_redmine_wktime['wktime_line_space'].to_i
+		row_height    = Setting.plugin_erpmine['wktime_line_space'].to_i
 
 		if page_height == 0
 			page_height = 297
@@ -346,10 +432,10 @@ module WktimeHelper
 		key = entry.project.id.to_s + (entry.issue.blank? ? '' : entry.issue.id.to_s) + (entry.activity.blank? ? '' : entry.activity.id.to_s) + (unitLabel.blank? ? '' : entry.currency.to_s)
 		entry.custom_field_values.each do |custom_value|
 			custom_field = custom_value.custom_field
-			if (!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].blank? &&	Setting.plugin_redmine_wktime['wktime_enter_cf_in_row1'].to_i == custom_field.id)
+			if (!Setting.plugin_erpmine['wktime_enter_cf_in_row1'].blank? &&	Setting.plugin_erpmine['wktime_enter_cf_in_row1'].to_i == custom_field.id)
 				cf_in_row1_value = custom_value.to_s
 			end
-			if (!Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].blank? && Setting.plugin_redmine_wktime['wktime_enter_cf_in_row2'].to_i == custom_field.id)
+			if (!Setting.plugin_erpmine['wktime_enter_cf_in_row2'].blank? && Setting.plugin_erpmine['wktime_enter_cf_in_row2'].to_i == custom_field.id)
 				cf_in_row2_value = custom_value.to_s
 			end
 		end
@@ -359,7 +445,7 @@ module WktimeHelper
 		if (!cf_in_row2_value.blank?)
 			key = key + cf_in_row2_value
 		end
-		if (!Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? && Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 1)
+		if (!Setting.plugin_erpmine['wktime_enter_comment_in_row'].blank? && Setting.plugin_erpmine['wktime_enter_comment_in_row'].to_i == 1)
 			if(!entry.comments.blank?)
 				key = key + entry.comments
 			end
@@ -440,8 +526,8 @@ def getColumnValues(matrix, totals, unitLabel,rowNumberRequired, j=0, includeCom
 						col_values[k+1] = entry.issue.blank? ? "" : entry.issue.subject
 						col_values[k+2] = entry.activity.blank? ? "" : entry.activity.name
 						currencyColIndex = k+3
-						if includeComments && (!Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].blank? &&
-						Setting.plugin_redmine_wktime['wktime_enter_comment_in_row'].to_i == 1)
+						if includeComments && (!Setting.plugin_erpmine['wktime_enter_comment_in_row'].blank? &&
+						Setting.plugin_erpmine['wktime_enter_comment_in_row'].to_i == 1)
 							col_values[k+3]= entry.comments
 							currencyColIndex = k+4
 						end
@@ -547,7 +633,7 @@ end
 		base_x = pdf.GetX
 		base_y = pdf.GetY
 
-		submissionAck   = Setting.plugin_redmine_wktime['wktime_submission_ack']
+		submissionAck   = Setting.plugin_erpmine['wktime_submission_ack']
 
 		unless submissionAck.blank?
 			check_render_newpage(pdf,page_height,row_height,bottom_margin,submissionAck,orientation,logo,page_width)
@@ -581,9 +667,9 @@ end
 	end
 	def set_cf_header(columns, col_width, setting_name)
 		cf_value = nil
-		if !Setting.plugin_redmine_wktime[setting_name].blank? && !@new_custom_field_values.blank? &&
+		if !Setting.plugin_erpmine[setting_name].blank? && !@new_custom_field_values.blank? &&
 			(cf_value = @new_custom_field_values.detect { |cfv|
-				cfv.custom_field.id == Setting.plugin_redmine_wktime[setting_name].to_i }) != nil
+				cfv.custom_field.id == Setting.plugin_erpmine[setting_name].to_i }) != nil
 
 				columns << cf_value.custom_field.name
 				unless col_width.blank?
@@ -610,9 +696,9 @@ end
 
 	def set_cf_value(col_values, custom_field_values, setting_name)
 		cf_value = nil
-		if !Setting.plugin_redmine_wktime[setting_name].blank? &&
+		if !Setting.plugin_erpmine[setting_name].blank? &&
 				(cf_value = custom_field_values.detect { |cfv|
-					cfv.custom_field.id == Setting.plugin_redmine_wktime[setting_name].to_i }) != nil
+					cfv.custom_field.id == Setting.plugin_erpmine[setting_name].to_i }) != nil
 					col_values << cf_value.value
 		end
 	end
@@ -727,6 +813,10 @@ end
 		date
 	end
 
+	def project_hours_for(entry)
+		(entry&.project_hours || 0).to_f.round(2)
+	end
+
 	#Code snippet taken from application_helper.rb  - include_calendar_headers_tags method
 	def getStartOfWeek
 		start_of_week = Setting.start_of_week
@@ -814,7 +904,7 @@ end
 
 	def getPublicHolidays()
 		holidays = nil
-		publicHolidayList = Setting.plugin_redmine_wktime['wktime_public_holiday']
+		publicHolidayList = Setting.plugin_erpmine['wktime_public_holiday']
 		if !publicHolidayList.blank?
 			holidays = Array.new
 			publicHolidayList.each do |holiday|
@@ -894,19 +984,27 @@ end
 		end
 		cond += get_comp_cond('t') + get_comp_cond('w')
 		sDay = getDateSqlString('t.spent_on')
-		time_sqlStr = " SELECT t.* FROM time_entries t inner join wktimes w on w.begin_date =  #{ sDay} and w.user_id =t.user_id #{cond}"
+		time_sqlStr = " SELECT t.* FROM time_entries t inner join wktimes w on w.begin_date =  #{ sDay} and w.user_id =t.user_id" +
+			" left join wk_statuses ws on ws.status_for_type = 'TimeEntry' and ws.status_for_id = t.id #{cond}"
 		time_entry = TimeEntry.find_by_sql(time_sqlStr)
-		expense_sqlStr = " SELECT t.* FROM wk_expense_entries t inner join wkexpenses w on w.begin_date =  #{ sDay} and w.user_id =t.user_id #{cond}"
+		expense_sqlStr = " SELECT t.* FROM wk_expense_entries t inner join wkexpenses w on w.begin_date =  #{ sDay} and w.user_id =t.user_id" +
+			" left join wk_statuses ws on ws.status_for_type = 'WkExpenseEntry' and ws.status_for_id = t.id #{cond}"
 		expense_entry = WkExpenseEntry.find_by_sql(expense_sqlStr)
 		ret = (!time_entry.blank? && time_entry.size > 0) ||  (!expense_entry.blank? && expense_entry.size > 0)
 	end
 
 	def getIssueSqlString(issue_id)
-		" where t.issue_id = #{issue_id} and (w.status ='s' OR w.status ='a')"
+		" where t.issue_id = #{issue_id} and #{submitted_entry_sql}"
 	end
 
 	def getProjectSqlString(project_id)
-		" where t.project_id = #{project_id} and (w.status ='s' OR w.status ='a')"
+		" where t.project_id = #{project_id} and #{submitted_entry_sql}"
+	end
+
+	# SQL twin of wk_entry_status: the entry is submitted or approved.
+	def submitted_entry_sql
+		"(w.status in ('s','a') OR (w.status in ('ps','pa','pr') AND " +
+			"COALESCE(ws.status, CASE WHEN w.status = 'ps' THEN 'n' ELSE 's' END) in ('s','a')))"
 	end
 
 	def getAccountUserProjects
@@ -983,7 +1081,7 @@ end
 		groupusers = Array.new
 		nonSubmissionUserIds = Array.new
 		userIds = ""
-		accountGrpIds = Setting.plugin_redmine_wktime['wktime_approval_groups'] if !Setting.plugin_redmine_wktime['wktime_approval_groups'].blank?
+		accountGrpIds = Setting.plugin_erpmine['wktime_approval_groups'] if !Setting.plugin_erpmine['wktime_approval_groups'].blank?
 		if !accountGrpIds.blank?
 			accountGrpIds = accountGrpIds.collect{|i| i.to_i}
 		end
@@ -1019,8 +1117,8 @@ end
 	def computeWorkedHours(startTime,endTime, ishours)
 		currentEntryDate = startTime.localtime
 		workedHours = endTime-startTime
-		if !Setting.plugin_redmine_wktime['wktime_break_time'].blank?
-			Setting.plugin_redmine_wktime['wktime_break_time'].each_with_index do |element,index|
+		if !Setting.plugin_erpmine['wktime_break_time'].blank?
+			Setting.plugin_erpmine['wktime_break_time'].each_with_index do |element,index|
 			  listboxArr = element.split('|')
 			  breakStart = currentEntryDate.change({ hour: listboxArr[0], min: listboxArr[1], sec: 0 })
 			  breakEnd = currentEntryDate.change({ hour: listboxArr[2], min:listboxArr[3], sec: 0 })
@@ -1053,18 +1151,18 @@ end
 	end
 
 	def showExpense
-		!Setting.plugin_redmine_wktime['wktime_enable_expense_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_expense_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_expense_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_expense_module'].to_i == 1
 	end
 
 	def showAttendance
-		!Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_attendance_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_attendance_module'].to_i == 1
 	end
 
 	def showReports
-		!Setting.plugin_redmine_wktime['wktime_enable_report_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_report_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_report_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_report_module'].to_i == 1
 	end
 
 	def getTEAllTimeRange(ids)
@@ -1130,18 +1228,18 @@ end
 	end
 
 	def showPayroll
-		!Setting.plugin_redmine_wktime['wktime_enable_payroll_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_payroll_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_payroll_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_payroll_module'].to_i == 1
 	end
 
 	def showSurvey
-		!Setting.plugin_redmine_wktime['wktime_enable_survey_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_survey_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_survey_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_survey_module'].to_i == 1
     end
 
 	def showBilling
-		(!Setting.plugin_redmine_wktime['wktime_enable_billing_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_billing_module'].to_i == 1 ) #&& isModuleAdmin('wktime_billing_groups')
+		(!Setting.plugin_erpmine['wktime_enable_billing_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_billing_module'].to_i == 1 ) #&& isModuleAdmin('wktime_billing_groups')
 	end
 
 	# Return the given type of custom Fields array
@@ -1162,7 +1260,7 @@ end
 	end
 
 	def getPluginSetting(setting_name)
-		Setting.plugin_redmine_wktime[setting_name]
+		Setting.plugin_erpmine[setting_name]
 	end
 
 	def isModuleAdmin(settings)
@@ -1180,7 +1278,7 @@ end
 	end
 
 	def getSettingCfId(settingId)
-		cfId = Setting.plugin_redmine_wktime[settingId].blank? ? 0 : Setting.plugin_redmine_wktime[settingId].to_i
+		cfId = Setting.plugin_erpmine[settingId].blank? ? 0 : Setting.plugin_erpmine[settingId].to_i
 		cfId
 	end
 
@@ -1195,17 +1293,17 @@ end
 	end
 
 	def showAccounting
-		(!Setting.plugin_redmine_wktime['wktime_enable_accounting_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_accounting_module'].to_i == 1 ) && (validateERPPermission("B_ACC_PRVLG") || validateERPPermission("A_ACC_PRVLG"))
+		(!Setting.plugin_erpmine['wktime_enable_accounting_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_accounting_module'].to_i == 1 ) && (validateERPPermission("B_ACC_PRVLG") || validateERPPermission("A_ACC_PRVLG"))
 	end
 
 	def isChecked(settingName)
-		(!Setting.plugin_redmine_wktime[settingName].blank? && Setting.plugin_redmine_wktime[settingName].to_i == 1)
+		(!Setting.plugin_erpmine[settingName].blank? && Setting.plugin_erpmine[settingName].to_i == 1)
 	end
 
 	def showCRMModule
-		(!Setting.plugin_redmine_wktime['wktime_enable_crm_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_crm_module'].to_i == 1 ) && (validateERPPermission("B_CRM_PRVLG") || validateERPPermission("A_CRM_PRVLG"))
+		(!Setting.plugin_erpmine['wktime_enable_crm_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_crm_module'].to_i == 1 ) && (validateERPPermission("B_CRM_PRVLG") || validateERPPermission("A_CRM_PRVLG"))
 	end
 
 	def getGroupUserIdsArr(groupId)
@@ -1236,39 +1334,39 @@ end
 	end
 
 	def showTimeExpense
-		(!Setting.plugin_redmine_wktime['wktime_enable_time_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_time_module'].to_i == 1) ||
-			(!Setting.plugin_redmine_wktime['wktime_enable_expense_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_expense_module'].to_i == 1) ||
+		(!Setting.plugin_erpmine['wktime_enable_time_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_time_module'].to_i == 1) ||
+			(!Setting.plugin_erpmine['wktime_enable_expense_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_expense_module'].to_i == 1) ||
 			# if none of the settings is checked
-			( (Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_time_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_time_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_expense_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_expense_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_attendance_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_shift'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_shift'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_payroll_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_payroll_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_survey_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_survey_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_billing_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_billing_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_accounting_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_accounting_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_crm_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_crm_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_purchase_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_purchase_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].to_i == 0) &&
-			(Setting.plugin_redmine_wktime['wktime_enable_report_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_report_module'].to_i == 0 ) ) ||
-			((Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].blank? ||
-			Setting.plugin_redmine_wktime['wktime_enable_dashboards_module'].to_i == 0))
+			( (Setting.plugin_erpmine['wktime_enable_dashboards_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_dashboards_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_time_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_time_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_expense_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_expense_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_attendance_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_attendance_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_shift'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_shift'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_payroll_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_payroll_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_survey_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_survey_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_billing_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_billing_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_accounting_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_accounting_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_crm_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_crm_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_purchase_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_purchase_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_inventory_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_inventory_module'].to_i == 0) &&
+			(Setting.plugin_erpmine['wktime_enable_report_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_report_module'].to_i == 0 ) ) ||
+			((Setting.plugin_erpmine['wktime_enable_dashboards_module'].blank? ||
+			Setting.plugin_erpmine['wktime_enable_dashboards_module'].to_i == 0))
 	end
 
 	def getDatesSql(from, intervalVal, intervalType, to)
@@ -1327,13 +1425,13 @@ end
 	end
 
 	def showPurchase
-		(!Setting.plugin_redmine_wktime['wktime_enable_purchase_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_purchase_module'].to_i == 1 ) && (validateERPPermission("B_PUR_PRVLG") || validateERPPermission("A_PUR_PRVLG"))
+		(!Setting.plugin_erpmine['wktime_enable_purchase_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_purchase_module'].to_i == 1 ) && (validateERPPermission("B_PUR_PRVLG") || validateERPPermission("A_PUR_PRVLG"))
 	end
 
 	def showInventory
-		(!Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_inventory_module'].to_i == 1 ) && validateERPPermission("B_INV_PRVLG")
+		(!Setting.plugin_erpmine['wktime_enable_inventory_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_inventory_module'].to_i == 1 ) && validateERPPermission("B_INV_PRVLG")
 	end
 
 	# [name, id] pairs of locations the current user may pick, tree-ordered with
@@ -1508,7 +1606,7 @@ end
 	end
 
 	def showShiftScheduling
-		!Setting.plugin_redmine_wktime['wktime_enable_shift scheduling_module'].blank? && Setting.plugin_redmine_wktime['wktime_enable_shift scheduling_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_shift scheduling_module'].blank? && Setting.plugin_erpmine['wktime_enable_shift scheduling_module'].to_i == 1
 	end
 
 	def options_for_number_select(startWith, endOn, incrementBy, selectedValue)
@@ -1692,13 +1790,13 @@ end
 	end
 
 	def getInvWeekStartDay
-		startDay = Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+		startDay = Setting.plugin_erpmine['wktime_generate_invoice_day']
 		startDay = 0 if startDay.blank?
 		startDay.to_i
 	end
 
 	def getMonthStartDay
-		startDay = Setting.plugin_redmine_wktime['wktime_generate_invoice_month_start']
+		startDay = Setting.plugin_erpmine['wktime_generate_invoice_month_start']
 		startDay = 1 if startDay.blank?
 		startDay.to_i
 	end
@@ -1787,17 +1885,17 @@ end
 	end
 
 	def isSupervisorApproval
-		(!Setting.plugin_redmine_wktime['ftte_supervisor_based_approval'].blank? && Setting.plugin_redmine_wktime['ftte_supervisor_based_approval'].to_i == 1)
+		(!Setting.plugin_erpmine['ftte_supervisor_based_approval'].blank? && Setting.plugin_erpmine['ftte_supervisor_based_approval'].to_i == 1)
 	end
 
 	def canSupervisorEdit
-		#(!Setting.plugin_redmine_wktime.blank? && !Setting.plugin_redmine_wktime['ftte_edit_time_log'].blank? && Setting.plugin_redmine_wktime['ftte_edit_time_log'].to_i == 1)
+		#(!Setting.plugin_erpmine.blank? && !Setting.plugin_erpmine['ftte_edit_time_log'].blank? && Setting.plugin_erpmine['ftte_edit_time_log'].to_i == 1)
 		# Move the canSupervisorEdit and overrideSpentTime under one isSupervisorApproval settings
 		isSupervisorApproval
 	end
 
 	def overrideSpentTime
-		# (!Setting.plugin_redmine_wktime['ftte_override_spent_time_report'].blank? && Setting.plugin_redmine_wktime['ftte_override_spent_time_report'].to_i == 1)
+		# (!Setting.plugin_erpmine['ftte_override_spent_time_report'].blank? && Setting.plugin_erpmine['ftte_override_spent_time_report'].to_i == 1)
 		# Move the canSupervisorEdit and overrideSpentTime under one isSupervisorApproval settings
 		isSupervisorApproval
 	end
@@ -1836,8 +1934,8 @@ end
 	# ============ End of supervisor code merge =========
 
 	def showTime
-		!Setting.plugin_redmine_wktime['wktime_enable_time_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_time_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_time_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_time_module'].to_i == 1
   	end
 
 	def show_plugin_name
@@ -1847,10 +1945,10 @@ end
 			erpmodule = erpmodule.downcase
 			unless perm_setting.first.blank?
 				perm_setting.each do | permission |
-					show_erpmine = 'true' if Setting.plugin_redmine_wktime["wktime_enable_#{erpmodule}_module"].to_i == 1 && validateERPPermission(permission.short_name)
+					show_erpmine = 'true' if Setting.plugin_erpmine["wktime_enable_#{erpmodule}_module"].to_i == 1 && validateERPPermission(permission.short_name)
 				end
 			else
-				show_erpmine = 'true' if Setting.plugin_redmine_wktime["wktime_enable_#{erpmodule}_module"].to_i == 1
+				show_erpmine = 'true' if Setting.plugin_erpmine["wktime_enable_#{erpmodule}_module"].to_i == 1
 			end
 		end
 		show_erpmine
@@ -2074,14 +2172,21 @@ end
 	end
 
 	def showSkill
-		!Setting.plugin_redmine_wktime['wktime_enable_skills_module'].blank? &&
-			Setting.plugin_redmine_wktime['wktime_enable_skills_module'].to_i == 1
+		!Setting.plugin_erpmine['wktime_enable_skills_module'].blank? &&
+			Setting.plugin_erpmine['wktime_enable_skills_module'].to_i == 1
 	end
 
 	def statusValidation(time_entry)
 		status = getTimeEntryStatus(time_entry.spent_on, time_entry.user_id)
-		valid = time_entry.activity_id.blank? || time_entry.hours.blank? || status.blank? || ('a' != status && 's' != status && 'l' != status)
+		valid = time_entry.activity_id.blank? || time_entry.hours.blank? || status.blank? || !te_entry_locked?(time_entry, status)
 		return valid ? "" : l(:label_warning_wktime_time_entry)
+	end
+
+	# Core spent-time guard: partial sheets lock only their submitted/approved entries.
+	def te_entry_locked?(entry, sheet_status)
+		return true if %w[a s l].include?(sheet_status)
+		return false unless wk_partial_status?(sheet_status) && entry&.persisted?
+		%w[a s].include?(wk_entry_status(entry, sheet_status))
 	end
 
 	# Location dropdown options for API/mobile clients: scoped to the current user's
@@ -2143,6 +2248,10 @@ end
 			estimated = root.total_estimated_hours.to_f || 0
 			spent = root.total_spent_hours.to_f || 0
 			if spent > estimated
+				week_hours = TimeEntry.where(issue_id: root.self_and_descendants.select(:id), user_id: user_id,
+					spent_on: startdate..(startdate + 6.days)).sum(:hours).to_f
+				Webhook.trigger(issue.event_name('time_exceeded'), issue) if estimated > 0 && spent - week_hours <= estimated
+				next unless WkNotification.notify('timeExceeded')
 				project = root.project
 				approvers = project.users.select { |u| u.active? && u.roles_for_project(project).any? { |r| r.allowed_to?(:approve_time_entries) } }
 				save_exceeded_notice(issue, approvers)
@@ -2180,6 +2289,6 @@ end
 	end
 
 	def without_notes_svg
-		'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWV4dGVybmFsLWxpbmsiPgogIDxwYXRoIGQ9Ik0xOCAxM3Y2YTIgMiAwIDAgMS0yIDJINWEyIDIgMCAwIDEtMi0yVjhhMiAyIDAgMCAxIDItMmg2Ii8+CiAgPHBvbHlsaW5lIHBvaW50cz0iMTUsMyAyMSwzIDIxLDkiLz4KICA8bGluZSB4MT0iMTAiIHkxPSIxNCIgeDI9IjIxIiB5Mj0iMyIvPgo8L3N2Zz4K'
+		'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM3Mzg0OTYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1leHRlcm5hbC1saW5rIj4KICA8cGF0aCBkPSJNMTggMTN2NmEyIDIgMCAwIDEtMiAySDVhMiAyIDAgMCAxLTItMlY4YTIgMiAwIDAgMSAyLTJoNiIvPgogIDxwb2x5bGluZSBwb2ludHM9IjE1LDMgMjEsMyAyMSw5Ii8+CiAgPGxpbmUgeDE9IjEwIiB5MT0iMTQiIHgyPSIyMSIgeTI9IjMiLz4KPC9zdmc+Cg=='
 	end
 end

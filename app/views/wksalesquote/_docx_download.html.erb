@@ -1,0 +1,14 @@
+<%# Redmine core .drdn menu; spans only, since this sits inside <p class="other-formats"> %>
+<% templates = sales_quote_docx_templates %>
+<% if templates.any? %>
+  <span class="drdn wk-docx-download">
+    <%= content_tag(:a, safe_join([l(:label_download_docx), sprite_icon('angle-down')]), class: 'drdn-trigger', title: l(:label_select_docx_template), role: 'button') %>
+    <span class="drdn-content">
+      <span class="drdn-items">
+        <% templates.each do |template| %>
+          <%= link_to template.name, {controller: 'wksalesquote', action: 'download_docx', invoice_id: invoice.id, template: template.id} %>
+        <% end %>
+      </span>
+    </span>
+  </span>
+<% end %>

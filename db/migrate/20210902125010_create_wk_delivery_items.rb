@@ -24,16 +24,16 @@ class CreateWkDeliveryItems < ActiveRecord::Migration[5.2]
 
 		reversible do |dir|
       dir.up do
-				wksetting = WkSetting.new name: "leave_settings", value: Setting.plugin_redmine_wktime['wktime_leave']
+				wksetting = WkSetting.new name: "leave_settings", value: Setting.plugin_erpmine['wktime_leave']
 				wksetting.save
         change_column :wk_crm_activities, :description, :text
       end
       dir.down do
         value = WkSetting.where(name: "leave_settings").first&.value
         if value.present?
-          config = Setting.plugin_redmine_wktime
+          config = Setting.plugin_erpmine
           config[:wktime_leave] = JSON.parse(value)
-          Setting.send "plugin_redmine_wktime=", config
+          Setting.send "plugin_erpmine=", config
         end
         WkSetting.where(name: "leave_settings").destroy_all
         WkShipment.where(shipment_type: "O").destroy_all

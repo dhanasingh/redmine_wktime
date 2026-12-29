@@ -52,4 +52,12 @@ class WkAssetProperty < ApplicationRecord
     WkNotification.notification(userId, emailNotes, subject, assetProperty, "disposeAsset")
   end
 
+  def webhook_project
+    inventory_item&.project
+  end
+
+  def webhook_payload_api_template
+    File.expand_path('../views/wkasset/show.api.rsb', __dir__)
+  end
+
 end

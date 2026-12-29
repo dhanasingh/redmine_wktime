@@ -50,7 +50,7 @@ function renderChart(url, path){
   var width = screen.availWidth/3.25;
   var height = screen.availHeight/3.1;
 
-  var div = '<div class="icon-gravatar" id="'+path+'">' +
+  var div = '<div class="icon-gravatar" id="chart-'+name+'">' +
               '<canvas id="'+name+'" width='+width+' height='+height+'></canvas>' +
             '</div>';
 
@@ -185,12 +185,9 @@ function getAxes(autoSkip, label, data){
 
 function renderDetailReport(path, graphName){
 
-  // Choose base path based on 'path' content
   let basePath = "wkdashboard";
-  if (path.includes("wkcrmdashboard")) {
+  if (window.location.pathname.includes("wkcrmdashboard")) {
     basePath = "wkcrmdashboard";
-  } else if (path.includes("wkdashboard")) {
-    basePath = "wkdashboard";
   }
 
   // Create the URL with the selected base

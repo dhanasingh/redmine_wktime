@@ -60,7 +60,7 @@ class WkassetController < WkproductitemController
 	end
 
 	def getIventoryListHeader
-		{ 'project_name' => l(:label_project), 'product_name' => l(:label_product), 'parent_name' => l(:field_name), 'asset_name' => l(:label_components),  'product_attribute_name' => l(:label_attribute), 'serial_number' => l(:label_serial_number), 'owner_type' => l(:label_owner), 'rate' => l(:label_rate),  "is_loggable" => l(:label_loggable_asset),  'location_name' => l(:field_location) }
+		{ 'project_name' => l(:label_project), 'product_name' => l(:label_product), 'parent_name' => l(:field_name), 'asset_name' => l(:label_components),  'product_attribute_name' => l(:label_variants), 'serial_number' => l(:label_serial_number), 'owner_type' => l(:label_owner), 'rate' => l(:label_rate),  "is_loggable" => l(:label_loggable_asset),  'location_name' => l(:field_location) }
 	end
 
 	def showProductItem
@@ -102,7 +102,7 @@ class WkassetController < WkproductitemController
 	end
 
 	def update_disposed_asset
-		sysCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		sysCurrency = Setting.plugin_erpmine['wktime_currency']
 		assetProperty = WkAssetProperty.find(params[:asset_property_id])
 		assetProperty.is_disposed = true
 		assetProperty.disposed_rate = params[:dispose_amount].to_f
@@ -124,7 +124,7 @@ class WkassetController < WkproductitemController
 				transAmounts << {assetLedgerId => params[:asset_current_value].to_f, "detail_type" => "c"}
 				transAmounts << {assetSaleLedgerId => asset_value.abs, "detail_type" => asset_value > 0 ? "c" : "d"}
 				transAmounts << {assetReceiptLedgerId => assetProperty.disposed_rate, "detail_type" => "d"}
-				isDiffCur = Setting.plugin_redmine_wktime['wktime_currency'] != assetProperty.currency
+				isDiffCur = Setting.plugin_erpmine['wktime_currency'] != assetProperty.currency
 				glTransaction = saveGlTransaction("asset", nil, Date.today, 'J', nil, transAmounts, sysCurrency, isDiffCur, nil)
 				unless glTransaction.blank?
 					WkAssetProperty.where(:id => assetProperty.id).update(gl_transaction_id: glTransaction.id)
@@ -135,6 +135,7 @@ class WkassetController < WkproductitemController
 				postDepreciationToAccouning([depreciation.id], [depreciation.gl_transaction_id], depreciation.depreciation_date, productDepAmtHash, depreciation.depreciation_amount, sysCurrency)
 			end
 			WkAssetProperty.dispose_asset_notification(assetProperty) if WkNotification.notify('disposeAsset')
+			Webhook.trigger(assetProperty.event_name('disposed'), assetProperty)
 			redirect_to controller: controller_name, action:"index", tab: controller_name
 			flash[:notice] = l(:notice_successful_update)
 		else

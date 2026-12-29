@@ -1,6 +1,6 @@
 <%= title l(:label_payroll) %>
 <%= render partial: "wkattendance/render_hr_tabs" %>
-<%= javascript_include_tag 'wkpayroll', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'wkpayroll', :plugin => "erpmine" %>
 
 <%= hidden_field_tag 'back_url', url_for(:controller => params[:controller], :action => params[:action]) %>
 <% wktime_helper = Object.new.extend(WktimeHelper) %>
@@ -60,6 +60,7 @@
 	</div>
 
 	<%= render :partial => 'wkpayroll/payroll_list'%>
+	<%= render partial: "wkbase/board", locals: { page: "payroll" } %>
 
 	<% url = "?format=csv"
 		params.each do |name, val|

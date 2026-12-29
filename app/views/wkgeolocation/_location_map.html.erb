@@ -1,5 +1,5 @@
-<%= javascript_include_tag 'ol', :plugin => "redmine_wktime" %>
-<%= stylesheet_link_tag 'ol', :plugin => "redmine_wktime" %>
+<%= javascript_include_tag 'ol', :plugin => "erpmine" %>
+<%= stylesheet_link_tag 'ol', :plugin => "erpmine" %>
 <style>
   .ol-popup {
       font-family: 'Lucida Grande', Verdana, Geneva, Lucida, Arial, Helvetica, sans-serif !important;
@@ -97,15 +97,15 @@
       // Set Map Marker imgages
       var imagePath = '';
       switch (locations[i][3]) {
-        case 'C': imagePath = '<%= image_path("plugin_assets/redmine_wktime/current_location_marker.png") %>';
+        case 'C': imagePath = '<%= image_path("plugin_assets/erpmine/current_location_marker.png") %>';
         break;
-        case 'S': imagePath = '<%= image_path("plugin_assets/redmine_wktime/s_location_marker.png") %>';
+        case 'S': imagePath = '<%= image_path("plugin_assets/erpmine/s_location_marker.png") %>';
         break;
-        case 'E': imagePath = '<%= image_path("plugin_assets/redmine_wktime/e_location_marker.png") %>';
+        case 'E': imagePath = '<%= image_path("plugin_assets/erpmine/e_location_marker.png") %>';
         break;
-        case 'T': imagePath = '<%= image_path("plugin_assets/redmine_wktime/transit_location_marker.png") %>';
+        case 'T': imagePath = '<%= image_path("plugin_assets/erpmine/transit_location_marker.png") %>';
         break;
-        default: imagePath = '<%= image_path("plugin_assets/redmine_wktime/current_location_marker.png") %>';
+        default: imagePath = '<%= image_path("plugin_assets/erpmine/current_location_marker.png") %>';
       }
       (window['location'+i]).setStyle( new ol.style.Style({
           image: new ol.style.Icon({ src: imagePath })
@@ -131,7 +131,7 @@
         features: mapPoints
       }),
       // style: new ol.style.Style({
-      //   image: new ol.style.Icon({ src: '/plugin_assets/redmine_wktime/images/location_marker.png' })
+      //   image: new ol.style.Icon({ src: '/plugin_assets/erpmine/images/location_marker.png' })
       // })
     });
     map.addLayer(layer);

@@ -9,7 +9,7 @@ class CreateWkMaterialEntrySn < ActiveRecord::Migration[5.2]
 			add_column :wk_inventory_items, :running_sn, :string
 		else
 			execute <<-SQL
-				delete from schema_migrations where version='2021040821101330-redmine_wktime';
+				delete from schema_migrations where version='2021040821101330-erpmine';
 			SQL
 		end
   end

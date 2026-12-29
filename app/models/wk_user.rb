@@ -54,7 +54,7 @@ class WkUser < ApplicationRecord
 	end
 
   def encrypt_user_credentials
-    key = YAML::load_file(Rails.root+'plugins/redmine_wktime/config/config.yml')
+    key = YAML::load_file(Rails.root+'plugins/erpmine/config/config.yml')
     crypt = ActiveSupport::MessageEncryptor.new(key['encryption_key'])
     self.account_number = crypt.encrypt_and_sign(self.account_number) if account_number_changed?
     self.tax_id = crypt.encrypt_and_sign(self.tax_id) if tax_id_changed?
@@ -62,7 +62,7 @@ class WkUser < ApplicationRecord
   end
 
   def self.decrypt_user_credentials(userID, columnName)
-    key = YAML::load_file(Rails.root+'plugins/redmine_wktime/config/config.yml')
+    key = YAML::load_file(Rails.root+'plugins/erpmine/config/config.yml')
     crypt = ActiveSupport::MessageEncryptor.new(key['encryption_key'])
     usrdata = self.where(user_id: userID).first
     decryptVal = crypt.decrypt_and_verify(usrdata["#{columnName}"]) if usrdata["#{columnName}"].present?

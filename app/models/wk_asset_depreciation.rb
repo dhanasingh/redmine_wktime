@@ -24,7 +24,7 @@ class WkAssetDepreciation < ApplicationRecord
   def remove_entry_from_gl_transaction
 	unless self.gl_transaction_id.blank?
 		ledgerId = self.inventory_item.product_item.product.ledger_id
-		depLedgerId = Setting.plugin_redmine_wktime['wktime_depreciation_ledger']
+		depLedgerId = Setting.plugin_erpmine['wktime_depreciation_ledger']
 		unless ledgerId.blank? || depLedgerId.blank?
 			detailCount = self.gl_transaction.transaction_details.count
 			productTransDetail = self.gl_transaction.transaction_details.where(:ledger_id => ledgerId)

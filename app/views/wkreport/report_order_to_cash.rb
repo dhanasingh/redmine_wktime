@@ -74,11 +74,11 @@ module ReportOrderToCash
     sqlStr = sqlStr + " order by parent_type, parent_id, year_val, month_val"
     entries = WkInvoice.find_by_sql(sqlStr)
     data = getRowData(entries)
-    data_entries = {entries: entries, periods: inBtwMonths, from: from.to_formatted_s(:long), to: to.to_formatted_s(:long), currency: Setting.plugin_redmine_wktime['wktime_currency'], mnths: I18n.t("date.abbr_month_names"), data: data}
+    data_entries = {entries: entries, periods: inBtwMonths, from: from.to_formatted_s(:long), to: to.to_formatted_s(:long), currency: Setting.plugin_erpmine['wktime_currency'], mnths: I18n.t("date.abbr_month_names"), data: data}
   end
 
   def getRowData(entries)
-    syscurrency = Setting.plugin_redmine_wktime['wktime_currency']
+    syscurrency = Setting.plugin_erpmine['wktime_currency']
     data = {}
     current_balance = 0
     total = 0

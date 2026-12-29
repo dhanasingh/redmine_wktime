@@ -1,11 +1,10 @@
 <table id="wktimeOptions" class="list nowrap">
   <% if @editable %>
-      <% if !Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].blank? && Setting.plugin_redmine_wktime['wktime_allow_filter_issue'].to_i == 1 %>
-        <%=h hidden_field_tag('issue_assign_user', Setting.plugin_redmine_wktime['wktime_allow_filter_issue']) %>
+      <% if !Setting.plugin_erpmine['wktime_allow_filter_issue'].blank? && Setting.plugin_erpmine['wktime_allow_filter_issue'].to_i == 1 %>
+        <%=h hidden_field_tag('issue_assign_user', Setting.plugin_erpmine['wktime_allow_filter_issue']) %>
       <% end %>
   <% end %>
-  <% status = @wktime.status unless @wktime.blank? %>
-  <% if 'a' != status && 's' != status && (params[:enter_issue_id].blank? || (!params[:enter_issue_id].blank? && !params[:enter_issue_id].to_i == 1)) %>
-    <%=h hidden_field_tag('select_issues_tracker', Setting.plugin_redmine_wktime["wktime_issues_filter_tracker"]) %>
+  <% if @editable && (params[:enter_issue_id].blank? || (!params[:enter_issue_id].blank? && !params[:enter_issue_id].to_i == 1)) %>
+    <%=h hidden_field_tag('select_issues_tracker', Setting.plugin_erpmine["wktime_issues_filter_tracker"]) %>
   <% end %>
 </table>

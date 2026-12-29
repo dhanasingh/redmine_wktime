@@ -32,7 +32,7 @@
 # supplier payments wkpaymententity/*, supplier accounts and contacts wkaccount/*
 # and wkcontact/*, assets wkproductitem/*.
 #
-# ORDER: ERPmine's top-menu order (the wktime_menu map in redmine_wktime's
+# ORDER: ERPmine's top-menu order (the wktime_menu map in erpmine's
 # init.rb) — Dashboards, Time & Expense, HR, CRM, Billing, Accounting,
 # Purchasing, Inventory, Survey, Reports, Settings — then each entry's tab order,
 # then the three groups with no menu entry of their own (material logs,
@@ -62,7 +62,7 @@ class ErpmineMcpHook < Redmine::Hook::Listener
     ['list_dashboard_graphs', :get, '/wkdashboard/get_graphs.json',
      'List the ERPmine dashboard graphs with their data and the caller\'s unseen-notification count. query: dashboard_type ("Emp" for the employee dashboard of leave balances and salary; omit it for the configured management graphs).'],
     ['get_dashboard_graph_detail', :get, '/wkdashboard/get_detail_report.json',
-     'Get the drill-down rows behind one dashboard graph. query: gPath (the graph path from list_dashboard_graphs), dashboard_type, from, to, group_id, project_id.'],
+     'Get the drill-down rows behind one dashboard graph. query: gPath (the graph key from list_dashboard_graphs), dashboard_type, from, to, group_id, project_id.'],
 
     # --- Time & Expense — time (wktime) ---------------------------------
     ['list_timesheets', :get, '/wktime.json',
@@ -318,15 +318,15 @@ class ErpmineMcpHook < Redmine::Hook::Listener
     ['list_products_catalogue', :get, '/wkproduct.json',
      'List the product catalogue — the product definitions, not the stock on hand. query: name, category_id, offset, limit. For sellable/loggable stock use list_inventory_items; for the material-logging dropdowns use list_products.'],
     ['get_product', :get, '/wkproduct/edit.json',
-     'Get one product with its category, unit of measure, attribute group, depreciation rate, applicable taxes, brands and models. query: product_id. Products are created and edited from the ERPmine UI — the REST API is read-only.'],
+     'Get one product with its category, unit of measure, attribute groups (attribute_group_ids), depreciation rate, applicable taxes, brands and models. query: product_id. Products are created and edited from the ERPmine UI — the REST API is read-only.'],
 
     # --- Inventory — stock items (wkproductitem) ------------------------
     ['list_inventory_items', :get, '/wkproductitem.json',
      'List stock on hand — every inventory item with its product, brand, model, serial number, location, quantity on hand and selling price. query: name, product_id, brand_id, location_id, project_id, available_items ("1" to show only items with stock left), offset, limit.'],
     ['get_inventory_item', :get, '/wkproductitem/edit.json',
-     'Get one inventory item with its pricing, quantities, location and assembled components. query: inventory_item_id, or product_item_id to load the product-item side alone.'],
+     'Get one inventory item with its pricing, quantities, location, attributes (product_attribute_ids) and assembled components. query: inventory_item_id, or product_item_id to load the product-item side alone.'],
     ['create_inventory_item', :post, '/wkproductitem/update.json',
-     'Add stock. body {"product_id", "brand_id", "product_model_id", "part_number", "product_attribute_id", "serial_number", "location_id", "project_id", "uom_id", "currency", "cost_price", "selling_price", "over_head_price", "available_quantity", "product_type": "I", "is_loggable"}. available_quantity is required; without it no stock is created and the call still returns 200. total_quantity is optional and defaults to available_quantity. Omit inventory_item_id to create. The response carries no id, so confirm with get_inventory_item.'],
+     'Add stock. body {"product_id", "brand_id", "product_model_id", "part_number", "product_attribute_ids": [ids], "serial_number", "location_id", "project_id", "uom_id", "currency", "cost_price", "selling_price", "over_head_price", "available_quantity", "product_type": "I", "is_loggable"}. product_attribute_ids takes one attribute id per attribute group of the product (the old single product_attribute_id is still accepted). available_quantity is required; without it no stock is created and the call still returns 200. total_quantity is optional and defaults to available_quantity. Omit inventory_item_id to create. The response carries no id, so confirm with get_inventory_item.'],
     ['update_inventory_item', :post, '/wkproductitem/update.json',
      'Update a stock item. body {"inventory_item_id", "product_id", "brand_id", "product_model_id", "available_quantity", ...other fields from create_inventory_item}. Send product_id, brand_id and product_model_id exactly as get_inventory_item returns them, or a duplicate product item is created. Without available_quantity only selling_price and is_loggable are applied. Confirm the result with get_inventory_item.'],
 
@@ -469,6 +469,6 @@ class ErpmineMcpHook < Redmine::Hook::Listener
   # rows above under this plugin's name, in their own table, instead of mixing
   # them into the core Redmine tool list (see RedmineMcp::Catalog#group_label).
   def mcp_plugin_id
-    :redmine_wktime
+    :erpmine
   end
 end

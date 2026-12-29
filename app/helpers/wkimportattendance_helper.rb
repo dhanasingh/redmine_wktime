@@ -36,7 +36,7 @@ module WkimportattendanceHelper
 		lastAttnEntries.each do |entry|
 			lastAttnEntriesHash[entry.user_id] = entry
 		end
-		columnArr = Setting.plugin_redmine_wktime['wktime_fields_in_file']
+		columnArr = Setting.plugin_erpmine['wktime_fields_in_file']
 		wkUserCFHash = getUserIdWkCFHash(get_wkuser_custom_ids)
 		if !(csv.length > 0)
 			@errorMsg = @errorMsg.blank? ? l('error_no_record_to_import') : @errorMsg.to_s + " <br/>" + l('error_no_record_to_import')
@@ -140,12 +140,12 @@ module WkimportattendanceHelper
 	
 	def read_file(file)
 		csv_text = File.read(file)
-		hasHeaders = (Setting.plugin_redmine_wktime['wktime_import_file_headers'].blank? || Setting.plugin_redmine_wktime['wktime_import_file_headers'].to_i == 0) ? false : true
+		hasHeaders = (Setting.plugin_erpmine['wktime_import_file_headers'].blank? || Setting.plugin_erpmine['wktime_import_file_headers'].to_i == 0) ? false : true
 		csv_options = {:headers => hasHeaders}
-		csv_options[:encoding] = Setting.plugin_redmine_wktime['wktime_field_encoding']#'UTF-8'
-		separator = Setting.plugin_redmine_wktime['wktime_field_separator']#','
+		csv_options[:encoding] = Setting.plugin_erpmine['wktime_field_encoding']#'UTF-8'
+		separator = Setting.plugin_erpmine['wktime_field_separator']#','
 		csv_options[:col_sep] = separator if separator.size == 1
-		wrapper = Setting.plugin_redmine_wktime['wktime_field_wrapper']#'"'
+		wrapper = Setting.plugin_erpmine['wktime_field_wrapper']#'"'
 		csv_options[:quote_char] = wrapper if wrapper.size == 1
 		csv = CSV.parse(csv_text, csv_options)
 		csv
@@ -184,12 +184,12 @@ module WkimportattendanceHelper
 	end
 	
 	def row_date(dateTimeStr)
-			format = Setting.plugin_redmine_wktime['wktime_field_datetime']#"%Y-%m-%d %T"
+			format = Setting.plugin_erpmine['wktime_field_datetime']#"%Y-%m-%d %T"
 			DateTime.strptime(dateTimeStr, format) rescue dateTimeStr
 	end
 	
 	def calcSchdulerInterval
-		interval = (Setting.plugin_redmine_wktime['wktime_auto_import_time_hr'].to_i*60) + (Setting.plugin_redmine_wktime['wktime_auto_import_time_min'].to_i)
+		interval = (Setting.plugin_erpmine['wktime_auto_import_time_hr'].to_i*60) + (Setting.plugin_erpmine['wktime_auto_import_time_min'].to_i)
 		intervalMin = interval>0 ? interval.to_s + 'm' : '60m'
 		intervalMin
 	end

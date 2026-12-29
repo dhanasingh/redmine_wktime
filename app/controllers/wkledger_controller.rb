@@ -90,7 +90,7 @@ class WkledgerController < WkaccountingController
 		end
 		wkledger.name = params[:name]
 		wkledger.ledger_type = params[:ledger_type] unless params[:ledger_type].blank?
-		wkledger.currency = Setting.plugin_redmine_wktime['wktime_currency']
+		wkledger.currency = Setting.plugin_erpmine['wktime_currency']
 		wkledger.opening_balance = params[:opening_balance].blank? ? 0 : params[:opening_balance]
 		wkledger.owner = wkledger.ledger_type =='SY' ? 's' : 'u'
 		unless wkledger.save()

@@ -370,7 +370,7 @@ function getCustFldToolTip()
 			{
 				str=",";
 			}
-			if(cust_field.val() != null && cust_field.val() !="")
+			if(cust_field.val() != null && cust_field.val() !="" && cust_field.val() != cust_field.prop("defaultValue"))
 			{
 					cusfield += str + cust_field.val();
 					str=",";
@@ -1307,7 +1307,7 @@ function updateTotalHr(day, element)
 	else{
 		var totTimeRow = issueTable.rows[3];
 		totHrCell = totTimeRow.cells[hStartIndex + day];
-		totHrCell.innerHTML = totTime + "     <a href='javascript:showclkDialog("+day+");'><img id='imgid' src='../plugin_assets/redmine_wktime/images/clockdetail.png' border=0 title=''/></a>";
+		totHrCell.innerHTML = totTime + "     <a href='javascript:showclkDialog("+day+");'><img id='imgid' src='../plugin_assets/erpmine/images/clockdetail.png' border=0 title=''/></a>";
 	}
 
 }

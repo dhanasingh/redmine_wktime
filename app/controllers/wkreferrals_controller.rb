@@ -20,6 +20,9 @@ class WkreferralsController < WkleadController
   before_action :require_login, :check_module_permission
   before_action :check_perm_and_redirect, only: [:update, :destroy]
   before_action :check_emp_details_permission, only: :get_emp_details
+  before_action :restrict_referral_params, only: :update
+  # Redeclaring replaces the parent's only: [:destroy], so destroy stays listed.
+  before_action :check_admin_perm, only: [:destroy, :convert, :hired_employee]
 	menu_item :wkattendance
   include WkreferralsHelper
 
@@ -138,15 +141,10 @@ class WkreferralsController < WkleadController
     validateERPPermission("A_REFERRAL")
   end
 
-  # Overrides WkcrmController#check_basic_perm. Using A_REFERRAL for both
-  # basic and admin checks for now; split into a separate basic-view
-  # permission code later if Referrals needs a "can view but not manage"
-  # tier, same as CRM's B_CRM_PRVLG/A_CRM_PRVLG split.
+  # Without A_REFERRAL, only own referrals. Runs before require_login (#88).
   def check_basic_perm
-    unless validateERPPermission("A_REFERRAL")
-      render_403
-      return false
-    end
+    return if !User.current.logged? || deletePermission || params[:lead_id].blank?
+    render_404 unless WkLead.referrals(false, params[:lead_id]).exists?
   end
 
   # Overrides WkcrmController#check_admin_perm.
@@ -178,6 +176,20 @@ class WkreferralsController < WkleadController
   def check_perm_and_redirect
     @referral = WkLead.joins(:contact).where(id: params[:lead_id], "wk_crm_contacts.contact_type": "IC").first if params[:lead_id].present?
     render_404 if @referral&.id.blank? && params[:lead_id].present?
+  end
+
+  # Server-side guard for what the form hides from users without A_REFERRAL.
+  def restrict_referral_params
+    return if deletePermission
+    # Flatten API :address first, as update does, so it can't override the checks below.
+    (params.delete(:address) || []).each { |key, val| params[key] = val } if api_request?
+    lead = WkLead.referrals(false, params[:lead_id]).first if params[:lead_id].present?
+    return render_404 if params[:lead_id].present? && lead.blank?
+
+    params[:account_id] = lead&.account_id
+    params[:address_id] = lead&.contact&.address_id
+    params[:status] = lead&.status if lead&.status == "C" || params[:status] == "C"
+    params.delete(:wklead_save_convert)
   end
 
 	def formPagination(entries)

@@ -1,0 +1,14 @@
+<% if @errorMsgs.present? %>
+wkProductInventory.productSaveFailed();
+wkProductInventory.showMessage('#wk-product-messages', 'error', '<%= escape_javascript(@errorMsgs.join("\n")) %>');
+<% else %>
+$('#product_entry_id').val('<%= @productEntry.id %>');
+// Later saves update this product, and a refresh reopens it instead of a blank form.
+if (window.history && history.replaceState) {
+	history.replaceState(null, '', '<%= escape_javascript(url_for(controller: 'wkproduct', action: 'edit', product_id: @productEntry.id, tab: 'wkproduct')) %>');
+}
+wkProductInventory.showMessage('#wk-product-messages', 'notice', '<%= escape_javascript(l(:notice_successful_update)) %>');
+$('#wk-product-inventory-section').replaceWith('<%= escape_javascript(render partial: 'wkproduct/inventory_items', formats: [:html], locals: {product: @productEntry}) %>');
+wkProductInventory.productSaved();
+wkProductInventory.openNewItem();
+<% end %>

@@ -84,6 +84,7 @@ include WkpayrollHelper
 					errorMsg['trans'] = l(:error_trans_msg)
 				end
 			end
+			Webhook.trigger(@invoice.event_name('generated'), @invoice) if isgenerate && @invoice.invoice_type == 'I'
 		end
 		errorMsg
 	end
@@ -132,7 +133,7 @@ include WkpayrollHelper
 		else
 			# Add invoice item for fixed cost from the scheduled entries
 			errorMsg = nil
-			# genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+			# genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 			genInvFrom = getUnbillEntryStart(@invoice.start_date) #genInvFrom.blank? ? @invoice.start_date : genInvFrom.to_date
 			scheduledEntries = accountProject.wk_billing_schedules.where(:account_project_id => accountProject.id, :bill_date => genInvFrom .. @invoice.end_date, :invoice_id => nil)
 			totalAmount = 0
@@ -177,7 +178,7 @@ include WkpayrollHelper
 	def saveTAMInvoiceItem(accountProject, isCreate)
 		# Get the rate and currency in rateHash
 		rateHash = getProjectRateHash(accountProject.project_id)
-		# genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+		# genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 		genInvFrom = getUnbillEntryStart(@invoice.start_date) #genInvFrom.blank? ? @invoice.start_date : genInvFrom.to_date
 		# timeEntries = TimeEntry.joins("left outer join custom_values on time_entries.id = custom_values.customized_id and custom_values.customized_type = 'TimeEntry' and custom_values.custom_field_id = #{getSettingCfId('wktime_billing_id_cf')}").where(project_id: accountProject.project_id, spent_on: genInvFrom .. @invoice.end_date).where("custom_values.value is null OR #{getSqlLengthQry("custom_values.value")} = 0 ")
 
@@ -198,10 +199,10 @@ include WkpayrollHelper
 		itemAmount = 0
 		oldIssueId = 0
 		lasInvItmId = nil # Used to update TimeEntry Billing Indicator CF
+		rowKeys = {} # @invItems key of each billing group's row
 		#@invItems = Hash.new{|hsh,key| hsh[key] = {} }
 		# First check project has any rate if it didn't have rate then go with issue or user rate
 		if rateHash.blank? || rateHash['rate'].blank? || rateHash['rate'] <= 0
-			userIdVal =  Array.new
 			# calculate invoice based on the user rate
 			# Calculate total hours for each issue each user
 			description = ""
@@ -218,7 +219,7 @@ include WkpayrollHelper
 				end
 			end
 			userTotalHours = timeEntries.group(:user_id).sum(:hours)
-			invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+			invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 			invMonthDay = getMonthStartDay #should get from settings
 			invoicedUsers = Array.new # In user billing avoid repeated entry for same user in generate invoice
 			invoiced_users = Array.new # In user billing avoid repeated entry for same user in unbilled invoice
@@ -304,15 +305,12 @@ include WkpayrollHelper
 				amount = rateHash['rate'] * quantity
 				invItem = updateInvoiceItem(invItem, accountProject.project_id, description, rateHash['rate'], quantity, rateHash['currency'], 'i', amount, nil, nil, nil) unless isCreate
 
-				if isCreate && ((oldIssueId != 0 && oldIssueId != entry.issue_id) || (timeEntries.order(:issue_id, :user_id, :id).last == entry) || (timeEntries.order(:issue_id, :user_id, :id).length == (index+1))  )
-					keyVal = timeEntries.order(:issue_id, :user_id, :id).first == entry ? @itemCount : @itemCount - 1
-					userIdVal << entry.id if timeEntries.order(:issue_id, :user_id, :id).last == entry || timeEntries.order(:issue_id, :user_id, :id).length == (index+1)
-					@invItems[keyVal].store 'milestone_id', userIdVal
-					userIdVal= []
-				end
-				userIdVal << entry.id
+				# same grouping as the row quantity below
+				rowKey = isUserBilling ? (accountProject.itemized_bill ? ['u', entry.issue_id, entry.user_id] : ['u', entry.user_id]) : ['i', entry.issue_id]
 				if isCreate && ((oldIssueId == 0 || oldIssueId != entry.issue_id) || (isUserBilling && lastUserId != entry.user_id)) && !((invoiced_users.include? entry.user_id) && !accountProject.itemized_bill && isUserBilling)
 					invoiced_users << entry.user_id
+					rowKeys[rowKey] = @itemCount
+					@invItems[@itemCount].store 'milestone_id', []
 					itemAmount = rateHash['rate'] * quantity
 					@invItems[@itemCount].store 'project_id', accountProject.project_id
 					@invItems[@itemCount].store 'item_desc', description
@@ -328,6 +326,7 @@ include WkpayrollHelper
 					totalAmount = (totalAmount + itemAmount).round(2)
 					errorMsg = totalAmount
 				end
+				@invItems[rowKeys[rowKey]]['milestone_id'] << entry.id if isCreate && rowKeys.key?(rowKey)
 				lastUserId = entry.user_id
 				unless isCreate
 					lasInvItmId = invItem.id
@@ -336,7 +335,6 @@ include WkpayrollHelper
 				end
 			end
 		else
-			pjtIdVal = Array.new
 			pjtOldIdArr =  Array.new
 			isContinue = false
 			pjtDescription = ""
@@ -374,14 +372,10 @@ include WkpayrollHelper
 					amount = rateHash['rate'] * pjtQuantity
 					invItem = updateInvoiceItem(invItem, accountProject.project_id, pjtDescription, rateHash['rate'], pjtQuantity, rateHash['currency'], 'i', amount, nil, nil, nil) unless isCreate
 				end
-				if isCreate && ((oldIssueId != 0 && oldIssueId != entry.issue_id) || (timeEntries.order(:issue_id).last == entry) || (timeEntries.order(:issue_id).length == (index+1)  ))
-					keyVal = timeEntries.order(:issue_id).first == entry ? @itemCount : @itemCount - 1
-					pjtIdVal << entry.id if timeEntries.order(:issue_id).last == entry || timeEntries.order(:issue_id).length == (index+1)
-					@invItems[keyVal].store 'milestone_id', pjtIdVal
-					pjtIdVal= []
-				end
-				pjtIdVal << entry.id
+				rowKey = accountProject.itemized_bill ? entry.issue_id : 0
     			if isCreate && (oldIssueId == 0 || (oldIssueId != entry.issue_id && accountProject.itemized_bill)) # need to add accountProject.itemized_billcheck to avoid duplicate entries on preview billing
+					rowKeys[rowKey] = @itemCount
+					@invItems[@itemCount].store 'milestone_id', []
 					itemAmount = itemRateHash['rate'] * pjtQuantity
 					@invItems[@itemCount].store 'project_id', accountProject.project_id
 					@invItems[@itemCount].store 'item_desc', pjtDescription
@@ -399,6 +393,7 @@ include WkpayrollHelper
 					totalAmount = (totalAmount + itemAmount).round(4)
 					errorMsg = totalAmount
 				end
+				@invItems[rowKeys[rowKey]]['milestone_id'] << entry.id if isCreate && rowKeys.key?(rowKey)
 				unless isCreate
 					lasInvItmId = invItem.id
 					updateBilledEntry(entry, lasInvItmId)
@@ -415,7 +410,7 @@ include WkpayrollHelper
 
 	# Update invoice item by the given invoice item Object
 	def updateInvoiceItem(invItem, projectId, description, rate, quantity, org_currency, itemType, org_amount, creditInvoiceId, crPaymentItemId, productId, invoiceItemType=nil, invoiceItemID=nil)
-		toCurrency = Setting.plugin_redmine_wktime['wktime_currency']
+		toCurrency = Setting.plugin_erpmine['wktime_currency']
 		amount = getExchangedAmount(org_currency, org_amount)
 		invItem.project_id = projectId unless projectId.blank?
 		invItem.name = description
@@ -628,7 +623,7 @@ include WkpayrollHelper
 	end
 
 	def autoPostGL(transModule)
-		(!Setting.plugin_redmine_wktime["#{transModule}_auto_post_gl"].blank? && Setting.plugin_redmine_wktime["#{transModule}_auto_post_gl"].to_i == 1)
+		(!Setting.plugin_erpmine["#{transModule}_auto_post_gl"].blank? && Setting.plugin_erpmine["#{transModule}_auto_post_gl"].to_i == 1)
 	end
 
 	def isAccountBilling(accountProject)
@@ -722,7 +717,7 @@ include WkpayrollHelper
 		unless @firstInterval.blank? || @firstInterval[0] == invStartDate
 			genInvFrom = invStartDate
 		else
-			genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from']
+			genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from']
 			genInvFrom = genInvFrom.blank? ? invStartDate : genInvFrom.to_date
 		end
 		genInvFrom
@@ -902,12 +897,12 @@ include WkpayrollHelper
 	end
 
 	def getInvoiceFrequency
-		Setting.plugin_redmine_wktime['wktime_generate_invoice_period']
+		Setting.plugin_erpmine['wktime_generate_invoice_period']
 	end
 
 	def getInvFreqAndFreqStart
 		invFreq = getInvoiceFrequency
-		invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+		invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 		invMonthDay = getMonthStartDay #should get from settings
 		periodStart = invFreq.upcase == 'W' ? invDay : invMonthDay
 		invoiceFreq = {"frequency" => invFreq, "start" => periodStart}
@@ -925,7 +920,7 @@ include WkpayrollHelper
 
 	# Return the start of the give periodType
 	def getPeriodStart(periodType)
-		invDay = getInvWeekStartDay #Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
+		invDay = getInvWeekStartDay #Setting.plugin_erpmine['wktime_generate_invoice_day']
 		invMonthDay = getMonthStartDay #should get from settings
 		periodStart = periodType&.upcase == 'W' ? invDay : invMonthDay
 		periodStart
@@ -953,8 +948,8 @@ include WkpayrollHelper
 				end
 			end
 		else
-			unless Setting.plugin_redmine_wktime[componetsId].blank?
-				Setting.plugin_redmine_wktime[componetsId].each do |element|
+			unless Setting.plugin_erpmine[componetsId].blank?
+				Setting.plugin_erpmine[componetsId].each do |element|
 					comp = element.split('|')
 					invoiceComponents << {name: comp[0], value: comp[1] || ''}
 				end

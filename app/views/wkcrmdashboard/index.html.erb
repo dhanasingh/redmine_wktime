@@ -4,12 +4,12 @@
 <%= render :partial => "wkcrmdashboard/filters" %>
 
 <%= render partial: "wkbase/chartjs" %>
-<%= javascript_include_tag "dashboard", plugin: "redmine_wktime" %>
+<%= javascript_include_tag "dashboard", plugin: "erpmine" %>
 
 <%= javascript_tag do %>
 	$(document).ready(function(){
-		<% get_graphs_yaml_path.sort.each do |path| %>
-			renderChart(<%= raw url_for(action: "graph", gPath: path).to_json %>, "<%=path%>");
+		<% get_graphs_yaml_path.keys.sort.each do |key| %>
+			renderChart(<%= raw url_for(action: "graph", gPath: key).to_json %>, <%= raw key.to_json %>);
 		<% end %>
 	});
 <% end %>

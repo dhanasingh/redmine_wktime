@@ -1,0 +1,29 @@
+api.invoice do
+  api.id @wk_invoice.id
+  api.number @wk_invoice.invoice_number
+  api.invoice_date @wk_invoice.invoice_date
+  api.start_date @wk_invoice.start_date
+  api.end_date @wk_invoice.end_date
+  api.status @wk_invoice.status
+  api.invoice_type @wk_invoice.invoice_type
+  api.parent(type: @wk_invoice.parent_type, id: @wk_invoice.parent_id, name: @wk_invoice.parent&.name)
+  project = @wk_invoice.webhook_project
+  api.project(id: project&.id, name: project&.name)
+
+  api.array :invoice_items do
+    @wk_invoice.invoice_items.includes(:project).each do |item|
+      api.invoice_item do
+        api.id item.id
+        api.project(id: item.project_id, name: item.project&.name)
+        api.description item.name
+        api.item_type item.item_type
+        api.quantity item.quantity
+        api.rate item.rate
+        api.amount item.amount
+        api.currency item.currency
+        api.original_amount item.original_amount
+        api.original_currency item.original_currency
+      end
+    end
+  end
+end

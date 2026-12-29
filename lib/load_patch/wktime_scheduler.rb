@@ -3,10 +3,10 @@ module LoadPatch::WktimeScheduler
 	Rails.application.config.after_initialize do
 		if ActiveRecord::Base.connection.table_exists? "#{Setting.table_name}"
 			if ActiveRecord::Base.connection.table_exists?("#{WkNotification.table_name}") && WkNotification.notify('nonSubmission')
-				if (!Setting.plugin_redmine_wktime['wktime_use_approval_system'].blank? && Setting.plugin_redmine_wktime['wktime_use_approval_system'].to_i == 1)
-					submissionDeadline = Setting.plugin_redmine_wktime['wktime_submission_deadline']
-					hr = Setting.plugin_redmine_wktime['wktime_nonsub_sch_hr']
-					min = Setting.plugin_redmine_wktime['wktime_nonsub_sch_min']
+				if (!Setting.plugin_erpmine['wktime_use_approval_system'].blank? && Setting.plugin_erpmine['wktime_use_approval_system'].to_i == 1)
+					submissionDeadline = Setting.plugin_erpmine['wktime_submission_deadline']
+					hr = Setting.plugin_erpmine['wktime_nonsub_sch_hr']
+					min = Setting.plugin_erpmine['wktime_nonsub_sch_min']
 					scheduler = Rufus::Scheduler.new #changed from start_new to new to make compatible with latest version rufus scheduler 3.0.3
 					if hr == '0' && min == '0'
 						cronSt = "0 * * * #{submissionDeadline}"
@@ -25,7 +25,7 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['wktime_period_end_process'].blank? && Setting.plugin_redmine_wktime['wktime_period_end_process'].to_i == 1)
+			if (!Setting.plugin_erpmine['wktime_period_end_process'].blank? && Setting.plugin_erpmine['wktime_period_end_process'].to_i == 1)
 				scheduler2 = Rufus::Scheduler.new
 				#Scheduler will run at 12:01 AM on 1st of every month
 				cronSt = "01 00 01 * *"
@@ -41,7 +41,7 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['wktime_auto_import'].blank? && Setting.plugin_redmine_wktime['wktime_auto_import'].to_i == 1)
+			if (!Setting.plugin_erpmine['wktime_auto_import'].blank? && Setting.plugin_erpmine['wktime_auto_import'].to_i == 1)
 				importScheduler = Rufus::Scheduler.new
 				import_helper = Object.new.extend(WkimportattendanceHelper)
 				intervalMin = import_helper.calcSchdulerInterval
@@ -49,7 +49,7 @@ module LoadPatch::WktimeScheduler
 				importScheduler.every intervalMin do
 					begin
 						Rails.logger.info "==========Import Attendance - Started=========="
-						filePath = Setting.plugin_redmine_wktime['wktime_file_to_import']
+						filePath = Setting.plugin_erpmine['wktime_file_to_import']
 						# Sort the files by modified date ascending order
 						sortedFilesArr = Dir.entries(filePath).sort_by { |x| File.mtime(filePath + "/" +  x) }
 						sortedFilesArr.each do |filename|
@@ -69,10 +69,10 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['wktime_auto_generate_salary'].blank? && Setting.plugin_redmine_wktime['wktime_auto_generate_salary'].to_i == 1)
+			if (!Setting.plugin_erpmine['wktime_auto_generate_salary'].blank? && Setting.plugin_erpmine['wktime_auto_generate_salary'].to_i == 1)
 				salaryScheduler = Rufus::Scheduler.new
-				payperiod = Setting.plugin_redmine_wktime['wktime_pay_period']
-				payDay = Setting.plugin_redmine_wktime['wktime_pay_day']
+				payperiod = Setting.plugin_erpmine['wktime_pay_period']
+				payDay = Setting.plugin_erpmine['wktime_pay_day']
 				if payperiod == 'm'
 					#Scheduler will run at 12:01 AM on 1st of every month
 					cronSt = "01 00 01 * *"
@@ -101,11 +101,11 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['wktime_auto_generate_invoice'].blank? && Setting.plugin_redmine_wktime['wktime_auto_generate_invoice'].to_i == 1)
+			if (!Setting.plugin_erpmine['wktime_auto_generate_invoice'].blank? && Setting.plugin_erpmine['wktime_auto_generate_invoice'].to_i == 1)
 				invoiceScheduler = Rufus::Scheduler.new
-				invPeriod = Setting.plugin_redmine_wktime['wktime_generate_invoice_period']
-				invDay = Setting.plugin_redmine_wktime['wktime_generate_invoice_day']
-				genInvFrom = Setting.plugin_redmine_wktime['wktime_generate_invoice_from'].to_date
+				invPeriod = Setting.plugin_erpmine['wktime_generate_invoice_period']
+				invDay = Setting.plugin_erpmine['wktime_generate_invoice_day']
+				genInvFrom = Setting.plugin_erpmine['wktime_generate_invoice_from'].to_date
 				if invPeriod == 'm' || invPeriod == 'q'
 					#Scheduler will run at 12:01 AM on 1st of every month
 					cronSt = "01 00 01 * *"
@@ -161,12 +161,12 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['auto_apply_depreciation'].blank? && Setting.plugin_redmine_wktime['auto_apply_depreciation'].to_i == 1)
+			if (!Setting.plugin_erpmine['auto_apply_depreciation'].blank? && Setting.plugin_erpmine['auto_apply_depreciation'].to_i == 1)
 				deprScheduler = Rufus::Scheduler.new
 				wkpayroll_helper = Object.new.extend(WkpayrollHelper)
 				wkinventory_helper = Object.new.extend(WkinventoryHelper)
 				financialStart = wkpayroll_helper.getFinancialStart.to_i
-				depreciationFreq = wkinventory_helper.getFrequencyMonth(Setting.plugin_redmine_wktime['wktime_depreciation_frequency'])
+				depreciationFreq = wkinventory_helper.getFrequencyMonth(Setting.plugin_erpmine['wktime_depreciation_frequency'])
 				#Scheduler will run at 12:01 AM on 1st of every month
 				cronSt = "01 00 01 * *"
 				deprScheduler.cron cronSt do
@@ -183,7 +183,7 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (!Setting.plugin_redmine_wktime['wk_auto_shift_scheduling'].blank? && Setting.plugin_redmine_wktime['wk_auto_shift_scheduling'].to_i == 1)
+			if (!Setting.plugin_erpmine['wk_auto_shift_scheduling'].blank? && Setting.plugin_erpmine['wk_auto_shift_scheduling'].to_i == 1)
 				shiftschedular = Rufus::Scheduler.new
 				#Scheduler will run at 12:01 AM on 1st of every month
 				cronSt = "01 00 01 * *"
@@ -199,7 +199,7 @@ module LoadPatch::WktimeScheduler
 				end
 			end
 
-			if (Setting.plugin_redmine_wktime['activity_remainder_mail'].present? && Setting.plugin_redmine_wktime['activity_remainder_mail'].to_i == 1)
+			if (Setting.plugin_erpmine['activity_remainder_mail'].present? && Setting.plugin_erpmine['activity_remainder_mail'].to_i == 1)
 				crmact_scheduler = Rufus::Scheduler.new
 				#Scheduler will run at 12:01 AM daily
 				cronSt = "01 00 * * *"

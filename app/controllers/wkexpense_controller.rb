@@ -49,6 +49,10 @@ class WkexpenseController < WktimeController
     false
   end
 
+  def validateCustomFields
+    false
+  end
+
   def getUnit(entry)
     entry.nil? ? number_currency_format_unit : entry[:currency]
   end
@@ -290,7 +294,7 @@ private
   end
 
   def setTEProjects(projects)
-    expense_project_ids =  Setting.plugin_redmine_wktime['wkexpense_projects']
+    expense_project_ids =  Setting.plugin_erpmine['wkexpense_projects']
     if(!expense_project_ids.blank? && expense_project_ids != [""])
       #expense_projects = Project.find_all_by_id(expense_project_ids)
       expense_projects = Project.find(expense_project_ids)
@@ -347,21 +351,13 @@ private
     session[:wkexpense][:status]
   end
 
-  def setUserIdsInSession(ids)
-    session[:wkexpense][:all_user_ids] = ids
-  end
-
-  def getUserIdsFromSession
-    session[:wkexpense][:all_user_ids]
-  end
-
   def getLastPDFCell(list, entry)
-    list << [ entry.currency.to_s + " " + entry.amount.to_s , 40 ]
+		list << [ entry.currency.to_s + " " + entry.amount.to_s , 38 ]
     list
   end
 
 	def getPDFFooter(pdf, row_Height)
-		pdf.RDMCell( 140, row_Height, l(:label_total), 1, 0, 'R', 1)
-		pdf.RDMCell( 40, row_Height, (@total_hours || 0).to_s, 1, 0, '', 1)
+		pdf.RDMCell( 150, row_Height, l(:label_total), 1, 0, 'R', 1)
+		pdf.RDMCell( 38, row_Height, (@total_hours || 0).to_s, 1, 0, '', 1)
 	end
 end

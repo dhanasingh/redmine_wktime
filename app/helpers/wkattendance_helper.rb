@@ -72,7 +72,7 @@ module WkattendanceHelper
 			prev_mon_from = from << 1
 			prev_mon_to = (prev_mon_from >> 1) - 1
 
-			defWorkTime = !Setting.plugin_redmine_wktime['wktime_default_work_time'].blank? ? Setting.plugin_redmine_wktime['wktime_default_work_time'].to_i : 8
+			defWorkTime = !Setting.plugin_erpmine['wktime_default_work_time'].blank? ? Setting.plugin_erpmine['wktime_default_work_time'].to_i : 8
 
 			# qryStr = "select v2.id, v1.user_id, v1.created_on, v1.issue_id, v2.hours, ul.balance, " +
 			# 		"ul.accrual_on, ul.used, ul.accrual, v3.spent_hours, wu.join_date " +
@@ -128,7 +128,7 @@ module WkattendanceHelper
 					multiplier = accrualMultiplier["#{entry.issue_id}"].to_f
 
 					#Accrual will be given only when the user works atleast 11 days a month
-					minWorkingDays = Setting.plugin_redmine_wktime['wktime_minimum_working_days_for_accrual']
+					minWorkingDays = Setting.plugin_erpmine['wktime_minimum_working_days_for_accrual']
 					minWorkingDays = minWorkingDays.blank? ? 0 : minWorkingDays.to_f
 					if ((entry.spent_hours.blank? && minWorkingDays>0) || (!entry.spent_hours.blank? && entry.spent_hours < (defWorkTime * minWorkingDays)) || !includeAccrual)
 						accrual = 0
@@ -158,7 +158,7 @@ module WkattendanceHelper
 	end
 
 	def convertHrTodays(hours)
-		defWorkTime = !Setting.plugin_redmine_wktime['wktime_default_work_time'].blank? ? Setting.plugin_redmine_wktime['wktime_default_work_time'].to_i : 8
+		defWorkTime = !Setting.plugin_erpmine['wktime_default_work_time'].blank? ? Setting.plugin_erpmine['wktime_default_work_time'].to_i : 8
 		noOfDays = (hours/defWorkTime).round(2).round unless hours.blank?
 		noOfDays
 	end

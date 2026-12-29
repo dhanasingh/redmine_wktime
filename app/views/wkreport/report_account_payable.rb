@@ -80,7 +80,7 @@ module ReportAccountPayable
   end
 
   def getRowData(entries)
-    syscurrency = Setting.plugin_redmine_wktime['wktime_currency']
+    syscurrency = Setting.plugin_erpmine['wktime_currency']
     data = {}
     current_balance = 0
     total = 0

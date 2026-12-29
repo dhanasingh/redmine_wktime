@@ -24,15 +24,15 @@ module ReportStock
 		# normal users never see stock outside their permitted scope.
 		loc_ids = WkLocation.report_location_ids(location_id)
 		locationCond = loc_ids.nil? ? "" : " AND location_id IN (#{(loc_ids.presence || [-1]).join(',')})"
-		sqlStr = " select p.name as product_name, b.name as brand_name, m.name as product_model_name, a.name as attribute_name, inv.stock_value, inv.stock_quantity, um.short_desc, projects.name as project_name, inv.currency
+		sqlStr = " select p.name as product_name, b.name as brand_name, m.name as product_model_name, '' as attribute_name, inv.inventory_item_id, inv.product_item_id, inv.uom_id, inv.project_id, inv.stock_value, inv.stock_quantity, um.short_desc, projects.name as project_name, inv.currency
 					from wk_product_items pitm
-					inner join (select product_item_id, product_attribute_id, uom_id, project_id, currency, sum((cost_price * available_quantity) + over_head_price) as stock_value, sum(available_quantity) as stock_quantity
-					from wk_inventory_items where product_type='I'"+get_comp_cond('wk_inventory_items')+ locationCond +" group by product_item_id, product_attribute_id, uom_id, project_id, currency
+					inner join (select id as inventory_item_id, product_item_id, uom_id, project_id, currency, ((cost_price * available_quantity) + over_head_price) as stock_value, available_quantity as stock_quantity
+					from wk_inventory_items
+					where product_type='I'"+get_comp_cond('wk_inventory_items')+ locationCond +"
           ) inv on (inv.product_item_id = pitm.id)
 					left join wk_products p on (p.id = pitm.product_id) "+get_comp_cond('p')+"
 					left join wk_product_models m on (m.id = pitm.product_model_id)"+get_comp_cond('m')+"
 					left join wk_brands b on (b.id = pitm.brand_id)"+get_comp_cond('b')+"
-					left join wk_product_attributes a on (a.id = inv.product_attribute_id)"+get_comp_cond('a')+"
 					left join wk_mesure_units um on (um.id = inv.uom_id)"+get_comp_cond('um')+"
 					left join projects on (projects.id = inv.project_id)"+get_comp_cond('projects')
 
@@ -41,6 +41,20 @@ module ReportStock
 		end
 		totalStockVal = 0
 		entries = WkInventoryItem.find_by_sql(sqlStr)
+		attributes_by_item = WkInvItemAttribute.where(inventory_item_id: entries.map(&:inventory_item_id))
+			.includes(:product_attribute).order(:id).group_by(&:inventory_item_id)
+		entries.each do |entry|
+			entry['attribute_name'] = (attributes_by_item[entry.inventory_item_id] || []).map { |link| link.product_attribute.name }.join(', ')
+		end
+		entries = entries.group_by do |entry|
+			variant_ids = (attributes_by_item[entry.inventory_item_id] || []).map(&:product_attribute_id).sort
+			[entry.product_item_id, variant_ids, entry.uom_id, entry.project_id, entry.currency]
+		end.values.map do |group|
+			entry = group.first
+			entry['stock_value'] = group.sum { |item| item.stock_value ? BigDecimal(item.stock_value.to_s) : 0 }
+			entry['stock_quantity'] = group.sum { |item| item.stock_quantity ? BigDecimal(item.stock_quantity.to_s) : 0 }
+			entry
+		end
 		entries.each{ |entry| totalStockVal += entry.stock_value ? entry.stock_value.to_f.round(2) : 0 }
 		stock = {stockEntries: entries, totalStockVal: totalStockVal.to_f.round(2)}
 		stock

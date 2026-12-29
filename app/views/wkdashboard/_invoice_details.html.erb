@@ -51,17 +51,17 @@
 <div class="invoice-summary-container">
   <div class="invoice-box blue" onclick="invDetailReport('<%= l(:label_invoice) %>', '<%= @from %>', '<%= @to %>')">
 
-    <div class="count"><%= Setting.plugin_redmine_wktime['wktime_currency']%><%= number_with_precision(@invoice, precision: 2, delimiter: ',') %></div>
+    <div class="count"><%= Setting.plugin_erpmine['wktime_currency']%><%= number_with_precision(@invoice, precision: 2, delimiter: ',') %></div>
     <div class="label"><%= l(:label_invoice) %></div>
   </div>
 
   <div class="invoice-box green" onclick="invDetailReport('<%= l(:label_payments) %>', '<%= @from %>', '<%= @to %>')">
-    <div class="count"><%= Setting.plugin_redmine_wktime['wktime_currency']%><%= number_with_precision(@payment, precision: 2, delimiter: ',') %></div>
+    <div class="count"><%= Setting.plugin_erpmine['wktime_currency']%><%= number_with_precision(@payment, precision: 2, delimiter: ',') %></div>
     <div class="label"><%= l(:label_payments) %></div>
   </div>
 
   <div class="invoice-box red" onclick="invDetailReport('<%= l(:wk_field_balance) %>', '<%= @from %>', '<%= @to %>')">
-    <div class="count"><%= Setting.plugin_redmine_wktime['wktime_currency']%><%= number_with_precision(@balance, precision: 2, delimiter: ',') %></div>
+    <div class="count"><%= Setting.plugin_erpmine['wktime_currency']%><%= number_with_precision(@balance, precision: 2, delimiter: ',') %></div>
     <div class="label"><%= l(:wk_field_balance) %></div>
   </div>
 </div>

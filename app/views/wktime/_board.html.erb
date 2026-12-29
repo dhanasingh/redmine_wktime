@@ -1,0 +1,2 @@
+<%= content_tag :script, json_escape(controller.board_days(@entries).to_json).html_safe, :type => "application/json", :id => "wk-board-days" %>
+<%= render :partial => "wkbase/board", :locals => { :page => "time-expense" } %>

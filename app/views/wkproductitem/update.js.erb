@@ -1,4 +1,12 @@
+<% if @embedded %>
 <% if @errorMsg.present? %>
+$('#wk-product-item-form').html('<%= escape_javascript(render partial: "wkproductitem/edit_form", locals: { modal: true }) %>');
+wkProductInventory.itemFormLoaded();
+wkProductInventory.showMessage('#wk-product-item-messages', 'error', '<%= escape_javascript(@errorMsg.gsub(/<br\s*\/?>/i, "\n")) %>');
+<% else %>
+window.location.href = '<%= escape_javascript(url_for(controller: 'wkproduct', action: 'index', tab: 'wkproduct')) %>';
+<% end %>
+<% elsif @errorMsg.present? %>
 $('#ajax-modal').html('<%= escape_javascript(render partial: "wkproductitem/edit_form", locals: { modal: true }) %>');
 showModal('ajax-modal', '950px');
 resizeAjaxModal();
